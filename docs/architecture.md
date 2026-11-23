@@ -1,0 +1,90 @@
+# Arquitetura
+
+## Visão geral
+
+O sistema tem duas partes independentes que só comunicam por HTTP:
+
+- **backend/** — API REST em Node.js. É a única parte que toca nos discos e na base de dados.
+- **frontend/** — app Flutter. Não tem lógica de permissões: confia nas respostas da API.
+
+Esta separação permite trocar ou acrescentar clientes (ex.: uma app web) sem mexer no servidor.
+
+## Backend: camadas
+
+Cada pedido atravessa as camadas de cima para baixo; cada camada só conhece a de baixo.
+
+```
+ Pedido HTTP
+     │
+     ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │ Rotas (*.routes.ts)                                         │  valida a forma do pedido
+ │   schemas JSON · guards de autenticação · formato da resposta│  (JSON Schema), chama o serviço
+ ├─────────────────────────────────────────────────────────────┤
+ │ Serviços (*.service.ts)                                     │  regras de negócio:
+ │   AuthService · InvitesService · UsersService · FilesService│  "o convite é válido?", "pode apagar?"
+ ├─────────────────────────────────────────────────────────────┤
+ │ Repositórios (*.repository.ts)   │  Storage (storage/)      │  acesso a dados:
+ │   SQL na base de dados SQLite    │  caminhos seguros, disco │  só SQL / só sistema de ficheiros
+ └─────────────────────────────────────────────────────────────┘
+```
+
+Transversais a todas as camadas:
+
+- **errors/** — `AppError` + catálogo de erros + handler central (ver [errors.md](errors.md)).
+- **config/** — leitura e validação das variáveis de ambiente, uma única vez no arranque.
+- **container.ts** — cria todas as peças e liga-as (injeção de dependências).
+
+## Estrutura de pastas do backend
+
+```
+backend/
+├── src/
+│   ├── server.ts            ponto de entrada: lê config, arranca o servidor
+│   ├── app.ts               constrói a app Fastify (plugins + rotas) — usado também nos testes
+│   ├── container.ts         injeção de dependências
+│   ├── config/              variáveis de ambiente → AppConfig validado
+│   ├── errors/              catálogo, AppError, handler central
+│   ├── database/            ligação SQLite, transações, migrações
+│   ├── storage/             organização do disco, caminhos seguros, MIME, HTTP Range
+│   ├── lib/                 utilitários sem dependências da app (passwords, convites)
+│   ├── http/                guards de autenticação e emissão de tokens
+│   ├── modules/             uma pasta por área funcional
+│   │   ├── auth/            registo, login, conta própria
+│   │   ├── invites/         convites (admin)
+│   │   ├── users/           utilizadores (admin)
+│   │   ├── files/           ficheiros e pastas
+│   │   └── system/          health check, estado do disco
+│   ├── cli/                 ferramenta de administração (linha de comandos)
+│   └── types/               extensões de tipos do Fastify
+└── tests/
+    ├── helpers/             app de teste isolada, construtor de multipart
+    ├── unit/                funções isoladas (caminhos, Range, config, erros...)
+    └── integration/         pedidos HTTP reais à app completa
+```
+
+Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
+`*.routes.ts` → `*.service.ts` → `*.repository.ts` (+ `*.types.ts` quando necessário).
+
+## Decisões técnicas
+
+| Decisão | Porquê |
+| --- | --- |
+| **TypeScript executado diretamente pelo Node** (sem build) | O Node 24+ remove os tipos ao carregar. Menos ferramentas; `tsc` só verifica tipos. |
+| **Fastify** | Rápido, validação por JSON Schema incluída, bom suporte a streams. |
+| **SQLite (`node:sqlite`)** | Zero dependências nativas, um só ficheiro, transações reais. Suficiente para dezenas de utilizadores. |
+| **Ficheiros no sistema de ficheiros, metadados mínimos na BD** | Os ficheiros continuam legíveis e recuperáveis sem a aplicação. |
+| **Pastas pessoais por id (`users/<id>/`)** | Os ids nunca são reutilizados: um utilizador novo nunca herda ficheiros de um removido. |
+| **JWT com `token_version`** | Tokens sem estado, mas revogáveis: mudar a password invalida todas as sessões. |
+| **Convites guardados como hash** | Se a BD for exposta, os convites ativos não podem ser usados. |
+| **Redundância no sistema de ficheiros (ZFS), não na app** | Mais fiável e testado do que qualquer cópia feita pela aplicação. Ver [storage.md](storage.md). |
+
+## Segurança
+
+- Passwords com **bcrypt** (custo 12); comparação em tempo constante mesmo para utilizadores inexistentes.
+- **Limite de tentativas** por IP no login, registo e mudança de password.
+- Todos os caminhos vindos do cliente passam por `resolveInside()`: impossível sair do próprio espaço.
+- Nomes de ficheiros limpos (`sanitizeName()`), compatíveis com Windows e Linux.
+- A autenticação corre em `onRequest`, **antes** de o corpo ser lido: uploads sem sessão são cortados logo.
+- Visualização com `X-Content-Type-Options: nosniff` e CSP `sandbox`: um HTML enviado não executa scripts.
+- Erros inesperados nunca expõem detalhes internos ao cliente; ficam nos logs com o `requestId`.

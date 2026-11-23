@@ -1,0 +1,189 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { hashInviteCode } from '../../src/lib/invite-code.ts';
+import { API, DEFAULT_PASSWORD, createTestApp, type TestContext } from '../helpers/test-app.ts';
+
+describe('autenticação', () => {
+  let t: TestContext;
+  beforeEach(async () => {
+    t = await createTestApp();
+  });
+  afterEach(() => t.close());
+
+  const register = (body: object) =>
+    t.app.inject({ method: 'POST', url: `${API}/auth/register`, payload: body });
+  const login = (username: string, password: string) =>
+    t.app.inject({ method: 'POST', url: `${API}/auth/login`, payload: { username, password } });
+  const newInvite = (role: 'user' | 'admin' = 'user') =>
+    t.container.invitesService.create(null, { role }).code;
+
+  describe('registo com convite', () => {
+    it('cria a conta, gasta o convite e devolve um token que funciona', async () => {
+      const res = await register({
+        inviteCode: newInvite(),
+        username: 'Ana',
+        password: 'uma-password-boa',
+      });
+      expect(res.statusCode).toBe(201);
+      const body = res.json();
+      expect(body.user).toMatchObject({ username: 'ana', role: 'user' }); // nome normalizado
+      expect(body.user).not.toHaveProperty('passwordHash');
+
+      const me = await t.app.inject({
+        url: `${API}/auth/me`,
+        headers: { authorization: `Bearer ${body.token}` },
+      });
+      expect(me.statusCode).toBe(200);
+      expect(me.json().user.username).toBe('ana');
+    });
+
+    it('o convite dá o papel definido pelo admin', async () => {
+      const res = await register({
+        inviteCode: newInvite('admin'),
+        username: 'chefe',
+        password: 'uma-password-boa',
+      });
+      expect(res.json().user.role).toBe('admin');
+    });
+
+    it('aceita o código em minúsculas e sem hífens', async () => {
+      const code = newInvite().toLowerCase().replaceAll('-', '');
+      const res = await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
+      expect(res.statusCode).toBe(201);
+    });
+
+    it('o convite só pode ser usado uma vez', async () => {
+      const code = newInvite();
+      await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
+      const res = await register({ inviteCode: code, username: 'rui', password: 'password-ok' });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('INVITE_INVALID');
+    });
+
+    it('recusa convites expirados e inexistentes', async () => {
+      t.container.invitesRepository.insert({
+        codeHash: hashInviteCode('AAAA-BBBB-CCCC'),
+        role: 'user',
+        createdBy: null,
+        expiresAt: new Date(Date.now() - 1000).toISOString(),
+      });
+      for (const inviteCode of ['AAAA-BBBB-CCCC', 'NAO-EXISTE']) {
+        const res = await register({ inviteCode, username: 'ana', password: 'password-ok' });
+        expect(res.json().error.code).toBe('INVITE_INVALID');
+      }
+    });
+
+    it('nome já usado: erro e o convite NÃO é gasto', async () => {
+      await t.createUser('ana');
+      const code = newInvite();
+      const res = await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
+      expect(res.statusCode).toBe(409);
+      expect(res.json().error.code).toBe('USERNAME_TAKEN');
+
+      const retry = await register({ inviteCode: code, username: 'rui', password: 'password-ok' });
+      expect(retry.statusCode).toBe(201);
+    });
+
+    it('valida o nome e a password, indicando os campos com problemas', async () => {
+      const res = await register({ inviteCode: newInvite(), username: 'a b', password: 'curta' });
+      expect(res.statusCode).toBe(400);
+      const { error } = res.json();
+      expect(error.code).toBe('VALIDATION_ERROR');
+      expect(error.details.map((d: { field: string }) => d.field)).toEqual([
+        'username',
+        'password',
+      ]);
+    });
+
+    it('recusa campos em falta', async () => {
+      const res = await register({ username: 'ana' });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('login', () => {
+    it('devolve token com as credenciais certas (nome sem distinguir maiúsculas)', async () => {
+      await t.createUser('ana');
+      const res = await login('ANA', DEFAULT_PASSWORD);
+      expect(res.statusCode).toBe(200);
+      expect(res.json().token).toEqual(expect.any(String));
+    });
+
+    it('password errada e utilizador inexistente dão o MESMO erro', async () => {
+      await t.createUser('ana');
+      const wrongPassword = await login('ana', 'errada-123');
+      const unknownUser = await login('ninguem', 'errada-123');
+      expect(wrongPassword.statusCode).toBe(401);
+      expect(unknownUser.statusCode).toBe(401);
+      expect(wrongPassword.json().error.code).toBe('INVALID_CREDENTIALS');
+      expect(unknownUser.json().error.code).toBe('INVALID_CREDENTIALS');
+    });
+
+    it('limita tentativas por minuto', async () => {
+      await t.close();
+      t = await createTestApp({ authRateLimitPerMinute: 2 });
+      await login('x', 'y');
+      await login('x', 'y');
+      const res = await login('x', 'y');
+      expect(res.statusCode).toBe(429);
+      expect(res.json().error.code).toBe('RATE_LIMITED');
+      expect(res.json().error.details.retryAfterSeconds).toBeGreaterThan(0);
+    });
+  });
+
+  describe('sessão', () => {
+    it('sem token ou com token inválido -> UNAUTHENTICATED', async () => {
+      for (const headers of [{}, { authorization: 'Bearer lixo' }]) {
+        const res = await t.app.inject({ url: `${API}/auth/me`, headers });
+        expect(res.statusCode).toBe(401);
+        expect(res.json().error.code).toBe('UNAUTHENTICATED');
+      }
+    });
+
+    it('token de outro servidor (outro segredo) é recusado', async () => {
+      const other = await createTestApp({
+        jwtSecret: 'outro-segredo-com-pelo-menos-32-caracteres',
+      });
+      const { auth } = await other.createUser('ana');
+      await other.close();
+      await t.createUser('ana');
+      const res = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(res.statusCode).toBe(401);
+    });
+  });
+
+  describe('mudar password', () => {
+    const change = (auth: Record<string, string>, currentPassword: string, newPassword: string) =>
+      t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/change-password`,
+        headers: auth,
+        payload: { currentPassword, newPassword },
+      });
+
+    it('exige a password atual', async () => {
+      const { auth } = await t.createUser('ana');
+      const res = await change(auth, 'errada-123', 'nova-password');
+      expect(res.statusCode).toBe(401);
+      expect(res.json().error.code).toBe('INVALID_CURRENT_PASSWORD');
+    });
+
+    it('termina as sessões antigas e devolve um token novo', async () => {
+      const { auth } = await t.createUser('ana');
+      const res = await change(auth, DEFAULT_PASSWORD, 'nova-password');
+      expect(res.statusCode).toBe(200);
+
+      const oldSession = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(oldSession.statusCode).toBe(401);
+
+      const newSession = await t.app.inject({
+        url: `${API}/auth/me`,
+        headers: { authorization: `Bearer ${res.json().token}` },
+      });
+      expect(newSession.statusCode).toBe(200);
+
+      expect((await login('ana', 'nova-password')).statusCode).toBe(200);
+      expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(401);
+    });
+  });
+});

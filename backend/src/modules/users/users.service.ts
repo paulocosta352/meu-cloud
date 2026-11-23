@@ -1,0 +1,83 @@
+import fsp from 'node:fs/promises';
+import { AppError } from '../../errors/app-error.ts';
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USERNAME_PATTERN,
+  type PasswordHasher,
+} from '../../lib/password-hasher.ts';
+import type { StorageLayout } from '../../storage/storage-layout.ts';
+import type { UsersRepository } from './users.repository.ts';
+import { ROLES, toPublicUser, type PublicUser, type Role, type User } from './users.types.ts';
+
+const usernameRegex = new RegExp(USERNAME_PATTERN);
+
+export function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
+}
+
+/** Valida as regras de nome e password. Lança VALIDATION_ERROR com os detalhes. */
+export function validateCredentials(username: string, password: string): void {
+  const details: { field: string; message: string }[] = [];
+  if (!usernameRegex.test(username)) {
+    details.push({
+      field: 'username',
+      message: 'Entre 3 e 32 caracteres: letras minúsculas, números, - e _',
+    });
+  }
+  if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+    details.push({
+      field: 'password',
+      message: `Entre ${PASSWORD_MIN_LENGTH} e ${PASSWORD_MAX_LENGTH} caracteres`,
+    });
+  }
+  if (details.length > 0) throw new AppError('VALIDATION_ERROR', { details });
+}
+
+/** Regras de negócio sobre utilizadores (gestão pelo admin e pelo CLI). */
+export class UsersService {
+  private readonly users: UsersRepository;
+  private readonly hasher: PasswordHasher;
+  private readonly layout: StorageLayout;
+
+  constructor(users: UsersRepository, hasher: PasswordHasher, layout: StorageLayout) {
+    this.users = users;
+    this.hasher = hasher;
+    this.layout = layout;
+  }
+
+  list(): PublicUser[] {
+    return this.users.list().map(toPublicUser);
+  }
+
+  /** Cria um utilizador diretamente (usado pelo CLI para criar o primeiro admin). */
+  async create(rawUsername: string, password: string, role: Role = 'user'): Promise<User> {
+    const username = normalizeUsername(rawUsername);
+    validateCredentials(username, password);
+    if (!ROLES.includes(role)) throw new AppError('VALIDATION_ERROR', { message: 'Role inválido' });
+    if (this.users.findByUsername(username)) throw new AppError('USERNAME_TAKEN');
+
+    const passwordHash = await this.hasher.hash(password);
+    return this.users.insert({ username, passwordHash, role });
+  }
+
+  /** Define uma nova password (CLI: recuperação de conta). Termina as sessões ativas. */
+  async resetPassword(rawUsername: string, newPassword: string): Promise<void> {
+    const user = this.users.findByUsername(normalizeUsername(rawUsername));
+    if (!user) throw new AppError('USER_NOT_FOUND');
+    validateCredentials(user.username, newPassword);
+    this.users.updatePassword(user.id, await this.hasher.hash(newPassword));
+  }
+
+  /**
+   * Remove um utilizador. Por defeito os ficheiros pessoais ficam no disco
+   * (podem ser recuperados); com `deleteFiles` são apagados de vez.
+   */
+  async delete(actorId: number, targetId: number, deleteFiles: boolean): Promise<void> {
+    if (actorId === targetId) throw new AppError('CANNOT_DELETE_SELF');
+    if (!this.users.delete(targetId)) throw new AppError('USER_NOT_FOUND');
+    if (deleteFiles) {
+      await fsp.rm(this.layout.userDir(targetId), { recursive: true, force: true });
+    }
+  }
+}

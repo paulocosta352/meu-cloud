@@ -1,0 +1,76 @@
+# Sistema de erros
+
+## Formato
+
+**Todas** as respostas de erro da API têm este formato:
+
+```json
+{
+  "error": {
+    "code": "FILE_NOT_FOUND",
+    "message": "Ficheiro ou pasta não encontrado",
+    "details": { "...": "opcional" },
+    "requestId": "4f1c9a7e-..."
+  }
+}
+```
+
+- `code` — identificador **estável**. A app decide o que fazer por aqui (e traduz se quiser).
+- `message` — texto em português, pronto a mostrar, mas pode mudar.
+- `details` — opcional; em `VALIDATION_ERROR` é a lista de campos com problemas:
+  `[{ "field": "password", "message": "..." }]`.
+- `requestId` — o mesmo valor vem no cabeçalho `X-Request-Id` e aparece nos logs do servidor.
+  Para investigar um problema, basta procurar este id nos logs.
+
+## Como funciona no código
+
+1. Qualquer parte do código lança um erro conhecido: `throw new AppError('FILE_NOT_FOUND')`.
+2. O handler central ([error-handler.ts](../backend/src/errors/error-handler.ts)) apanha **tudo**:
+   - `AppError` → resposta com o código e estado do catálogo;
+   - erros do Fastify e plugins (validação, JSON inválido, ficheiro grande, limite de pedidos)
+     → convertidos para o código correspondente;
+   - qualquer outro erro → `INTERNAL_ERROR` (500). O detalhe e a *stack trace* vão para o log,
+     **nunca** para o cliente.
+3. Erros 5xx são registados como `error`; erros do cliente (4xx) como `info`.
+
+O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-catalog.ts).
+
+## Catálogo
+
+| Código | HTTP | Quando |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | 400 | Pedido com forma errada (campos em falta, tipos, JSON inválido, nome/password fora das regras) |
+| `INVALID_PATH` | 400 | Caminho tenta sair do espaço (`../`) |
+| `INVALID_NAME` | 400 | Nome de ficheiro/pasta inválido (`..`, `CON`, vazio, demasiado longo) |
+| `NOT_A_FOLDER` | 400 | Listar/enviar para algo que é um ficheiro |
+| `NOT_A_FILE` | 400 | Descarregar/ver algo que é uma pasta |
+| `NO_FILES_UPLOADED` | 400 | Upload sem nenhum ficheiro |
+| `INVITE_INVALID` | 400 | Convite inexistente, expirado ou já usado |
+| `CANNOT_DELETE_ROOT` | 400 | Tentar apagar a raiz do espaço |
+| `CANNOT_DELETE_SELF` | 400 | Admin a tentar remover a própria conta |
+| `UNAUTHENTICATED` | 401 | Sem token, token inválido/expirado, ou sessão terminada |
+| `INVALID_CREDENTIALS` | 401 | Login falhado (o mesmo erro para nome ou password errados) |
+| `INVALID_CURRENT_PASSWORD` | 401 | Password atual errada ao mudar de password |
+| `FORBIDDEN` | 403 | Rota só para administradores |
+| `ROUTE_NOT_FOUND` | 404 | Rota inexistente |
+| `FILE_NOT_FOUND` | 404 | Ficheiro ou pasta inexistente |
+| `USER_NOT_FOUND` | 404 | Utilizador inexistente |
+| `INVITE_NOT_FOUND` | 404 | Convite inexistente |
+| `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
+| `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
+| `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |
+| `TOO_MANY_FILES` | 413 | Mais de 50 ficheiros num envio |
+| `RANGE_NOT_SATISFIABLE` | 416 | `Range` fora do tamanho do ficheiro |
+| `RATE_LIMITED` | 429 | Demasiadas tentativas; `details.retryAfterSeconds` |
+| `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |
+| `STORAGE_UNAVAILABLE` | 503 | Disco do armazenamento não montado/desligado |
+
+## Sugestão de tratamento na app
+
+| Código | Ação na app |
+| --- | --- |
+| `UNAUTHENTICATED` | Apagar o token guardado e ir para o ecrã de login |
+| `VALIDATION_ERROR` | Mostrar `details[].message` junto a cada campo |
+| `RATE_LIMITED` | Mostrar "tenta daqui a N segundos" |
+| `STORAGE_UNAVAILABLE` | Aviso "servidor em manutenção" |
+| `INTERNAL_ERROR` | Mensagem genérica + `requestId` para reportar |

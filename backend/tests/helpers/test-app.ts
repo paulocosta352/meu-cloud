@@ -1,0 +1,71 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import type { FastifyInstance } from 'fastify';
+import { buildApp } from '../../src/app.ts';
+import type { AppConfig } from '../../src/config/config.ts';
+import { createContainer, type Container } from '../../src/container.ts';
+import { issueToken } from '../../src/http/auth-guards.ts';
+import type { Role, User } from '../../src/modules/users/users.types.ts';
+import { StorageLayout } from '../../src/storage/storage-layout.ts';
+
+export const API = '/api/v1';
+export const DEFAULT_PASSWORD = 'password-de-teste';
+
+export interface TestUser {
+  user: User;
+  token: string;
+  /** Cabeçalhos prontos a usar: { authorization: 'Bearer ...' } */
+  auth: { authorization: string };
+}
+
+export interface TestContext {
+  app: FastifyInstance;
+  container: Container;
+  storageDir: string;
+  createUser(username: string, role?: Role, password?: string): Promise<TestUser>;
+  close(): Promise<void>;
+}
+
+/**
+ * Cria uma app isolada para um teste: pasta de armazenamento temporária e
+ * base de dados em memória. Nada toca nos teus ficheiros reais.
+ */
+export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise<TestContext> {
+  const storageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-test-'));
+  const config: AppConfig = {
+    port: 0,
+    host: '127.0.0.1',
+    storageDir,
+    databaseFile: ':memory:',
+    jwtSecret: 'segredo-de-teste-com-pelo-menos-32-caracteres',
+    jwtExpiresIn: '1h',
+    maxFileSizeBytes: 5 * 1024 * 1024,
+    authRateLimitPerMinute: 1000,
+    logLevel: 'silent',
+    logFile: undefined,
+    requireStorageMarker: true,
+    bcryptRounds: 4, // rápido nos testes; em produção é 12
+    ...overrides,
+  };
+
+  new StorageLayout(storageDir, true).initialize();
+  const container = createContainer(config);
+  const app = await buildApp(container);
+
+  return {
+    app,
+    container,
+    storageDir,
+    async createUser(username, role = 'user', password = DEFAULT_PASSWORD) {
+      const user = await container.usersService.create(username, password, role);
+      const token = issueToken(app, user);
+      return { user, token, auth: { authorization: `Bearer ${token}` } };
+    },
+    async close() {
+      await app.close();
+      container.close();
+      fs.rmSync(storageDir, { recursive: true, force: true });
+    },
+  };
+}

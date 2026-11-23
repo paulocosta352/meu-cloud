@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Dados locais (ficheiros enviados, base de dados, logs)
+backend/storage/
+backend/logs/
+*.db
+*.db-wal
+*.db-shm
+
+# Resultados de testes
+coverage/
+
+# Flutter / Dart
+frontend/**/.dart_tool/
+frontend/**/build/
+frontend/**/.flutter-plugins
+frontend/**/.flutter-plugins-dependencies
+
+# Editores e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

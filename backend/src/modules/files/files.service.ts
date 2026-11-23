@@ -1,0 +1,188 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
+import { AppError } from '../../errors/app-error.ts';
+import { mimeTypeFor } from '../../storage/mime-types.ts';
+import { resolveInside, sanitizeName, toRelative, uniqueName } from '../../storage/safe-path.ts';
+import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
+
+export interface FileEntry {
+  name: string;
+  /** Caminho relativo à raiz do espaço, com "/" (ex.: "fotos/praia.jpg"). */
+  path: string;
+  type: 'file' | 'folder';
+  size: number | null;
+  mimeType: string | null;
+  modifiedAt: string;
+}
+
+export interface FileToServe {
+  absolutePath: string;
+  name: string;
+  size: number;
+  mimeType: string;
+  modifiedAt: Date;
+}
+
+/** Uma parte de um envio multipart (compatível com @fastify/multipart). */
+export interface UploadPart {
+  filename: string;
+  file: NodeJS.ReadableStream & { truncated?: boolean };
+}
+
+/** Para onde vai cada pedido: quem é o utilizador e em que espaço está a trabalhar. */
+export interface SpaceContext {
+  userId: number;
+  space: Space;
+}
+
+const TEMP_SUFFIX = '.part';
+
+function isMissing(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException).code;
+  return code === 'ENOENT' || code === 'ENOTDIR';
+}
+
+/** Operações sobre ficheiros dentro de um espaço (pessoal ou partilhado). */
+export class FilesService {
+  private readonly layout: StorageLayout;
+
+  constructor(layout: StorageLayout) {
+    this.layout = layout;
+  }
+
+  async list(ctx: SpaceContext, relPath: string): Promise<{ path: string; entries: FileEntry[] }> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const dir = resolveInside(base, relPath);
+
+    let dirents: fs.Dirent[];
+    try {
+      dirents = await fsp.readdir(dir, { withFileTypes: true });
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOTDIR') throw new AppError('NOT_A_FOLDER');
+      if (isMissing(err)) throw new AppError('FILE_NOT_FOUND');
+      throw err;
+    }
+
+    const entries = await Promise.all(
+      dirents
+        .filter((d) => !d.name.endsWith(TEMP_SUFFIX)) // envios a decorrer
+        .filter((d) => d.isFile() || d.isDirectory())
+        .map((d) => this.describe(base, path.join(dir, d.name))),
+    );
+    const visible = entries.filter((e): e is FileEntry => e !== null);
+
+    // Pastas primeiro, depois por nome (ordem "natural": foto2 antes de foto10).
+    visible.sort((a, b) =>
+      a.type === b.type
+        ? a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' })
+        : a.type === 'folder'
+          ? -1
+          : 1,
+    );
+    return { path: toRelative(base, dir), entries: visible };
+  }
+
+  /**
+   * Grava os ficheiros enviados. Cada um é escrito primeiro para um ficheiro temporário
+   * ".part" e só é renomeado no fim: nunca ficam ficheiros meio escritos com o nome final.
+   */
+  async upload(
+    ctx: SpaceContext,
+    relPath: string,
+    parts: AsyncIterable<UploadPart>,
+  ): Promise<FileEntry[]> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const dir = resolveInside(base, relPath);
+    try {
+      await fsp.mkdir(dir, { recursive: true });
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === 'EEXIST' || code === 'ENOTDIR') throw new AppError('NOT_A_FOLDER');
+      throw err;
+    }
+
+    const saved: FileEntry[] = [];
+    for await (const part of parts) {
+      const name = sanitizeName(part.filename);
+      const temp = path.join(dir, `.${crypto.randomUUID()}${TEMP_SUFFIX}`);
+      try {
+        await pipeline(part.file, fs.createWriteStream(temp));
+        if (part.file.truncated) throw new AppError('FILE_TOO_LARGE', { details: { name } });
+        // O nome final só é escolhido no fim, para reduzir colisões entre envios em paralelo.
+        const finalPath = path.join(dir, uniqueName(dir, name));
+        await fsp.rename(temp, finalPath);
+        saved.push((await this.describe(base, finalPath))!);
+      } catch (err) {
+        await fsp.rm(temp, { force: true });
+        throw err;
+      }
+    }
+
+    if (saved.length === 0) throw new AppError('NO_FILES_UPLOADED');
+    return saved;
+  }
+
+  /** Informação de um ficheiro para o enviar ao cliente (download ou visualização). */
+  async getFile(ctx: SpaceContext, relPath: string): Promise<FileToServe> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const absolutePath = resolveInside(base, relPath);
+    const stat = await fsp.stat(absolutePath).catch((err: unknown) => {
+      if (isMissing(err)) throw new AppError('FILE_NOT_FOUND');
+      throw err;
+    });
+    if (!stat.isFile()) throw new AppError('NOT_A_FILE');
+
+    const name = path.basename(absolutePath);
+    return {
+      absolutePath,
+      name,
+      size: stat.size,
+      mimeType: mimeTypeFor(name),
+      modifiedAt: stat.mtime,
+    };
+  }
+
+  async createFolder(ctx: SpaceContext, parentPath: string, rawName: string): Promise<FileEntry> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const parent = resolveInside(base, parentPath);
+    const parentStat = await fsp.stat(parent).catch(() => null);
+    if (!parentStat) throw new AppError('FILE_NOT_FOUND');
+    if (!parentStat.isDirectory()) throw new AppError('NOT_A_FOLDER');
+
+    const folder = path.join(parent, sanitizeName(rawName));
+    try {
+      await fsp.mkdir(folder);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'EEXIST') throw new AppError('ALREADY_EXISTS');
+      throw err;
+    }
+    return (await this.describe(base, folder))!;
+  }
+
+  /** Apaga um ficheiro ou uma pasta (com tudo o que tiver dentro). */
+  async remove(ctx: SpaceContext, relPath: string): Promise<void> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const target = resolveInside(base, relPath);
+    if (target === base) throw new AppError('CANNOT_DELETE_ROOT');
+    if (!fs.existsSync(target)) throw new AppError('FILE_NOT_FOUND');
+    await fsp.rm(target, { recursive: true, force: true });
+  }
+
+  private async describe(base: string, absolute: string): Promise<FileEntry | null> {
+    const stat = await fsp.stat(absolute).catch(() => null);
+    if (!stat) return null; // apagado entretanto
+    const name = path.basename(absolute);
+    const isDir = stat.isDirectory();
+    return {
+      name,
+      path: toRelative(base, absolute),
+      type: isDir ? 'folder' : 'file',
+      size: isDir ? null : stat.size,
+      mimeType: isDir ? null : mimeTypeFor(name),
+      modifiedAt: stat.mtime.toISOString(),
+    };
+  }
+}

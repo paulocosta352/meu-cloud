@@ -1,0 +1,70 @@
+import type { Database } from '../../database/database.ts';
+import type { Role, User } from './users.types.ts';
+
+interface UserRow {
+  id: number;
+  username: string;
+  password_hash: string;
+  role: Role;
+  token_version: number;
+  created_at: string;
+}
+
+function toUser(row: UserRow): User {
+  return {
+    id: row.id,
+    username: row.username,
+    passwordHash: row.password_hash,
+    role: row.role,
+    tokenVersion: row.token_version,
+    createdAt: row.created_at,
+  };
+}
+
+/** Acesso à tabela `users`. Só SQL aqui — sem regras de negócio. */
+export class UsersRepository {
+  private readonly db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  findById(id: number): User | undefined {
+    const row = this.db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    return row ? toUser(row as unknown as UserRow) : undefined;
+  }
+
+  findByUsername(username: string): User | undefined {
+    const row = this.db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+    return row ? toUser(row as unknown as UserRow) : undefined;
+  }
+
+  list(): User[] {
+    const rows = this.db.prepare('SELECT * FROM users ORDER BY id').all();
+    return (rows as unknown as UserRow[]).map(toUser);
+  }
+
+  count(): number {
+    const row = this.db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number };
+    return row.n;
+  }
+
+  insert(data: { username: string; passwordHash: string; role: Role }): User {
+    const result = this.db
+      .prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)')
+      .run(data.username, data.passwordHash, data.role);
+    return this.findById(Number(result.lastInsertRowid))!;
+  }
+
+  /** Muda a password e incrementa token_version (invalida todos os tokens antigos). */
+  updatePassword(id: number, passwordHash: string): User | undefined {
+    this.db
+      .prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?')
+      .run(passwordHash, id);
+    return this.findById(id);
+  }
+
+  delete(id: number): boolean {
+    return this.db.prepare('DELETE FROM users WHERE id = ?').run(id).changes > 0;
+  }
+}

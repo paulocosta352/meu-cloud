@@ -1,0 +1,84 @@
+import path from 'node:path';
+
+/** Configuração da aplicação, já validada e com os tipos certos. */
+export interface AppConfig {
+  port: number;
+  host: string;
+  /** Pasta raiz do armazenamento (em produção: o volume redundante do DAS). */
+  storageDir: string;
+  /** Ficheiro SQLite, ou ':memory:' (testes). */
+  databaseFile: string;
+  jwtSecret: string;
+  jwtExpiresIn: string;
+  maxFileSizeBytes: number;
+  authRateLimitPerMinute: number;
+  logLevel: string;
+  logFile: string | undefined;
+  /** Exige o ficheiro-marcador no armazenamento (protege contra disco desmontado). */
+  requireStorageMarker: boolean;
+  /** Custo do bcrypt. 12 em produção; os testes usam 4 para serem rápidos. */
+  bcryptRounds: number;
+}
+
+export class ConfigError extends Error {
+  override name = 'ConfigError';
+}
+
+type Env = Record<string, string | undefined>;
+
+function required(env: Env, key: string): string {
+  const value = env[key]?.trim();
+  if (!value) throw new ConfigError(`Falta a variável ${key} (ver .env.example)`);
+  return value;
+}
+
+function integer(env: Env, key: string, fallback: number, min = 0): number {
+  const raw = env[key]?.trim();
+  if (!raw) return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min) {
+    throw new ConfigError(`${key} tem de ser um número inteiro >= ${min} (recebido: "${raw}")`);
+  }
+  return value;
+}
+
+function boolean(env: Env, key: string, fallback: boolean): boolean {
+  const raw = env[key]?.trim().toLowerCase();
+  if (!raw) return fallback;
+  if (['true', '1', 'yes'].includes(raw)) return true;
+  if (['false', '0', 'no'].includes(raw)) return false;
+  throw new ConfigError(`${key} tem de ser true ou false (recebido: "${raw}")`);
+}
+
+const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'];
+
+/** Lê e valida a configuração a partir das variáveis de ambiente. */
+export function loadConfig(env: Env = process.env): AppConfig {
+  const storageDir = path.resolve(required(env, 'STORAGE_DIR'));
+
+  const jwtSecret = required(env, 'JWT_SECRET');
+  if (jwtSecret.length < 32)
+    throw new ConfigError('JWT_SECRET tem de ter pelo menos 32 caracteres');
+
+  const logLevel = env.LOG_LEVEL?.trim() || 'info';
+  if (!LOG_LEVELS.includes(logLevel)) {
+    throw new ConfigError(`LOG_LEVEL inválido: ${logLevel} (${LOG_LEVELS.join(', ')})`);
+  }
+
+  return {
+    port: integer(env, 'PORT', 3000, 1),
+    host: env.HOST?.trim() || '0.0.0.0',
+    storageDir,
+    databaseFile: env.DATABASE_FILE?.trim()
+      ? path.resolve(env.DATABASE_FILE.trim())
+      : path.join(storageDir, 'system', 'meu-cloud.db'),
+    jwtSecret,
+    jwtExpiresIn: env.JWT_EXPIRES_IN?.trim() || '30d',
+    maxFileSizeBytes: integer(env, 'MAX_FILE_SIZE_MB', 10240, 1) * 1024 * 1024,
+    authRateLimitPerMinute: integer(env, 'AUTH_RATE_LIMIT_PER_MINUTE', 5, 1),
+    logLevel,
+    logFile: env.LOG_FILE?.trim() ? path.resolve(env.LOG_FILE.trim()) : undefined,
+    requireStorageMarker: boolean(env, 'REQUIRE_STORAGE_MARKER', true),
+    bcryptRounds: integer(env, 'BCRYPT_ROUNDS', 12, 4),
+  };
+}

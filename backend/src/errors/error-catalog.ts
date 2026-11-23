@@ -1,0 +1,48 @@
+/**
+ * Catálogo de TODOS os erros que a API pode devolver.
+ *
+ * Cada erro tem um código estável (em inglês, para a app usar em lógica e traduções),
+ * o estado HTTP e uma mensagem por defeito em português.
+ * A app deve decidir o que fazer pelo `code`, nunca pela mensagem.
+ */
+export const ERROR_CATALOG = {
+  // 400 — o pedido está mal feito
+  VALIDATION_ERROR: { status: 400, message: 'Pedido inválido' },
+  INVALID_PATH: { status: 400, message: 'Caminho inválido' },
+  INVALID_NAME: { status: 400, message: 'Nome inválido' },
+  NOT_A_FOLDER: { status: 400, message: 'O caminho não é uma pasta' },
+  NOT_A_FILE: { status: 400, message: 'O caminho não é um ficheiro' },
+  NO_FILES_UPLOADED: { status: 400, message: 'Nenhum ficheiro enviado' },
+  INVITE_INVALID: { status: 400, message: 'Convite inválido, expirado ou já utilizado' },
+  CANNOT_DELETE_ROOT: { status: 400, message: 'Não é possível apagar a raiz do espaço' },
+  CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
+
+  // 401 / 403 — autenticação e permissões
+  UNAUTHENTICATED: { status: 401, message: 'É necessário iniciar sessão' },
+  INVALID_CREDENTIALS: { status: 401, message: 'Nome de utilizador ou password errados' },
+  INVALID_CURRENT_PASSWORD: { status: 401, message: 'A password atual está errada' },
+  FORBIDDEN: { status: 403, message: 'Sem permissão para esta operação' },
+
+  // 404 / 409 — recursos
+  ROUTE_NOT_FOUND: { status: 404, message: 'Rota não encontrada' },
+  FILE_NOT_FOUND: { status: 404, message: 'Ficheiro ou pasta não encontrado' },
+  USER_NOT_FOUND: { status: 404, message: 'Utilizador não encontrado' },
+  INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
+  ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
+  USERNAME_TAKEN: { status: 409, message: 'Esse nome de utilizador já está a ser usado' },
+
+  // 413 / 416 / 429 — limites
+  FILE_TOO_LARGE: { status: 413, message: 'Ficheiro demasiado grande' },
+  TOO_MANY_FILES: { status: 413, message: 'Demasiados ficheiros num só envio' },
+  RANGE_NOT_SATISFIABLE: { status: 416, message: 'Intervalo de bytes inválido' },
+  RATE_LIMITED: { status: 429, message: 'Demasiados pedidos. Tenta novamente daqui a pouco' },
+
+  // 5xx — problemas do servidor
+  INTERNAL_ERROR: { status: 500, message: 'Erro interno do servidor' },
+  STORAGE_UNAVAILABLE: {
+    status: 503,
+    message: 'Armazenamento indisponível (o disco pode estar desligado)',
+  },
+} as const satisfies Record<string, { status: number; message: string }>;
+
+export type ErrorCode = keyof typeof ERROR_CATALOG;

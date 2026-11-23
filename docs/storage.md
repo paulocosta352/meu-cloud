@@ -1,0 +1,91 @@
+# Armazenamento e redundância de discos
+
+Objetivo: **se um disco do DAS avariar, não se perde nada**, e o servidor nunca escreve
+ficheiros fora da zona protegida.
+
+## Três camadas de proteção
+
+| Camada | Protege contra | Onde |
+| --- | --- | --- |
+| 1. **Redundância (espelho)** | Avaria de um disco | Sistema de ficheiros (ZFS) — Fase 4 |
+| 2. **Snapshots** | Apagar por engano, ransomware, bug da app | ZFS, automático — Fase 4 |
+| 3. **Backup externo** | Incêndio, roubo, avaria do DAS inteiro, erro humano grave | Outro disco/local — Fase 4 |
+
+> **RAID/espelho NÃO é backup.** Se apagares um ficheiro, ele é apagado nos dois discos ao
+> mesmo tempo. Por isso as camadas 2 e 3 também são necessárias.
+
+## Porque a redundância não é feita pela aplicação
+
+Seria possível a app gravar cada ficheiro em dois discos, mas isso é frágil (o que acontece
+se falhar a meio? como se reconstrói um disco novo?). Os sistemas de ficheiros com
+redundância resolvem isto há décadas, de forma testada:
+
+- escrevem em todos os discos **ao mesmo tempo**;
+- quando um disco morre, continuam a funcionar com o outro;
+- ao trocar o disco, **reconstroem-no sozinhos**.
+
+A aplicação só vê uma pasta (`STORAGE_DIR`) e não precisa de saber quantos discos há.
+
+## Opções (decidir na Fase 4, conforme os discos)
+
+| Discos | Recomendação | Notas |
+| --- | --- | --- |
+| **2 iguais** | **ZFS mirror** ⭐ | Cada ficheiro existe nos 2 discos. Deteta e **corrige** corrupção silenciosa (checksums). Snapshots incluídos. |
+| 3–4 iguais | ZFS RAIDZ1 | Perde-se só 1 disco de espaço. Aguenta 1 avaria. |
+| 5+ | ZFS RAIDZ2 | Aguenta 2 avarias em simultâneo. |
+| Tamanhos diferentes | Btrfs RAID1 ou mergerfs + SnapRAID | Btrfs aproveita melhor discos desiguais; SnapRAID protege só após cada `sync` (não é em tempo real). |
+
+### Exemplo: ZFS mirror com 2 discos (Ubuntu)
+
+```bash
+sudo apt install zfsutils-linux smartmontools
+
+# Usar SEMPRE os ids estáveis dos discos (não /dev/sdX, que pode mudar)
+ls -l /dev/disk/by-id/
+
+sudo zpool create -o ashift=12 -m /mnt/cloud cloud mirror \
+  /dev/disk/by-id/usb-DISCO_A /dev/disk/by-id/usb-DISCO_B
+sudo zfs set compression=lz4 atime=off cloud
+
+# Verificar integridade de todos os dados (agendar mensalmente)
+sudo zpool scrub cloud
+zpool status cloud
+```
+
+Se um disco avariar, `zpool status` mostra `DEGRADED` e tudo continua a funcionar.
+Para substituir: `sudo zpool replace cloud <disco-antigo> /dev/disk/by-id/<disco-novo>`.
+
+### Cuidados com DAS por USB
+
+- A caixa deve mostrar os discos **individualmente** (modo JBOD/"single"), sem RAID por hardware.
+- Preferir USB 3 com **UASP**, ligado diretamente ao PC (sem hubs).
+- Monitorizar os discos com `smartctl -a` (algumas caixas USB escondem o SMART).
+
+## Proteção contra disco desmontado (já implementada)
+
+Em Linux, se o DAS se desligar, `/mnt/cloud` continua a existir mas **vazia, no disco do
+sistema**. Sem proteção, o servidor aceitaria uploads para lá — ficheiros fora da redundância,
+que "desapareceriam" quando o DAS voltasse.
+
+Por isso, `npm run cli -- init-storage` cria o ficheiro-marcador `.meu-cloud-storage` na
+raiz do armazenamento (que fica dentro do volume ZFS). O servidor:
+
+- **recusa arrancar** se o marcador não existir;
+- verifica-o **em cada operação de ficheiros** e responde `503 STORAGE_UNAVAILABLE` se faltar;
+- reporta `status: "degraded"` em `/api/v1/health`.
+
+Na Fase 4 junta-se ainda, no serviço systemd: `RequiresMountsFor=/mnt/cloud`.
+
+## Organização no disco
+
+```
+/mnt/cloud/                    (STORAGE_DIR)
+├── .meu-cloud-storage         marcador
+├── system/meu-cloud.db        base de dados (utilizadores, convites)
+├── users/<id>/                espaço pessoal de cada utilizador
+└── shared/                    espaço partilhado
+```
+
+A base de dados fica **dentro** do armazenamento para estar também protegida pelo espelho.
+Os ficheiros são guardados com os nomes originais: mesmo sem a aplicação, ligando um dos
+discos a outro PC Linux, consegue-se recuperar tudo.

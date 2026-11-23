@@ -1,23 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'app/home_screen.dart';
 import 'core/api/api_client.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/token_storage.dart';
+import 'features/files/files_repository.dart';
+import 'features/files/files_screen.dart';
 
 /// Endereço do servidor (alterável com --dart-define=API_URL=...).
-const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://192.168.1.71:3000');
+const apiUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'http://192.168.1.71:3000',
+);
 
 void main() {
-  final auth = AuthRepository(ApiClient(baseUrl: apiUrl), TokenStorage());
-  runApp(MeuCloudApp(auth: auth));
+  final api = ApiClient(baseUrl: apiUrl);
+  final auth = AuthRepository(api, TokenStorage());
+  final files = FilesRepository(api);
+  runApp(MeuCloudApp(auth: auth, files: files));
 }
 
 class MeuCloudApp extends StatefulWidget {
-  const MeuCloudApp({super.key, required this.auth});
+  const MeuCloudApp({super.key, required this.auth, required this.files});
 
   final AuthRepository auth;
+  final FilesRepository files;
 
   @override
   State<MeuCloudApp> createState() => _MeuCloudAppState();
@@ -54,7 +61,11 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLoggedIn: (user) => setState(() => _user = user),
       );
     } else {
-      screen = HomeScreen(user: _user!, onLogout: _logout);
+      screen = FilesScreen(
+        files: widget.files,
+        user: _user!,
+        onLogout: _logout,
+      );
     }
 
     return MaterialApp(

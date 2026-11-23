@@ -28,3 +28,6 @@ frontend/**/.flutter-plugins-dependencies
 .idea/
 .DS_Store
 Thumbs.db
+
+# Definições pessoais do Claude Code
+.claude/settings.local.json

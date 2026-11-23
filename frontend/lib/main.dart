@@ -1,48 +1,66 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'app/home_screen.dart';
 import 'core/api/api_client.dart';
-import 'core/api/api_exception.dart';
+import 'features/auth/auth_repository.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/token_storage.dart';
 
-/// Endereço do servidor. Pode ser trocado sem mexer no código:
-///   flutter run --dart-define=API_URL=http://outro-ip:3000
-const apiUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://192.168.1.71:3000',
-);
+/// Endereço do servidor (alterável com --dart-define=API_URL=...).
+const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://192.168.1.71:3000');
 
 void main() {
-  runApp(MeuCloudApp(api: ApiClient(baseUrl: apiUrl)));
+  final auth = AuthRepository(ApiClient(baseUrl: apiUrl), TokenStorage());
+  runApp(MeuCloudApp(auth: auth));
 }
 
-class MeuCloudApp extends StatelessWidget {
-  const MeuCloudApp({super.key, required this.api});
+class MeuCloudApp extends StatefulWidget {
+  const MeuCloudApp({super.key, required this.auth});
 
-  final ApiClient api;
+  final AuthRepository auth;
+
+  @override
+  State<MeuCloudApp> createState() => _MeuCloudAppState();
+}
+
+class _MeuCloudAppState extends State<MeuCloudApp> {
+  User? _user;
+  bool _restoring = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.auth.restoreSession().then((user) {
+      setState(() {
+        _user = user;
+        _restoring = false;
+      });
+    });
+  }
+
+  Future<void> _logout() async {
+    await widget.auth.logout();
+    setState(() => _user = null);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final Widget screen;
+    if (_restoring) {
+      screen = const Scaffold(body: Center(child: CircularProgressIndicator()));
+    } else if (_user == null) {
+      screen = LoginScreen(
+        auth: widget.auth,
+        onLoggedIn: (user) => setState(() => _user = user),
+      );
+    } else {
+      screen = HomeScreen(user: _user!, onLogout: _logout);
+    }
+
     return MaterialApp(
       title: 'Meu Cloud',
       theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Meu Cloud')),
-        body: Center(
-          child: FutureBuilder<Map<String, dynamic>>(
-            future: api.get('/health'),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const CircularProgressIndicator();
-              }
-              if (snapshot.hasError) {
-                final error = snapshot.error;
-                final message = error is ApiException ? error.message : '$error';
-                return Text('❌ $message');
-              }
-              return Text('✅ Servidor: ${snapshot.data!['status']}');
-            },
-          ),
-        ),
-      ),
+      home: screen,
     );
   }
 }

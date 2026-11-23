@@ -57,6 +57,28 @@ class ApiClient {
     }
   }
 
+  /// Envia ficheiros (multipart/form-data). [onProgress] recebe bytes enviados e total.
+  Future<Map<String, dynamic>> upload(
+    String path, {
+    required List<String> filePaths,
+    Map<String, dynamic>? query,
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final form = FormData();
+    for (final filePath in filePaths) {
+      form.files.add(MapEntry('file', await MultipartFile.fromFile(filePath)));
+    }
+    return _send(
+      () => _dio.post(
+        path,
+        data: form,
+        queryParameters: query,
+        options: _options,
+        onSendProgress: onProgress,
+      ),
+    );
+  }
+
   ApiException _toApiException(DioException e) {
     final response = e.response;
     if (response == null) return ApiException.network();

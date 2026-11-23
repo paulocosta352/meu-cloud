@@ -33,4 +33,21 @@ class FilesRepository {
       data: {'path': path, 'name': name},
     );
   }
+
+  /// Envia ficheiros para [path]. [onProgress] recebe um valor de 0.0 a 1.0.
+  Future<void> upload({
+    required Space space,
+    required String path,
+    required List<String> filePaths,
+    void Function(double progress)? onProgress,
+  }) async {
+    await _api.upload(
+      '/files/upload',
+      filePaths: filePaths,
+      query: {'space': space.name, 'path': path},
+      onProgress: (sent, total) {
+        if (total > 0) onProgress?.call(sent / total);
+      },
+    );
+  }
 }

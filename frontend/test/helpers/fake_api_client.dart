@@ -1,0 +1,65 @@
+import 'package:meu_cloud/core/api/api_client.dart';
+
+/// Pedido registado pelo [FakeApiClient].
+class RecordedRequest {
+  RecordedRequest(this.method, this.path, {this.query, this.data});
+
+  final String method;
+  final String path;
+  final Map<String, dynamic>? query;
+  final Object? data;
+}
+
+/// ApiClient falso: regista os pedidos e devolve respostas preparadas.
+/// O [responder] pode devolver um mapa ou lançar uma excepção.
+class FakeApiClient implements ApiClient {
+  final List<RecordedRequest> requests = [];
+  String? currentToken;
+
+  Future<Map<String, dynamic>> Function(RecordedRequest request) responder = (
+    _,
+  ) async => {};
+
+  @override
+  set token(String? value) => currentToken = value;
+
+  Future<Map<String, dynamic>> _record(RecordedRequest r) {
+    requests.add(r);
+    return responder(r);
+  }
+
+  @override
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, dynamic>? query,
+  }) => _record(RecordedRequest('GET', path, query: query));
+
+  @override
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    Map<String, dynamic>? query,
+  }) => _record(RecordedRequest('DELETE', path, query: query));
+
+  @override
+  Future<Map<String, dynamic>> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) => _record(RecordedRequest('POST', path, query: query, data: data));
+
+  @override
+  Future<Map<String, dynamic>> upload(
+    String path, {
+    required List<String> filePaths,
+    Map<String, dynamic>? query,
+    void Function(int sent, int total)? onProgress,
+  }) {
+    lastOnProgress = onProgress;
+    return _record(
+      RecordedRequest('UPLOAD', path, query: query, data: filePaths),
+    );
+  }
+
+  /// Callback de progresso recebido no último upload (para simular envio).
+  void Function(int sent, int total)? lastOnProgress;
+}

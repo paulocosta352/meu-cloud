@@ -1,0 +1,74 @@
+import 'package:dio/dio.dart';
+
+import 'api_exception.dart';
+
+/// Único ponto de comunicação da app com o servidor.
+/// Junta o token a cada pedido e converte todos os erros em [ApiException].
+class ApiClient {
+  ApiClient({required String baseUrl})
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: '$baseUrl/api/v1',
+          connectTimeout: const Duration(seconds: 10),
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+
+  final Dio _dio;
+  String? _token;
+
+  /// Definido depois do login; `null` depois do logout.
+  set token(String? value) => _token = value;
+
+  Options get _options =>
+      Options(headers: {if (_token != null) 'Authorization': 'Bearer $_token'});
+
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, dynamic>? query,
+  }) => _send(() => _dio.get(path, queryParameters: query, options: _options));
+
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    Map<String, dynamic>? query,
+  }) =>
+      _send(() => _dio.delete(path, queryParameters: query, options: _options));
+
+  Future<Map<String, dynamic>> post(
+    String path, {
+    Object? data,
+    Map<String, dynamic>? query,
+  }) => _send(
+    () =>
+        _dio.post(path, data: data, queryParameters: query, options: _options),
+  );
+
+  /// Executa o pedido e trata a resposta e os erros sempre da mesma forma.
+  Future<Map<String, dynamic>> _send(
+    Future<Response<dynamic>> Function() request,
+  ) async {
+    try {
+      final response = await request();
+      final data = response.data;
+      // Respostas 204 (ex.: apagar) não têm corpo.
+      return data is Map<String, dynamic> ? data : {};
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
+
+  ApiException _toApiException(DioException e) {
+    final response = e.response;
+    if (response == null) return ApiException.network();
+
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return ApiException.fromJson(data, response.statusCode);
+    }
+    return ApiException(
+      code: 'UNKNOWN_ERROR',
+      message: 'Resposta inesperada do servidor',
+      statusCode: response.statusCode,
+    );
+  }
+}

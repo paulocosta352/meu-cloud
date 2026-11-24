@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/files/file_entry.dart';
@@ -161,13 +162,16 @@ void main() {
       await repo.upload(
         space: Space.personal,
         path: 'fotos',
-        filePaths: ['/tmp/a.jpg', '/tmp/b.jpg'],
+        files: [XFile('/tmp/a.jpg'), XFile('/tmp/b.jpg')],
       );
       final r = api.requests.single;
       expect(r.method, 'UPLOAD');
       expect(r.path, '/files/upload');
       expect(r.query, {'space': 'personal', 'path': 'fotos'});
-      expect(r.data, ['/tmp/a.jpg', '/tmp/b.jpg']);
+      expect((r.data! as List<XFile>).map((f) => f.path), [
+        '/tmp/a.jpg',
+        '/tmp/b.jpg',
+      ]);
     });
 
     test('converte bytes enviados em progresso de 0.0 a 1.0', () async {
@@ -175,7 +179,7 @@ void main() {
       await repo.upload(
         space: Space.shared,
         path: '',
-        filePaths: ['/tmp/a'],
+        files: [XFile('/tmp/a')],
         onProgress: progress.add,
       );
       api.lastOnProgress!(50, 200);
@@ -188,7 +192,7 @@ void main() {
       await repo.upload(
         space: Space.shared,
         path: '',
-        filePaths: ['/tmp/a'],
+        files: [XFile('/tmp/a')],
         onProgress: progress.add,
       );
       api.lastOnProgress!(10, 0);
@@ -197,7 +201,11 @@ void main() {
     });
 
     test('sem onProgress não falha ao receber progresso', () async {
-      await repo.upload(space: Space.shared, path: '', filePaths: ['/tmp/a']);
+      await repo.upload(
+        space: Space.shared,
+        path: '',
+        files: [XFile('/tmp/a')],
+      );
       expect(() => api.lastOnProgress!(1, 2), returnsNormally);
     });
   });
@@ -212,6 +220,69 @@ void main() {
     test('não faz pedidos à API', () {
       repo.viewUrl(Space.personal, 'a.jpg');
       expect(api.requests, isEmpty);
+    });
+  });
+
+  group('viewUrl com access', () {
+    test('inclui o access na query quando é dado', () {
+      final u = repo.viewUrl(Space.personal, 'v.mp4', access: 'tok');
+      expect(u.path, '/api/v1/files/view');
+      expect(u.queryParameters, {
+        'space': 'personal',
+        'path': 'v.mp4',
+        'access': 'tok',
+      });
+    });
+
+    test('sem access a query não tem o parâmetro access', () {
+      final u = repo.viewUrl(Space.personal, 'v.mp4');
+      expect(u.queryParameters.containsKey('access'), isFalse);
+    });
+  });
+
+  group('downloadUrl', () {
+    test('aponta para /files/download com space e path', () {
+      final u = repo.downloadUrl(Space.shared, 'docs/a b.pdf');
+      expect(u.path, '/api/v1/files/download');
+      expect(u.queryParameters, {'space': 'shared', 'path': 'docs/a b.pdf'});
+    });
+
+    test('inclui o access na query quando é dado', () {
+      final u = repo.downloadUrl(Space.shared, 'a.pdf', access: 'tok');
+      expect(u.queryParameters['access'], 'tok');
+    });
+
+    test('não faz pedidos à API', () {
+      repo.downloadUrl(Space.personal, 'a.pdf');
+      expect(api.requests, isEmpty);
+    });
+  });
+
+  group('fileAccess', () {
+    test(
+      'envia POST /files/link com space e path e devolve o access',
+      () async {
+        api.responder = (_) async => {'access': 'jwt-link', 'expiresIn': '15m'};
+        final access = await repo.fileAccess(Space.shared, 'fotos/a.jpg');
+        expect(access, 'jwt-link');
+        final r = api.requests.single;
+        expect(r.method, 'POST');
+        expect(r.path, '/files/link');
+        expect(r.query, {'space': 'shared', 'path': 'fotos/a.jpg'});
+      },
+    );
+
+    test('propaga a ApiException quando o ficheiro não existe', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'FILE_NOT_FOUND',
+        message: 'Não existe',
+      );
+      await expectLater(
+        repo.fileAccess(Space.personal, 'x'),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'FILE_NOT_FOUND'),
+        ),
+      );
     });
   });
 

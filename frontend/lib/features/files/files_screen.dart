@@ -1,9 +1,11 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/platform/browser_download.dart';
 import '../auth/auth_repository.dart';
 import 'file_entry.dart';
 import 'files_repository.dart';
@@ -92,23 +94,20 @@ class _FilesScreenState extends State<FilesScreen> {
     final picked = await FilePicker.pickFiles();
     if (picked.isEmpty) return; // cancelou
 
-    final paths = picked.map((f) => f.path).whereType<String>().toList();
-    if (paths.isEmpty) {
-      _showError('Não foi possível aceder aos ficheiros escolhidos');
-      return;
-    }
+    // XFile funciona no telemóvel e no browser (no browser não há caminhos de ficheiros).
+    final files = picked.map((f) => f.xFile).toList();
 
     setState(() => _uploadProgress = 0);
     try {
       await widget.files.upload(
         space: _space,
         path: _path,
-        filePaths: paths,
+        files: files,
         onProgress: (p) => setState(() => _uploadProgress = p),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${paths.length} ficheiro(s) enviado(s)')),
+        SnackBar(content: Text('${files.length} ficheiro(s) enviado(s)')),
       );
       await _refresh();
     } on ApiException catch (e) {
@@ -119,10 +118,26 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   /// Toque numa linha: abre a pasta, mostra a imagem ou reproduz o vídeo.
-  void _openEntry(FileEntry entry) {
+  Future<void> _openEntry(FileEntry entry) async {
     if (entry.isFolder) return _open(entry.path);
-    final url = widget.files.viewUrl(_space, entry.path);
-    final headers = widget.files.authHeaders;
+    if (!entry.isImage && !entry.isVideo) return;
+
+    // No browser o leitor não consegue enviar o token no cabeçalho: usa-se um link
+    // assinado (só para este ficheiro, 15 min). No telemóvel usa-se o cabeçalho.
+    Uri url;
+    var headers = widget.files.authHeaders;
+    if (kIsWeb) {
+      try {
+        final access = await widget.files.fileAccess(_space, entry.path);
+        url = widget.files.viewUrl(_space, entry.path, access: access);
+        headers = const {};
+      } on ApiException catch (e) {
+        return _showError(e);
+      }
+      if (!mounted) return;
+    } else {
+      url = widget.files.viewUrl(_space, entry.path);
+    }
     final Widget? viewer = entry.isImage
         ? ImageViewerScreen(title: entry.name, url: url, headers: headers)
         : entry.isVideo
@@ -166,6 +181,19 @@ class _FilesScreenState extends State<FilesScreen> {
   /// Descarrega para uma pasta temporária (com progresso) e abre o "Guardar como"
   /// do sistema, onde o utilizador escolhe a pasta (por defeito, Transferências).
   Future<void> _download(FileEntry entry) async {
+    // No browser é o próprio browser que descarrega (sem limite de tamanho).
+    if (kIsWeb) {
+      try {
+        final access = await widget.files.fileAccess(_space, entry.path);
+        startBrowserDownload(
+          widget.files.downloadUrl(_space, entry.path, access: access),
+          entry.name,
+        );
+      } on ApiException catch (e) {
+        _showError(e);
+      }
+      return;
+    }
     if ((entry.size ?? 0) > _maxSaveBytes) {
       _showError(
         'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
@@ -352,6 +380,14 @@ class _EntryTile extends StatelessWidget {
       subtitle: entry.isFolder ? null : Text(formatBytes(entry.size ?? 0)),
       onTap: onTap,
       onLongPress: onLongPress,
+      // Botão de ações visível: no PC (rato) o toque longo não é natural.
+      trailing: onLongPress == null
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.more_vert),
+              tooltip: 'Mais ações',
+              onPressed: onLongPress,
+            ),
     );
   }
 }

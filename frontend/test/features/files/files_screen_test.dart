@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -366,7 +367,7 @@ void main() {
       final up = uploads().single;
       expect(up.path, '/files/upload');
       expect(up.query, {'space': 'shared', 'path': 'docs'});
-      expect(up.data, [pathA, pathB]);
+      expect((up.data! as List<XFile>).map((f) => f.path), [pathA, pathB]);
     });
 
     testWidgets('depois de enviar mostra SnackBar e recarrega a lista', (
@@ -442,23 +443,23 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets('ficheiros sem caminho local mostram erro e não enviam', (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-      picker.result = [
-        FakePlatformFile('a.txt', Uri.parse('content://x/a.txt')),
-      ];
-      await tapSend(tester);
-      expect(uploads(), isEmpty);
-      expect(
-        find.widgetWithText(
-          SnackBar,
-          'Não foi possível aceder aos ficheiros escolhidos',
-        ),
-        findsOneWidget,
-      );
-    });
+    testWidgets(
+      'ficheiros content:// (sem caminho local) são enviados via xFile',
+      (tester) async {
+        await pumpScreen(tester);
+        picker.result = [
+          FakePlatformFile('a.txt', Uri.parse('content://x/a.txt')),
+        ];
+        await tapSend(tester);
+        final up = uploads().single;
+        final files = up.data! as List<XFile>;
+        expect(files.single.path, 'content://x/a.txt');
+        expect(
+          find.widgetWithText(SnackBar, '1 ficheiro(s) enviado(s)'),
+          findsOneWidget,
+        );
+      },
+    );
   });
 
   group('formatBytes', () {
@@ -843,6 +844,86 @@ void main() {
       completer.complete({});
       await settleIo(tester);
       expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+  });
+
+  group('botão Mais ações', () {
+    testWidgets('cada linha tem o botão Mais ações', (tester) async {
+      tree['personal:'] = [_folder('docs'), _file('a.txt', 1)];
+      await pumpScreen(tester);
+      expect(find.byTooltip('Mais ações'), findsNWidgets(2));
+    });
+
+    testWidgets('num ficheiro abre o menu com Descarregar e Apagar', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await tester.tap(find.byTooltip('Mais ações'));
+      await tester.pumpAndSettle();
+      expect(find.text('Descarregar "a.txt"'), findsOneWidget);
+      expect(find.text('Apagar "a.txt"'), findsOneWidget);
+    });
+
+    testWidgets('numa pasta abre o menu sem a abrir', (tester) async {
+      tree['personal:'] = [_folder('docs')];
+      await pumpScreen(tester);
+      await tester.tap(find.byTooltip('Mais ações'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apagar "docs"'), findsOneWidget);
+      expect(find.textContaining('Descarregar'), findsNothing);
+      expect(gets(), hasLength(1));
+    });
+  });
+
+  group('caminho móvel (sem links assinados)', () {
+    List<RecordedRequest> links() =>
+        api.requests.where((r) => r.path == '/files/link').toList();
+
+    testWidgets('abrir uma imagem não pede link assinado nem usa access', (
+      tester,
+    ) async {
+      api.token = 'tok';
+      tree['personal:'] = [_file('a.png', 10, 'image/png')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('a.png'));
+      await tester.pumpAndSettle();
+      final viewer = tester.widget<ImageViewerScreen>(
+        find.byType(ImageViewerScreen),
+      );
+      expect(viewer.url.queryParameters.containsKey('access'), isFalse);
+      expect(viewer.headers, {'Authorization': 'Bearer tok'});
+      expect(links(), isEmpty);
+    });
+
+    testWidgets('tocar num ficheiro que não é imagem nem vídeo não abre nada', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.pdf', 10, 'application/pdf')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('a.pdf'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImageViewerScreen), findsNothing);
+      expect(find.byType(VideoViewerScreen), findsNothing);
+      expect(links(), isEmpty);
+    });
+
+    testWidgets('descarregar não pede link assinado', (tester) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      await pumpScreen(tester);
+      await tester.longPress(find.text('a.txt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descarregar "a.txt"'));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+      expect(api.requests.where((r) => r.method == 'DOWNLOAD'), hasLength(1));
+      expect(links(), isEmpty);
     });
   });
 }

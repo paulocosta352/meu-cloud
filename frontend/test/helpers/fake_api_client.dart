@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
+
 import 'package:meu_cloud/core/api/api_client.dart';
 
 /// Pedido registado pelo [FakeApiClient].
@@ -61,14 +63,12 @@ class FakeApiClient implements ApiClient {
   @override
   Future<Map<String, dynamic>> upload(
     String path, {
-    required List<String> filePaths,
+    required List<XFile> files,
     Map<String, dynamic>? query,
     void Function(int sent, int total)? onProgress,
   }) {
     lastOnProgress = onProgress;
-    return _record(
-      RecordedRequest('UPLOAD', path, query: query, data: filePaths),
-    );
+    return _record(RecordedRequest('UPLOAD', path, query: query, data: files));
   }
 
   /// Callback de progresso recebido no último upload (para simular envio).

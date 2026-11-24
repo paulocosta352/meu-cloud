@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_client.dart';
@@ -8,12 +9,15 @@ import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 
 /// Endereço do servidor (alterável com --dart-define=API_URL=...).
-/// Por defeito: o IP fixo do servidor na rede privada Tailscale, que funciona
-/// em qualquer rede (Wi-Fi de casa, outra casa, dados móveis) e vai encriptado.
-const apiUrl = String.fromEnvironment(
-  'API_URL',
-  defaultValue: 'http://100.116.60.28:3000',
-);
+/// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale.
+/// Browser: o próprio servidor que serviu a página (o site e a API vêm do mesmo sítio).
+const _apiUrlOverride = String.fromEnvironment('API_URL');
+const _mobileDefaultApiUrl = 'http://100.116.60.28:3000';
+
+String get apiUrl {
+  if (_apiUrlOverride.isNotEmpty) return _apiUrlOverride;
+  return kIsWeb ? Uri.base.origin : _mobileDefaultApiUrl;
+}
 
 void main() {
   final api = ApiClient(baseUrl: apiUrl);

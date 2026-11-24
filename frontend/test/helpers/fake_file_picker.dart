@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 
 /// Ficheiro escolhido falso: só tem nome e URI (não lê nada do disco).
+/// O [xFile] aponta para o caminho local (file://) ou para o próprio URI (content://).
 final class FakePlatformFile extends PlatformFile {
   FakePlatformFile(this.name, this.uri);
 
@@ -13,7 +15,10 @@ final class FakePlatformFile extends PlatformFile {
   final Uri uri;
 
   @override
-  get xFile => throw UnimplementedError();
+  XFile get xFile => XFile(
+    uri.isScheme('file') ? uri.toFilePath() : uri.toString(),
+    name: name,
+  );
 
   @override
   int? lengthSync() => null;

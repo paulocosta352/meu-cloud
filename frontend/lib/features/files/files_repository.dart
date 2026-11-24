@@ -1,3 +1,5 @@
+import 'package:cross_file/cross_file.dart';
+
 import '../../core/api/api_client.dart';
 import 'file_entry.dart';
 
@@ -20,8 +22,27 @@ class FilesRepository {
   }
 
   /// URL para ver um ficheiro (imagem, vídeo...) diretamente.
-  Uri viewUrl(Space space, String path) =>
-      _api.uri('/files/view', query: {'space': space.name, 'path': path});
+  /// Com [access] (link assinado) funciona sem o cabeçalho Authorization.
+  Uri viewUrl(Space space, String path, {String? access}) => _api.uri(
+    '/files/view',
+    query: {'space': space.name, 'path': path, 'access': ?access},
+  );
+
+  /// URL para descarregar um ficheiro (o servidor envia-o como anexo).
+  Uri downloadUrl(Space space, String path, {String? access}) => _api.uri(
+    '/files/download',
+    query: {'space': space.name, 'path': path, 'access': ?access},
+  );
+
+  /// Pede um link assinado (15 min, só para este ficheiro). Necessário no browser,
+  /// onde o leitor de vídeo e os downloads não conseguem enviar o token no cabeçalho.
+  Future<String> fileAccess(Space space, String path) async {
+    final data = await _api.post(
+      '/files/link',
+      query: {'space': space.name, 'path': path},
+    );
+    return data['access'] as String;
+  }
 
   Map<String, String> get authHeaders => _api.authHeaders;
 
@@ -61,12 +82,12 @@ class FilesRepository {
   Future<void> upload({
     required Space space,
     required String path,
-    required List<String> filePaths,
+    required List<XFile> files,
     void Function(double progress)? onProgress,
   }) async {
     await _api.upload(
       '/files/upload',
-      filePaths: filePaths,
+      files: files,
       query: {'space': space.name, 'path': path},
       onProgress: (sent, total) {
         if (total > 0) onProgress?.call(sent / total);

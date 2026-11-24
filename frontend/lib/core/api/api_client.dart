@@ -1,3 +1,4 @@
+import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
 
 import 'api_exception.dart';
@@ -70,13 +71,23 @@ class ApiClient {
   /// Envia ficheiros (multipart/form-data). [onProgress] recebe bytes enviados e total.
   Future<Map<String, dynamic>> upload(
     String path, {
-    required List<String> filePaths,
+    required List<XFile> files,
     Map<String, dynamic>? query,
     void Function(int sent, int total)? onProgress,
   }) async {
     final form = FormData();
-    for (final filePath in filePaths) {
-      form.files.add(MapEntry('file', await MultipartFile.fromFile(filePath)));
+    // XFile funciona no telemóvel e no browser; o ficheiro é lido em stream.
+    for (final file in files) {
+      form.files.add(
+        MapEntry(
+          'file',
+          MultipartFile.fromStream(
+            file.openRead,
+            await file.length(),
+            filename: file.name,
+          ),
+        ),
+      );
     }
     return _send(
       () => _dio.post(

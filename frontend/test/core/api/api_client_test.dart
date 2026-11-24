@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meu_cloud/core/api/api_client.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
@@ -242,7 +244,7 @@ void main() {
         respondJson(200, {'ok': true});
         final data = await client.upload(
           '/files/upload',
-          filePaths: [a],
+          files: [XFile(a)],
           query: {'space': 'shared', 'path': 'docs'},
         );
         expect(data, {'ok': true});
@@ -262,13 +264,13 @@ void main() {
     test('envia Authorization Bearer quando há token', () async {
       respondJson(200, {});
       client.token = 'xyz';
-      await client.upload('/files/upload', filePaths: [a]);
+      await client.upload('/files/upload', files: [XFile(a)]);
       expect(lastRequest.headers.value('authorization'), 'Bearer xyz');
     });
 
     test('envia um campo file por ficheiro com o nome e o conteúdo', () async {
       respondJson(200, {});
-      await client.upload('/files/upload', filePaths: [a, b]);
+      await client.upload('/files/upload', files: [XFile(a), XFile(b)]);
       final fields = RegExp(r'name="file"; filename="([^"]+)"')
           .allMatches(lastBody)
           .map((m) => m.group(1))
@@ -278,12 +280,36 @@ void main() {
       expect(lastBody, contains('conteudo-b'));
     });
 
+    test('envia o conteúdo de ficheiros em memória (XFile.fromData)', () async {
+      respondJson(200, {});
+      await client.upload(
+        '/files/upload',
+        files: [
+          XFile.fromData(
+            Uint8List.fromList(utf8.encode('dados-do-browser')),
+            name: 'web.txt',
+          ),
+        ],
+      );
+      // Fora do browser o XFile.fromData ignora o nome; só se verifica o conteúdo.
+      expect(lastBody, contains('name="file"'));
+      expect(lastBody, contains('dados-do-browser'));
+    });
+
+    test('ficheiro vazio é enviado com conteúdo vazio', () async {
+      final vazio = '${tmp.path}${Platform.pathSeparator}vazio.txt';
+      await File(vazio).writeAsString('');
+      respondJson(200, {});
+      await client.upload('/files/upload', files: [XFile(vazio)]);
+      expect(lastBody, contains('filename="vazio.txt"'));
+    });
+
     test('chama onProgress e termina com enviado igual ao total', () async {
       respondJson(200, {});
       final calls = <(int, int)>[];
       await client.upload(
         '/files/upload',
-        filePaths: [a],
+        files: [XFile(a)],
         onProgress: (sent, total) => calls.add((sent, total)),
       );
       expect(calls, isNotEmpty);
@@ -300,7 +326,7 @@ void main() {
         },
       });
       await expectLater(
-        client.upload('/files/upload', filePaths: [a]),
+        client.upload('/files/upload', files: [XFile(a)]),
         throwsA(
           isA<ApiException>()
               .having((e) => e.code, 'code', 'FILE_TOO_LARGE')

@@ -21,6 +21,7 @@ describe('autenticação', () => {
       const res = await register({
         inviteCode: newInvite(),
         username: 'Ana',
+        email: 'ana@exemplo.pt',
         password: 'uma-password-boa',
       });
       expect(res.statusCode).toBe(201);
@@ -40,6 +41,7 @@ describe('autenticação', () => {
       const res = await register({
         inviteCode: newInvite('admin'),
         username: 'chefe',
+        email: 'chefe@exemplo.pt',
         password: 'uma-password-boa',
       });
       expect(res.json().user.role).toBe('admin');
@@ -47,14 +49,29 @@ describe('autenticação', () => {
 
     it('aceita o código em minúsculas e sem hífens', async () => {
       const code = newInvite().toLowerCase().replaceAll('-', '');
-      const res = await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
+      const res = await register({
+        inviteCode: code,
+        username: 'ana',
+        email: 'ana@exemplo.pt',
+        password: 'password-ok',
+      });
       expect(res.statusCode).toBe(201);
     });
 
     it('o convite só pode ser usado uma vez', async () => {
       const code = newInvite();
-      await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
-      const res = await register({ inviteCode: code, username: 'rui', password: 'password-ok' });
+      await register({
+        inviteCode: code,
+        username: 'ana',
+        email: 'ana@exemplo.pt',
+        password: 'password-ok',
+      });
+      const res = await register({
+        inviteCode: code,
+        username: 'rui',
+        email: 'rui@exemplo.pt',
+        password: 'password-ok',
+      });
       expect(res.statusCode).toBe(400);
       expect(res.json().error.code).toBe('INVITE_INVALID');
     });
@@ -67,7 +84,12 @@ describe('autenticação', () => {
         expiresAt: new Date(Date.now() - 1000).toISOString(),
       });
       for (const inviteCode of ['AAAA-BBBB-CCCC', 'NAO-EXISTE']) {
-        const res = await register({ inviteCode, username: 'ana', password: 'password-ok' });
+        const res = await register({
+          inviteCode,
+          username: 'ana',
+          email: 'ana@exemplo.pt',
+          password: 'password-ok',
+        });
         expect(res.json().error.code).toBe('INVITE_INVALID');
       }
     });
@@ -75,16 +97,31 @@ describe('autenticação', () => {
     it('nome já usado: erro e o convite NÃO é gasto', async () => {
       await t.createUser('ana');
       const code = newInvite();
-      const res = await register({ inviteCode: code, username: 'ana', password: 'password-ok' });
+      const res = await register({
+        inviteCode: code,
+        username: 'ana',
+        email: 'ana@exemplo.pt',
+        password: 'password-ok',
+      });
       expect(res.statusCode).toBe(409);
       expect(res.json().error.code).toBe('USERNAME_TAKEN');
 
-      const retry = await register({ inviteCode: code, username: 'rui', password: 'password-ok' });
+      const retry = await register({
+        inviteCode: code,
+        username: 'rui',
+        email: 'rui@exemplo.pt',
+        password: 'password-ok',
+      });
       expect(retry.statusCode).toBe(201);
     });
 
     it('valida o nome e a password, indicando os campos com problemas', async () => {
-      const res = await register({ inviteCode: newInvite(), username: 'a b', password: 'curta' });
+      const res = await register({
+        inviteCode: newInvite(),
+        username: 'a b',
+        email: 'ab@exemplo.pt',
+        password: 'curta',
+      });
       expect(res.statusCode).toBe(400);
       const { error } = res.json();
       expect(error.code).toBe('VALIDATION_ERROR');

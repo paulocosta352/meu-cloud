@@ -16,6 +16,10 @@ export const ERROR_CATALOG = {
   INVITE_INVALID: { status: 400, message: 'Convite inválido, expirado ou já utilizado' },
   CANNOT_DELETE_ROOT: { status: 400, message: 'Não é possível apagar a raiz do espaço' },
   CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
+  RESET_CODE_INVALID: {
+    status: 400,
+    message: 'Código de recuperação inválido ou expirado. Pede um novo.',
+  },
 
   // 401 / 403 — autenticação e permissões
   UNAUTHENTICATED: { status: 401, message: 'É necessário iniciar sessão' },
@@ -30,6 +34,7 @@ export const ERROR_CATALOG = {
   INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
   ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
   USERNAME_TAKEN: { status: 409, message: 'Esse nome de utilizador já está a ser usado' },
+  EMAIL_TAKEN: { status: 409, message: 'Esse email já está associado a outra conta' },
 
   // 413 / 416 / 429 — limites
   FILE_TOO_LARGE: { status: 413, message: 'Ficheiro demasiado grande' },

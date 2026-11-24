@@ -4,6 +4,7 @@ import type { Role, User } from './users.types.ts';
 interface UserRow {
   id: number;
   username: string;
+  email: string | null;
   password_hash: string;
   role: Role;
   token_version: number;
@@ -14,6 +15,7 @@ function toUser(row: UserRow): User {
   return {
     id: row.id,
     username: row.username,
+    email: row.email,
     passwordHash: row.password_hash,
     role: row.role,
     tokenVersion: row.token_version,
@@ -39,6 +41,16 @@ export class UsersRepository {
     return row ? toUser(row as unknown as UserRow) : undefined;
   }
 
+  findByEmail(email: string): User | undefined {
+    const row = this.db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    return row ? toUser(row as unknown as UserRow) : undefined;
+  }
+
+  updateEmail(id: number, email: string): User | undefined {
+    this.db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email, id);
+    return this.findById(id);
+  }
+
   list(): User[] {
     const rows = this.db.prepare('SELECT * FROM users ORDER BY id').all();
     return (rows as unknown as UserRow[]).map(toUser);
@@ -49,10 +61,15 @@ export class UsersRepository {
     return row.n;
   }
 
-  insert(data: { username: string; passwordHash: string; role: Role }): User {
+  insert(data: {
+    username: string;
+    email?: string | null;
+    passwordHash: string;
+    role: Role;
+  }): User {
     const result = this.db
-      .prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)')
-      .run(data.username, data.passwordHash, data.role);
+      .prepare('INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)')
+      .run(data.username, data.email ?? null, data.passwordHash, data.role);
     return this.findById(Number(result.lastInsertRowid))!;
   }
 

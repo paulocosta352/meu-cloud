@@ -7,6 +7,7 @@
  *   npm run cli -- invite [--admin] [--days N]
  *   npm run cli -- list-users
  *   npm run cli -- reset-password <nome>
+ *   npm run cli -- set-email <nome> <email>
  */
 import { stdin, stdout } from 'node:process';
 import readline from 'node:readline/promises';
@@ -22,7 +23,9 @@ const USAGE = `Uso: npm run cli -- <comando>
   invite [--admin] [--days N] Gera um código de convite (por defeito: user, 7 dias)
   list-users                 Lista os utilizadores
   list-invites               Lista os convites
-  reset-password <nome>      Define uma nova password (pede a password)`;
+  reset-password <nome>      Define uma nova password (pede a password)
+  set-email <nome> <email>   Define o email da conta (para recuperar a password)
+  test-email <email>         Envia um email de teste (verifica a configuração SMTP)`;
 
 /** Pede a password sem a mostrar no ecrã (nem guardar no histórico do terminal). */
 async function askPassword(prompt: string): Promise<string> {
@@ -96,6 +99,25 @@ async function main(): Promise<void> {
       }
       case 'list-invites': {
         console.table(invitesService.list());
+        break;
+      }
+      case 'test-email': {
+        if (!args[0]) throw new Error('Uso: test-email <email>');
+        if (!config.smtp) {
+          console.log('SMTP não configurado (SMTP_HOST vazio): o email vai só para o ecrã.');
+        }
+        await container.mailer.send({
+          to: args[0],
+          subject: 'Meu Cloud — email de teste',
+          text: 'Se recebeste este email, o envio do servidor Meu Cloud está a funcionar.',
+        });
+        console.log(`Email de teste enviado para ${args[0]}.`);
+        break;
+      }
+      case 'set-email': {
+        if (!args[0] || !args[1]) throw new Error('Uso: set-email <nome> <email>');
+        const user = usersService.setEmail(args[0], args[1]);
+        console.log(`Email de ${user.username} definido: ${user.email}`);
         break;
       }
       case 'reset-password': {

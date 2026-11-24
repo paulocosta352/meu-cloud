@@ -5,6 +5,8 @@ export type Role = (typeof ROLES)[number];
 export interface User {
   id: number;
   username: string;
+  /** Para recuperar a password. Pode faltar em contas antigas. */
+  email: string | null;
   passwordHash: string;
   role: Role;
   tokenVersion: number;
@@ -15,6 +17,7 @@ export interface User {
 export interface PublicUser {
   id: number;
   username: string;
+  email: string | null;
   role: Role;
   createdAt: string;
 }
@@ -27,5 +30,11 @@ export interface AuthUser {
 }
 
 export function toPublicUser(user: User): PublicUser {
-  return { id: user.id, username: user.username, role: user.role, createdAt: user.createdAt };
+  return {
+    id: user.id,
+    username: user.username,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
 }

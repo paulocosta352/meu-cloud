@@ -1,7 +1,9 @@
 import type { AppConfig } from './config/config.ts';
 import { openDatabase, type Database } from './database/database.ts';
+import { LogMailer, SmtpMailer, type Mailer } from './lib/mailer.ts';
 import { PasswordHasher } from './lib/password-hasher.ts';
 import { AuthService } from './modules/auth/auth.service.ts';
+import { PasswordResetsRepository } from './modules/auth/password-resets.repository.ts';
 import { FilesService } from './modules/files/files.service.ts';
 import { InvitesRepository } from './modules/invites/invites.repository.ts';
 import { InvitesService } from './modules/invites/invites.service.ts';
@@ -20,6 +22,7 @@ export interface Container {
   db: Database;
   layout: StorageLayout;
   hasher: PasswordHasher;
+  mailer: Mailer;
   usersRepository: UsersRepository;
   invitesRepository: InvitesRepository;
   usersService: UsersService;
@@ -29,7 +32,7 @@ export interface Container {
   close(): void;
 }
 
-export function createContainer(config: AppConfig): Container {
+export function createContainer(config: AppConfig, overrides: { mailer?: Mailer } = {}): Container {
   const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
   // Verificar o disco ANTES de abrir a BD: se o DAS não estiver montado, não queremos
   // criar uma base de dados nova e vazia na pasta de montagem.
@@ -39,17 +42,29 @@ export function createContainer(config: AppConfig): Container {
 
   const usersRepository = new UsersRepository(db);
   const invitesRepository = new InvitesRepository(db);
+  // Sem SMTP configurado, os emails vão para os logs (útil em desenvolvimento).
+  const mailer =
+    overrides.mailer ??
+    (config.smtp ? new SmtpMailer(config.smtp, config.mailFrom) : new LogMailer());
 
   return {
     config,
     db,
     layout,
     hasher,
+    mailer,
     usersRepository,
     invitesRepository,
     usersService: new UsersService(usersRepository, hasher, layout),
     invitesService: new InvitesService(invitesRepository),
-    authService: new AuthService(db, usersRepository, invitesRepository, hasher),
+    authService: new AuthService({
+      db,
+      users: usersRepository,
+      invites: invitesRepository,
+      resets: new PasswordResetsRepository(db),
+      hasher,
+      mailer,
+    }),
     filesService: new FilesService(layout),
     close: () => db.close(),
   };

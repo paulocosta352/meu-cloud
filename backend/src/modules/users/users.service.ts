@@ -12,6 +12,24 @@ import { ROLES, toPublicUser, type PublicUser, type Role, type User } from './us
 
 const usernameRegex = new RegExp(USERNAME_PATTERN);
 
+// Validação simples e prática: algo@algo.algo, sem espaços. A prova real de que o email
+// existe é o código de recuperação chegar lá.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_MAX_LENGTH = 254;
+
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** Lança VALIDATION_ERROR se o email não for válido. */
+export function validateEmail(email: string): void {
+  if (!EMAIL_REGEX.test(email) || email.length > EMAIL_MAX_LENGTH) {
+    throw new AppError('VALIDATION_ERROR', {
+      details: [{ field: 'email', message: 'Email inválido' }],
+    });
+  }
+}
+
 export function normalizeUsername(username: string): string {
   return username.trim().toLowerCase();
 }
@@ -67,6 +85,17 @@ export class UsersService {
     if (!user) throw new AppError('USER_NOT_FOUND');
     validateCredentials(user.username, newPassword);
     this.users.updatePassword(user.id, await this.hasher.hash(newPassword));
+  }
+
+  /** Define o email de um utilizador (CLI: contas criadas antes de haver email). */
+  setEmail(rawUsername: string, rawEmail: string): User {
+    const user = this.users.findByUsername(normalizeUsername(rawUsername));
+    if (!user) throw new AppError('USER_NOT_FOUND');
+    const email = normalizeEmail(rawEmail);
+    validateEmail(email);
+    const owner = this.users.findByEmail(email);
+    if (owner && owner.id !== user.id) throw new AppError('EMAIL_TAKEN');
+    return this.users.updateEmail(user.id, email)!;
   }
 
   /**

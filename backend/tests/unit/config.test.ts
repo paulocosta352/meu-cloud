@@ -34,6 +34,47 @@ describe('loadConfig', () => {
     expect(config.databaseFile).toBe(path.resolve('./outra.db'));
   });
 
+  it('sem SMTP_HOST não há SMTP e usa o remetente por defeito', () => {
+    const config = loadConfig(minimal);
+    expect(config.smtp).toBeUndefined();
+    expect(config.mailFrom).toBe('Meu Cloud <no-reply@meu-cloud.local>');
+  });
+
+  it('com SMTP_HOST aplica a porta 587 e STARTTLS por defeito', () => {
+    const config = loadConfig({ ...minimal, SMTP_HOST: ' smtp.exemplo.pt ' });
+    expect(config.smtp).toEqual({
+      host: 'smtp.exemplo.pt',
+      port: 587,
+      secure: false,
+      user: undefined,
+      pass: undefined,
+    });
+  });
+
+  it('lê as definições SMTP e o remetente', () => {
+    const config = loadConfig({
+      ...minimal,
+      SMTP_HOST: 'smtp.exemplo.pt',
+      SMTP_PORT: '465',
+      SMTP_SECURE: 'true',
+      SMTP_USER: 'cloud',
+      SMTP_PASS: 'segredo',
+      MAIL_FROM: 'Cloud <cloud@exemplo.pt>',
+    });
+    expect(config.smtp).toEqual({
+      host: 'smtp.exemplo.pt',
+      port: 465,
+      secure: true,
+      user: 'cloud',
+      pass: 'segredo',
+    });
+    expect(config.mailFrom).toBe('Cloud <cloud@exemplo.pt>');
+  });
+
+  it('SMTP_HOST só com espaços é o mesmo que não definido', () => {
+    expect(loadConfig({ ...minimal, SMTP_HOST: '   ' }).smtp).toBeUndefined();
+  });
+
   it.each([
     [{ JWT_SECRET: 'x'.repeat(32) }, /STORAGE_DIR/],
     [{ STORAGE_DIR: './s' }, /JWT_SECRET/],
@@ -41,6 +82,8 @@ describe('loadConfig', () => {
     [{ ...minimal, PORT: 'abc' }, /PORT/],
     [{ ...minimal, REQUIRE_STORAGE_MARKER: 'talvez' }, /REQUIRE_STORAGE_MARKER/],
     [{ ...minimal, LOG_LEVEL: 'verbose' }, /LOG_LEVEL/],
+    [{ ...minimal, SMTP_HOST: 'smtp.x', SMTP_PORT: 'abc' }, /SMTP_PORT/],
+    [{ ...minimal, SMTP_HOST: 'smtp.x', SMTP_SECURE: 'talvez' }, /SMTP_SECURE/],
   ])('rejeita configuração inválida (%#)', (env, message) => {
     expect(() => loadConfig(env)).toThrow(ConfigError);
     expect(() => loadConfig(env)).toThrow(message);

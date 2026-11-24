@@ -2,16 +2,31 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { Container } from '../../container.ts';
 import { currentUser, issueToken, type AuthGuards } from '../../http/auth-guards.ts';
 import { PASSWORD_MAX_LENGTH } from '../../lib/password-hasher.ts';
+import { EMAIL_MAX_LENGTH } from '../users/users.service.ts';
 import { toPublicUser } from '../users/users.types.ts';
 
 interface RegisterBody {
   inviteCode: string;
   username: string;
+  email: string;
   password: string;
 }
 interface LoginBody {
   username: string;
   password: string;
+}
+interface ForgotPasswordBody {
+  /** Nome de utilizador ou email. */
+  login: string;
+}
+interface ResetPasswordBody {
+  login: string;
+  code: string;
+  newPassword: string;
+}
+interface ChangeEmailBody {
+  currentPassword: string;
+  email: string;
 }
 interface ChangePasswordBody {
   currentPassword: string;
@@ -25,12 +40,47 @@ const text = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength }
 const registerSchema = {
   body: {
     type: 'object',
-    required: ['inviteCode', 'username', 'password'],
+    required: ['inviteCode', 'username', 'email', 'password'],
     additionalProperties: false,
     properties: {
       inviteCode: text(64),
       username: text(64),
+      email: text(EMAIL_MAX_LENGTH),
       password: text(PASSWORD_MAX_LENGTH),
+    },
+  },
+} as const;
+
+const forgotPasswordSchema = {
+  body: {
+    type: 'object',
+    required: ['login'],
+    additionalProperties: false,
+    properties: { login: text(EMAIL_MAX_LENGTH) },
+  },
+} as const;
+
+const resetPasswordSchema = {
+  body: {
+    type: 'object',
+    required: ['login', 'code', 'newPassword'],
+    additionalProperties: false,
+    properties: {
+      login: text(EMAIL_MAX_LENGTH),
+      code: text(16),
+      newPassword: text(PASSWORD_MAX_LENGTH),
+    },
+  },
+} as const;
+
+const changeEmailSchema = {
+  body: {
+    type: 'object',
+    required: ['currentPassword', 'email'],
+    additionalProperties: false,
+    properties: {
+      currentPassword: text(PASSWORD_MAX_LENGTH),
+      email: text(EMAIL_MAX_LENGTH),
     },
   },
 } as const;
@@ -83,6 +133,28 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
+    // Pede um código por email. Responde sempre 202 (não revela se a conta existe).
+    app.post<{ Body: ForgotPasswordBody }>(
+      '/forgot-password',
+      { schema: forgotPasswordSchema, config: rateLimited },
+      async (request, reply) => {
+        await authService.requestPasswordReset(request.body.login);
+        return reply.status(202).send({
+          message: 'Se a conta existir e tiver email, foi enviado um código de recuperação.',
+        });
+      },
+    );
+
+    // Nova password com o código recebido. Devolve sessão iniciada (as antigas terminam).
+    app.post<{ Body: ResetPasswordBody }>(
+      '/reset-password',
+      { schema: resetPasswordSchema, config: rateLimited },
+      async (request) => {
+        const user = await authService.resetPassword(request.body);
+        return { token: issueToken(app, user), user: toPublicUser(user) };
+      },
+    );
+
     app.get('/me', { onRequest: guards.authenticate }, async (request) => {
       const user = container.usersRepository.findById(currentUser(request).id)!;
       return { user: toPublicUser(user), spaces: ['personal', 'shared'] };
@@ -100,6 +172,16 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
         );
         // As sessões antigas terminaram; devolvemos já um token novo a quem mudou.
         return { token: issueToken(app, user) };
+      },
+    );
+
+    app.post<{ Body: ChangeEmailBody }>(
+      '/change-email',
+      { onRequest: guards.authenticate, schema: changeEmailSchema, config: rateLimited },
+      async (request) => {
+        const { currentPassword, email } = request.body;
+        const user = await authService.changeEmail(currentUser(request).id, currentPassword, email);
+        return { user: toPublicUser(user) };
       },
     );
   };

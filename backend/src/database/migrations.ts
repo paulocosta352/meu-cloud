@@ -31,6 +31,26 @@ const MIGRATIONS: string[] = [
     used_at     TEXT
   );
   `,
+
+  // 2 — email nas contas e recuperação de password
+  `
+  -- Opcional para as contas antigas; obrigatório no registo a partir daqui.
+  ALTER TABLE users ADD COLUMN email TEXT;
+  CREATE UNIQUE INDEX users_email_unique ON users (email) WHERE email IS NOT NULL;
+
+  CREATE TABLE password_resets (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    -- Só o hash do código (o código vai por email e nunca é guardado).
+    code_hash   TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    expires_at  TEXT    NOT NULL,
+    -- Tentativas erradas: ao fim de N, o código deixa de valer.
+    attempts    INTEGER NOT NULL DEFAULT 0,
+    used_at     TEXT
+  );
+  CREATE INDEX password_resets_user ON password_resets (user_id);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

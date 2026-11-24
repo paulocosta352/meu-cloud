@@ -18,6 +18,19 @@ export interface AppConfig {
   requireStorageMarker: boolean;
   /** Custo do bcrypt. 12 em produção; os testes usam 4 para serem rápidos. */
   bcryptRounds: number;
+  /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
+  smtp: SmtpConfig | undefined;
+  /** Remetente dos emails, ex.: "Meu Cloud <cloud@exemplo.pt>". */
+  mailFrom: string;
+}
+
+export interface SmtpConfig {
+  host: string;
+  port: number;
+  /** true = TLS desde o início (porta 465); false = STARTTLS (porta 587). */
+  secure: boolean;
+  user: string | undefined;
+  pass: string | undefined;
 }
 
 export class ConfigError extends Error {
@@ -80,5 +93,15 @@ export function loadConfig(env: Env = process.env): AppConfig {
     logFile: env.LOG_FILE?.trim() ? path.resolve(env.LOG_FILE.trim()) : undefined,
     requireStorageMarker: boolean(env, 'REQUIRE_STORAGE_MARKER', true),
     bcryptRounds: integer(env, 'BCRYPT_ROUNDS', 12, 4),
+    smtp: env.SMTP_HOST?.trim()
+      ? {
+          host: env.SMTP_HOST.trim(),
+          port: integer(env, 'SMTP_PORT', 587, 1),
+          secure: boolean(env, 'SMTP_SECURE', false),
+          user: env.SMTP_USER?.trim() || undefined,
+          pass: env.SMTP_PASS || undefined,
+        }
+      : undefined,
+    mailFrom: env.MAIL_FROM?.trim() || 'Meu Cloud <no-reply@meu-cloud.local>',
   };
 }

@@ -6,6 +6,7 @@ import { buildApp } from '../../src/app.ts';
 import type { AppConfig } from '../../src/config/config.ts';
 import { createContainer, type Container } from '../../src/container.ts';
 import { issueToken } from '../../src/http/auth-guards.ts';
+import type { EmailMessage, Mailer } from '../../src/lib/mailer.ts';
 import type { Role, User } from '../../src/modules/users/users.types.ts';
 import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
@@ -23,6 +24,8 @@ export interface TestContext {
   app: FastifyInstance;
   container: Container;
   storageDir: string;
+  /** Emails "enviados" durante o teste. */
+  mailer: FakeMailer;
   createUser(username: string, role?: Role, password?: string): Promise<TestUser>;
   close(): Promise<void>;
 }
@@ -46,17 +49,21 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     logFile: undefined,
     requireStorageMarker: true,
     bcryptRounds: 4, // rápido nos testes; em produção é 12
+    smtp: undefined,
+    mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
     ...overrides,
   };
 
   new StorageLayout(storageDir, true).initialize();
-  const container = createContainer(config);
+  const mailer = new FakeMailer();
+  const container = createContainer(config, { mailer });
   const app = await buildApp(container);
 
   return {
     app,
     container,
     storageDir,
+    mailer,
     async createUser(username, role = 'user', password = DEFAULT_PASSWORD) {
       const user = await container.usersService.create(username, password, role);
       const token = issueToken(app, user);
@@ -68,4 +75,13 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
       fs.rmSync(storageDir, { recursive: true, force: true });
     },
   };
+}
+
+/** Mailer de teste: guarda os emails em memória em vez de os enviar. */
+export class FakeMailer implements Mailer {
+  readonly sent: EmailMessage[] = [];
+
+  async send(message: EmailMessage): Promise<void> {
+    this.sent.push(message);
+  }
 }

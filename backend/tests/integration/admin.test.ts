@@ -59,7 +59,12 @@ describe('administração (convites e utilizadores)', () => {
       const register = await t.app.inject({
         method: 'POST',
         url: `${API}/auth/register`,
-        payload: { inviteCode: invite.code, username: 'rui', password: 'password-ok' },
+        payload: {
+          inviteCode: invite.code,
+          username: 'rui',
+          email: 'rui@exemplo.pt',
+          password: 'password-ok',
+        },
       });
       expect(register.json().error.code).toBe('INVITE_INVALID');
     });
@@ -69,7 +74,12 @@ describe('administração (convites e utilizadores)', () => {
       await t.app.inject({
         method: 'POST',
         url: `${API}/auth/register`,
-        payload: { inviteCode: code, username: 'rui', password: 'password-ok' },
+        payload: {
+          inviteCode: code,
+          username: 'rui',
+          email: 'rui@exemplo.pt',
+          password: 'password-ok',
+        },
       });
       const list = await t.app.inject({ url: `${API}/invites`, headers: admin.auth });
       expect(list.json().invites[0].status).toBe('used');

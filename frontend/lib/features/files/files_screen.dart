@@ -8,6 +8,7 @@ import '../auth/auth_repository.dart';
 import 'file_entry.dart';
 import 'files_repository.dart';
 import 'image_viewer_screen.dart';
+import 'video_viewer_screen.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -117,20 +118,18 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
-  /// Toque numa linha: abre a pasta ou mostra a imagem.
+  /// Toque numa linha: abre a pasta, mostra a imagem ou reproduz o vídeo.
   void _openEntry(FileEntry entry) {
     if (entry.isFolder) return _open(entry.path);
-    if (entry.isImage) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ImageViewerScreen(
-            title: entry.name,
-            url: widget.files.viewUrl(_space, entry.path),
-            headers: widget.files.authHeaders,
-          ),
-        ),
-      );
-    }
+    final url = widget.files.viewUrl(_space, entry.path);
+    final headers = widget.files.authHeaders;
+    final Widget? viewer = entry.isImage
+        ? ImageViewerScreen(title: entry.name, url: url, headers: headers)
+        : entry.isVideo
+        ? VideoViewerScreen(title: entry.name, url: url, headers: headers)
+        : null;
+    if (viewer == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => viewer));
   }
 
   /// Toque longo numa linha: menu de ações.

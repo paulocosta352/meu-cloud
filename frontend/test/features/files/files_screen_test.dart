@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
@@ -8,6 +10,7 @@ import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/fake_file_picker.dart';
 
 Map<String, dynamic> _folder(String path) => {
   'name': path.split('/').last,
@@ -30,14 +33,20 @@ const _user = User(id: 1, username: 'paulo', role: 'user');
 void main() {
   late FakeApiClient api;
   late int logouts;
+  late FakeFilePicker picker;
+  final originalPicker = FilePickerPlatform.instance;
 
   /// Conteúdo por "espaço:caminho".
   late Map<String, List<Map<String, dynamic>>> tree;
+
+  tearDown(() => FilePickerPlatform.instance = originalPicker);
 
   setUp(() {
     api = FakeApiClient();
     logouts = 0;
     tree = {};
+    picker = FakeFilePicker();
+    FilePickerPlatform.instance = picker;
     api.responder = (r) async {
       if (r.method == 'GET') {
         final key = '${r.query!['space']}:${r.query!['path']}';
@@ -266,6 +275,187 @@ void main() {
       await tester.tap(find.text('Criar'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(SnackBar, 'Já existe'), findsOneWidget);
+    });
+  });
+
+  group('botões', () {
+    testWidgets('mostra o botão flutuante Enviar com ícone de upload', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      final fab = find.byType(FloatingActionButton);
+      expect(fab, findsOneWidget);
+      expect(
+        find.descendant(of: fab, matching: find.text('Enviar')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: fab, matching: find.byIcon(Icons.upload)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('o botão Nova pasta está na AppBar e não no FAB', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byTooltip('Nova pasta'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(FloatingActionButton),
+          matching: find.byIcon(Icons.create_new_folder),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('não mostra barra de progresso sem envio a decorrer', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+  });
+
+  group('enviar ficheiros', () {
+    final tmp = Directory.systemTemp.path;
+    final pathA = '$tmp${Platform.pathSeparator}a.txt';
+    final pathB = '$tmp${Platform.pathSeparator}b.jpg';
+
+    List<RecordedRequest> uploads() =>
+        api.requests.where((r) => r.method == 'UPLOAD').toList();
+
+    Future<void> tapSend(WidgetTester tester) async {
+      await tester.tap(find.text('Enviar'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('cancelar o seletor não envia nada', (tester) async {
+      await pumpScreen(tester);
+      await tapSend(tester);
+      expect(picker.calls, 1);
+      expect(uploads(), isEmpty);
+      expect(gets(), hasLength(1));
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('envia os ficheiros escolhidos para o espaço e pasta atuais', (
+      tester,
+    ) async {
+      tree['shared:'] = [_folder('docs')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('Partilhado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('docs'));
+      await tester.pumpAndSettle();
+
+      picker.result = [
+        FakePlatformFile('a.txt', Uri.file(pathA)),
+        FakePlatformFile('b.jpg', Uri.file(pathB)),
+      ];
+      await tapSend(tester);
+
+      final up = uploads().single;
+      expect(up.path, '/files/upload');
+      expect(up.query, {'space': 'shared', 'path': 'docs'});
+      expect(up.data, [pathA, pathB]);
+    });
+
+    testWidgets('depois de enviar mostra SnackBar e recarrega a lista', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      picker.result = [
+        FakePlatformFile('a.txt', Uri.file(pathA)),
+        FakePlatformFile('b.jpg', Uri.file(pathB)),
+      ];
+      await tapSend(tester);
+      expect(
+        find.widgetWithText(SnackBar, '2 ficheiro(s) enviado(s)'),
+        findsOneWidget,
+      );
+      expect(gets(), hasLength(2));
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('mostra o progresso e desativa Enviar durante o envio', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      final completer = Completer<Map<String, dynamic>>();
+      api.responder = (r) async {
+        if (r.method == 'UPLOAD') return completer.future;
+        return {'entries': <dynamic>[]};
+      };
+      picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
+      await tester.tap(find.text('Enviar'));
+      await tester.pump();
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      api.lastOnProgress!(50, 100);
+      await tester.pump();
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        0.5,
+      );
+      expect(
+        tester
+            .widget<FloatingActionButton>(find.byType(FloatingActionButton))
+            .onPressed,
+        isNull,
+      );
+
+      completer.complete({});
+      await tester.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('erro da API aparece numa SnackBar e não recarrega', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      api.responder = (r) async {
+        if (r.method == 'UPLOAD') {
+          throw const ApiException(
+            code: 'QUOTA_EXCEEDED',
+            message: 'Sem espaço',
+          );
+        }
+        return {'entries': <dynamic>[]};
+      };
+      picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
+      await tapSend(tester);
+      expect(find.widgetWithText(SnackBar, 'Sem espaço'), findsOneWidget);
+      expect(gets(), hasLength(1));
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('ficheiros sem caminho local mostram erro e não enviam', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      picker.result = [
+        FakePlatformFile('a.txt', Uri.parse('content://x/a.txt')),
+      ];
+      await tapSend(tester);
+      expect(uploads(), isEmpty);
+      expect(
+        find.widgetWithText(
+          SnackBar,
+          'Não foi possível aceder aos ficheiros escolhidos',
+        ),
+        findsOneWidget,
+      );
     });
   });
 

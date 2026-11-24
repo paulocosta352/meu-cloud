@@ -120,4 +120,94 @@ void main() {
       ),
     );
   });
+
+  group('upload', () {
+    late Directory tmp;
+    late String a;
+    late String b;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('meu_cloud_upload_');
+      a = '${tmp.path}${Platform.pathSeparator}a.txt';
+      b = '${tmp.path}${Platform.pathSeparator}foto.jpg';
+      await File(a).writeAsString('conteudo-a');
+      await File(b).writeAsString('conteudo-b');
+    });
+
+    tearDown(() => tmp.delete(recursive: true));
+
+    test(
+      'envia multipart/form-data para /api/v1/files/upload com a query',
+      () async {
+        respondJson(200, {'ok': true});
+        final data = await client.upload(
+          '/files/upload',
+          filePaths: [a],
+          query: {'space': 'shared', 'path': 'docs'},
+        );
+        expect(data, {'ok': true});
+        expect(lastRequest.method, 'POST');
+        expect(lastRequest.uri.path, '/api/v1/files/upload');
+        expect(lastRequest.uri.queryParameters, {
+          'space': 'shared',
+          'path': 'docs',
+        });
+        expect(
+          lastRequest.headers.contentType?.mimeType,
+          'multipart/form-data',
+        );
+      },
+    );
+
+    test('envia Authorization Bearer quando há token', () async {
+      respondJson(200, {});
+      client.token = 'xyz';
+      await client.upload('/files/upload', filePaths: [a]);
+      expect(lastRequest.headers.value('authorization'), 'Bearer xyz');
+    });
+
+    test('envia um campo file por ficheiro com o nome e o conteúdo', () async {
+      respondJson(200, {});
+      await client.upload('/files/upload', filePaths: [a, b]);
+      final fields = RegExp(r'name="file"; filename="([^"]+)"')
+          .allMatches(lastBody)
+          .map((m) => m.group(1))
+          .toList();
+      expect(fields, ['a.txt', 'foto.jpg']);
+      expect(lastBody, contains('conteudo-a'));
+      expect(lastBody, contains('conteudo-b'));
+    });
+
+    test('chama onProgress e termina com enviado igual ao total', () async {
+      respondJson(200, {});
+      final calls = <(int, int)>[];
+      await client.upload(
+        '/files/upload',
+        filePaths: [a],
+        onProgress: (sent, total) => calls.add((sent, total)),
+      );
+      expect(calls, isNotEmpty);
+      final (sent, total) = calls.last;
+      expect(total, greaterThan(0));
+      expect(sent, total);
+    });
+
+    test('erro com JSON do servidor é convertido em ApiException', () async {
+      respondJson(413, {
+        'error': {
+          'code': 'FILE_TOO_LARGE',
+          'message': 'Ficheiro grande demais',
+        },
+      });
+      await expectLater(
+        client.upload('/files/upload', filePaths: [a]),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'FILE_TOO_LARGE')
+              .having((e) => e.message, 'message', 'Ficheiro grande demais')
+              .having((e) => e.statusCode, 'statusCode', 413),
+        ),
+      );
+    });
+  });
 }

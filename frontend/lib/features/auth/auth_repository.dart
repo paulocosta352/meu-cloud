@@ -12,10 +12,10 @@ class User {
   bool get isAdmin => role == 'admin';
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json['id'] as int,
-        username: json['username'] as String,
-        role: json['role'] as String,
-      );
+    id: json['id'] as int,
+    username: json['username'] as String,
+    role: json['role'] as String,
+  );
 }
 
 /// Login, registo, sessão guardada e logout.

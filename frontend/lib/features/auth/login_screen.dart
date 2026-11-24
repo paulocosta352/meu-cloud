@@ -34,7 +34,10 @@ class _LoginScreenState extends State<LoginScreen> {
       _error = null;
     });
     try {
-      final user = await widget.auth.login(_username.text.trim(), _password.text);
+      final user = await widget.auth.login(
+        _username.text.trim(),
+        _password.text,
+      );
       widget.onLoggedIn(user);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
@@ -68,7 +71,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: const InputDecoration(labelText: 'Utilizador'),
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
+                    validator: (v) =>
+                        (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -76,11 +80,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: const InputDecoration(labelText: 'Password'),
                     obscureText: true,
                     onFieldSubmitted: (_) => _submit(),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Obrigatório' : null,
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Obrigatório' : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
-                    Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                    Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(

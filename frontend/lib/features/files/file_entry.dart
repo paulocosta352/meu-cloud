@@ -23,11 +23,11 @@ class FileEntry {
   bool get isVideo => mimeType?.startsWith('video/') ?? false;
 
   factory FileEntry.fromJson(Map<String, dynamic> json) => FileEntry(
-        name: json['name'] as String,
-        path: json['path'] as String,
-        isFolder: json['type'] == 'folder',
-        size: json['size'] as int?,
-        mimeType: json['mimeType'] as String?,
-        modifiedAt: DateTime.parse(json['modifiedAt'] as String),
-      );
+    name: json['name'] as String,
+    path: json['path'] as String,
+    isFolder: json['type'] == 'folder',
+    size: json['size'] as int?,
+    mimeType: json['mimeType'] as String?,
+    modifiedAt: DateTime.parse(json['modifiedAt'] as String),
+  );
 }

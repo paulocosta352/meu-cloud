@@ -9,6 +9,7 @@ import 'package:meu_cloud/features/auth/auth_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
 import 'package:meu_cloud/features/files/image_viewer_screen.dart';
+import 'package:meu_cloud/features/files/video_viewer_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_file_picker.dart';
@@ -517,15 +518,30 @@ void main() {
       expect(find.byType(FilesScreen), findsOneWidget);
     });
 
-    testWidgets('tocar num vídeo não abre o visualizador de imagens', (
+    testWidgets('tocar num vídeo abre o leitor de vídeo com url e headers', (
       tester,
     ) async {
-      tree['personal:'] = [_file('v.mp4', 10, 'video/mp4')];
+      api.token = 'tok';
+      tree['personal:'] = [_folder('filmes')];
+      tree['personal:filmes'] = [_file('filmes/v.mp4', 10, 'video/mp4')];
       await pumpScreen(tester);
+      await tester.tap(find.text('filmes'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('v.mp4'));
       await tester.pumpAndSettle();
       expect(find.byType(ImageViewerScreen), findsNothing);
-      expect(gets(), hasLength(1));
+      final viewer = tester.widget<VideoViewerScreen>(
+        find.byType(VideoViewerScreen),
+      );
+      expect(viewer.title, 'v.mp4');
+      expect(viewer.url.path, '/api/v1/files/view');
+      expect(viewer.url.queryParameters, {
+        'space': 'personal',
+        'path': 'filmes/v.mp4',
+      });
+      expect(viewer.headers, {'Authorization': 'Bearer tok'});
+      // Sem plugin nativo nos testes: o ecrã mostra o erro em vez de rebentar.
+      expect(find.text('Não foi possível reproduzir o vídeo'), findsOneWidget);
     });
   });
 

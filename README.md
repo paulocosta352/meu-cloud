@@ -61,6 +61,22 @@ npm run dev                       # arranca em http://localhost:3000
 
 Convidar alguém: `npm run cli -- invite` gera um código; a pessoa regista-se na app com ele.
 
+## Acesso remoto (Tailscale)
+
+O servidor não fica exposto à internet: a app chega-lhe através de uma rede privada
+[Tailscale](https://tailscale.com) (WireGuard), encriptada e com um endereço fixo, em
+qualquer rede (Wi-Fi de casa, outra rede, dados móveis).
+
+Para ligar um aparelho novo (ex.: o telemóvel de outro utilizador):
+
+1. O administrador da rede Tailscale partilha o servidor com essa pessoa
+   (consola Tailscale → *Share*), ou adiciona-a à rede.
+2. A pessoa instala a app Tailscale, inicia sessão e ativa a VPN.
+3. Instala a app Meu Cloud e regista-se com um código de convite.
+
+O endereço do servidor está em `frontend/lib/main.dart` (`API_URL`) e pode ser trocado
+na compilação: `flutter run --dart-define=API_URL=http://<endereço>:3000`.
+
 ## Qualidade
 
 | Comando                 | O que faz                                            |
@@ -82,7 +98,7 @@ Convidar alguém: `npm run cli -- invite` gera um código; a pessoa regista-se n
 
 - [x] **Fase 1** — Backend: autenticação, convites, espaços, ficheiros, erros, testes
 - [ ] **Fase 2** — App Flutter: login/registo, navegação, upload, download, visualização
-- [ ] **Fase 3** — Acesso remoto seguro com Tailscale
+- [x] **Fase 3** — Acesso remoto seguro com Tailscale
 - [ ] **Fase 4** — Servidor definitivo: Ubuntu, ZFS mirror no DAS, systemd, backups
 - [ ] **Fase 5** — Uploads retomáveis (tus), miniaturas, streaming
 - [ ] **Fase 6** — Build iOS com Codemagic

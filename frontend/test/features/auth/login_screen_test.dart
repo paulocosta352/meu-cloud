@@ -132,4 +132,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Falhou'), findsNothing);
   });
+
+  testWidgets('a password começa escondida e o olho alterna a visibilidade', (
+    tester,
+  ) async {
+    await pumpLogin(tester);
+    EditableText passwordText() => tester.widget<EditableText>(
+      find.descendant(
+        of: field('Password'),
+        matching: find.byType(EditableText),
+      ),
+    );
+    expect(passwordText().obscureText, isTrue);
+
+    await tester.tap(find.byTooltip('Mostrar password'));
+    await tester.pump();
+    expect(passwordText().obscureText, isFalse);
+    expect(find.byTooltip('Esconder password'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Esconder password'));
+    await tester.pump();
+    expect(passwordText().obscureText, isTrue);
+    expect(find.byTooltip('Mostrar password'), findsOneWidget);
+  });
+
+  testWidgets(
+    '"Esqueci-me da password" abre o ecrã de recuperação com o nome',
+    (tester) async {
+      await pumpLogin(tester);
+      await tester.enterText(field('Utilizador'), ' paulo ');
+      await tester.tap(find.text('Esqueci-me da password'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recuperar password'), findsOneWidget);
+      final loginField = tester.widget<TextFormField>(
+        find.widgetWithText(TextFormField, 'Utilizador ou email'),
+      );
+      expect(loginField.controller!.text, 'paulo');
+    },
+  );
+
+  testWidgets('se a recuperação devolver um utilizador, chama onLoggedIn', (
+    tester,
+  ) async {
+    api.responder = (r) async => r.path == '/auth/reset-password'
+        ? {'token': 't', 'user': _userJson}
+        : <String, dynamic>{};
+    await pumpLogin(tester);
+    await tester.enterText(field('Utilizador'), 'paulo');
+    await tester.tap(find.text('Esqueci-me da password'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Enviar código'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Código (6 dígitos)'), '123456');
+    await tester.enterText(field('Nova password'), 'password-nova');
+    await tester.enterText(field('Repetir nova password'), 'password-nova');
+    await tester.tap(find.text('Guardar nova password'));
+    await tester.pumpAndSettle();
+
+    expect(loggedIn.single.username, 'paulo');
+    expect(find.text('Recuperar password'), findsNothing);
+  });
+
+  testWidgets(
+    'voltar do ecrã de recuperação sem concluir não chama onLoggedIn',
+    (tester) async {
+      await pumpLogin(tester);
+      await tester.tap(find.text('Esqueci-me da password'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Entrar'), findsOneWidget);
+      expect(loggedIn, isEmpty);
+    },
+  );
 }

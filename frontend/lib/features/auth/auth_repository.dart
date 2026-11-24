@@ -36,6 +36,7 @@ class AuthRepository {
   Future<User> register(
     String inviteCode,
     String username,
+    String email,
     String password,
   ) async {
     final data = await _api.post(
@@ -43,8 +44,28 @@ class AuthRepository {
       data: {
         'inviteCode': inviteCode,
         'username': username,
+        'email': email,
         'password': password,
       },
+    );
+    return _startSession(data);
+  }
+
+  /// "Esqueci-me da password": o servidor envia um código para o email da conta.
+  /// [login] pode ser o nome de utilizador ou o email.
+  Future<void> requestPasswordReset(String login) async {
+    await _api.post('/auth/forgot-password', data: {'login': login});
+  }
+
+  /// Define uma nova password com o código recebido por email e inicia sessão.
+  Future<User> resetPassword({
+    required String login,
+    required String code,
+    required String newPassword,
+  }) async {
+    final data = await _api.post(
+      '/auth/reset-password',
+      data: {'login': login, 'code': code, 'newPassword': newPassword},
     );
     return _startSession(data);
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import 'auth_repository.dart';
+import 'forgot_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.auth, required this.onLoggedIn});
@@ -18,7 +19,21 @@ class _LoginScreenState extends State<LoginScreen> {
   final _username = TextEditingController();
   final _password = TextEditingController();
   bool _loading = false;
+  bool _showPassword = false;
   String? _error;
+
+  Future<void> _forgotPassword() async {
+    final user = await Navigator.of(context).push<User>(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(
+          auth: widget.auth,
+          initialLogin: _username.text.trim(),
+        ),
+      ),
+    );
+    // Se definiu uma nova password, já entrou: segue diretamente para a app.
+    if (user != null) widget.onLoggedIn(user);
+  }
 
   @override
   void dispose() {
@@ -77,8 +92,22 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _password,
-                    decoration: const InputDecoration(labelText: 'Password'),
-                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _showPassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
+                        tooltip: _showPassword
+                            ? 'Esconder password'
+                            : 'Mostrar password',
+                        onPressed: () =>
+                            setState(() => _showPassword = !_showPassword),
+                      ),
+                    ),
+                    obscureText: !_showPassword,
                     onFieldSubmitted: (_) => _submit(),
                     validator: (v) =>
                         (v == null || v.isEmpty) ? 'Obrigatório' : null,
@@ -101,6 +130,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Text('Entrar'),
+                  ),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: _loading ? null : _forgotPassword,
+                    child: const Text('Esqueci-me da password'),
                   ),
                 ],
               ),

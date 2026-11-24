@@ -48,7 +48,10 @@ export function toAppError(err: unknown): AppError {
 }
 
 /** Liga o tratamento central de erros e o "rota não encontrada". */
-export function registerErrorHandling(app: FastifyInstance): void {
+export function registerErrorHandling(
+  app: FastifyInstance,
+  options: { serveWebApp?: boolean } = {},
+): void {
   app.setErrorHandler((err, request, reply) => {
     const appError = toAppError(err);
 
@@ -70,7 +73,13 @@ export function registerErrorHandling(app: FastifyInstance): void {
     return reply.status(appError.statusCode).send(body);
   });
 
-  app.setNotFoundHandler((request) => {
+  app.setNotFoundHandler((request, reply) => {
+    // Interface web: qualquer GET fora de /api devolve a app (o Flutter trata da navegação).
+    if (options.serveWebApp && request.method === 'GET' && !request.url.startsWith('/api/')) {
+      return reply
+        .header('Cache-Control', 'no-cache')
+        .sendFile('index.html', { cacheControl: false });
+    }
     throw new AppError('ROUTE_NOT_FOUND', {
       message: `Rota não encontrada: ${request.method} ${request.url.split('?')[0]}`,
     });

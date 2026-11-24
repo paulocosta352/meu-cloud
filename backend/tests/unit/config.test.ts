@@ -34,6 +34,20 @@ describe('loadConfig', () => {
     expect(config.databaseFile).toBe(path.resolve('./outra.db'));
   });
 
+  it('webDir por defeito aponta para ../frontend/build/web', () => {
+    expect(loadConfig(minimal).webDir).toBe(path.resolve('../frontend/build/web'));
+  });
+
+  it('WEB_DIR define a pasta da interface web (espaços à volta ignorados)', () => {
+    expect(loadConfig({ ...minimal, WEB_DIR: '  ./site  ' }).webDir).toBe(path.resolve('./site'));
+  });
+
+  it('WEB_DIR só com espaços usa o valor por defeito', () => {
+    expect(loadConfig({ ...minimal, WEB_DIR: '   ' }).webDir).toBe(
+      path.resolve('../frontend/build/web'),
+    );
+  });
+
   it('sem SMTP_HOST não há SMTP e usa o remetente por defeito', () => {
     const config = loadConfig(minimal);
     expect(config.smtp).toBeUndefined();

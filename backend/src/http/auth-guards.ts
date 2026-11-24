@@ -4,25 +4,62 @@ import type { AuthService } from '../modules/auth/auth.service.ts';
 import type { AuthUser, User } from '../modules/users/users.types.ts';
 import type { TokenPayload } from '../types/fastify.d.ts';
 
+/** Validade dos links assinados para ficheiros. */
+export const FILE_LINK_TTL = '15m';
+
 export interface AuthGuards {
-  /** Exige um token válido; preenche `request.currentUser`. */
+  /**
+   * Exige um token de sessão válido (cabeçalho Authorization) e preenche
+   * `request.currentUser`. Em rotas com `config.allowFileLink`, aceita também um link
+   * assinado (`?access=...`) — mas só para o ficheiro exato para que foi emitido.
+   */
   authenticate(request: FastifyRequest): Promise<void>;
   /** Exige que o utilizador seja admin (usar depois de `authenticate`). */
   requireAdmin(request: FastifyRequest): Promise<void>;
 }
 
-export function createAuthGuards(authService: AuthService): AuthGuards {
+interface FileQuery {
+  space?: string;
+  path?: string;
+  access?: string;
+}
+
+export function createAuthGuards(app: FastifyInstance, authService: AuthService): AuthGuards {
+  function setUser(request: FastifyRequest, payload: TokenPayload): void {
+    const user = authService.resolveTokenUser(Number(payload.sub), payload.ver);
+    if (!user) throw new AppError('UNAUTHENTICATED');
+    request.currentUser = { id: user.id, username: user.username, role: user.role };
+  }
+
   return {
     async authenticate(request) {
+      const query = (request.query ?? {}) as FileQuery;
+
+      // Link assinado: só em rotas que o permitem e só para o ficheiro do link.
+      if (query.access !== undefined) {
+        if (!request.routeOptions.config.allowFileLink) throw new AppError('UNAUTHENTICATED');
+        let payload: TokenPayload;
+        try {
+          payload = app.jwt.verify<TokenPayload>(query.access);
+        } catch {
+          throw new AppError('UNAUTHENTICATED');
+        }
+        const space = query.space ?? 'personal';
+        if (payload.scope !== 'file' || payload.space !== space || payload.path !== query.path) {
+          throw new AppError('UNAUTHENTICATED');
+        }
+        return setUser(request, payload);
+      }
+
       let payload: TokenPayload;
       try {
         payload = await request.jwtVerify<TokenPayload>();
       } catch {
         throw new AppError('UNAUTHENTICATED');
       }
-      const user = authService.resolveTokenUser(Number(payload.sub), payload.ver);
-      if (!user) throw new AppError('UNAUTHENTICATED');
-      request.currentUser = { id: user.id, username: user.username, role: user.role };
+      // Um link de ficheiro NUNCA serve como sessão (não dá acesso ao resto da API).
+      if (payload.scope !== undefined) throw new AppError('UNAUTHENTICATED');
+      setUser(request, payload);
     },
 
     async requireAdmin(request) {
@@ -37,7 +74,20 @@ export function currentUser(request: FastifyRequest): AuthUser {
   return request.currentUser;
 }
 
-/** Emite um token JWT para o utilizador. */
+/** Emite um token de sessão para o utilizador. */
 export function issueToken(app: FastifyInstance, user: User): string {
   return app.jwt.sign({ sub: String(user.id), ver: user.tokenVersion });
+}
+
+/** Emite um link assinado: acesso de curta duração a UM ficheiro. */
+export function issueFileToken(
+  app: FastifyInstance,
+  user: AuthUser & { tokenVersion: number },
+  space: string,
+  path: string,
+): string {
+  return app.jwt.sign(
+    { sub: String(user.id), ver: user.tokenVersion, scope: 'file', space, path },
+    { expiresIn: FILE_LINK_TTL },
+  );
 }

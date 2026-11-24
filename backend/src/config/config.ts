@@ -20,6 +20,8 @@ export interface AppConfig {
   bcryptRounds: number;
   /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
   smtp: SmtpConfig | undefined;
+  /** Pasta com a interface web compilada (Flutter Web). Se não existir, o site não é servido. */
+  webDir: string;
   /** Remetente dos emails, ex.: "Meu Cloud <cloud@exemplo.pt>". */
   mailFrom: string;
 }
@@ -92,6 +94,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     logLevel,
     logFile: env.LOG_FILE?.trim() ? path.resolve(env.LOG_FILE.trim()) : undefined,
     requireStorageMarker: boolean(env, 'REQUIRE_STORAGE_MARKER', true),
+    webDir: path.resolve(env.WEB_DIR?.trim() || '../frontend/build/web'),
     bcryptRounds: integer(env, 'BCRYPT_ROUNDS', 12, 4),
     smtp: env.SMTP_HOST?.trim()
       ? {

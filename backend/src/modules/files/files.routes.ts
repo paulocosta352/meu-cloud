@@ -1,6 +1,11 @@
 import type { FastifyPluginAsync, FastifyRequest } from 'fastify';
 import type { Container } from '../../container.ts';
-import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
+import {
+  currentUser,
+  FILE_LINK_TTL,
+  issueFileToken,
+  type AuthGuards,
+} from '../../http/auth-guards.ts';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from './files.service.ts';
 import { sendFile } from './send-file.ts';
@@ -29,6 +34,20 @@ const itemQuery = {
     required: ['path'],
     additionalProperties: false,
     properties: { space: spaceProperty, path: { type: 'string', minLength: 1, maxLength: 1024 } },
+  },
+} as const;
+
+/** Igual a itemQuery, mas aceita também um link assinado (?access=...). */
+const linkableItemQuery = {
+  querystring: {
+    type: 'object',
+    required: ['path'],
+    additionalProperties: false,
+    properties: {
+      space: spaceProperty,
+      path: { type: 'string', minLength: 1, maxLength: 1024 },
+      access: { type: 'string', minLength: 1, maxLength: 2048 },
+    },
   },
 } as const;
 
@@ -80,7 +99,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     // Descarregar (guardar o ficheiro)
     app.get<{ Querystring: SpaceQuery }>(
       '/download',
-      { schema: itemQuery },
+      { schema: linkableItemQuery, config: { allowFileLink: true } },
       async (request, reply) => {
         const file = await filesService.getFile(context(request), request.query.path);
         return sendFile(reply, file, request.headers.range, 'attachment');
@@ -88,9 +107,22 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     );
 
     // Ver (imagem, vídeo, PDF... com o tipo MIME real e suporte a Range)
-    app.get<{ Querystring: SpaceQuery }>('/view', { schema: itemQuery }, async (request, reply) => {
-      const file = await filesService.getFile(context(request), request.query.path);
-      return sendFile(reply, file, request.headers.range, 'inline');
+    app.get<{ Querystring: SpaceQuery }>(
+      '/view',
+      { schema: linkableItemQuery, config: { allowFileLink: true } },
+      async (request, reply) => {
+        const file = await filesService.getFile(context(request), request.query.path);
+        return sendFile(reply, file, request.headers.range, 'inline');
+      },
+    );
+
+    // Link assinado para um ficheiro: usado onde não dá para enviar o cabeçalho Authorization
+    // (ex.: <video> e downloads no browser). Válido 15 minutos e só para ESTE ficheiro.
+    app.post<{ Querystring: SpaceQuery }>('/link', { schema: itemQuery }, async (request) => {
+      await filesService.getFile(context(request), request.query.path); // tem de existir
+      const user = container.usersRepository.findById(currentUser(request).id)!;
+      const access = issueFileToken(app, user, request.query.space, request.query.path);
+      return { access, expiresIn: FILE_LINK_TTL };
     });
 
     // Criar pasta

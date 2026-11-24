@@ -51,6 +51,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     bcryptRounds: 4, // rápido nos testes; em produção é 12
     smtp: undefined,
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
+    webDir: path.join(storageDir, 'sem-interface-web'), // os testes da API não servem o site
     ...overrides,
   };
 

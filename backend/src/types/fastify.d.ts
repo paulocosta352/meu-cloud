@@ -9,6 +9,13 @@ export interface TokenPayload {
   sub: string;
   /** token_version do utilizador quando o token foi emitido. */
   ver: number;
+  /**
+   * Ausente = token de sessão (acesso normal à API).
+   * "file" = link assinado: só dá acesso a UM ficheiro (space + path), por pouco tempo.
+   */
+  scope?: 'file';
+  space?: string;
+  path?: string;
 }
 
 declare module '@fastify/jwt' {
@@ -19,6 +26,10 @@ declare module '@fastify/jwt' {
 }
 
 declare module 'fastify' {
+  interface FastifyContextConfig {
+    /** A rota aceita um link assinado (?access=...) em vez do cabeçalho Authorization. */
+    allowFileLink?: boolean;
+  }
   interface FastifyRequest {
     /** Preenchido pelo guard `authenticate`. */
     currentUser: AuthUser | null;

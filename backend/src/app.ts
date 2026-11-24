@@ -1,7 +1,10 @@
 import crypto from 'node:crypto';
+import path from 'node:path';
+import fs from 'node:fs';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
@@ -38,7 +41,12 @@ export async function buildApp(
     reply.header('X-Request-Id', request.id);
   });
 
-  registerErrorHandling(app);
+  // Interface web (Flutter Web compilado), servida pelo próprio servidor na raiz "/".
+  const serveWebApp = fs.existsSync(path.join(config.webDir, 'index.html'));
+  registerErrorHandling(app, { serveWebApp });
+  if (serveWebApp) {
+    await app.register(fastifyStatic, { root: config.webDir, wildcard: false });
+  }
 
   await app.register(rateLimit, {
     global: false,
@@ -52,7 +60,7 @@ export async function buildApp(
     limits: { fileSize: config.maxFileSizeBytes, files: MAX_FILES_PER_UPLOAD },
   });
 
-  const guards = createAuthGuards(container.authService);
+  const guards = createAuthGuards(app, container.authService);
 
   await app.register(systemRoutes(container, guards), { prefix: API_PREFIX });
   await app.register(authRoutes(container, guards), { prefix: `${API_PREFIX}/auth` });

@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../auth/auth_repository.dart';
 import 'file_entry.dart';
 import 'files_repository.dart';
+import 'image_viewer_screen.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -113,6 +114,68 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
+  /// Toque numa linha: abre a pasta ou mostra a imagem.
+  void _openEntry(FileEntry entry) {
+    if (entry.isFolder) return _open(entry.path);
+    if (entry.isImage) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ImageViewerScreen(
+            title: entry.name,
+            url: widget.files.viewUrl(_space, entry.path),
+            headers: widget.files.authHeaders,
+          ),
+        ),
+      );
+    }
+  }
+
+  /// Toque longo numa linha: menu de ações.
+  Future<void> _showActions(FileEntry entry) async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline),
+          title: Text('Apagar "${entry.name}"'),
+          onTap: () => Navigator.pop(context, 'delete'),
+        ),
+      ),
+    );
+    if (action == 'delete') await _delete(entry);
+  }
+
+  Future<void> _delete(FileEntry entry) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Apagar?'),
+        content: Text(
+          entry.isFolder
+              ? 'A pasta "${entry.name}" e TUDO o que tem dentro serão apagados.'
+              : '"${entry.name}" será apagado.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await widget.files.delete(_space, entry.path);
+      await _refresh();
+    } on ApiException catch (e) {
+      _showError(e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -195,9 +258,8 @@ class _FilesScreenState extends State<FilesScreen> {
                 itemCount: entries.length,
                 itemBuilder: (context, i) => _EntryTile(
                   entry: entries[i],
-                  onTap: entries[i].isFolder
-                      ? () => _open(entries[i].path)
-                      : null,
+                  onTap: () => _openEntry(entries[i]),
+                  onLongPress: () => _showActions(entries[i]),
                 ),
               );
             },
@@ -210,10 +272,11 @@ class _FilesScreenState extends State<FilesScreen> {
 
 /// Uma linha da lista: ícone, nome e detalhes.
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry, this.onTap});
+  const _EntryTile({required this.entry, this.onTap, this.onLongPress});
 
   final FileEntry entry;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   IconData get _icon {
     if (entry.isFolder) return Icons.folder;
@@ -229,6 +292,7 @@ class _EntryTile extends StatelessWidget {
       title: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: entry.isFolder ? null : Text(formatBytes(entry.size ?? 0)),
       onTap: onTap,
+      onLongPress: onLongPress,
     );
   }
 }

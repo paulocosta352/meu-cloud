@@ -19,6 +19,12 @@ class FilesRepository {
         .toList();
   }
 
+  /// URL para ver um ficheiro (imagem, vídeo...) diretamente.
+  Uri viewUrl(Space space, String path) =>
+      _api.uri('/files/view', query: {'space': space.name, 'path': path});
+
+  Map<String, String> get authHeaders => _api.authHeaders;
+
   Future<void> delete(Space space, String path) =>
       _api.delete('/files', query: {'space': space.name, 'path': path});
 

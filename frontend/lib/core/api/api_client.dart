@@ -20,6 +20,16 @@ class ApiClient {
   /// Definido depois do login; `null` depois do logout.
   set token(String? value) => _token = value;
 
+  /// Cabeçalhos de autenticação, para widgets que fazem os seus próprios pedidos
+  /// (ex.: Image.network, leitor de vídeo).
+  Map<String, String> get authHeaders => {
+    if (_token != null) 'Authorization': 'Bearer $_token',
+  };
+
+  /// URL completo de uma rota da API (ex.: para mostrar uma imagem).
+  Uri uri(String path, {Map<String, String>? query}) =>
+      Uri.parse('${_dio.options.baseUrl}$path').replace(queryParameters: query);
+
   Options get _options =>
       Options(headers: {if (_token != null) 'Authorization': 'Bearer $_token'});
 

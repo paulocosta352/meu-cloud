@@ -210,4 +210,43 @@ void main() {
       );
     });
   });
+
+  group('authHeaders', () {
+    test('está vazio sem token', () {
+      expect(client.authHeaders, isEmpty);
+    });
+
+    test('tem Authorization Bearer com token', () {
+      client.token = 'abc';
+      expect(client.authHeaders, {'Authorization': 'Bearer abc'});
+    });
+
+    test('volta a ficar vazio depois de token = null', () {
+      client.token = 'abc';
+      client.token = null;
+      expect(client.authHeaders, isEmpty);
+    });
+  });
+
+  group('uri', () {
+    test('junta o baseUrl, o prefixo /api/v1 e o caminho', () {
+      final u = client.uri('/files/view');
+      expect(u.toString(), 'http://127.0.0.1:${server.port}/api/v1/files/view');
+      expect(u.hasQuery, isFalse);
+    });
+
+    test('codifica os parâmetros da query', () {
+      final u = client.uri(
+        '/files/view',
+        query: {'space': 'personal', 'path': 'férias 2026/a&b.jpg'},
+      );
+      expect(u.path, '/api/v1/files/view');
+      expect(u.queryParameters, {
+        'space': 'personal',
+        'path': 'férias 2026/a&b.jpg',
+      });
+      expect(u.query, isNot(contains(' ')));
+      expect(u.query, contains('a%26b.jpg'));
+    });
+  });
 }

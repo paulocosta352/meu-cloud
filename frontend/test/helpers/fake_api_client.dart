@@ -23,6 +23,15 @@ class FakeApiClient implements ApiClient {
   @override
   set token(String? value) => currentToken = value;
 
+  @override
+  Map<String, String> get authHeaders => {
+    if (currentToken != null) 'Authorization': 'Bearer $currentToken',
+  };
+
+  @override
+  Uri uri(String path, {Map<String, String>? query}) =>
+      Uri.parse('http://fake/api/v1$path').replace(queryParameters: query);
+
   Future<Map<String, dynamic>> _record(RecordedRequest r) {
     requests.add(r);
     return responder(r);

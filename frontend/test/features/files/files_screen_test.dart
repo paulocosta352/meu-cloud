@@ -8,6 +8,7 @@ import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/auth/auth_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
+import 'package:meu_cloud/features/files/image_viewer_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_file_picker.dart';
@@ -475,6 +476,181 @@ void main() {
     test('TB é a maior unidade', () {
       expect(formatBytes(1024 * 1024 * 1024 * 1024), '1.0 TB');
       expect(formatBytes(2048 * 1024 * 1024 * 1024 * 1024), '2048.0 TB');
+    });
+  });
+
+  group('abrir ficheiros', () {
+    testWidgets('tocar numa imagem abre o visualizador com URL e headers', (
+      tester,
+    ) async {
+      api.token = 'tok';
+      tree['personal:'] = [_folder('fotos')];
+      tree['personal:fotos'] = [_file('fotos/praia.jpg', 10, 'image/jpeg')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('fotos'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('praia.jpg'));
+      await tester.pumpAndSettle();
+
+      final viewer = tester.widget<ImageViewerScreen>(
+        find.byType(ImageViewerScreen),
+      );
+      expect(viewer.title, 'praia.jpg');
+      expect(viewer.url.path, '/api/v1/files/view');
+      expect(viewer.url.queryParameters, {
+        'space': 'personal',
+        'path': 'fotos/praia.jpg',
+      });
+      expect(viewer.headers, {'Authorization': 'Bearer tok'});
+      expect(gets(), hasLength(2));
+    });
+
+    testWidgets('voltar do visualizador regressa à lista', (tester) async {
+      tree['personal:'] = [_file('a.png', 10, 'image/png')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('a.png'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ImageViewerScreen), findsNothing);
+      expect(find.byType(FilesScreen), findsOneWidget);
+    });
+
+    testWidgets('tocar num vídeo não abre o visualizador de imagens', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('v.mp4', 10, 'video/mp4')];
+      await pumpScreen(tester);
+      await tester.tap(find.text('v.mp4'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ImageViewerScreen), findsNothing);
+      expect(gets(), hasLength(1));
+    });
+  });
+
+  group('apagar', () {
+    List<RecordedRequest> deletes() =>
+        api.requests.where((r) => r.method == 'DELETE').toList();
+
+    Future<void> longPress(WidgetTester tester, String name) async {
+      await tester.longPress(find.text(name));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('toque longo mostra a ação Apagar com o nome', (tester) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await longPress(tester, 'a.txt');
+      expect(find.text('Apagar "a.txt"'), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    });
+
+    testWidgets('fechar o menu sem escolher não pede confirmação', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await longPress(tester, 'a.txt');
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(deletes(), isEmpty);
+    });
+
+    testWidgets('confirmação de ficheiro mostra a mensagem simples', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await longPress(tester, 'a.txt');
+      await tester.tap(find.text('Apagar "a.txt"'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apagar?'), findsOneWidget);
+      expect(find.text('"a.txt" será apagado.'), findsOneWidget);
+    });
+
+    testWidgets('confirmação de pasta avisa que apaga tudo o que tem dentro', (
+      tester,
+    ) async {
+      tree['personal:'] = [_folder('docs')];
+      await pumpScreen(tester);
+      await longPress(tester, 'docs');
+      await tester.tap(find.text('Apagar "docs"'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('A pasta "docs" e TUDO o que tem dentro serão apagados.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('toque longo numa pasta não a abre', (tester) async {
+      tree['personal:'] = [_folder('docs')];
+      await pumpScreen(tester);
+      await longPress(tester, 'docs');
+      expect(gets(), hasLength(1));
+    });
+
+    testWidgets('Cancelar não apaga nem recarrega', (tester) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await longPress(tester, 'a.txt');
+      await tester.tap(find.text('Apagar "a.txt"'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(deletes(), isEmpty);
+      expect(gets(), hasLength(1));
+    });
+
+    testWidgets('Apagar chama DELETE com espaço e caminho e recarrega', (
+      tester,
+    ) async {
+      tree['shared:'] = [_folder('docs')];
+      tree['shared:docs'] = [_file('docs/a.txt', 1)];
+      await pumpScreen(tester);
+      await tester.tap(find.text('Partilhado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('docs'));
+      await tester.pumpAndSettle();
+      final before = gets().length;
+
+      await longPress(tester, 'a.txt');
+      await tester.tap(find.text('Apagar "a.txt"'));
+      await tester.pumpAndSettle();
+      tree['shared:docs'] = [];
+      await tester.tap(find.widgetWithText(FilledButton, 'Apagar'));
+      await tester.pumpAndSettle();
+
+      final d = deletes().single;
+      expect(d.path, '/files');
+      expect(d.query, {'space': 'shared', 'path': 'docs/a.txt'});
+      expect(gets(), hasLength(before + 1));
+      expect(gets().last.query, {'space': 'shared', 'path': 'docs'});
+      expect(find.text('a.txt'), findsNothing);
+      expect(find.text('Pasta vazia'), findsOneWidget);
+    });
+
+    testWidgets('erro da API ao apagar aparece numa SnackBar', (tester) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      api.responder = (r) async {
+        if (r.method == 'DELETE') {
+          throw const ApiException(code: 'NOT_FOUND', message: 'Não existe');
+        }
+        return {
+          'entries': [_file('a.txt', 1)],
+        };
+      };
+      await longPress(tester, 'a.txt');
+      await tester.tap(find.text('Apagar "a.txt"'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Apagar'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(SnackBar, 'Não existe'), findsOneWidget);
+      expect(gets(), hasLength(1));
+      expect(find.text('a.txt'), findsOneWidget);
     });
   });
 }

@@ -126,4 +126,28 @@ void main() {
       expect(() => api.lastOnProgress!(1, 2), returnsNormally);
     });
   });
+
+  group('viewUrl', () {
+    test('aponta para /files/view com space e path na query', () {
+      final u = repo.viewUrl(Space.shared, 'fotos/praia.jpg');
+      expect(u.path, '/api/v1/files/view');
+      expect(u.queryParameters, {'space': 'shared', 'path': 'fotos/praia.jpg'});
+    });
+
+    test('não faz pedidos à API', () {
+      repo.viewUrl(Space.personal, 'a.jpg');
+      expect(api.requests, isEmpty);
+    });
+  });
+
+  group('authHeaders', () {
+    test('devolve os cabeçalhos do ApiClient com token', () {
+      api.token = 'xyz';
+      expect(repo.authHeaders, {'Authorization': 'Bearer xyz'});
+    });
+
+    test('está vazio sem token', () {
+      expect(repo.authHeaders, isEmpty);
+    });
+  });
 }

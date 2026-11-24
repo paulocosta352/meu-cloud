@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
@@ -24,6 +25,7 @@ class FilesScreen extends StatefulWidget {
 class _FilesScreenState extends State<FilesScreen> {
   Space _space = Space.personal;
   String _path = ''; // '' = raiz do espaço
+  double? _uploadProgress; // null = nenhum envio a decorrer
   late Future<List<FileEntry>> _entries;
 
   @override
@@ -42,9 +44,9 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _open(String path) => setState(() {
-        _path = path;
-        _load();
-      });
+    _path = path;
+    _load();
+  });
 
   void _goUp() {
     final i = _path.lastIndexOf('/');
@@ -52,14 +54,15 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _switchSpace(Space space) => setState(() {
-        _space = space;
-        _path = '';
-        _load();
-      });
+    _space = space;
+    _path = '';
+    _load();
+  });
 
   void _showError(Object error) {
     final message = error is ApiException ? error.message : '$error';
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _createFolder() async {
@@ -69,10 +72,44 @@ class _FilesScreenState extends State<FilesScreen> {
     );
     if (name == null || name.trim().isEmpty) return;
     try {
-      await widget.files.createFolder(space: _space, path: _path, name: name.trim());
+      await widget.files.createFolder(
+        space: _space,
+        path: _path,
+        name: name.trim(),
+      );
       await _refresh();
     } on ApiException catch (e) {
       _showError(e);
+    }
+  }
+
+  Future<void> _upload() async {
+    final picked = await FilePicker.pickFiles();
+    if (picked.isEmpty) return; // cancelou
+
+    final paths = picked.map((f) => f.path).whereType<String>().toList();
+    if (paths.isEmpty) {
+      _showError('Não foi possível aceder aos ficheiros escolhidos');
+      return;
+    }
+
+    setState(() => _uploadProgress = 0);
+    try {
+      await widget.files.upload(
+        space: _space,
+        path: _path,
+        filePaths: paths,
+        onProgress: (p) => setState(() => _uploadProgress = p),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${paths.length} ficheiro(s) enviado(s)')),
+      );
+      await _refresh();
+    } on ApiException catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _uploadProgress = null);
     }
   }
 
@@ -88,9 +125,17 @@ class _FilesScreenState extends State<FilesScreen> {
         appBar: AppBar(
           leading: _path.isEmpty
               ? null
-              : IconButton(icon: const Icon(Icons.arrow_back), onPressed: _goUp),
+              : IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: _goUp,
+                ),
           title: Text(_path.isEmpty ? 'Meu Cloud' : _path.split('/').last),
           actions: [
+            IconButton(
+              icon: const Icon(Icons.create_new_folder),
+              tooltip: 'Nova pasta',
+              onPressed: _createFolder,
+            ),
             IconButton(
               icon: const Icon(Icons.logout),
               tooltip: 'Sair (${widget.user.username})',
@@ -98,24 +143,38 @@ class _FilesScreenState extends State<FilesScreen> {
             ),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(56),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: SegmentedButton<Space>(
-                segments: const [
-                  ButtonSegment(value: Space.personal, label: Text('Pessoal'), icon: Icon(Icons.person)),
-                  ButtonSegment(value: Space.shared, label: Text('Partilhado'), icon: Icon(Icons.group)),
-                ],
-                selected: {_space},
-                onSelectionChanged: (s) => _switchSpace(s.first),
-              ),
+            preferredSize: const Size.fromHeight(60),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: SegmentedButton<Space>(
+                    segments: const [
+                      ButtonSegment(
+                        value: Space.personal,
+                        label: Text('Pessoal'),
+                        icon: Icon(Icons.person),
+                      ),
+                      ButtonSegment(
+                        value: Space.shared,
+                        label: Text('Partilhado'),
+                        icon: Icon(Icons.group),
+                      ),
+                    ],
+                    selected: {_space},
+                    onSelectionChanged: (s) => _switchSpace(s.first),
+                  ),
+                ),
+                if (_uploadProgress != null)
+                  LinearProgressIndicator(value: _uploadProgress),
+              ],
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: _createFolder,
-          tooltip: 'Nova pasta',
-          child: const Icon(Icons.create_new_folder),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: _uploadProgress == null ? _upload : null,
+          icon: const Icon(Icons.upload),
+          label: const Text('Enviar'),
         ),
         body: RefreshIndicator(
           onRefresh: _refresh,
@@ -136,7 +195,9 @@ class _FilesScreenState extends State<FilesScreen> {
                 itemCount: entries.length,
                 itemBuilder: (context, i) => _EntryTile(
                   entry: entries[i],
-                  onTap: entries[i].isFolder ? () => _open(entries[i].path) : null,
+                  onTap: entries[i].isFolder
+                      ? () => _open(entries[i].path)
+                      : null,
                 ),
               );
             },
@@ -216,8 +277,14 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(context, _name.text), child: const Text('Criar')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _name.text),
+          child: const Text('Criar'),
+        ),
       ],
     );
   }

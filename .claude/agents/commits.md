@@ -37,14 +37,25 @@ NÃO faças commit no modo preparar.
 
 ## Modo EXECUTAR (só depois de o utilizador confirmar)
 
-Recebes a mensagem aprovada. Então:
+Recebes a(s) mensagem(ns) aprovada(s). Então:
 1. Confirma que nada mudou desde a preparação (`git status --short` igual ao proposto);
    se mudou, volta ao modo preparar.
-2. `git add -A`
-3. `git commit -F -` com a mensagem aprovada, terminando com uma linha em branco e:
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-4. `git push`
-5. Reporta o hash do commit e o resultado do push.
+2. `git add <ficheiros do commit>` (ou `git add -A` se for um só commit com tudo).
+3. `git commit -m "<título>" [-m "<corpo>"] -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"`
+   (cada `-m` é um parágrafo; não uses `-F -`, heredocs nem `cd ... &&`).
+4. Repete 2–3 para cada commit, pela ordem aprovada.
+5. `git push`
+6. Reporta os hashes dos commits, o `git status` final e o resultado do push.
+
+**Um comando git por chamada ao Bash, no formato exato `git add ...`, `git commit ...`,
+`git push`.** As permissões do utilizador só autorizam comandos que comecem exatamente assim:
+- NÃO uses `git -C <pasta>`, `cd ... &&`, `;`, `|`, heredocs nem `-F -`.
+- O `cd` pode não se manter entre chamadas. Antes de cada `git add`, corre `pwd` e escreve
+  os caminhos dos ficheiros relativos a essa pasta (o git aceita-os de qualquer subpasta do
+  repositório). Antes de cada `git commit`, confirma com `git status --short` que só estão
+  em stage os ficheiros certos.
+- Se um comando for bloqueado, PARA. Não tentes outra forma de o correr: reporta e dá ao
+  utilizador os comandos prontos a colar.
 
 ## Regras
 

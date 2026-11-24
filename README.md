@@ -87,6 +87,13 @@ na compilação: `flutter run --dart-define=API_URL=http://<endereço>:3000`.
 | `npm run lint`          | ESLint                                               |
 | `npm run check`         | Tudo o que está acima (o mesmo que corre no CI)      |
 
+Antes de um commit, na raiz do repositório:
+
+```bash
+scripts/check.sh          # verifica, em paralelo, só as partes com alterações
+scripts/check.sh --all    # backend + frontend completos (~20 s)
+```
+
 ## Documentação
 
 - [Arquitetura e decisões](docs/architecture.md)

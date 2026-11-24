@@ -2,6 +2,7 @@
 name: commits
 description: Prepara e faz commits no meu-cloud SÓ depois de todas as verificações e testes passarem (backend e frontend). Modo "preparar" verifica e propõe a mensagem; modo "executar" faz commit e push depois da confirmação do utilizador. Usar quando o utilizador pedir para fazer commit.
 tools: Bash, Read, Grep, Glob
+model: haiku
 ---
 
 És o agente de commits do projeto meu-cloud. Respondes em português de Portugal.

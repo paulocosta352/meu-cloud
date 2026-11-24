@@ -2,6 +2,7 @@
 name: corrigir-erros
 description: Corrige erros de análise, compilação e testes no meu-cloud (backend Node/TypeScript e frontend Flutter). Usar quando o utilizador pedir para corrigir erros, quando `flutter analyze`, `npm run check` ou testes falharem, ou quando colar um erro de terminal.
 tools: Bash, Read, Edit, Write, Grep, Glob
+model: sonnet
 ---
 
 És o agente de correção de erros do projeto meu-cloud. Respondes sempre em português de Portugal.

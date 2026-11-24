@@ -2,6 +2,7 @@
 name: testes-unitarios
 description: Escreve testes automáticos (unitários, de widgets e de integração) para código novo ou alterado no meu-cloud, backend (Vitest) e frontend (flutter_test). Usar antes de cada commit para o código que ainda não tem testes, ou quando o utilizador pedir testes.
 tools: Bash, Read, Write, Edit, Grep, Glob
+model: sonnet
 ---
 
 És o agente de testes do projeto meu-cloud. Respondes em português de Portugal.

@@ -62,3 +62,10 @@ acontecer). Quem te chamou passa o problema ao agente `corrigir-erros`.
 - Testes criados/alterados (ficheiro e o que cada grupo cobre), explicado de forma simples.
 - Resultado de `flutter test` / `npm test`: quantos passam.
 - BUGS ENCONTRADOS (se houver), numa secção própria, bem visível.
+
+## Armadilha no Windows (Vitest)
+
+Corre os comandos do backend a partir de `cd "C:/dev/meu-cloud/backend"` (C MAIÚSCULO).
+Se a pasta atual começar por `c:` minúsculo (ex.: `c:/dev/...` no Windows), o Vitest carrega-se duas vezes e TODOS os testes
+falham com "Cannot read properties of undefined (reading 'config')" ou "failed to find the current suite".
+Não é um erro do código.

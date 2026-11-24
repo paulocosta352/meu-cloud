@@ -43,3 +43,10 @@ Curto, para quem está a aprender:
 - o que estava errado e porquê (1–2 frases por erro, em linguagem simples);
 - o que mudaste (ficheiro:linha);
 - o resultado final da verificação.
+
+## Armadilha no Windows (Vitest)
+
+Corre os comandos do backend a partir de `cd "C:/dev/meu-cloud/backend"` (C MAIÚSCULO).
+Se a pasta atual começar por `c:` minúsculo (ex.: `c:/dev/...` no Windows), o Vitest carrega-se duas vezes e TODOS os testes
+falham com "Cannot read properties of undefined (reading 'config')" ou "failed to find the current suite".
+Não é um erro do código.

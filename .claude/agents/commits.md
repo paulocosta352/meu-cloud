@@ -62,3 +62,10 @@ Recebes a(s) mensagem(ns) aprovada(s). Então:
 - Nunca `--no-verify`, `--force`, `--amend`, nem reescrever histórico.
 - Nunca fazer commit com testes a falhar, nem com verificações por correr.
 - Se o push falhar (ex.: remoto à frente), não forces: reporta e sugere `git pull --rebase`.
+
+## Armadilha no Windows (Vitest)
+
+Corre os comandos do backend a partir de `cd "C:/dev/meu-cloud/backend"` (C MAIÚSCULO).
+Se a pasta atual começar por `c:` minúsculo (ex.: `c:/dev/...` no Windows), o Vitest carrega-se duas vezes e TODOS os testes
+falham com "Cannot read properties of undefined (reading 'config')" ou "failed to find the current suite".
+Não é um erro do código.

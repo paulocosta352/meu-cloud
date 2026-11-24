@@ -89,6 +89,25 @@ class ApiClient {
     );
   }
 
+  /// Descarrega para [savePath] em stream (o ficheiro nunca fica todo em memória).
+  /// [onProgress] recebe bytes recebidos e total (-1 se o servidor não o indicar).
+  Future<void> download(
+    String path, {
+    required String savePath,
+    Map<String, dynamic>? query,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    await _send(
+      () => _dio.download(
+        path,
+        savePath,
+        queryParameters: query,
+        options: _options,
+        onReceiveProgress: onProgress,
+      ),
+    );
+  }
+
   ApiException _toApiException(DioException e) {
     final response = e.response;
     if (response == null) return ApiException.network();

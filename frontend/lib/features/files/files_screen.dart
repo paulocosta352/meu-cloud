@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +29,7 @@ class _FilesScreenState extends State<FilesScreen> {
   Space _space = Space.personal;
   String _path = ''; // '' = raiz do espaço
   double? _uploadProgress; // null = nenhum envio a decorrer
+  double? _downloadProgress; // null = nenhuma transferência a decorrer
   late Future<List<FileEntry>> _entries;
 
   @override
@@ -135,14 +138,69 @@ class _FilesScreenState extends State<FilesScreen> {
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (context) => SafeArea(
-        child: ListTile(
-          leading: const Icon(Icons.delete_outline),
-          title: Text('Apagar "${entry.name}"'),
-          onTap: () => Navigator.pop(context, 'delete'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!entry.isFolder)
+              ListTile(
+                leading: const Icon(Icons.download),
+                title: Text('Descarregar "${entry.name}"'),
+                onTap: () => Navigator.pop(context, 'download'),
+              ),
+            ListTile(
+              leading: const Icon(Icons.delete_outline),
+              title: Text('Apagar "${entry.name}"'),
+              onTap: () => Navigator.pop(context, 'delete'),
+            ),
+          ],
         ),
       ),
     );
+    if (action == 'download') await _download(entry);
     if (action == 'delete') await _delete(entry);
+  }
+
+  /// Limite para guardar: o diálogo "Guardar como" do sistema recebe o ficheiro em
+  /// memória, por isso ficheiros muito grandes podiam fechar a app.
+  static const _maxSaveBytes = 300 * 1024 * 1024;
+
+  /// Descarrega para uma pasta temporária (com progresso) e abre o "Guardar como"
+  /// do sistema, onde o utilizador escolhe a pasta (por defeito, Transferências).
+  Future<void> _download(FileEntry entry) async {
+    if ((entry.size ?? 0) > _maxSaveBytes) {
+      _showError(
+        'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
+      );
+      return;
+    }
+    final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
+    final tempFile = File('${tempDir.path}/${entry.name}');
+    setState(() => _downloadProgress = 0);
+    try {
+      await widget.files.download(
+        space: _space,
+        path: entry.path,
+        savePath: tempFile.path,
+        onProgress: (p) {
+          if (mounted) setState(() => _downloadProgress = p);
+        },
+      );
+      if (mounted) setState(() => _downloadProgress = null);
+      final saved = await FilePicker.saveFile(
+        fileName: entry.name,
+        bytes: await tempFile.readAsBytes(),
+        mimeType: entry.mimeType ?? 'application/octet-stream',
+      );
+      if (saved != null && mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('"${entry.name}" guardado')));
+      }
+    } on ApiException catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _downloadProgress = null);
+      await tempDir.delete(recursive: true).catchError((_) => tempDir);
+    }
   }
 
   Future<void> _delete(FileEntry entry) async {
@@ -229,7 +287,9 @@ class _FilesScreenState extends State<FilesScreen> {
                   ),
                 ),
                 if (_uploadProgress != null)
-                  LinearProgressIndicator(value: _uploadProgress),
+                  LinearProgressIndicator(value: _uploadProgress)
+                else if (_downloadProgress != null)
+                  LinearProgressIndicator(value: _downloadProgress),
               ],
             ),
           ),

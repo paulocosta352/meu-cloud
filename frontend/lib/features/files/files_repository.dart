@@ -40,6 +40,23 @@ class FilesRepository {
     );
   }
 
+  /// Descarrega o ficheiro [path] para [savePath]. [onProgress] recebe 0.0 a 1.0.
+  Future<void> download({
+    required Space space,
+    required String path,
+    required String savePath,
+    void Function(double progress)? onProgress,
+  }) async {
+    await _api.download(
+      '/files/download',
+      savePath: savePath,
+      query: {'space': space.name, 'path': path},
+      onProgress: (received, total) {
+        if (total > 0) onProgress?.call(received / total);
+      },
+    );
+  }
+
   /// Envia ficheiros para [path]. [onProgress] recebe um valor de 0.0 a 1.0.
   Future<void> upload({
     required Space space,

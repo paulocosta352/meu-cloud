@@ -653,4 +653,180 @@ void main() {
       expect(find.text('a.txt'), findsOneWidget);
     });
   });
+
+  group('descarregar', () {
+    List<RecordedRequest> downloads() =>
+        api.requests.where((r) => r.method == 'DOWNLOAD').toList();
+
+    /// O ecrã usa ficheiros reais (pasta temporária), que só avançam fora
+    /// do relógio falso do teste: alterna entre runAsync e pump.
+    Future<void> settleIo(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapDownload(WidgetTester tester, String name) async {
+      await tester.longPress(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descarregar "$name"'));
+      await tester.pumpAndSettle();
+      await settleIo(tester);
+    }
+
+    testWidgets('toque longo num ficheiro mostra Descarregar e Apagar', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 1)];
+      await pumpScreen(tester);
+      await tester.longPress(find.text('a.txt'));
+      await tester.pumpAndSettle();
+      expect(find.text('Descarregar "a.txt"'), findsOneWidget);
+      expect(find.byIcon(Icons.download), findsOneWidget);
+      expect(find.text('Apagar "a.txt"'), findsOneWidget);
+    });
+
+    testWidgets('toque longo numa pasta não mostra Descarregar', (
+      tester,
+    ) async {
+      tree['personal:'] = [_folder('docs')];
+      await pumpScreen(tester);
+      await tester.longPress(find.text('docs'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Descarregar'), findsNothing);
+      expect(find.text('Apagar "docs"'), findsOneWidget);
+    });
+
+    testWidgets('descarrega do espaço e caminho certos e abre Guardar como', (
+      tester,
+    ) async {
+      tree['shared:docs'] = [_file('docs/a.pdf', 3, 'application/pdf')];
+      tree['shared:'] = [_folder('docs')];
+      api.downloadBytes = [9, 8, 7];
+      await pumpScreen(tester);
+      await tester.tap(find.text('Partilhado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('docs'));
+      await tester.pumpAndSettle();
+      await tapDownload(tester, 'a.pdf');
+
+      final r = downloads().single;
+      expect(r.path, '/files/download');
+      expect(r.query, {'space': 'shared', 'path': 'docs/a.pdf'});
+      expect(picker.saveCalls, 1);
+      expect(picker.savedFileName, 'a.pdf');
+      expect(picker.savedBytes, [9, 8, 7]);
+      expect(picker.savedMimeType, 'application/pdf');
+    });
+
+    testWidgets('sem mimeType usa application/octet-stream', (tester) async {
+      tree['personal:'] = [_file('a.bin', 3)];
+      await pumpScreen(tester);
+      await tapDownload(tester, 'a.bin');
+      expect(picker.savedMimeType, 'application/octet-stream');
+    });
+
+    testWidgets('depois de guardar mostra SnackBar com o nome', (tester) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      picker.saveResult = Uri.parse('content://downloads/a.txt');
+      await pumpScreen(tester);
+      await tapDownload(tester, 'a.txt');
+      expect(find.widgetWithText(SnackBar, '"a.txt" guardado'), findsOneWidget);
+    });
+
+    testWidgets('cancelar o Guardar como não mostra SnackBar', (tester) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      picker.saveResult = null;
+      await pumpScreen(tester);
+      await tapDownload(tester, 'a.txt');
+      expect(picker.saveCalls, 1);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('apaga o ficheiro temporário no fim', (tester) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      await pumpScreen(tester);
+      await tapDownload(tester, 'a.txt');
+      final savePath = downloads().single.data! as String;
+      final exists = await tester.runAsync(
+        () => File(savePath).parent.exists(),
+      );
+      expect(exists, isFalse);
+    });
+
+    testWidgets('ficheiro com mais de 300 MB mostra erro e não descarrega', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('filme.mkv', 300 * 1024 * 1024 + 1)];
+      await pumpScreen(tester);
+      await tapDownload(tester, 'filme.mkv');
+      expect(downloads(), isEmpty);
+      expect(picker.saveCalls, 0);
+      expect(
+        find.widgetWithText(
+          SnackBar,
+          'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ficheiro com exatamente 300 MB é descarregado', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('filme.mkv', 300 * 1024 * 1024)];
+      await pumpScreen(tester);
+      await tapDownload(tester, 'filme.mkv');
+      expect(downloads(), hasLength(1));
+    });
+
+    testWidgets('erro da API aparece numa SnackBar e não abre Guardar como', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      await pumpScreen(tester);
+      api.responder = (r) async {
+        if (r.method == 'DOWNLOAD') {
+          throw const ApiException(code: 'NOT_FOUND', message: 'Não existe');
+        }
+        return {'entries': <dynamic>[]};
+      };
+      await tapDownload(tester, 'a.txt');
+      expect(find.widgetWithText(SnackBar, 'Não existe'), findsOneWidget);
+      expect(picker.saveCalls, 0);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+
+    testWidgets('mostra a barra de progresso durante a transferência', (
+      tester,
+    ) async {
+      tree['personal:'] = [_file('a.txt', 3)];
+      await pumpScreen(tester);
+      final completer = Completer<Map<String, dynamic>>();
+      final listResponder = api.responder;
+      api.responder = (r) =>
+          r.method == 'DOWNLOAD' ? completer.future : listResponder(r);
+      await tapDownload(tester, 'a.txt');
+
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      api.lastDownloadProgress!(50, 100);
+      await tester.pump();
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        0.5,
+      );
+
+      completer.complete({});
+      await settleIo(tester);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+    });
+  });
 }

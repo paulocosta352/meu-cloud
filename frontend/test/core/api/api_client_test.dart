@@ -121,6 +121,106 @@ void main() {
     );
   });
 
+  group('download', () {
+    late Directory tmp;
+    late String savePath;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('meu_cloud_download_');
+      savePath = '${tmp.path}${Platform.pathSeparator}a.bin';
+    });
+
+    tearDown(() => tmp.delete(recursive: true));
+
+    void respondBytes(List<int> bytes) {
+      handler = (res) {
+        res.statusCode = 200;
+        res.headers.contentType = ContentType.binary;
+        res.contentLength = bytes.length;
+        res.add(bytes);
+      };
+    }
+
+    test('escreve o conteúdo recebido em savePath', () async {
+      respondBytes([1, 2, 3, 4]);
+      await client.download('/files/download', savePath: savePath);
+      expect(await File(savePath).readAsBytes(), [1, 2, 3, 4]);
+    });
+
+    test('faz GET a /api/v1 com o caminho e a query', () async {
+      respondBytes([1]);
+      await client.download(
+        '/files/download',
+        savePath: savePath,
+        query: {'space': 'shared', 'path': 'docs/a.bin'},
+      );
+      expect(lastRequest.method, 'GET');
+      expect(lastRequest.uri.path, '/api/v1/files/download');
+      expect(lastRequest.uri.queryParameters, {
+        'space': 'shared',
+        'path': 'docs/a.bin',
+      });
+    });
+
+    test('envia Authorization Bearer quando há token', () async {
+      respondBytes([1]);
+      client.token = 'abc';
+      await client.download('/files/download', savePath: savePath);
+      expect(lastRequest.headers.value('authorization'), 'Bearer abc');
+    });
+
+    test('chama onProgress e termina com recebido igual ao total', () async {
+      respondBytes(List.filled(1000, 7));
+      final calls = <(int, int)>[];
+      await client.download(
+        '/files/download',
+        savePath: savePath,
+        onProgress: (r, t) => calls.add((r, t)),
+      );
+      expect(calls, isNotEmpty);
+      expect(calls.last, (1000, 1000));
+    });
+
+    test('erro HTTP é convertido em ApiException com o statusCode', () async {
+      respondJson(404, {
+        'error': {'code': 'NOT_FOUND', 'message': 'Não existe'},
+      });
+      await expectLater(
+        client.download('/files/download', savePath: savePath),
+        throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'statusCode', 404),
+        ),
+      );
+    });
+
+    test(
+      'erro HTTP com JSON mantém o código e a mensagem do servidor',
+      () async {
+        respondJson(404, {
+          'error': {'code': 'NOT_FOUND', 'message': 'Não existe'},
+        });
+        await expectLater(
+          client.download('/files/download', savePath: savePath),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.code, 'code', 'NOT_FOUND')
+                .having((e) => e.message, 'message', 'Não existe'),
+          ),
+        );
+      },
+    );
+
+    test('servidor inacessível dá NETWORK_ERROR', () async {
+      await server.close(force: true);
+      await expectLater(
+        client.download('/files/download', savePath: savePath),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'NETWORK_ERROR'),
+        ),
+      );
+    });
+  });
+
   group('upload', () {
     late Directory tmp;
     late String a;

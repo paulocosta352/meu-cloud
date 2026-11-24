@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:meu_cloud/core/api/api_client.dart';
 
 /// Pedido registado pelo [FakeApiClient].
@@ -71,4 +73,25 @@ class FakeApiClient implements ApiClient {
 
   /// Callback de progresso recebido no último upload (para simular envio).
   void Function(int sent, int total)? lastOnProgress;
+
+  /// Bytes que o [download] falso escreve em `savePath`.
+  List<int> downloadBytes = [1, 2, 3];
+
+  /// Callback de progresso recebido no último download.
+  void Function(int received, int total)? lastDownloadProgress;
+
+  @override
+  Future<void> download(
+    String path, {
+    required String savePath,
+    Map<String, dynamic>? query,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    lastDownloadProgress = onProgress;
+    await _record(
+      RecordedRequest('DOWNLOAD', path, query: query, data: savePath),
+    );
+    onProgress?.call(downloadBytes.length, downloadBytes.length);
+    await File(savePath).writeAsBytes(downloadBytes);
+  }
 }

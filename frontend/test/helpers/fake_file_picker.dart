@@ -51,4 +51,30 @@ class FakeFilePicker extends FilePickerPlatform {
     calls++;
     return result;
   }
+
+  /// Resultado do "Guardar como" (null = o utilizador cancelou).
+  Uri? saveResult;
+  int saveCalls = 0;
+  String? savedFileName;
+  Uint8List? savedBytes;
+  String? savedMimeType;
+
+  @override
+  Future<Uri?> saveFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+    String? dialogTitle,
+    String? initialDirectory,
+    Function(FilePickerStatus)? onFileSaving,
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    saveCalls++;
+    savedFileName = fileName;
+    savedBytes = bytes;
+    savedMimeType = mimeType;
+    return saveResult;
+  }
 }

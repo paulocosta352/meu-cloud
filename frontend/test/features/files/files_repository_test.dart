@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/files/file_entry.dart';
@@ -79,6 +81,79 @@ void main() {
     expect(r.path, '/files/folders');
     expect(r.query, {'space': 'shared'});
     expect(r.data, {'path': 'docs', 'name': 'novos'});
+  });
+
+  group('download', () {
+    late Directory tmp;
+    late String savePath;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('meu_cloud_repo_dl_');
+      savePath = '${tmp.path}${Platform.pathSeparator}a.txt';
+    });
+
+    tearDown(() => tmp.delete(recursive: true));
+
+    test('pede /files/download com space e path e o savePath', () async {
+      await repo.download(
+        space: Space.shared,
+        path: 'docs/a.txt',
+        savePath: savePath,
+      );
+      final r = api.requests.single;
+      expect(r.method, 'DOWNLOAD');
+      expect(r.path, '/files/download');
+      expect(r.query, {'space': 'shared', 'path': 'docs/a.txt'});
+      expect(r.data, savePath);
+    });
+
+    test('converte o progresso em fração de 0.0 a 1.0', () async {
+      final values = <double>[];
+      api.downloadBytes = [];
+      await repo.download(
+        space: Space.personal,
+        path: 'a.txt',
+        savePath: savePath,
+        onProgress: values.add,
+      );
+      values.clear();
+      api.lastDownloadProgress!(25, 100);
+      api.lastDownloadProgress!(100, 100);
+      expect(values, [0.25, 1.0]);
+    });
+
+    test('ignora progresso com total desconhecido (<= 0)', () async {
+      final values = <double>[];
+      await repo.download(
+        space: Space.personal,
+        path: 'a.txt',
+        savePath: savePath,
+        onProgress: values.add,
+      );
+      values.clear();
+      api.lastDownloadProgress!(50, -1);
+      api.lastDownloadProgress!(50, 0);
+      expect(values, isEmpty);
+    });
+
+    test('funciona sem onProgress', () async {
+      await repo.download(
+        space: Space.personal,
+        path: 'a.txt',
+        savePath: savePath,
+      );
+      api.lastDownloadProgress!(1, 2);
+      expect(await File(savePath).readAsBytes(), [1, 2, 3]);
+    });
+
+    test('propaga a ApiException', () async {
+      api.responder = (_) async =>
+          throw const ApiException(code: 'NOT_FOUND', message: 'Não existe');
+      await expectLater(
+        repo.download(space: Space.personal, path: 'x', savePath: savePath),
+        throwsA(isA<ApiException>()),
+      );
+    });
   });
 
   group('upload', () {

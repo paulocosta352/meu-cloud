@@ -8,9 +8,11 @@ import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 
 /// Endereço do servidor (alterável com --dart-define=API_URL=...).
+/// Por defeito: o IP fixo do servidor na rede privada Tailscale, que funciona
+/// em qualquer rede (Wi-Fi de casa, outra casa, dados móveis) e vai encriptado.
 const apiUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'http://192.168.1.71:3000',
+  defaultValue: 'http://100.116.60.28:3000',
 );
 
 void main() {

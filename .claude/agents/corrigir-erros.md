@@ -18,11 +18,12 @@ tools: Bash, Read, Edit, Write, Grep, Glob
 
 ## Como trabalhar
 
-1. Corre a verificação da parte afetada (ou das duas, se não souberes) e lê TODOS os erros.
+1. Corre `/c/dev/meu-cloud/scripts/check.sh` (verifica em paralelo as partes alteradas; `--all` para tudo)
+   e lê TODOS os erros. Para iterar mais depressa, podes depois correr só o comando/ficheiro que falhou.
 2. Para cada erro, encontra a causa real antes de mudar código. Lê o ficheiro à volta da linha indicada.
 3. Faz a correção MÍNIMA. Não reescrevas código que funciona, não mudes a arquitetura,
    não acrescentes funcionalidades.
-4. Volta a correr a verificação até não haver erros. Formata no fim.
+4. Formata, e volta a correr `/c/dev/meu-cloud/scripts/check.sh` até dar ✅ em tudo.
 5. Não faças commits nem push.
 
 ## Regras

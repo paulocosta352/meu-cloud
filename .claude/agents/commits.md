@@ -18,10 +18,12 @@ Repositório: `/c/dev/meu-cloud` (Git Bash). Branch `main`, remoto `origin`.
 3. Verificar testes em falta: para cada ficheiro de código alterado em `backend/src/` ou
    `frontend/lib/`, existe teste correspondente em `backend/tests/` ou `frontend/test/`?
    Lista os que não têm (quem te chamou trata disso com o agente `testes-unitarios`).
-4. Correr TODAS as verificações, mesmo que só uma parte tenha mudado:
-   - `cd /c/dev/meu-cloud/backend && npm run check`
-   - `cd /c/dev/meu-cloud/frontend && flutter analyze && flutter test`
-     (se `frontend/test/` não existir ou estiver vazio, regista "sem testes" como problema)
+4. Correr TODAS as verificações com UM só comando (backend e frontend em paralelo, ~20 s):
+   - `/c/dev/meu-cloud/scripts/check.sh --all`
+   O script mostra ✅/❌ por parte e as últimas linhas do erro; código de saída 0 = tudo passou.
+   Não corras os comandos de verificação um a um: o script já trata de tudo (incluindo a
+   armadilha do `c:` minúsculo do Vitest).
+   Se `frontend/test/` estiver vazio, regista "sem testes" como problema.
 5. Se QUALQUER verificação falhar: NÃO propões commit. Reporta o que falhou (comando, erro resumido).
 6. Se tudo passar, propõe:
    - mensagem em inglês no formato Conventional Commits:

@@ -22,7 +22,7 @@ O teu trabalho é ESCREVER TESTES. Não alteras o código da aplicação.
 - Funções isoladas → `tests/unit/<nome>.test.ts`.
 - Rotas HTTP → `tests/integration/<módulo>.test.ts`, usando `createTestApp()` de
   `tests/helpers/test-app.ts` e `app.inject()`. Uploads com `tests/helpers/multipart.ts`.
-- Imports com extensão `.ts`. Correr: `cd backend && npm test`.
+- Imports com extensão `.ts`. Durante o trabalho, corre só os ficheiros de teste em que estás a mexer: `npx vitest run tests/unit/x.test.ts`.
 
 ## 3. Frontend (`frontend/`, Flutter)
 
@@ -41,7 +41,8 @@ O teu trabalho é ESCREVER TESTES. Não alteras o código da aplicação.
   deprecated nesta versão). Nunca uses APIs deprecated.
 - Prefere fakes escritos à mão. Só adiciona uma dev dependency (ex.: `mocktail`) se for mesmo
   necessário, e diz isso no relatório.
-- Correr: `cd frontend && flutter test` e `flutter analyze`. Formatar: `dart format test`.
+- Durante o trabalho, corre só os ficheiros em que estás a mexer (`flutter test test/features/x_test.dart`, 2–3 s).
+  Formatar: `dart format test`.
 
 ## 4. Regras para os testes
 
@@ -49,7 +50,8 @@ O teu trabalho é ESCREVER TESTES. Não alteras o código da aplicação.
   `test('devolve null quando não há token guardado', ...)`.
 - Um comportamento por teste. Testa o caminho feliz E os casos de erro e limites.
 - Testes independentes entre si e determinísticos (sem depender de ordem, horas ou rede).
-- No fim, os testes que escreveste têm de compilar e o `flutter analyze` / `npm run typecheck` sem erros.
+- No fim, corre UMA vez a verificação completa: `/c/dev/meu-cloud/scripts/check.sh` (só as partes alteradas,
+  em paralelo). Tem de dar ✅ em tudo, exceto testes que deixaste a falhar de propósito por revelarem um bug.
 
 ## 5. Se um teste revelar um bug
 

@@ -55,7 +55,8 @@ void main() {
     expect(find.text('/mnt/cloud'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('ana'), 100);
     expect(find.text('Por utilizador'), findsOneWidget);
-    expect(find.text('20,0 MB · 2 ficheiro(s)'), findsOneWidget);
+    expect(find.text('20,0 MB · sem limite'), findsOneWidget);
+    expect(find.text('2 ficheiro(s)'), findsOneWidget);
   });
 
   testWidgets('erro da API aparece no ecrã', (tester) async {
@@ -76,6 +77,120 @@ void main() {
     await tester.tap(find.byTooltip('Atualizar'));
     await tester.pumpAndSettle();
     expect(api.requests.where((r) => r.path == '/storage'), hasLength(2));
+  });
+
+  group('quotas', () {
+    const gb = 1024 * 1024 * 1024;
+
+    Future<void> pumpAdmin(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        home: StorageScreen(storage: StorageRepository(api), isAdmin: true),
+      ),
+    );
+
+    testWidgets('mostra "X de Y (Z%)" quando há quota', (tester) async {
+      api.responder = (_) async => storageJson(
+        cloudQuota: 300 * 1024 * 1024,
+        myQuota: 100 * 1024 * 1024,
+      );
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('150 MB de 300 MB (50%)'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('O meu espaço'), 100);
+      expect(find.text('80,0 MB de 100 MB (80%)'), findsOneWidget);
+    });
+
+    testWidgets('sem quota mostra "sem limite"', (tester) async {
+      api.responder = (_) async => storageJson();
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('150 MB · sem limite'), findsOneWidget);
+    });
+
+    testWidgets('utilizador normal não vê botões de editar', (tester) async {
+      api.responder = (_) async => storageJson();
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.edit), findsNothing);
+    });
+
+    testWidgets('admin define a quota da cloud em GB (aceita vírgula)', (
+      tester,
+    ) async {
+      api.responder = (_) async => storageJson(admin: true);
+      await pumpAdmin(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Alterar quota da cloud'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '1,5');
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      final put = api.requests.singleWhere((r) => r.method == 'PUT');
+      expect(put.path, '/admin/storage/quota');
+      expect(put.data, {'quotaBytes': (1.5 * gb).round()});
+      // Volta a carregar o estado depois de guardar.
+      expect(api.requests.where((r) => r.path == '/storage'), hasLength(2));
+    });
+
+    testWidgets('admin remove a quota de um utilizador ("Sem limite")', (
+      tester,
+    ) async {
+      api.responder = (_) async => storageJson(admin: true, anaQuota: 2 * gb);
+      await pumpAdmin(tester);
+      await tester.pumpAndSettle();
+      // Vai até ao fim da lista (o botão da ana é o último).
+      await tester.scrollUntilVisible(
+        find.textContaining('Atualizado às'),
+        200,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Alterar quota de ana'));
+      await tester.pumpAndSettle();
+      // O campo vem preenchido com a quota atual.
+      expect(find.text('Quota de ana'), findsOneWidget);
+      expect(find.widgetWithText(TextField, '2'), findsOneWidget);
+      await tester.tap(find.text('Sem limite'));
+      await tester.pumpAndSettle();
+
+      final put = api.requests.singleWhere((r) => r.method == 'PUT');
+      expect(put.path, '/users/2/quota');
+      expect(put.data, {'quotaBytes': null});
+    });
+
+    testWidgets('valor inválido mostra erro e não guarda', (tester) async {
+      api.responder = (_) async => storageJson(admin: true);
+      await pumpAdmin(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Alterar quota da cloud'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '0');
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Indica um valor em GB maior que 0'), findsOneWidget);
+      expect(api.requests.where((r) => r.method == 'PUT'), isEmpty);
+    });
+
+    testWidgets('Cancelar não guarda nada', (tester) async {
+      api.responder = (_) async => storageJson(admin: true);
+      await pumpAdmin(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Alterar quota da cloud'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(api.requests.where((r) => r.method == 'PUT'), isEmpty);
+    });
+
+    testWidgets('Atualizar pede ao servidor para recalcular', (tester) async {
+      api.responder = (_) async => storageJson();
+      await pumpScreen(tester);
+      await tester.pumpAndSettle();
+      expect(api.requests.first.query, isEmpty);
+      await tester.tap(find.byTooltip('Atualizar'));
+      await tester.pumpAndSettle();
+      expect(api.requests.last.query, {'refresh': 'true'});
+    });
   });
 
   group('botão no ecrã de ficheiros', () {

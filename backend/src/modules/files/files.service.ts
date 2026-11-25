@@ -2,11 +2,13 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
+import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { AppError } from '../../errors/app-error.ts';
 import { mimeTypeFor } from '../../storage/mime-types.ts';
 import { resolveInside, sanitizeName, toRelative, uniqueName } from '../../storage/safe-path.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
+import type { UsageKey, UsageTracker } from '../../storage/usage-tracker.ts';
 
 export interface FileEntry {
   name: string;
@@ -38,7 +40,24 @@ export interface SpaceContext {
   space: Space;
 }
 
+/** Limite de bytes de um envio (quota) e o erro a lançar quando é ultrapassado. */
+export interface UploadLimit {
+  bytes: number;
+  error: () => AppError;
+}
+
 const TEMP_SUFFIX = '.part';
+
+/** Deixa passar os dados mas falha assim que o total passar de [maxBytes]. */
+function byteLimiter(maxBytes: number, onExceeded: () => Error, counter: { bytes: number }) {
+  return new Transform({
+    transform(chunk: Buffer, _encoding, callback) {
+      counter.bytes += chunk.length;
+      if (counter.bytes > maxBytes) callback(onExceeded());
+      else callback(null, chunk);
+    },
+  });
+}
 
 function isMissing(err: unknown): boolean {
   const code = (err as NodeJS.ErrnoException).code;
@@ -48,9 +67,15 @@ function isMissing(err: unknown): boolean {
 /** Operações sobre ficheiros dentro de um espaço (pessoal ou partilhado). */
 export class FilesService {
   private readonly layout: StorageLayout;
+  private readonly tracker: UsageTracker | undefined;
 
-  constructor(layout: StorageLayout) {
+  constructor(layout: StorageLayout, tracker?: UsageTracker) {
     this.layout = layout;
+    this.tracker = tracker;
+  }
+
+  private usageKey(ctx: SpaceContext): UsageKey {
+    return ctx.space === 'shared' ? 'shared' : ctx.userId;
   }
 
   async list(ctx: SpaceContext, relPath: string): Promise<{ path: string; entries: FileEntry[] }> {
@@ -93,6 +118,7 @@ export class FilesService {
     ctx: SpaceContext,
     relPath: string,
     parts: AsyncIterable<UploadPart>,
+    limit?: UploadLimit,
   ): Promise<FileEntry[]> {
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const dir = resolveInside(base, relPath);
@@ -105,16 +131,29 @@ export class FilesService {
     }
 
     const saved: FileEntry[] = [];
+    // Bytes já enviados neste pedido (todos os ficheiros), para aplicar a quota ao total.
+    const counter = { bytes: 0 };
     for await (const part of parts) {
       const name = sanitizeName(part.filename);
       const temp = path.join(dir, `.${crypto.randomUUID()}${TEMP_SUFFIX}`);
       try {
-        await pipeline(part.file, fs.createWriteStream(temp));
+        if (limit && limit.bytes !== Infinity) {
+          // A quota é verificada ENQUANTO os dados chegam: nunca se escreve além do limite.
+          await pipeline(
+            part.file,
+            byteLimiter(limit.bytes, limit.error, counter),
+            fs.createWriteStream(temp),
+          );
+        } else {
+          await pipeline(part.file, fs.createWriteStream(temp));
+        }
         if (part.file.truncated) throw new AppError('FILE_TOO_LARGE', { details: { name } });
         // O nome final só é escolhido no fim, para reduzir colisões entre envios em paralelo.
         const finalPath = path.join(dir, uniqueName(dir, name));
         await fsp.rename(temp, finalPath);
-        saved.push((await this.describe(base, finalPath))!);
+        const entry = (await this.describe(base, finalPath))!;
+        saved.push(entry);
+        this.tracker?.add(this.usageKey(ctx), entry.size ?? 0);
       } catch (err) {
         await fsp.rm(temp, { force: true });
         throw err;
@@ -169,6 +208,7 @@ export class FilesService {
     if (target === base) throw new AppError('CANNOT_DELETE_ROOT');
     if (!fs.existsSync(target)) throw new AppError('FILE_NOT_FOUND');
     await fsp.rm(target, { recursive: true, force: true });
+    this.tracker?.invalidate(this.usageKey(ctx));
   }
 
   private async describe(base: string, absolute: string): Promise<FileEntry | null> {

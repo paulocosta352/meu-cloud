@@ -57,6 +57,10 @@ class FakeApiClient implements ApiClient {
   }) => _record(RecordedRequest('DELETE', path, query: query));
 
   @override
+  Future<Map<String, dynamic>> put(String path, {Object? data}) =>
+      _record(RecordedRequest('PUT', path, data: data));
+
+  @override
   Future<Map<String, dynamic>> post(
     String path, {
     Object? data,

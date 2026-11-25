@@ -68,8 +68,9 @@ describe('sistema e tratamento de erros', () => {
         sharedBytes: 2,
         sharedFiles: 1,
         users: 2,
+        quotaBytes: null,
       });
-      expect(body.me).toEqual({ bytes: 5, files: 1 });
+      expect(body.me).toEqual({ bytes: 5, files: 1, quotaBytes: null });
       expect(body.users).toBeUndefined();
     });
 
@@ -82,8 +83,8 @@ describe('sistema e tratamento de erros', () => {
       const body = res.json();
       expect(body.location.path).toBe(t.container.layout.root);
       expect(body.users).toEqual([
-        { id: admin.user.id, username: 'admin', bytes: 0, files: 0 },
-        { id: ana.user.id, username: 'ana', bytes: 4, files: 1 },
+        { id: admin.user.id, username: 'admin', bytes: 0, files: 0, quotaBytes: null },
+        { id: ana.user.id, username: 'ana', bytes: 4, files: 1, quotaBytes: null },
       ]);
     });
 

@@ -7,9 +7,12 @@ import { PasswordResetsRepository } from './modules/auth/password-resets.reposit
 import { FilesService } from './modules/files/files.service.ts';
 import { InvitesRepository } from './modules/invites/invites.repository.ts';
 import { InvitesService } from './modules/invites/invites.service.ts';
+import { QuotaService } from './modules/storage/quota.service.ts';
+import { SettingsRepository } from './modules/storage/settings.repository.ts';
 import { UsersRepository } from './modules/users/users.repository.ts';
 import { UsersService } from './modules/users/users.service.ts';
 import { StorageLayout } from './storage/storage-layout.ts';
+import { UsageTracker } from './storage/usage-tracker.ts';
 
 /**
  * "Contentor" de dependências: cria todas as peças da aplicação e liga-as entre si.
@@ -29,6 +32,8 @@ export interface Container {
   invitesService: InvitesService;
   authService: AuthService;
   filesService: FilesService;
+  usageTracker: UsageTracker;
+  quotaService: QuotaService;
   close(): void;
 }
 
@@ -42,6 +47,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
 
   const usersRepository = new UsersRepository(db);
   const invitesRepository = new InvitesRepository(db);
+  const usageTracker = new UsageTracker(layout);
   // Sem SMTP configurado, os emails vão para os logs (útil em desenvolvimento).
   const mailer =
     overrides.mailer ??
@@ -65,7 +71,9 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       hasher,
       mailer,
     }),
-    filesService: new FilesService(layout),
+    filesService: new FilesService(layout, usageTracker),
+    usageTracker,
+    quotaService: new QuotaService(usersRepository, new SettingsRepository(db), usageTracker),
     close: () => db.close(),
   };
 }

@@ -11,8 +11,10 @@ class StorageStatus {
     required this.sharedBytes,
     required this.sharedFiles,
     required this.userCount,
+    required this.cloudQuota,
     required this.myBytes,
     required this.myFiles,
+    required this.myQuota,
     required this.users,
     required this.computedAt,
   });
@@ -28,8 +30,14 @@ class StorageStatus {
   final int sharedBytes;
   final int sharedFiles;
   final int userCount;
+
+  /// Limite de toda a cloud em bytes; `null` = sem limite.
+  final int? cloudQuota;
   final int myBytes;
   final int myFiles;
+
+  /// Limite do meu espaço pessoal; `null` = sem limite.
+  final int? myQuota;
 
   /// Uso por utilizador (só vem para admins; vazio caso contrário).
   final List<UserUsage> users;
@@ -55,8 +63,10 @@ class StorageStatus {
       sharedBytes: cloud['sharedBytes'] as int,
       sharedFiles: cloud['sharedFiles'] as int,
       userCount: cloud['users'] as int,
+      cloudQuota: cloud['quotaBytes'] as int?,
       myBytes: me['bytes'] as int,
       myFiles: me['files'] as int,
+      myQuota: me['quotaBytes'] as int?,
       users: users
           .map((u) => UserUsage.fromJson(u as Map<String, dynamic>))
           .toList(),
@@ -71,6 +81,7 @@ class UserUsage {
     required this.username,
     required this.bytes,
     required this.files,
+    required this.quotaBytes,
   });
 
   final int id;
@@ -78,10 +89,14 @@ class UserUsage {
   final int bytes;
   final int files;
 
+  /// Limite do espaço pessoal; `null` = sem limite.
+  final int? quotaBytes;
+
   factory UserUsage.fromJson(Map<String, dynamic> json) => UserUsage(
     id: json['id'] as int,
     username: json['username'] as String,
     bytes: json['bytes'] as int,
     files: json['files'] as int,
+    quotaBytes: json['quotaBytes'] as int?,
   );
 }

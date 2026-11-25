@@ -51,6 +51,17 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX password_resets_user ON password_resets (user_id);
   `,
+
+  // 3 — quotas: limite por utilizador (NULL = sem limite) e definições gerais
+  `
+  ALTER TABLE users ADD COLUMN quota_bytes INTEGER CHECK (quota_bytes IS NULL OR quota_bytes >= 0);
+
+  -- Definições do servidor (chave/valor), ex.: cloud_quota_bytes.
+  CREATE TABLE settings (
+    key    TEXT PRIMARY KEY,
+    value  TEXT NOT NULL
+  );
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

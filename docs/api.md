@@ -11,7 +11,8 @@ Respostas em JSON (exceto download/visualização). Erros: ver [errors.md](error
 | --- | --- | --- | --- |
 | GET | `/health` | público | `200 {status:"ok"}` ou `503 {status:"degraded"}` se o disco estiver indisponível |
 | GET | `/admin/storage` | admin | Espaço total/livre/usado no disco e número de utilizadores |
-| GET | `/storage` | sessão | Estado do armazenamento (ver abaixo) |
+| GET | `/storage?refresh=false` | sessão | Estado do armazenamento (ver abaixo). `refresh=true` recalcula sem cache |
+| PUT | `/admin/storage/quota` | admin | Corpo `{quotaBytes: inteiro \| null}`: quota de toda a cloud (pessoais + partilhado) |
 
 `GET /storage` devolve:
 
@@ -19,15 +20,23 @@ Respostas em JSON (exceto download/visualização). Erros: ver [errors.md](error
 {
   "location": { "available": true, "path": "/mnt/cloud" },
   "disk": { "totalBytes": 0, "freeBytes": 0, "usedBytes": 0 },
-  "cloud": { "usedBytes": 0, "files": 0, "personalBytes": 0, "sharedBytes": 0, "sharedFiles": 0, "users": 0 },
-  "me": { "bytes": 0, "files": 0 },
-  "users": [{ "id": 1, "username": "paulo", "bytes": 0, "files": 0 }],
+  "cloud": { "usedBytes": 0, "files": 0, "personalBytes": 0, "sharedBytes": 0, "sharedFiles": 0, "users": 0, "quotaBytes": null },
+  "me": { "bytes": 0, "files": 0, "quotaBytes": null },
+  "users": [{ "id": 1, "username": "paulo", "bytes": 0, "files": 0, "quotaBytes": null }],
   "computedAt": "2026-11-25T12:00:00.000Z"
 }
 ```
 
-`location.path` e `users` só aparecem para administradores. O uso é calculado a cada pedido,
-percorrendo as pastas (atalhos não são seguidos).
+`location.path` e `users` só aparecem para administradores. `quotaBytes: null` = sem limite.
+
+O uso é calculado percorrendo as pastas (atalhos não são seguidos) e guardado em cache: cada
+upload soma, cada apagamento invalida, e ao fim de 10 minutos é recalculado (apanha ficheiros
+copiados diretamente para o disco). Os espaços pessoais incluem pastas de contas removidas.
+
+**Quotas:** a do utilizador limita o seu espaço pessoal; a da cloud limita tudo (pessoais +
+partilhado). No upload, se o `Content-Length` já ultrapassar o que cabe, o pedido é recusado
+logo; caso contrário, o limite exato é aplicado enquanto os dados chegam (o ficheiro parcial é
+apagado). Erro: `QUOTA_EXCEEDED`.
 
 ## Autenticação
 
@@ -58,6 +67,7 @@ tentativas por minuto (`AUTH_RATE_LIMIT_PER_MINUTE`).
 | --- | --- | --- |
 | GET | `/users` | `{users: [...]}` |
 | DELETE | `/users/:id?deleteFiles=false` | `204`. Por defeito os ficheiros pessoais ficam no disco. |
+| PUT | `/users/:id/quota` | Corpo `{quotaBytes: inteiro \| null}` (null = sem limite). Limita só o espaço pessoal. |
 
 ## Ficheiros
 

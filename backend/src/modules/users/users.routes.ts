@@ -15,6 +15,16 @@ const deleteSchema = {
   },
 } as const;
 
+const quotaSchema = {
+  params: deleteSchema.params,
+  body: {
+    type: 'object',
+    required: ['quotaBytes'],
+    additionalProperties: false,
+    properties: { quotaBytes: { type: ['integer', 'null'], minimum: 0 } },
+  },
+} as const;
+
 /** /api/v1/users — gestão de utilizadores (só admin). */
 export function usersRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -33,7 +43,18 @@ export function usersRoutes(container: Container, guards: AuthGuards): FastifyPl
           request.params.id,
           request.query.deleteFiles,
         );
+        container.usageTracker.invalidate(request.params.id);
         return reply.status(204).send();
+      },
+    );
+
+    // Quota do espaço pessoal (bytes; null = sem limite).
+    app.put<{ Params: { id: number }; Body: { quotaBytes: number | null } }>(
+      '/:id/quota',
+      { schema: quotaSchema },
+      async (request) => {
+        container.quotaService.setUserQuota(request.params.id, request.body.quotaBytes);
+        return { id: request.params.id, quotaBytes: request.body.quotaBytes };
       },
     );
   };

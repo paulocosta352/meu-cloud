@@ -50,6 +50,9 @@ class ApiClient {
   }) =>
       _send(() => _dio.delete(path, queryParameters: query, options: _options));
 
+  Future<Map<String, dynamic>> put(String path, {Object? data}) =>
+      _send(() => _dio.put(path, data: data, options: _options));
+
   Future<Map<String, dynamic>> post(
     String path, {
     Object? data,

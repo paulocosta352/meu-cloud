@@ -8,6 +8,7 @@ interface UserRow {
   password_hash: string;
   role: Role;
   token_version: number;
+  quota_bytes: number | null;
   created_at: string;
 }
 
@@ -19,6 +20,7 @@ function toUser(row: UserRow): User {
     passwordHash: row.password_hash,
     role: row.role,
     tokenVersion: row.token_version,
+    quotaBytes: row.quota_bytes,
     createdAt: row.created_at,
   };
 }
@@ -49,6 +51,14 @@ export class UsersRepository {
   updateEmail(id: number, email: string): User | undefined {
     this.db.prepare('UPDATE users SET email = ? WHERE id = ?').run(email, id);
     return this.findById(id);
+  }
+
+  /** Define a quota (bytes; `null` = sem limite). Devolve `false` se o utilizador não existir. */
+  setQuota(id: number, quotaBytes: number | null): boolean {
+    const result = this.db
+      .prepare('UPDATE users SET quota_bytes = ? WHERE id = ?')
+      .run(quotaBytes, id);
+    return result.changes > 0;
   }
 
   list(): User[] {

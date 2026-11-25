@@ -39,6 +39,7 @@ export const ERROR_CATALOG = {
   // 413 / 416 / 429 — limites
   FILE_TOO_LARGE: { status: 413, message: 'Ficheiro demasiado grande' },
   TOO_MANY_FILES: { status: 413, message: 'Demasiados ficheiros num só envio' },
+  QUOTA_EXCEEDED: { status: 413, message: 'Sem espaço: a quota de armazenamento foi atingida' },
   RANGE_NOT_SATISFIABLE: { status: 416, message: 'Intervalo de bytes inválido' },
   RATE_LIMITED: { status: 429, message: 'Demasiados pedidos. Tenta novamente daqui a pouco' },
 

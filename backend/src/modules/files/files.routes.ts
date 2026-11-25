@@ -8,12 +8,16 @@ import {
 } from '../../http/auth-guards.ts';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from './files.service.ts';
+import { quotaExceeded } from '../storage/quota.service.ts';
 import { sendFile } from './send-file.ts';
 
 interface SpaceQuery {
   space: Space;
   path: string;
 }
+
+/** Folga para os cabeçalhos do multipart ao comparar o Content-Length com a quota. */
+const MULTIPART_OVERHEAD = 64 * 1024;
 
 const spaceProperty = { type: 'string', enum: SPACES, default: 'personal' } as const;
 const pathProperty = { type: 'string', maxLength: 1024, default: '' } as const;
@@ -87,11 +91,19 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       '/upload',
       { schema: folderQuery },
       async (request, reply) => {
-        const uploaded = await filesService.upload(
-          context(request),
-          request.query.path,
-          request.files(),
-        );
+        const ctx = context(request);
+        const allowance = await container.quotaService.allowance(ctx.space, ctx.userId);
+        const error = () => quotaExceeded(allowance.limitedBy);
+        // Se o tamanho anunciado já não cabe, recusa logo (sem esperar pelo envio todo).
+        // A folga cobre os cabeçalhos do multipart; o limite exato é aplicado durante o envio.
+        const announced = Number(request.headers['content-length'] ?? 0);
+        if (allowance.bytes !== Infinity && announced > allowance.bytes + MULTIPART_OVERHEAD) {
+          throw error();
+        }
+        const uploaded = await filesService.upload(ctx, request.query.path, request.files(), {
+          bytes: allowance.bytes,
+          error,
+        });
         return reply.status(201).send({ uploaded });
       },
     );

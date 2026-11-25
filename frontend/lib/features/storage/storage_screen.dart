@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
@@ -5,11 +6,15 @@ import '../../core/format/format.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
 
-/// Onde estão os ficheiros e quanto espaço está ocupado.
+const _gb = 1024 * 1024 * 1024;
+
+/// Onde estão os ficheiros, quanto espaço está ocupado e as quotas.
+/// O admin pode definir a quota da cloud e a de cada utilizador.
 class StorageScreen extends StatefulWidget {
-  const StorageScreen({super.key, required this.storage});
+  const StorageScreen({super.key, required this.storage, this.isAdmin = false});
 
   final StorageRepository storage;
+  final bool isAdmin;
 
   @override
   State<StorageScreen> createState() => _StorageScreenState();
@@ -23,13 +28,14 @@ class _StorageScreenState extends State<StorageScreen> {
   @override
   void initState() {
     super.initState();
-    _refresh();
+    _load();
   }
 
-  Future<void> _refresh() async {
+  /// [refresh] = o servidor recalcula tudo (botão Atualizar / puxar para baixo).
+  Future<void> _load({bool refresh = false}) async {
     setState(() => _loading = true);
     try {
-      final status = await widget.storage.status();
+      final status = await widget.storage.status(refresh: refresh);
       if (!mounted) return;
       setState(() {
         _status = status;
@@ -39,6 +45,27 @@ class _StorageScreenState extends State<StorageScreen> {
       if (mounted) setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _editQuota({
+    required String title,
+    required int? current,
+    required Future<void> Function(int? bytes) save,
+  }) async {
+    final choice = await showDialog<_QuotaChoice>(
+      context: context,
+      builder: (_) => _QuotaDialog(title: title, current: current),
+    );
+    if (choice == null) return; // cancelou
+    try {
+      await save(choice.bytes);
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
     }
   }
 
@@ -57,7 +84,24 @@ class _StorageScreenState extends State<StorageScreen> {
         ],
       );
     } else {
-      body = _StatusView(status: _status!);
+      final s = _status!;
+      body = _StatusView(
+        status: s,
+        onEditCloudQuota: widget.isAdmin
+            ? () => _editQuota(
+                title: 'Quota da cloud',
+                current: s.cloudQuota,
+                save: widget.storage.setCloudQuota,
+              )
+            : null,
+        onEditUserQuota: widget.isAdmin
+            ? (u) => _editQuota(
+                title: 'Quota de ${u.username}',
+                current: u.quotaBytes,
+                save: (bytes) => widget.storage.setUserQuota(u.id, bytes),
+              )
+            : null,
+      );
     }
 
     return Scaffold(
@@ -67,19 +111,30 @@ class _StorageScreenState extends State<StorageScreen> {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Atualizar',
-            onPressed: _loading ? null : _refresh,
+            onPressed: _loading ? null : () => _load(refresh: true),
           ),
         ],
       ),
-      body: RefreshIndicator(onRefresh: _refresh, child: body),
+      body: RefreshIndicator(
+        onRefresh: () => _load(refresh: true),
+        child: body,
+      ),
     );
   }
 }
 
 class _StatusView extends StatelessWidget {
-  const _StatusView({required this.status});
+  const _StatusView({
+    required this.status,
+    this.onEditCloudQuota,
+    this.onEditUserQuota,
+  });
 
   final StorageStatus status;
+
+  /// Só definidos para o admin.
+  final VoidCallback? onEditCloudQuota;
+  final void Function(UserUsage user)? onEditUserQuota;
 
   @override
   Widget build(BuildContext context) {
@@ -130,8 +185,14 @@ class _StatusView extends StatelessWidget {
         _Section(
           title: 'Meu Cloud',
           icon: Icons.cloud,
+          trailing: onEditCloudQuota == null
+              ? null
+              : _EditButton(
+                  tooltip: 'Alterar quota da cloud',
+                  onPressed: onEditCloudQuota!,
+                ),
           children: [
-            _Row('Ocupado', formatBytes(s.cloudUsed)),
+            _QuotaRow(used: s.cloudUsed, quota: s.cloudQuota),
             _Row('Ficheiros', '${s.cloudFiles}'),
             _Row('Espaços pessoais', formatBytes(s.personalBytes)),
             _Row(
@@ -145,7 +206,7 @@ class _StatusView extends StatelessWidget {
           title: 'O meu espaço',
           icon: Icons.person,
           children: [
-            _Row('Ocupado', formatBytes(s.myBytes)),
+            _QuotaRow(used: s.myBytes, quota: s.myQuota),
             _Row('Ficheiros', '${s.myFiles}'),
           ],
         ),
@@ -154,18 +215,28 @@ class _StatusView extends StatelessWidget {
             title: 'Por utilizador',
             icon: Icons.group,
             children: [
-              for (final u in s.users) ...[
-                _Row(
-                  u.username,
-                  '${formatBytes(u.bytes)} · ${u.files} ficheiro(s)',
+              for (final u in s.users)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _Row(u.username, '${u.files} ficheiro(s)'),
+                            _QuotaRow(used: u.bytes, quota: u.quotaBytes),
+                          ],
+                        ),
+                      ),
+                      if (onEditUserQuota != null)
+                        _EditButton(
+                          tooltip: 'Alterar quota de ${u.username}',
+                          onPressed: () => onEditUserQuota!(u),
+                        ),
+                    ],
+                  ),
                 ),
-                _UsageBar(
-                  segments: [(u.bytes, colors.primary)],
-                  total: s.cloudUsed,
-                  height: 6,
-                ),
-                const SizedBox(height: 8),
-              ],
             ],
           ),
         Padding(
@@ -181,16 +252,141 @@ class _StatusView extends StatelessWidget {
   }
 }
 
+/// "X de Y (Z%)" com barra, ou "X · sem limite".
+class _QuotaRow extends StatelessWidget {
+  const _QuotaRow({required this.used, required this.quota});
+
+  final int used;
+  final int? quota;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = quota;
+    if (q == null) {
+      return _Row('Ocupado', '${formatBytes(used)} · sem limite');
+    }
+    final fraction = q > 0 ? used / q : 1.0;
+    final colors = Theme.of(context).colorScheme;
+    // Perto do limite (90%), a barra fica vermelha.
+    final color = fraction >= 0.9 ? colors.error : colors.primary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Row(
+          'Ocupado',
+          '${formatBytes(used)} de ${formatBytes(q)} '
+              '(${(fraction * 100).clamp(0, 999).round()}%)',
+        ),
+        const SizedBox(height: 4),
+        _UsageBar(segments: [(used, color)], total: q, height: 8),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+}
+
+class _EditButton extends StatelessWidget {
+  const _EditButton({required this.tooltip, required this.onPressed});
+
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: const Icon(Icons.edit, size: 20),
+    tooltip: tooltip,
+    onPressed: onPressed,
+  );
+}
+
+/// Resultado do diálogo: `bytes == null` = sem limite.
+class _QuotaChoice {
+  const _QuotaChoice(this.bytes);
+  final int? bytes;
+}
+
+/// Pede a quota em GB (aceita vírgula ou ponto) ou "Sem limite".
+class _QuotaDialog extends StatefulWidget {
+  const _QuotaDialog({required this.title, required this.current});
+
+  final String title;
+  final int? current;
+
+  @override
+  State<_QuotaDialog> createState() => _QuotaDialogState();
+}
+
+class _QuotaDialogState extends State<_QuotaDialog> {
+  late final _controller = TextEditingController(
+    text: widget.current == null
+        ? ''
+        : _trimZeros((widget.current! / _gb).toStringAsFixed(2)),
+  );
+  String? _error;
+
+  static String _trimZeros(String s) =>
+      s.replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final gb = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
+    if (gb == null || gb <= 0) {
+      setState(() => _error = 'Indica um valor em GB maior que 0');
+      return;
+    }
+    Navigator.pop(context, _QuotaChoice((gb * _gb).round()));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+        ],
+        decoration: InputDecoration(
+          labelText: 'Limite',
+          suffixText: 'GB',
+          errorText: _error,
+        ),
+        onSubmitted: (_) => _save(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, const _QuotaChoice(null)),
+          child: const Text('Sem limite'),
+        ),
+        FilledButton(onPressed: _save, child: const Text('Guardar')),
+      ],
+    );
+  }
+}
+
 class _Section extends StatelessWidget {
   const _Section({
     required this.title,
     required this.icon,
     required this.children,
+    this.trailing,
   });
 
   final String title;
   final IconData icon;
   final List<Widget> children;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +401,13 @@ class _Section extends StatelessWidget {
               children: [
                 Icon(icon, size: 20),
                 const SizedBox(width: 8),
-                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ?trailing,
               ],
             ),
             const SizedBox(height: 12),

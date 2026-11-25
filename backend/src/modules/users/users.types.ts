@@ -10,6 +10,8 @@ export interface User {
   passwordHash: string;
   role: Role;
   tokenVersion: number;
+  /** Limite do espaço pessoal em bytes; `null` = sem limite. */
+  quotaBytes: number | null;
   createdAt: string;
 }
 
@@ -19,6 +21,7 @@ export interface PublicUser {
   username: string;
   email: string | null;
   role: Role;
+  quotaBytes: number | null;
   createdAt: string;
 }
 
@@ -35,6 +38,7 @@ export function toPublicUser(user: User): PublicUser {
     username: user.username,
     email: user.email,
     role: user.role,
+    quotaBytes: user.quotaBytes,
     createdAt: user.createdAt,
   };
 }

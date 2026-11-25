@@ -334,7 +334,10 @@ class _FilesScreenState extends State<FilesScreen> {
                 tooltip: 'Armazenamento',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => StorageScreen(storage: widget.storage!),
+                    builder: (_) => StorageScreen(
+                      storage: widget.storage!,
+                      isAdmin: widget.user.isAdmin,
+                    ),
                   ),
                 ),
               ),

@@ -60,6 +60,7 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |
 | `TOO_MANY_FILES` | 413 | Mais de 50 ficheiros num envio |
+| `QUOTA_EXCEEDED` | 413 | O envio ultrapassa a quota. `details.limitedBy`: `user` (quota pessoal) ou `cloud` (quota de toda a cloud) |
 | `RANGE_NOT_SATISFIABLE` | 416 | `Range` fora do tamanho do ficheiro |
 | `RATE_LIMITED` | 429 | Demasiadas tentativas; `details.retryAfterSeconds` |
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |

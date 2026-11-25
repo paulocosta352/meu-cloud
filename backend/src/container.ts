@@ -5,12 +5,16 @@ import { PasswordHasher } from './lib/password-hasher.ts';
 import { AuthService } from './modules/auth/auth.service.ts';
 import { PasswordResetsRepository } from './modules/auth/password-resets.repository.ts';
 import { FilesService } from './modules/files/files.service.ts';
+import { ThumbnailService } from './modules/files/thumbnail.service.ts';
 import { InvitesRepository } from './modules/invites/invites.repository.ts';
 import { InvitesService } from './modules/invites/invites.service.ts';
 import { QuotaService } from './modules/storage/quota.service.ts';
 import { SettingsRepository } from './modules/storage/settings.repository.ts';
+import { TrashRepository } from './modules/trash/trash.repository.ts';
+import { TrashService } from './modules/trash/trash.service.ts';
 import { UsersRepository } from './modules/users/users.repository.ts';
 import { UsersService } from './modules/users/users.service.ts';
+import path from 'node:path';
 import { StorageLayout } from './storage/storage-layout.ts';
 import { UsageTracker } from './storage/usage-tracker.ts';
 
@@ -34,6 +38,8 @@ export interface Container {
   filesService: FilesService;
   usageTracker: UsageTracker;
   quotaService: QuotaService;
+  trashService: TrashService;
+  thumbnailService: ThumbnailService;
   close(): void;
 }
 
@@ -73,6 +79,11 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     }),
     filesService: new FilesService(layout, usageTracker),
     usageTracker,
+    thumbnailService: new ThumbnailService(
+      path.join(layout.systemDir, 'thumbnails'),
+      config.ffmpegPath,
+    ),
+    trashService: new TrashService(layout, new TrashRepository(db), usageTracker),
     quotaService: new QuotaService(usersRepository, new SettingsRepository(db), usageTracker),
     close: () => db.close(),
   };

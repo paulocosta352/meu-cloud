@@ -24,6 +24,11 @@ export interface AppConfig {
   webDir: string;
   /** Remetente dos emails, ex.: "Meu Cloud <cloud@exemplo.pt>". */
   mailFrom: string;
+  /**
+   * Programa ffmpeg para as miniaturas de vídeos (por defeito "ffmpeg" no PATH).
+   * `undefined` = sem miniaturas de vídeo (a app mostra um ícone).
+   */
+  ffmpegPath: string | undefined;
 }
 
 export interface SmtpConfig {
@@ -106,5 +111,6 @@ export function loadConfig(env: Env = process.env): AppConfig {
         }
       : undefined,
     mailFrom: env.MAIL_FROM?.trim() || 'Meu Cloud <no-reply@meu-cloud.local>',
+    ffmpegPath: env.FFMPEG_PATH?.trim() || 'ffmpeg',
   };
 }

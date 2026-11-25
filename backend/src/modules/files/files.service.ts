@@ -6,6 +6,7 @@ import { Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { AppError } from '../../errors/app-error.ts';
 import { mimeTypeFor } from '../../storage/mime-types.ts';
+import { directoryUsage } from '../../storage/directory-usage.ts';
 import { resolveInside, sanitizeName, toRelative, uniqueName } from '../../storage/safe-path.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { UsageKey, UsageTracker } from '../../storage/usage-tracker.ts';
@@ -16,6 +17,8 @@ export interface FileEntry {
   path: string;
   type: 'file' | 'folder';
   size: number | null;
+  /** Pastas: quantos itens tem dentro (para avisar antes de apagar). Ficheiros: null. */
+  itemCount: number | null;
   mimeType: string | null;
   modifiedAt: string;
 }
@@ -201,6 +204,79 @@ export class FilesService {
     return (await this.describe(base, folder))!;
   }
 
+  /**
+   * Copia ou move [relPaths] (do espaço de [from]) para a pasta [toPath] do espaço [toSpace].
+   * Valida tudo antes de mexer em algum. Nomes ocupados no destino ficam "nome (1)".
+   * [limit] = quota disponível no destino (só conta o que passa a ocupar espaço novo).
+   */
+  async transfer(
+    op: 'copy' | 'move',
+    from: SpaceContext,
+    relPaths: string[],
+    toSpace: Space,
+    toPath: string,
+    limit?: UploadLimit,
+  ): Promise<FileEntry[]> {
+    const srcBase = await this.layout.spaceRoot(from.space, from.userId);
+    const destBase = await this.layout.spaceRoot(toSpace, from.userId);
+    const destDir = resolveInside(destBase, toPath);
+    const destStat = await fsp.stat(destDir).catch(() => null);
+    if (!destStat) throw new AppError('FILE_NOT_FOUND', { details: { path: toPath } });
+    if (!destStat.isDirectory()) throw new AppError('NOT_A_FOLDER');
+
+    const sources = relPaths.map((rel) => {
+      const src = resolveInside(srcBase, rel);
+      if (src === srcBase)
+        throw new AppError('INVALID_DESTINATION', {
+          message: 'Não é possível copiar ou mover a raiz do espaço',
+        });
+      if (!fs.existsSync(src)) throw new AppError('FILE_NOT_FOUND', { details: { path: rel } });
+      // Uma pasta não pode ir para dentro dela própria.
+      if (destDir === src || destDir.startsWith(src + path.sep)) {
+        throw new AppError('INVALID_DESTINATION', {
+          message: 'Não é possível colocar uma pasta dentro dela própria',
+          details: { path: rel },
+        });
+      }
+      return src;
+    });
+
+    // Quota: copiar ocupa espaço novo; mover só se mudar de espaço.
+    const changesSpace = from.space !== toSpace;
+    if (limit && limit.bytes !== Infinity && (op === 'copy' || changesSpace)) {
+      let needed = 0;
+      for (const src of sources) needed += (await directoryUsageOrFile(src)).bytes;
+      if (needed > limit.bytes) throw limit.error();
+    }
+
+    const result: FileEntry[] = [];
+    for (const src of sources) {
+      // Mover para a pasta onde já está: não faz nada.
+      if (op === 'move' && !changesSpace && path.dirname(src) === destDir) {
+        result.push((await this.describe(destBase, src))!);
+        continue;
+      }
+      const dest = path.join(destDir, uniqueName(destDir, path.basename(src)));
+      if (op === 'copy') {
+        await fsp.cp(src, dest, { recursive: true, errorOnExist: true, force: false });
+      } else {
+        try {
+          await fsp.rename(src, dest);
+        } catch (err) {
+          // Discos diferentes (pode acontecer no futuro com vários discos): copia e apaga.
+          if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err;
+          await fsp.cp(src, dest, { recursive: true, errorOnExist: true, force: false });
+          await fsp.rm(src, { recursive: true, force: true });
+        }
+      }
+      result.push((await this.describe(destBase, dest))!);
+    }
+
+    this.tracker?.invalidate(this.usageKey(from));
+    this.tracker?.invalidate(this.usageKey({ space: toSpace, userId: from.userId }));
+    return result;
+  }
+
   /** Apaga um ficheiro ou uma pasta (com tudo o que tiver dentro). */
   async remove(ctx: SpaceContext, relPath: string): Promise<void> {
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
@@ -216,13 +292,23 @@ export class FilesService {
     if (!stat) return null; // apagado entretanto
     const name = path.basename(absolute);
     const isDir = stat.isDirectory();
+    const itemCount = isDir
+      ? (await fsp.readdir(absolute).catch(() => [])).filter((n) => !n.endsWith(TEMP_SUFFIX)).length
+      : null;
     return {
       name,
       path: toRelative(base, absolute),
       type: isDir ? 'folder' : 'file',
       size: isDir ? null : stat.size,
+      itemCount,
       mimeType: isDir ? null : mimeTypeFor(name),
       modifiedAt: stat.mtime.toISOString(),
     };
   }
+}
+
+/** Espaço ocupado por um ficheiro ou por uma pasta inteira. */
+async function directoryUsageOrFile(target: string): Promise<{ bytes: number }> {
+  const stat = await fsp.stat(target);
+  return stat.isDirectory() ? directoryUsage(target) : { bytes: stat.size };
 }

@@ -116,3 +116,46 @@ curl.exe -X POST "$api/files/upload?space=shared&path=fotos" `
 
 Invoke-WebRequest "$api/files/download?space=shared&path=fotos/praia.jpg" -Headers $h -OutFile praia.jpg
 ```
+
+## Lixo
+
+Apagar (`DELETE /files` ou `POST /files/trash`) **não apaga logo**: o item vai para o Lixo do
+espaço, de onde pode ser restaurado durante **2 horas**. Depois disso é apagado de vez
+automaticamente (verificação a cada minuto). O Lixo pessoal só é visto pelo dono; o
+partilhado por todos. O Lixo não conta para as quotas.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| POST | `/files/trash?space=` | `{paths: [...]}` (1–1000) | `{trashed: [item]}`. Valida todos antes de mover algum. |
+| GET | `/trash?space=` | — | `{items: [item]}` (mais recentes primeiro) |
+| POST | `/trash/restore?space=` | `{ids: [...]}` | `{restored: [{id, path}]}`. Recria pastas; nome ocupado → `nome (1)` |
+| POST | `/trash/delete?space=` | `{ids: [...]}` | `204` (apaga de vez) |
+| DELETE | `/trash?space=` | — | `{deleted: n}` (esvazia) |
+
+`item`: `{id, name, originalPath, type, size, files, deletedAt, expiresAt}`.
+
+Na listagem de ficheiros, as pastas têm `itemCount` (número de itens dentro) para a app poder
+avisar antes de apagar uma pasta com conteúdo.
+
+## Miniaturas
+
+`GET /files/thumbnail?space=&path=&size=256` (`size`: 128, 256 ou 512) devolve uma miniatura
+WebP de uma foto ou vídeo, sem aumentar imagens pequenas e respeitando a orientação EXIF.
+São guardadas em cache em `<storage>/system/thumbnails` e geradas no máximo 3 de cada vez.
+
+- Fotos: com a biblioteca **sharp**.
+- Vídeos: imagem ao 1.º segundo, com **ffmpeg** (variável `FFMPEG_PATH`, por defeito `ffmpeg`
+  no PATH). Sem ffmpeg, a resposta é `415 PREVIEW_UNAVAILABLE` e a app mostra um ícone.
+- Outros ficheiros ou imagens danificadas: `415 PREVIEW_UNAVAILABLE`.
+
+## Copiar e mover
+
+`POST /files/copy?space=<origem>` e `POST /files/move?space=<origem>` com o corpo
+`{paths: [...], to: {space: "personal"|"shared", path: "pasta/destino"}}` → `{items: [entry]}`.
+
+- Funciona entre pastas e entre espaços (pessoal ↔ partilhado).
+- Valida tudo antes de mexer em algum item. Nome ocupado no destino → `nome (1)`.
+- Uma pasta não pode ir para dentro dela própria (`400 INVALID_DESTINATION`).
+- Mover para a pasta onde já está não muda nada.
+- Quota: copiar ocupa espaço novo; mover só conta se mudar de espaço (`413 QUOTA_EXCEEDED`).
+

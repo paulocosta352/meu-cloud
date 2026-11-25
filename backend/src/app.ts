@@ -8,6 +8,7 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
+import { trashRoutes } from './modules/trash/trash.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -18,6 +19,8 @@ import { usersRoutes } from './modules/users/users.routes.ts';
 
 export const API_PREFIX = '/api/v1';
 const MAX_FILES_PER_UPLOAD = 50;
+
+const TRASH_PURGE_INTERVAL_MS = 60 * 1000;
 
 /**
  * Constrói a aplicação Fastify (sem a pôr a escutar).
@@ -67,6 +70,16 @@ export async function buildApp(
   await app.register(invitesRoutes(container, guards), { prefix: `${API_PREFIX}/invites` });
   await app.register(usersRoutes(container, guards), { prefix: `${API_PREFIX}/users` });
   await app.register(filesRoutes(container, guards), { prefix: `${API_PREFIX}/files` });
+  await app.register(trashRoutes(container, guards), { prefix: `${API_PREFIX}/trash` });
+
+  // Lixo: a cada minuto apaga de vez o que passou das 2 h.
+  const purgeTimer = setInterval(() => {
+    container.trashService
+      .purgeExpired()
+      .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar o Lixo'));
+  }, TRASH_PURGE_INTERVAL_MS);
+  purgeTimer.unref(); // não impede o processo de terminar
+  app.addHook('onClose', async () => clearInterval(purgeTimer));
 
   return app;
 }

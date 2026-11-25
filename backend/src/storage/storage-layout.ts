@@ -28,6 +28,8 @@ export class StorageLayout {
   readonly usersDir: string;
   readonly sharedDir: string;
   readonly systemDir: string;
+  /** Lixo: cada item apagado fica em trash/<id>/<nome original>. */
+  readonly trashDir: string;
   readonly markerFile: string;
   private readonly requireMarker: boolean;
 
@@ -36,13 +38,14 @@ export class StorageLayout {
     this.usersDir = path.join(this.root, 'users');
     this.sharedDir = path.join(this.root, 'shared');
     this.systemDir = path.join(this.root, 'system');
+    this.trashDir = path.join(this.root, 'trash');
     this.markerFile = path.join(this.root, MARKER_FILENAME);
     this.requireMarker = requireMarker;
   }
 
   /** Prepara um armazenamento novo (cria as pastas e o marcador). Usado pelo CLI. */
   initialize(): void {
-    for (const dir of [this.usersDir, this.sharedDir, this.systemDir]) {
+    for (const dir of [this.usersDir, this.sharedDir, this.systemDir, this.trashDir]) {
       fs.mkdirSync(dir, { recursive: true });
     }
     if (!fs.existsSync(this.markerFile)) {

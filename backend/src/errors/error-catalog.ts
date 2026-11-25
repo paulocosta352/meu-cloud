@@ -15,6 +15,7 @@ export const ERROR_CATALOG = {
   NO_FILES_UPLOADED: { status: 400, message: 'Nenhum ficheiro enviado' },
   INVITE_INVALID: { status: 400, message: 'Convite inválido, expirado ou já utilizado' },
   CANNOT_DELETE_ROOT: { status: 400, message: 'Não é possível apagar a raiz do espaço' },
+  INVALID_DESTINATION: { status: 400, message: 'Destino inválido' },
   CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
   RESET_CODE_INVALID: {
     status: 400,
@@ -32,6 +33,7 @@ export const ERROR_CATALOG = {
   FILE_NOT_FOUND: { status: 404, message: 'Ficheiro ou pasta não encontrado' },
   USER_NOT_FOUND: { status: 404, message: 'Utilizador não encontrado' },
   INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
+  TRASH_ITEM_NOT_FOUND: { status: 404, message: 'Item não encontrado no Lixo' },
   ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
   USERNAME_TAKEN: { status: 409, message: 'Esse nome de utilizador já está a ser usado' },
   EMAIL_TAKEN: { status: 409, message: 'Esse email já está associado a outra conta' },
@@ -41,6 +43,10 @@ export const ERROR_CATALOG = {
   TOO_MANY_FILES: { status: 413, message: 'Demasiados ficheiros num só envio' },
   QUOTA_EXCEEDED: { status: 413, message: 'Sem espaço: a quota de armazenamento foi atingida' },
   RANGE_NOT_SATISFIABLE: { status: 416, message: 'Intervalo de bytes inválido' },
+  PREVIEW_UNAVAILABLE: {
+    status: 415,
+    message: 'Pré-visualização indisponível para este ficheiro',
+  },
   RATE_LIMITED: { status: 429, message: 'Demasiados pedidos. Tenta novamente daqui a pouco' },
 
   // 5xx — problemas do servidor

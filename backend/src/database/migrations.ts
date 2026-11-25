@@ -62,6 +62,25 @@ const MIGRATIONS: string[] = [
     value  TEXT NOT NULL
   );
   `,
+
+  // 4 — Lixo: itens apagados (o conteúdo fica em <storage>/trash/<id>/<nome>)
+  `
+  CREATE TABLE trash_items (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    space          TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    -- Dono do espaço pessoal; NULL no espaço partilhado.
+    owner_id       INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    original_path  TEXT    NOT NULL,
+    name           TEXT    NOT NULL,
+    type           TEXT    NOT NULL CHECK (type IN ('file', 'folder')),
+    size           INTEGER NOT NULL,
+    files          INTEGER NOT NULL,
+    deleted_by     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    deleted_at     TEXT    NOT NULL,
+    expires_at     TEXT    NOT NULL
+  );
+  CREATE INDEX trash_items_expires ON trash_items (expires_at);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

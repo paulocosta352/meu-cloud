@@ -47,6 +47,7 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `NO_FILES_UPLOADED` | 400 | Upload sem nenhum ficheiro |
 | `INVITE_INVALID` | 400 | Convite inexistente, expirado ou já usado |
 | `CANNOT_DELETE_ROOT` | 400 | Tentar apagar a raiz do espaço |
+| `INVALID_DESTINATION` | 400 | Copiar/mover para um destino impossível (ex.: uma pasta para dentro dela própria, ou a raiz) |
 | `CANNOT_DELETE_SELF` | 400 | Admin a tentar remover a própria conta |
 | `UNAUTHENTICATED` | 401 | Sem token, token inválido/expirado, ou sessão terminada |
 | `INVALID_CREDENTIALS` | 401 | Login falhado (o mesmo erro para nome ou password errados) |
@@ -56,11 +57,13 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `FILE_NOT_FOUND` | 404 | Ficheiro ou pasta inexistente |
 | `USER_NOT_FOUND` | 404 | Utilizador inexistente |
 | `INVITE_NOT_FOUND` | 404 | Convite inexistente |
+| `TRASH_ITEM_NOT_FOUND` | 404 | Item não existe no Lixo deste espaço (ou é de outro utilizador) |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |
 | `TOO_MANY_FILES` | 413 | Mais de 50 ficheiros num envio |
 | `QUOTA_EXCEEDED` | 413 | O envio ultrapassa a quota. `details.limitedBy`: `user` (quota pessoal) ou `cloud` (quota de toda a cloud) |
+| `PREVIEW_UNAVAILABLE` | 415 | Sem miniatura para este ficheiro (não é foto/vídeo, está danificado ou não há ffmpeg) |
 | `RANGE_NOT_SATISFIABLE` | 416 | `Range` fora do tamanho do ficheiro |
 | `RATE_LIMITED` | 429 | Demasiadas tentativas; `details.retryAfterSeconds` |
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |

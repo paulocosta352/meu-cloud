@@ -52,6 +52,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     smtp: undefined,
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
     webDir: path.join(storageDir, 'sem-interface-web'), // os testes da API não servem o site
+    ffmpegPath: undefined, // sem miniaturas de vídeo nos testes
     ...overrides,
   };
 

@@ -1,0 +1,90 @@
+import type { Database } from '../../database/database.ts';
+import type { Space } from '../../storage/storage-layout.ts';
+
+/** Um envio retomável em curso. Quanto já chegou é o tamanho do ficheiro temporário. */
+export interface PendingUpload {
+  id: string;
+  userId: number;
+  space: Space;
+  /** Pasta de destino, relativa à raiz do espaço. */
+  folder: string;
+  name: string;
+  size: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface UploadRow {
+  id: string;
+  user_id: number;
+  space: Space;
+  folder: string;
+  name: string;
+  size: number;
+  created_at: string;
+  updated_at: string;
+}
+
+function toUpload(row: UploadRow): PendingUpload {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    space: row.space,
+    folder: row.folder,
+    name: row.name,
+    size: row.size,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+/** Acesso à tabela `uploads`. Só SQL aqui. */
+export class UploadsRepository {
+  private readonly db: Database;
+
+  constructor(db: Database) {
+    this.db = db;
+  }
+
+  insert(upload: PendingUpload): void {
+    this.db
+      .prepare(
+        `INSERT INTO uploads (id, user_id, space, folder, name, size, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        upload.id,
+        upload.userId,
+        upload.space,
+        upload.folder,
+        upload.name,
+        upload.size,
+        upload.createdAt,
+        upload.updatedAt,
+      );
+  }
+
+  findById(id: string): PendingUpload | undefined {
+    const row = this.db.prepare('SELECT * FROM uploads WHERE id = ?').get(id);
+    return row ? toUpload(row as unknown as UploadRow) : undefined;
+  }
+
+  touch(id: string, nowIso: string): void {
+    this.db.prepare('UPDATE uploads SET updated_at = ? WHERE id = ?').run(nowIso, id);
+  }
+
+  /** Envios parados desde antes de [beforeIso] (abandonados). */
+  staleBefore(beforeIso: string): PendingUpload[] {
+    const rows = this.db.prepare('SELECT * FROM uploads WHERE updated_at < ?').all(beforeIso);
+    return (rows as unknown as UploadRow[]).map(toUpload);
+  }
+
+  allIds(): Set<string> {
+    const rows = this.db.prepare('SELECT id FROM uploads').all() as { id: string }[];
+    return new Set(rows.map((r) => r.id));
+  }
+
+  delete(id: string): void {
+    this.db.prepare('DELETE FROM uploads WHERE id = ?').run(id);
+  }
+}

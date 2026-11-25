@@ -81,6 +81,21 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX trash_items_expires ON trash_items (expires_at);
   `,
+
+  // 5 — envios retomáveis (o conteúdo vai para <storage>/system/uploads/<id>.part)
+  `
+  CREATE TABLE uploads (
+    id          TEXT    PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    space       TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    folder      TEXT    NOT NULL,
+    name        TEXT    NOT NULL,
+    size        INTEGER NOT NULL CHECK (size >= 0),
+    created_at  TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL
+  );
+  CREATE INDEX uploads_updated ON uploads (updated_at);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

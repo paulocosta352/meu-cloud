@@ -5,6 +5,7 @@ import 'package:cross_file/cross_file.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import 'file_entry.dart';
+import 'resumable_uploader.dart';
 
 /// Operações sobre ficheiros e pastas num espaço.
 class FilesRepository {
@@ -165,7 +166,24 @@ class FilesRepository {
     );
   }
 
-  /// Envia ficheiros para [path]. [onProgress] recebe um valor de 0.0 a 1.0;
+  /// Envia ficheiros para [path] em pedaços, retomando depois de falhas de rede.
+  /// É o envio que a app usa. [onBytes] recebe os bytes confirmados e o total.
+  Future<void> uploadResumable({
+    required Space space,
+    required String path,
+    required List<XFile> files,
+    void Function(int done, int total)? onBytes,
+  }) => (uploader ?? ResumableUploader(_api)).upload(
+    space: space,
+    folder: path,
+    files: files,
+    onBytes: onBytes,
+  );
+
+  /// Envio retomável a usar (os testes injetam um com esperas instantâneas).
+  ResumableUploader? uploader;
+
+  /// Envia ficheiros para [path] num só pedido (multipart). [onProgress] recebe um valor de 0.0 a 1.0;
   /// [onBytes] recebe os bytes enviados e o total (para calcular a velocidade).
   Future<void> upload({
     required Space space,

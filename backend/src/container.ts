@@ -11,6 +11,8 @@ import { InvitesService } from './modules/invites/invites.service.ts';
 import { QuotaService } from './modules/storage/quota.service.ts';
 import { SettingsRepository } from './modules/storage/settings.repository.ts';
 import { TrashRepository } from './modules/trash/trash.repository.ts';
+import { UploadsRepository } from './modules/uploads/uploads.repository.ts';
+import { UploadsService } from './modules/uploads/uploads.service.ts';
 import { TrashService } from './modules/trash/trash.service.ts';
 import { UsersRepository } from './modules/users/users.repository.ts';
 import { UsersService } from './modules/users/users.service.ts';
@@ -40,6 +42,7 @@ export interface Container {
   quotaService: QuotaService;
   trashService: TrashService;
   thumbnailService: ThumbnailService;
+  uploadsService: UploadsService;
   close(): void;
 }
 
@@ -54,6 +57,8 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
   const usersRepository = new UsersRepository(db);
   const invitesRepository = new InvitesRepository(db);
   const usageTracker = new UsageTracker(layout);
+  const filesService = new FilesService(layout, usageTracker);
+  const quotaService = new QuotaService(usersRepository, new SettingsRepository(db), usageTracker);
   // Sem SMTP configurado, os emails vão para os logs (útil em desenvolvimento).
   const mailer =
     overrides.mailer ??
@@ -77,14 +82,22 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       hasher,
       mailer,
     }),
-    filesService: new FilesService(layout, usageTracker),
+    filesService,
     usageTracker,
     thumbnailService: new ThumbnailService(
       path.join(layout.systemDir, 'thumbnails'),
       config.ffmpegPath,
     ),
     trashService: new TrashService(layout, new TrashRepository(db), usageTracker),
-    quotaService: new QuotaService(usersRepository, new SettingsRepository(db), usageTracker),
+    quotaService,
+    uploadsService: new UploadsService({
+      layout,
+      repo: new UploadsRepository(db),
+      files: filesService,
+      quotas: quotaService,
+      tracker: usageTracker,
+      maxFileBytes: config.maxFileSizeBytes,
+    }),
     close: () => db.close(),
   };
 }

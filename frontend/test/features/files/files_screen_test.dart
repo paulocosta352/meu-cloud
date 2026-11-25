@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -331,11 +330,43 @@ void main() {
     final pathA = '$tmp${Platform.pathSeparator}a.txt';
     final pathB = '$tmp${Platform.pathSeparator}b.jpg';
 
-    List<RecordedRequest> uploads() =>
-        api.requests.where((r) => r.method == 'UPLOAD').toList();
+    setUp(() {
+      File(pathA).writeAsStringSync('aaaa');
+      File(pathB).writeAsStringSync('bbbbbb');
+      // Servidor de envios retomáveis: cada pedaço conclui o envio.
+      final listing = api.responder;
+      api.responder = (r) async {
+        if (r.method == 'POST' && r.path == '/uploads') {
+          return {
+            'id': 'u-${(r.data! as Map)['name']}',
+            'offset': 0,
+            'chunkSize': 1 << 20,
+          };
+        }
+        if (r.method == 'PATCH') {
+          return {'offset': r.query!['length'], 'done': true};
+        }
+        return listing(r);
+      };
+    });
+
+    List<RecordedRequest> creates() => api.requests
+        .where((r) => r.method == 'POST' && r.path == '/uploads')
+        .toList();
+
+    /// Ler os ficheiros é I/O real: dá-lhe tempo fora do relógio simulado do teste.
+    Future<void> settleIo(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+    }
 
     Future<void> tapSend(WidgetTester tester) async {
       await tester.tap(find.text('Enviar'));
+      await settleIo(tester);
       await tester.pumpAndSettle();
     }
 
@@ -343,7 +374,7 @@ void main() {
       await pumpScreen(tester);
       await tapSend(tester);
       expect(picker.calls, 1);
-      expect(uploads(), isEmpty);
+      expect(creates(), isEmpty);
       expect(gets(), hasLength(1));
       expect(find.byType(SnackBar), findsNothing);
     });
@@ -364,10 +395,20 @@ void main() {
       ];
       await tapSend(tester);
 
-      final up = uploads().single;
-      expect(up.path, '/files/upload');
-      expect(up.query, {'space': 'shared', 'path': 'docs'});
-      expect((up.data! as List<XFile>).map((f) => f.path), [pathA, pathB]);
+      expect(creates().map((r) => r.query), [
+        {'space': 'shared'},
+        {'space': 'shared'},
+      ]);
+      expect(creates().map((r) => r.data), [
+        {'path': 'docs', 'name': 'a.txt', 'size': 4},
+        {'path': 'docs', 'name': 'b.jpg', 'size': 6},
+      ]);
+      final patches = api.requests.where((r) => r.method == 'PATCH').toList();
+      expect(patches.map((r) => r.path), [
+        '/uploads/u-a.txt',
+        '/uploads/u-b.jpg',
+      ]);
+      expect(patches.map((r) => r.data), [4, 6]);
     });
 
     testWidgets('depois de enviar mostra SnackBar e recarrega a lista', (
@@ -392,16 +433,16 @@ void main() {
     ) async {
       await pumpScreen(tester);
       final completer = Completer<Map<String, dynamic>>();
+      final normal = api.responder;
       api.responder = (r) async {
-        if (r.method == 'UPLOAD') return completer.future;
-        return {'entries': <dynamic>[]};
+        if (r.method == 'PATCH') return completer.future;
+        return normal(r);
       };
       picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
       await tester.tap(find.text('Enviar'));
-      await tester.pump();
+      await settleIo(tester);
 
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      api.lastOnProgress!(50, 100);
+      api.lastChunkProgress!(2, 4); // metade do pedaço (= metade do ficheiro)
       await tester.pump();
       expect(find.text('A enviar · 50%'), findsOneWidget);
       expect(
@@ -419,7 +460,7 @@ void main() {
         isNull,
       );
 
-      completer.complete({});
+      completer.complete({'offset': 4, 'done': true});
       await tester.pumpAndSettle();
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.textContaining('A enviar'), findsNothing);
@@ -429,14 +470,15 @@ void main() {
       tester,
     ) async {
       await pumpScreen(tester);
+      final normal = api.responder;
       api.responder = (r) async {
-        if (r.method == 'UPLOAD') {
+        if (r.method == 'POST' && r.path == '/uploads') {
           throw const ApiException(
             code: 'QUOTA_EXCEEDED',
             message: 'Sem espaço',
           );
         }
-        return {'entries': <dynamic>[]};
+        return normal(r);
       };
       picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
       await tapSend(tester);
@@ -445,23 +487,16 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
     });
 
-    testWidgets(
-      'ficheiros content:// (sem caminho local) são enviados via xFile',
-      (tester) async {
-        await pumpScreen(tester);
-        picker.result = [
-          FakePlatformFile('a.txt', Uri.parse('content://x/a.txt')),
-        ];
-        await tapSend(tester);
-        final up = uploads().single;
-        final files = up.data! as List<XFile>;
-        expect(files.single.path, 'content://x/a.txt');
-        expect(
-          find.widgetWithText(SnackBar, '1 ficheiro(s) enviado(s)'),
-          findsOneWidget,
-        );
-      },
-    );
+    testWidgets('envia com o nome escolhido no seletor', (tester) async {
+      await pumpScreen(tester);
+      picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
+      await tapSend(tester);
+      expect((creates().single.data! as Map)['name'], 'a.txt');
+      expect(
+        find.widgetWithText(SnackBar, '1 ficheiro(s) enviado(s)'),
+        findsOneWidget,
+      );
+    });
   });
 
   group('abrir ficheiros', () {

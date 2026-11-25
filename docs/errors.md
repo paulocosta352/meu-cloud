@@ -59,6 +59,8 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `USER_NOT_FOUND` | 404 | Utilizador inexistente |
 | `INVITE_NOT_FOUND` | 404 | Convite inexistente |
 | `TRASH_ITEM_NOT_FOUND` | 404 | Item não existe no Lixo deste espaço (ou é de outro utilizador) |
+| `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
+| `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |

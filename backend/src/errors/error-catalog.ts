@@ -34,8 +34,10 @@ export const ERROR_CATALOG = {
   FILE_NOT_FOUND: { status: 404, message: 'Ficheiro ou pasta não encontrado' },
   USER_NOT_FOUND: { status: 404, message: 'Utilizador não encontrado' },
   INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
+  UPLOAD_NOT_FOUND: { status: 404, message: 'Envio não encontrado (pode ter expirado)' },
   TRASH_ITEM_NOT_FOUND: { status: 404, message: 'Item não encontrado no Lixo' },
   ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
+  UPLOAD_CONFLICT: { status: 409, message: 'Conflito no envio' },
   USERNAME_TAKEN: { status: 409, message: 'Esse nome de utilizador já está a ser usado' },
   EMAIL_TAKEN: { status: 409, message: 'Esse email já está associado a outra conta' },
 

@@ -92,6 +92,29 @@ class ApiClient {
     }
   }
 
+  /// Envia um pedaço de um envio retomável: [length] bytes a partir de [offset].
+  Future<Map<String, dynamic>> patchChunk(
+    String path, {
+    required int offset,
+    required int length,
+    required Stream<List<int>> data,
+    void Function(int sent, int total)? onSendProgress,
+  }) => _send(
+    () => _dio.patch(
+      path,
+      data: data,
+      options: _options.copyWith(
+        headers: {
+          ..._options.headers!,
+          'Content-Type': 'application/offset+octet-stream',
+          'Upload-Offset': '$offset',
+          Headers.contentLengthHeader: '$length',
+        },
+      ),
+      onSendProgress: onSendProgress,
+    ),
+  );
+
   /// Envia ficheiros (multipart/form-data). [onProgress] recebe bytes enviados e total.
   Future<Map<String, dynamic>> upload(
     String path, {

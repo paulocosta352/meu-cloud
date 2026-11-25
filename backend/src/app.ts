@@ -9,6 +9,7 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import type { Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
 import { trashRoutes } from './modules/trash/trash.routes.ts';
+import { uploadsRoutes } from './modules/uploads/uploads.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -71,12 +72,17 @@ export async function buildApp(
   await app.register(usersRoutes(container, guards), { prefix: `${API_PREFIX}/users` });
   await app.register(filesRoutes(container, guards), { prefix: `${API_PREFIX}/files` });
   await app.register(trashRoutes(container, guards), { prefix: `${API_PREFIX}/trash` });
+  await app.register(uploadsRoutes(container, guards), { prefix: `${API_PREFIX}/uploads` });
 
-  // Lixo: a cada minuto apaga de vez o que passou das 2 h.
+  // A cada minuto: Lixo com mais de 2 h e envios abandonados.
   const purgeTimer = setInterval(() => {
     container.trashService
       .purgeExpired()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar o Lixo'));
+    // Envios retomáveis abandonados há mais de 24 h.
+    container.uploadsService
+      .purgeStale()
+      .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar envios abandonados'));
   }, TRASH_PURGE_INTERVAL_MS);
   purgeTimer.unref(); // não impede o processo de terminar
   app.addHook('onClose', async () => clearInterval(purgeTimer));

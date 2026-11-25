@@ -359,6 +359,14 @@ export class FilesService {
     this.tracker?.invalidate(this.usageKey(ctx));
   }
 
+  /** Entrada de um ficheiro que já está dentro do espaço (ex.: envio acabado de concluir). */
+  async describeEntry(ctx: SpaceContext, absolute: string): Promise<FileEntry> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const entry = await this.describe(base, absolute);
+    if (!entry) throw new AppError('FILE_NOT_FOUND');
+    return entry;
+  }
+
   private async describe(base: string, absolute: string): Promise<FileEntry | null> {
     const stat = await fsp.stat(absolute).catch(() => null);
     if (!stat) return null; // apagado entretanto

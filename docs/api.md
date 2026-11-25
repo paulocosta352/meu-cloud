@@ -173,3 +173,24 @@ qualquer ordem, sem distinguir maiúsculas nem acentos. Os resultados mais perto
 atual vêm primeiro (pesquisa em largura). No máximo 200 resultados: `truncated: true` indica
 que há mais.
 
+## Envios retomáveis
+
+É o envio que a app usa: o ficheiro vai em pedaços e, se a ligação cair, continua de onde
+parou (o mesmo princípio do protocolo [tus](https://tus.io)). O envio multipart
+(`POST /files/upload`) continua disponível.
+
+| Método | Rota | Corpo / cabeçalhos | Resposta |
+| --- | --- | --- | --- |
+| POST | `/uploads?space=` | `{path, name, size}` | `201 {id, name, folder, size, offset: 0, chunkSize}` |
+| GET | `/uploads/:id` | — | estado, com `offset` = bytes já recebidos |
+| PATCH | `/uploads/:id` | `Content-Type: application/offset+octet-stream`, `Upload-Offset: n`, bytes do pedaço | estado + `done` e `item` (a entrada final quando `done`) |
+| DELETE | `/uploads/:id` | — | `204` (cancela e apaga o temporário) |
+
+- A quota e o tamanho máximo verificam-se logo ao criar (`413 QUOTA_EXCEEDED` / `FILE_TOO_LARGE`).
+- `Upload-Offset` tem de ser igual ao que o servidor já tem; senão `409 UPLOAD_CONFLICT` com
+  `details.offset` (a app pergunta com `GET` e continua daí).
+- Os bytes ficam em `<storage>/system/uploads/<id>.part`. O que chegou antes de uma falha de
+  rede conta. No último byte, o ficheiro vai para a pasta de destino (rename atómico; nome
+  ocupado → `nome (1)`).
+- Cada envio é só de quem o criou. Envios sem atividade há 24 h são apagados.
+

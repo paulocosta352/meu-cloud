@@ -18,8 +18,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 - **Lixo** por espaço: apagar não é definitivo. Os itens podem ser restaurados ao sítio
   original e são apagados de vez automaticamente ao fim de 2 horas. Aviso ao apagar uma
   pasta com conteúdo.
-- **Upload** de vários ficheiros em stream (sem limite de memória) e com escrita atómica.
-  Mostra a velocidade e o tempo restante.
+- **Uploads retomáveis**: os ficheiros vão em pedaços de 8 MB e, se a ligação cair, o envio
+  continua de onde parou (com novas tentativas automáticas), em vez de recomeçar. Mostra a
+  velocidade e o tempo restante. Escrita atómica: nunca ficam ficheiros meio escritos.
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
   retomam.
 
@@ -167,7 +168,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Lista estilo Explorador: vistas, ordenação, miniaturas, seleção, mudar o nome,
       copiar/mover e Lixo
 - [x] Pesquisa por nome em todas as subpastas
-- [ ] Uploads retomáveis (tus), upload de pastas e arrastar-e-largar na web
+- [x] Uploads retomáveis (em pedaços, com novas tentativas automáticas)
+- [ ] Upload de pastas e arrastar-e-largar na web
 - [ ] Backup automático das fotos do telemóvel
 - [ ] Partilhar com pessoas concretas e links públicos
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor

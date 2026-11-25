@@ -277,12 +277,16 @@ class _FilesScreenState extends State<FilesScreen> {
       _transfer = TransferStats();
     });
     try {
-      await widget.files.upload(
+      await widget.files.uploadResumable(
         space: _space,
         path: _path,
         files: files,
-        onProgress: (p) => setState(() => _uploadProgress = p),
-        onBytes: (done, total) => _transfer?.update(done, total),
+        onBytes: (done, total) {
+          _transfer?.update(done, total);
+          if (mounted) {
+            setState(() => _uploadProgress = total > 0 ? done / total : null);
+          }
+        },
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

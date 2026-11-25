@@ -31,8 +31,9 @@ lib/
 └── features/
     ├── auth/                 login, recuperar password, sessão (token guardado)
     ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
-    │                         pesquisa, mudar o nome, copiar/cortar/colar, upload, download,
-    │                         visualizadores de imagem e vídeo
+    │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
+    │                         visualizadores de imagem e vídeo; ResumableUploader (envio em
+    │                         pedaços que retoma depois de falhas de rede)
     ├── storage/              ecrã Armazenamento e quotas (admin)
     └── trash/                Lixo: restaurar, apagar de vez, esvaziar
 test/

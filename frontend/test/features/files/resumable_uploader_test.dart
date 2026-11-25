@@ -1,0 +1,238 @@
+import 'dart:io';
+
+import 'package:cross_file/cross_file.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_cloud/core/api/api_exception.dart';
+import 'package:meu_cloud/features/files/file_entry.dart';
+import 'package:meu_cloud/features/files/resumable_uploader.dart';
+
+import '../../helpers/fake_api_client.dart';
+
+/// Servidor falso de envios retomáveis: guarda o offset de cada envio.
+class _FakeUploadServer {
+  _FakeUploadServer(this.api, {this.chunkSize = 4}) {
+    api.responder = handle;
+  }
+
+  final FakeApiClient api;
+  final int chunkSize;
+  final sizes = <String, int>{};
+  final offsets = <String, int>{};
+  var nextId = 0;
+
+  /// Falhas a injetar no próximo PATCH (por ordem).
+  final patchFailures = <ApiException>[];
+
+  /// Quantos bytes do pedaço "chegam" antes de uma falha de rede.
+  int bytesBeforeFailure = 0;
+
+  Future<Map<String, dynamic>> handle(RecordedRequest r) async {
+    if (r.method == 'POST' && r.path == '/uploads') {
+      final id = 'u${nextId++}';
+      sizes[id] = (r.data! as Map)['size'] as int;
+      offsets[id] = 0;
+      return {'id': id, 'offset': 0, 'chunkSize': chunkSize};
+    }
+    final id = r.path.split('/').last;
+    if (r.method == 'GET') return {'offset': offsets[id]};
+    if (r.method == 'DELETE') return {};
+    if (r.method == 'PATCH') {
+      final offset = r.query!['offset'] as int;
+      if (offset != offsets[id]) {
+        throw ApiException(
+          code: 'UPLOAD_CONFLICT',
+          message: 'conflito',
+          statusCode: 409,
+        );
+      }
+      if (patchFailures.isNotEmpty) {
+        offsets[id] = offsets[id]! + bytesBeforeFailure; // parte chegou
+        throw patchFailures.removeAt(0);
+      }
+      offsets[id] = offsets[id]! + (r.data! as int);
+      return {'offset': offsets[id], 'done': offsets[id] == sizes[id]};
+    }
+    throw StateError('pedido inesperado ${r.method} ${r.path}');
+  }
+}
+
+void main() {
+  late Directory tmp;
+  late FakeApiClient api;
+  late List<Duration> waits;
+
+  setUp(() {
+    tmp = Directory.systemTemp.createTempSync('meu-cloud-up-');
+    api = FakeApiClient();
+    waits = [];
+  });
+  tearDown(() => tmp.deleteSync(recursive: true));
+
+  XFile file(String name, String content) {
+    final f = File('${tmp.path}${Platform.pathSeparator}$name')
+      ..writeAsStringSync(content);
+    return XFile(f.path, name: name);
+  }
+
+  ResumableUploader uploader({int maxRetries = 8}) => ResumableUploader(
+    api,
+    maxRetries: maxRetries,
+    delay: (d) async => waits.add(d), // sem esperas reais
+  );
+
+  List<RecordedRequest> patches() =>
+      api.requests.where((r) => r.method == 'PATCH').toList();
+
+  test('cria o envio e manda os pedaços pela ordem certa', () async {
+    _FakeUploadServer(api);
+    await uploader().upload(
+      space: Space.shared,
+      folder: 'docs',
+      files: [file('a.txt', '0123456789')],
+    );
+    final create = api.requests.first;
+    expect(create.path, '/uploads');
+    expect(create.query, {'space': 'shared'});
+    expect(create.data, {'path': 'docs', 'name': 'a.txt', 'size': 10});
+    expect(patches().map((r) => r.query), [
+      {'offset': 0, 'length': 4},
+      {'offset': 4, 'length': 4},
+      {'offset': 8, 'length': 2},
+    ]);
+    expect(patches().map((r) => r.data), [4, 4, 2]);
+  });
+
+  test('ficheiro vazio: um pedaço vazio conclui', () async {
+    _FakeUploadServer(api);
+    await uploader().upload(
+      space: Space.personal,
+      folder: '',
+      files: [file('v.txt', '')],
+    );
+    expect(patches().single.query, {'offset': 0, 'length': 0});
+  });
+
+  test('progresso soma todos os ficheiros', () async {
+    _FakeUploadServer(api);
+    final progress = <(int, int)>[];
+    await uploader().upload(
+      space: Space.personal,
+      folder: '',
+      files: [file('a', 'aaaaa'), file('b', 'bbb')],
+      onBytes: (d, t) => progress.add((d, t)),
+    );
+    expect(progress.last, (8, 8));
+    expect(progress.every((p) => p.$2 == 8), isTrue);
+    expect(progress.map((p) => p.$1), containsAllInOrder([4, 5, 8]));
+  });
+
+  test('falha de rede a meio: pergunta quanto chegou e continua daí', () async {
+    final server = _FakeUploadServer(api, chunkSize: 6)
+      ..patchFailures.add(ApiException.network())
+      ..bytesBeforeFailure = 2; // do 1.º pedaço só chegaram 2 bytes
+    await uploader().upload(
+      space: Space.personal,
+      folder: '',
+      files: [file('a', 'abcdefgh')],
+    );
+    expect(waits, [const Duration(seconds: 1)]);
+    expect(api.requests.where((r) => r.method == 'GET'), hasLength(1));
+    // Retomou do byte 2, não do 0.
+    expect(patches().map((r) => r.query!['offset']), [0, 2]);
+    expect(server.offsets['u0'], 8);
+  });
+
+  test('espera cada vez mais entre tentativas (1, 2, 4 s...)', () async {
+    _FakeUploadServer(api).patchFailures.addAll([
+      ApiException.network(),
+      ApiException.network(),
+      ApiException.network(),
+    ]);
+    await uploader().upload(
+      space: Space.personal,
+      folder: '',
+      files: [file('a', 'abc')],
+    );
+    expect(waits, const [
+      Duration(seconds: 1),
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+    ]);
+  });
+
+  test('erros 5xx também se tentam outra vez', () async {
+    _FakeUploadServer(api).patchFailures.add(
+      const ApiException(code: 'INTERNAL_ERROR', message: 'x', statusCode: 500),
+    );
+    await uploader().upload(
+      space: Space.personal,
+      folder: '',
+      files: [file('a', 'abc')],
+    );
+    expect(waits, hasLength(1));
+  });
+
+  test(
+    'desiste depois de demasiadas falhas seguidas e cancela o envio',
+    () async {
+      final server = _FakeUploadServer(api);
+      server.patchFailures.addAll(
+        List.generate(5, (_) => ApiException.network()),
+      );
+      await expectLater(
+        uploader(
+          maxRetries: 3,
+        ).upload(space: Space.personal, folder: '', files: [file('a', 'abc')]),
+        throwsA(isA<ApiException>()),
+      );
+      expect(waits, hasLength(3));
+      expect(api.requests.last.method, 'DELETE');
+    },
+  );
+
+  test('erro definitivo (ex.: quota) não tenta outra vez e cancela', () async {
+    _FakeUploadServer(api).patchFailures.add(
+      const ApiException(
+        code: 'QUOTA_EXCEEDED',
+        message: 'Sem espaço',
+        statusCode: 413,
+      ),
+    );
+    await expectLater(
+      uploader().upload(
+        space: Space.personal,
+        folder: '',
+        files: [file('a', 'abc')],
+      ),
+      throwsA(
+        isA<ApiException>().having((e) => e.code, 'code', 'QUOTA_EXCEEDED'),
+      ),
+    );
+    expect(waits, isEmpty);
+    expect(api.requests.last.method, 'DELETE');
+  });
+
+  test('erro ao criar (ex.: quota) é propagado sem enviar pedaços', () async {
+    api.responder = (_) async => throw const ApiException(
+      code: 'QUOTA_EXCEEDED',
+      message: 'Sem espaço',
+      statusCode: 413,
+    );
+    await expectLater(
+      uploader().upload(
+        space: Space.personal,
+        folder: '',
+        files: [file('a', 'abc')],
+      ),
+      throwsA(isA<ApiException>()),
+    );
+    expect(patches(), isEmpty);
+  });
+
+  test('backoff fica nos 30 s', () {
+    expect(ResumableUploader.backoff(1), const Duration(seconds: 1));
+    expect(ResumableUploader.backoff(5), const Duration(seconds: 16));
+    expect(ResumableUploader.backoff(6), const Duration(seconds: 30));
+    expect(ResumableUploader.backoff(20), const Duration(seconds: 30));
+  });
+}

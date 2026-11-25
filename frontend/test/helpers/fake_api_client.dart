@@ -98,6 +98,30 @@ class FakeApiClient implements ApiClient {
     return _record(RecordedRequest('UPLOAD', path, query: query, data: files));
   }
 
+  /// Callback de progresso do último pedaço enviado (envio retomável).
+  void Function(int sent, int total)? lastChunkProgress;
+
+  @override
+  Future<Map<String, dynamic>> patchChunk(
+    String path, {
+    required int offset,
+    required int length,
+    required Stream<List<int>> data,
+    void Function(int sent, int total)? onSendProgress,
+  }) async {
+    lastChunkProgress = onSendProgress;
+    // Lê o pedaço (como faria a rede) e regista quantos bytes eram.
+    final bytes = await data.fold<int>(0, (n, c) => n + c.length);
+    return _record(
+      RecordedRequest(
+        'PATCH',
+        path,
+        query: {'offset': offset, 'length': length},
+        data: bytes,
+      ),
+    );
+  }
+
   /// Callback de progresso recebido no último upload (para simular envio).
   void Function(int sent, int total)? lastOnProgress;
 

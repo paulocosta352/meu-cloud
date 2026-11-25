@@ -77,6 +77,15 @@ class FilesRepository {
     return future;
   }
 
+  /// Muda o nome de um ficheiro ou pasta (fica na mesma pasta).
+  Future<void> rename(Space space, String path, String name) async {
+    await _api.post(
+      '/files/rename',
+      query: {'space': space.name},
+      data: {'path': path, 'name': name},
+    );
+  }
+
   /// Copia ou move [paths] (do espaço [from]) para a pasta [toPath] de [toSpace].
   Future<void> transfer({
     required bool move,

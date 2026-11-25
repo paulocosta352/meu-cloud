@@ -16,6 +16,7 @@ export const ERROR_CATALOG = {
   INVITE_INVALID: { status: 400, message: 'Convite inválido, expirado ou já utilizado' },
   CANNOT_DELETE_ROOT: { status: 400, message: 'Não é possível apagar a raiz do espaço' },
   INVALID_DESTINATION: { status: 400, message: 'Destino inválido' },
+  CANNOT_RENAME_ROOT: { status: 400, message: 'Não é possível mudar o nome da raiz do espaço' },
   CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
   RESET_CODE_INVALID: {
     status: 400,

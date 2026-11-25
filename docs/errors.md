@@ -48,6 +48,7 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `INVITE_INVALID` | 400 | Convite inexistente, expirado ou já usado |
 | `CANNOT_DELETE_ROOT` | 400 | Tentar apagar a raiz do espaço |
 | `INVALID_DESTINATION` | 400 | Copiar/mover para um destino impossível (ex.: uma pasta para dentro dela própria, ou a raiz) |
+| `CANNOT_RENAME_ROOT` | 400 | Tentativa de mudar o nome da raiz do espaço |
 | `CANNOT_DELETE_SELF` | 400 | Admin a tentar remover a própria conta |
 | `UNAUTHENTICATED` | 401 | Sem token, token inválido/expirado, ou sessão terminada |
 | `INVALID_CREDENTIALS` | 401 | Login falhado (o mesmo erro para nome ou password errados) |

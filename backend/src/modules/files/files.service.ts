@@ -187,6 +187,27 @@ export class FilesService {
     };
   }
 
+  /**
+   * Muda o nome de um ficheiro ou pasta (fica na mesma pasta).
+   * Permite mudar só maiúsculas/minúsculas ("foto.JPG" -> "foto.jpg"), mesmo no Windows.
+   */
+  async rename(ctx: SpaceContext, relPath: string, rawName: string): Promise<FileEntry> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const source = resolveInside(base, relPath);
+    if (source === base) throw new AppError('CANNOT_RENAME_ROOT');
+    if (!fs.existsSync(source)) throw new AppError('FILE_NOT_FOUND');
+
+    const name = sanitizeName(rawName);
+    const current = path.basename(source);
+    if (name === current) return (await this.describe(base, source))!;
+
+    const target = path.join(path.dirname(source), name);
+    const onlyCaseChanges = name.toLowerCase() === current.toLowerCase();
+    if (!onlyCaseChanges && fs.existsSync(target)) throw new AppError('ALREADY_EXISTS');
+    await fsp.rename(source, target);
+    return (await this.describe(base, target))!;
+  }
+
   async createFolder(ctx: SpaceContext, parentPath: string, rawName: string): Promise<FileEntry> {
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const parent = resolveInside(base, parentPath);

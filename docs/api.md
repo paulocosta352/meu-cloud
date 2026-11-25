@@ -159,3 +159,9 @@ São guardadas em cache em `<storage>/system/thumbnails` e geradas no máximo 3 
 - Mover para a pasta onde já está não muda nada.
 - Quota: copiar ocupa espaço novo; mover só conta se mudar de espaço (`413 QUOTA_EXCEEDED`).
 
+## Mudar o nome
+
+`POST /files/rename?space=` com `{path, name}` → `{item: entry}`. Fica na mesma pasta (barras no
+nome são ignoradas). Mudar só maiúsculas/minúsculas é permitido. Nome já usado →
+`409 ALREADY_EXISTS`; nome inválido → `400 INVALID_NAME`; raiz → `400 CANNOT_RENAME_ROOT`.
+

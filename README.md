@@ -1,111 +1,174 @@
 # Meu Cloud
 
-Cloud pessoal *self-hosted*: um servidor em casa (PC com discos num DAS) e uma app móvel
-(Android e iOS) para enviar, ver e descarregar ficheiros — com espaços pessoais por
-utilizador, um espaço partilhado e proteção contra avaria de discos.
+Um **Google Drive pessoal e *self-hosted***: um servidor em casa guarda os ficheiros e uma
+app (Android, iOS e **browser**) permite enviá-los, organizá-los, vê-los e descarregá-los a
+partir de qualquer lado. Cada pessoa tem o seu espaço, há um espaço partilhado pela família,
+e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 
 ## Funcionalidades
 
-- **Contas por convite** — o administrador gera códigos de uso único com validade;
-  não há registo aberto.
-- **Espaço pessoal** para cada utilizador e **espaço partilhado** comum a todos.
-- **Upload** de vários ficheiros de uma vez, em stream (sem limite de memória),
-  com escrita atómica (nunca ficam ficheiros meio escritos).
-- **Download e visualização** com suporte a pedidos parciais (HTTP Range): vídeos com
-  avanço rápido e downloads que retomam.
-- **Sistema de erros** uniforme: todas as respostas de erro têm o mesmo formato, um
-  código estável e um `requestId` que liga ao registo nos logs.
-- **Proteção do armazenamento**: o servidor recusa escrever se o disco do DAS não estiver
-  montado; a redundância entre discos é feita ao nível do sistema de ficheiros (ZFS).
+**Ficheiros (como no Explorador do Windows)**
+- **Vistas** Detalhes (colunas ordenáveis), Lista, Ícones médios e Ícones grandes, com
+  **miniaturas** de fotos e vídeos geradas no servidor.
+- **Ordenar** por nome (ordem natural: "foto2" antes de "foto10"), data, tamanho ou tipo.
+- **Seleção múltipla** e "selecionar tudo"; **mudar o nome**; **copiar, cortar e colar**
+  entre pastas e entre os espaços pessoal e partilhado.
+- **Lixo** por espaço: apagar não é definitivo. Os itens podem ser restaurados ao sítio
+  original e são apagados de vez automaticamente ao fim de 2 horas. Aviso ao apagar uma
+  pasta com conteúdo.
+- **Upload** de vários ficheiros em stream (sem limite de memória) e com escrita atómica.
+  Mostra a velocidade e o tempo restante.
+- **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
+  retomam.
+
+**Armazenamento**
+- Ecrã **Armazenamento**: disco do servidor, espaço da cloud, o meu espaço e, para o admin,
+  o espaço de cada utilizador.
+- **Quotas** da cloud inteira e de cada utilizador. São aplicadas enquanto o ficheiro chega,
+  por isso nunca se escreve além do limite.
+- **Proteção do disco**: o servidor recusa escrever se o disco não estiver montado. A
+  redundância entre discos é feita pelo sistema de ficheiros (ZFS).
+
+**Contas e segurança**
+- **Registo só por convite** (códigos de uso único com validade) e recuperação de password
+  por código enviado por email.
+- Passwords com bcrypt, sessões JWT revogáveis, limite de tentativas e proteção contra
+  *path traversal*.
+- **Erros uniformes**: todas as respostas de erro têm o mesmo formato, um código estável e
+  um `requestId` que liga ao registo nos logs.
+- **Self-hosted**: a app pede o endereço do servidor no login, por isso cada cliente pode
+  usar o seu.
 
 ## Arquitetura
 
 ```
-┌──────────────────┐        HTTPS (Tailscale)        ┌──────────────────────────────┐
-│  App Flutter     │  ─────────────────────────────▶ │  API (Node.js + Fastify)     │
-│  Android / iOS   │  ◀───────────────────────────── │  JWT · SQLite · streams      │
-└──────────────────┘          JSON / ficheiros       └──────────────┬───────────────┘
-                                                                     │
-                                                      ┌──────────────▼───────────────┐
-                                                      │  Volume redundante (DAS)     │
-                                                      │  ZFS mirror: 2+ discos       │
-                                                      └──────────────────────────────┘
+┌─────────────────────────┐                                ┌───────────────────────────────┐
+│  App Flutter            │      HTTP/JSON + ficheiros     │  API REST                     │
+│  Android · iOS · Web    │ ─────────────────────────────▶ │  Node.js + Fastify            │
+│  (o mesmo código)       │ ◀───────────────────────────── │  TypeScript · JWT · SQLite    │
+└─────────────────────────┘     via Tailscale (VPN)        │  sharp/ffmpeg (miniaturas)    │
+                                                           │  também serve o site web      │
+                                                           └───────────────┬───────────────┘
+                                                                           │ streams
+                                                           ┌───────────────▼───────────────┐
+                                                           │  Disco(s) do servidor         │
+                                                           │  ZFS mirror (planeado)        │
+                                                           └───────────────────────────────┘
 ```
 
-Detalhes em [docs/architecture.md](docs/architecture.md).
+Detalhes e decisões em [docs/architecture.md](docs/architecture.md).
 
 ## Estrutura do repositório
 
 ```
 meu-cloud/
 ├── backend/          API em TypeScript (Node.js 24+, Fastify, SQLite)
-│   ├── src/          código da aplicação, organizado por módulos
+│   ├── src/          código da aplicação, organizado por módulos (auth, files, trash, ...)
 │   └── tests/        testes unitários e de integração (Vitest)
-├── frontend/         app móvel em Flutter
-├── docs/             arquitetura, API, erros, armazenamento
+├── frontend/         app Flutter (Android, iOS e Web)
+│   ├── lib/          código, organizado por funcionalidade (auth, files, storage, trash)
+│   └── test/         testes unitários e de widgets (flutter_test)
+├── docs/             arquitetura, API, erros, armazenamento, email
+├── scripts/          check.sh (verificações antes de cada commit)
 └── .github/          integração contínua (GitHub Actions)
 ```
 
-## Começar (backend)
+## Começar
 
-Requisitos: Node.js 24 ou superior.
+### Backend
+
+Requisitos: Node.js 24 ou superior. Opcional: [ffmpeg](https://ffmpeg.org) para as
+miniaturas de vídeos (sem ele, os vídeos aparecem com um ícone).
 
 ```bash
 cd backend
 npm install
-cp .env.example .env              # e editar: JWT_SECRET, STORAGE_DIR
+cp .env.example .env              # e editar: JWT_SECRET, STORAGE_DIR (e FFMPEG_PATH, se preciso)
 npm run cli -- init-storage       # prepara a pasta de armazenamento
 npm run cli -- create-admin paulo # cria o primeiro administrador
 npm run dev                       # arranca em http://localhost:3000
 ```
 
-Convidar alguém: `npm run cli -- invite` gera um código; a pessoa regista-se na app com ele.
+Convidar alguém: `npm run cli -- invite` gera um código, e a pessoa regista-se com ele.
+
+### Interface web
+
+O próprio servidor serve a versão web da app. Basta compilá-la uma vez:
+
+```bash
+cd frontend
+flutter build web --release --no-web-resources-cdn
+```
+
+Depois abre `http://<servidor>:3000` no browser.
+
+### App Android
+
+```bash
+cd frontend
+flutter build apk --release
+```
+
+No primeiro ecrã, escreve o endereço do servidor (ex.: `100.116.60.28:3000`). Fica guardado.
 
 ## Acesso remoto (Tailscale)
 
-O servidor não fica exposto à internet: a app chega-lhe através de uma rede privada
+O servidor não fica exposto à internet. A app chega-lhe através de uma rede privada
 [Tailscale](https://tailscale.com) (WireGuard), encriptada e com um endereço fixo, em
 qualquer rede (Wi-Fi de casa, outra rede, dados móveis).
 
 Para ligar um aparelho novo (ex.: o telemóvel de outro utilizador):
 
 1. O administrador da rede Tailscale partilha o servidor com essa pessoa
-   (consola Tailscale → *Share*), ou adiciona-a à rede.
+   (consola Tailscale → *Share*) ou adiciona-a à rede.
 2. A pessoa instala a app Tailscale, inicia sessão e ativa a VPN.
-3. Instala a app Meu Cloud e regista-se com um código de convite.
-
-O endereço do servidor está em `frontend/lib/main.dart` (`API_URL`) e pode ser trocado
-na compilação: `flutter run --dart-define=API_URL=http://<endereço>:3000`.
+3. Instala a app Meu Cloud, indica o endereço do servidor e regista-se com um código de
+   convite.
 
 ## Qualidade
 
-| Comando                 | O que faz                                            |
-| ----------------------- | ---------------------------------------------------- |
-| `npm test`              | Corre os testes unitários e de integração            |
-| `npm run test:coverage` | Testes + relatório de cobertura                      |
-| `npm run typecheck`     | Verifica os tipos TypeScript                         |
-| `npm run lint`          | ESLint                                               |
-| `npm run check`         | Tudo o que está acima (o mesmo que corre no CI)      |
+Cerca de 600 testes automáticos (backend e frontend). O CI corre tipos, lint, formatação e
+testes em Ubuntu e Windows a cada push.
+
+| Comando (em `backend/`) | O que faz                                       |
+| ----------------------- | ----------------------------------------------- |
+| `npm test`              | Testes unitários e de integração                |
+| `npm run test:coverage` | Testes + relatório de cobertura                 |
+| `npm run typecheck`     | Verifica os tipos TypeScript                    |
+| `npm run lint`          | ESLint                                          |
+| `npm run check`         | Tudo o que está acima (o mesmo que corre no CI) |
+
+No frontend: `flutter analyze` e `flutter test`.
 
 Antes de um commit, na raiz do repositório:
 
 ```bash
 scripts/check.sh          # verifica, em paralelo, só as partes com alterações
-scripts/check.sh --all    # backend + frontend completos (~20 s)
+scripts/check.sh --all    # backend + frontend completos
 ```
 
 ## Documentação
 
 - [Arquitetura e decisões](docs/architecture.md)
-- [Referência da API](docs/api.md)
+- [Referência da API](docs/api.md) (inclui Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
+- [Envio de emails](docs/email.md)
 
 ## Roteiro
 
-- [x] **Fase 1** — Backend: autenticação, convites, espaços, ficheiros, erros, testes
-- [ ] **Fase 2** — App Flutter: login/registo, navegação, upload, download, visualização
-- [x] **Fase 3** — Acesso remoto seguro com Tailscale
-- [ ] **Fase 4** — Servidor definitivo: Ubuntu, ZFS mirror no DAS, systemd, backups
-- [ ] **Fase 5** — Uploads retomáveis (tus), miniaturas, streaming
-- [ ] **Fase 6** — Build iOS com Codemagic
+- [x] Backend: autenticação, convites, recuperação de password, espaços, ficheiros, erros
+- [x] App Flutter (Android + Web): login com escolha do servidor, pastas, upload, download,
+      fotos e vídeos
+- [x] Acesso remoto seguro com Tailscale
+- [x] Estado do armazenamento, velocidade das transferências e quotas
+- [x] Lista estilo Explorador: vistas, ordenação, miniaturas, seleção, mudar o nome,
+      copiar/mover e Lixo
+- [ ] Pesquisa por nome em todas as pastas
+- [ ] Uploads retomáveis (tus), upload de pastas e arrastar-e-largar na web
+- [ ] Backup automático das fotos do telemóvel
+- [ ] Partilhar com pessoas concretas e links públicos
+- [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
+- [ ] Inglês/Português e apagar conta
+- [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa
+- [ ] iOS (Codemagic) e publicação nas lojas

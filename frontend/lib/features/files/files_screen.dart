@@ -149,6 +149,23 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
+  Future<void> _rename(FileEntry entry) async {
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _RenameDialog(entry: entry),
+    );
+    if (name == null || name.trim().isEmpty || name.trim() == entry.name) {
+      return;
+    }
+    try {
+      await widget.files.rename(_space, entry.path, name.trim());
+      setState(_exitSelection);
+      await _refresh();
+    } on ApiException catch (e) {
+      _showError(e);
+    }
+  }
+
   List<FileEntry> get _selectedEntries =>
       _visible.where((e) => _selected.contains(e.path)).toList();
 
@@ -283,6 +300,11 @@ class _FilesScreenState extends State<FilesScreen> {
               onTap: () => Navigator.pop(context, 'delete'),
             ),
             ListTile(
+              leading: const Icon(Icons.drive_file_rename_outline),
+              title: const Text('Mudar o nome'),
+              onTap: () => Navigator.pop(context, 'rename'),
+            ),
+            ListTile(
               leading: const Icon(Icons.copy),
               title: const Text('Copiar'),
               onTap: () => Navigator.pop(context, 'copy'),
@@ -303,6 +325,7 @@ class _FilesScreenState extends State<FilesScreen> {
     );
     if (action == 'download') await _download(entry);
     if (action == 'delete') await _delete([entry]);
+    if (action == 'rename') await _rename(entry);
     if (action == 'copy') _toClipboard([entry], move: false);
     if (action == 'cut') _toClipboard([entry], move: true);
     if (action == 'select') {
@@ -492,6 +515,14 @@ class _FilesScreenState extends State<FilesScreen> {
         icon: Icon(all ? Icons.deselect : Icons.select_all),
         tooltip: all ? 'Desmarcar tudo' : 'Selecionar tudo',
         onPressed: _toggleSelectAll,
+      ),
+      IconButton(
+        icon: const Icon(Icons.drive_file_rename_outline),
+        tooltip: 'Mudar o nome',
+        // Como no Explorador: só com um item selecionado.
+        onPressed: _selected.length == 1
+            ? () => _rename(_selectedEntries.single)
+            : null,
       ),
       IconButton(
         icon: const Icon(Icons.copy),
@@ -1142,6 +1173,59 @@ class _Message extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Center(child: Text(text)),
+      ],
+    );
+  }
+}
+
+/// Pede o novo nome, já preenchido e com o nome selecionado SEM a extensão
+/// (como no Windows: escrever logo substitui "foto" e mantém ".jpg").
+class _RenameDialog extends StatefulWidget {
+  const _RenameDialog({required this.entry});
+
+  final FileEntry entry;
+
+  @override
+  State<_RenameDialog> createState() => _RenameDialogState();
+}
+
+class _RenameDialogState extends State<_RenameDialog> {
+  late final _name = TextEditingController(text: widget.entry.name);
+
+  @override
+  void initState() {
+    super.initState();
+    final name = widget.entry.name;
+    final dot = name.lastIndexOf('.');
+    final end = widget.entry.isFolder || dot <= 0 ? name.length : dot;
+    _name.selection = TextSelection(baseOffset: 0, extentOffset: end);
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Mudar o nome'),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Novo nome'),
+        onSubmitted: (v) => Navigator.pop(context, v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _name.text),
+          child: const Text('Guardar'),
+        ),
       ],
     );
   }

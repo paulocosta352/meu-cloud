@@ -125,6 +125,23 @@ const linkableItemQuery = {
   },
 } as const;
 
+const renameSchema = {
+  querystring: {
+    type: 'object',
+    additionalProperties: false,
+    properties: { space: spaceProperty },
+  },
+  body: {
+    type: 'object',
+    required: ['path', 'name'],
+    additionalProperties: false,
+    properties: {
+      path: { type: 'string', minLength: 1, maxLength: 1024 },
+      name: { type: 'string', minLength: 1, maxLength: 255 },
+    },
+  },
+} as const;
+
 const createFolderSchema = {
   querystring: {
     type: 'object',
@@ -220,6 +237,15 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       const access = issueFileToken(app, user, request.query.space, request.query.path);
       return { access, expiresIn: FILE_LINK_TTL };
     });
+
+    // Mudar o nome de um ficheiro ou pasta
+    app.post<{ Querystring: { space: Space }; Body: { path: string; name: string } }>(
+      '/rename',
+      { schema: renameSchema },
+      async (request) => ({
+        item: await filesService.rename(context(request), request.body.path, request.body.name),
+      }),
+    );
 
     // Criar pasta
     app.post<{ Querystring: { space: Space }; Body: { path: string; name: string } }>(

@@ -97,4 +97,9 @@ paralelo (incluindo os testes no browser).
 | `flutter_secure_storage` | Guardar o token encriptado no telemóvel |
 | `file_picker` | Escolher ficheiros para enviar e "Guardar como" |
 | `video_player` | Leitor de vídeo |
-| `web` | APIs do browser (download, localStorage) na versão web |
+| `web` | APIs do browser (download, localStorage, seletor de pastas, arrastar-e-largar) na versão web |
+| `photo_manager` | Backup de fotos: álbuns e ficheiros originais da galeria do Android |
+| `workmanager` | Backup de fotos em segundo plano (WorkManager do Android) |
+| `connectivity_plus` | Saber se está em Wi-Fi ou dados móveis (backup só em Wi-Fi) |
+| `path_provider` | Pasta da app onde o backup guarda opções e estado |
+| `test` (dev) | Testes do código que só corre no browser (`dart test -p chrome`) |

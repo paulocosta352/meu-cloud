@@ -38,6 +38,12 @@ O teu trabalho é ESCREVER TESTES. Não alteras o código da aplicação.
   com repositórios falsos. Testa o comportamento visível: estados de carregamento, erros mostrados,
   validação de formulários, navegação entre pastas.
 - Nunca fazer pedidos de rede reais nos testes.
+- Plugins nativos (galeria, WorkManager, rede) ficam atrás de interfaces (`MediaLibrary`,
+  `NetworkInfo`, `BackupScheduler`, `BackupStore`, `BrowserFiles`); os testes usam os fakes de
+  `test/helpers/` (`fake_backup.dart`, `fake_browser_files.dart`).
+- Código que só corre no browser (`*_web.dart`, `package:web`): testes com `@TestOn('browser')` e
+  `package:test` (não `flutter_test`), corridos com `dart test -p chrome <ficheiro>`. O
+  `scripts/check.sh` encontra-os e corre-os sozinho.
 - Imports de UI: `package:material_ui/material_ui.dart` (o `package:flutter/material.dart` está
   deprecated nesta versão). Nunca uses APIs deprecated.
 - Prefere fakes escritos à mão. Só adiciona uma dev dependency (ex.: `mocktail`) se for mesmo

@@ -5,7 +5,8 @@
 O sistema tem duas partes independentes que só comunicam por HTTP:
 
 - **backend/** — API REST em Node.js. É a única parte que toca nos discos e na base de dados.
-- **frontend/** — app Flutter. Não tem lógica de permissões: confia nas respostas da API.
+- **frontend/** — app Flutter (Android e Web). Não tem lógica de permissões: confia nas
+  respostas da API. Estrutura e decisões da app: [frontend/README.md](../frontend/README.md).
 
 Esta separação permite trocar ou acrescentar clientes (ex.: uma app web) sem mexer no servidor.
 
@@ -46,14 +47,19 @@ backend/
 │   ├── config/              variáveis de ambiente → AppConfig validado
 │   ├── errors/              catálogo, AppError, handler central
 │   ├── database/            ligação SQLite, transações, migrações
-│   ├── storage/             organização do disco, caminhos seguros, MIME, HTTP Range
+│   ├── storage/             organização do disco, caminhos seguros, MIME, HTTP Range,
+│   │                        espaço ocupado (com cache curta)
 │   ├── lib/                 utilitários sem dependências da app (passwords, convites)
 │   ├── http/                guards de autenticação e emissão de tokens
 │   ├── modules/             uma pasta por área funcional
 │   │   ├── auth/            registo, login, conta própria
 │   │   ├── invites/         convites (admin)
 │   │   ├── users/           utilizadores (admin)
-│   │   ├── files/           ficheiros e pastas
+│   │   ├── files/           ficheiros e pastas: listar, pesquisar, copiar/mover, mudar o
+│   │   │                    nome, ver/descarregar (Range) e miniaturas
+│   │   ├── uploads/         envios retomáveis em pedaços (ideia do protocolo tus)
+│   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim de 2 h
+│   │   ├── storage/         quotas (global e por utilizador) e definições do armazenamento
 │   │   └── system/          health check, estado do disco
 │   ├── cli/                 ferramenta de administração (linha de comandos)
 │   └── types/               extensões de tipos do Fastify
@@ -78,6 +84,10 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **JWT com `token_version`** | Tokens sem estado, mas revogáveis: mudar a password invalida todas as sessões. |
 | **Convites guardados como hash** | Se a BD for exposta, os convites ativos não podem ser usados. |
 | **Redundância no sistema de ficheiros (ZFS), não na app** | Mais fiável e testado do que qualquer cópia feita pela aplicação. Ver [storage.md](storage.md). |
+| **Envios retomáveis em pedaços de 8 MB** (`/uploads`) | Uma ligação que cai não obriga a recomeçar: o tamanho do `.part` no disco diz quanto chegou. No fim, `rename` atómico para o destino. |
+| **Miniaturas geradas no servidor** (sharp; ffmpeg para vídeos) | A app recebe imagens pequenas em vez dos originais. Ficam em cache em disco (`system/thumbnails`). |
+| **Lixo com purga automática** (2 h) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
+| **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança
 

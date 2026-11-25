@@ -78,7 +78,7 @@ meu-cloud/
 │   ├── src/          código da aplicação, organizado por módulos (auth, files, trash, ...)
 │   └── tests/        testes unitários e de integração (Vitest)
 ├── frontend/         app Flutter (Android, iOS e Web)
-│   ├── lib/          código, organizado por funcionalidade (auth, files, storage, trash)
+│   ├── lib/          código, organizado por funcionalidade (auth, files, backup, storage, trash)
 │   └── test/         testes unitários e de widgets (flutter_test)
 ├── docs/             arquitetura, API, erros, armazenamento, email
 ├── scripts/          check.sh (verificações antes de cada commit)
@@ -167,7 +167,7 @@ scripts/check.sh --all    # backend + frontend completos
 ## Documentação
 
 - [Arquitetura e decisões](docs/architecture.md)
-- [Referência da API](docs/api.md) (inclui Lixo, quotas, miniaturas, copiar e mover)
+- [Referência da API](docs/api.md) (inclui envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)

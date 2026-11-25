@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -63,6 +64,42 @@ class _FilesScreenState extends State<FilesScreen> {
   /// Entradas mostradas neste momento (já ordenadas), para "Selecionar tudo".
   List<FileEntry> _visible = const [];
 
+  /// Pesquisa: caixa aberta, texto atual e se o servidor cortou os resultados.
+  bool _searchOpen = false;
+  final _searchText = TextEditingController();
+  Timer? _searchDebounce;
+  bool _truncated = false;
+
+  String get _query => _searchText.text.trim();
+  bool get _showingResults => _searchOpen && _query.isNotEmpty;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    _searchText.dispose();
+    super.dispose();
+  }
+
+  void _openSearch() => setState(() {
+    _searchOpen = true;
+    _exitSelection();
+  });
+
+  void _closeSearch() => setState(() {
+    _searchDebounce?.cancel();
+    _searchOpen = false;
+    _searchText.clear();
+    _load();
+  });
+
+  /// Espera que se pare de escrever (300 ms) antes de perguntar ao servidor.
+  void _onSearchChanged(String _) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) setState(_load);
+    });
+  }
+
   /// Itens copiados/cortados, à espera de "Colar aqui" (como no Explorador).
   _Clipboard? _clipboard;
   bool _pasting = false;
@@ -74,7 +111,18 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _load() {
-    _entries = widget.files.list(_space, _path);
+    if (_showingResults) {
+      _entries = widget.files.search(_space, _path, _query).then((r) {
+        _truncated = r.truncated;
+        return r.entries;
+      });
+    } else {
+      _truncated = false;
+      _entries = widget.files.list(_space, _path);
+    }
+    // O erro é mostrado pelo FutureBuilder; isto só evita que, se o pedido falhar
+    // antes do próximo desenho, o Flutter o trate como "erro não apanhado".
+    _entries.ignore();
   }
 
   Future<void> _refresh() async {
@@ -83,6 +131,9 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _open(String path) => setState(() {
+    _searchDebounce?.cancel();
+    _searchOpen = false;
+    _searchText.clear();
     _path = path;
     _exitSelection();
     _load();
@@ -611,6 +662,11 @@ class _FilesScreenState extends State<FilesScreen> {
         onPressed: _createFolder,
       ),
       IconButton(
+        icon: const Icon(Icons.search),
+        tooltip: 'Pesquisar',
+        onPressed: _openSearch,
+      ),
+      IconButton(
         icon: const Icon(Icons.checklist),
         tooltip: 'Selecionar',
         onPressed: () => setState(() => _selecting = true),
@@ -700,10 +756,21 @@ class _FilesScreenState extends State<FilesScreen> {
     }
 
     final wide = MediaQuery.sizeOf(context).width >= 600;
-    final table = _view == ViewMode.details && wide;
+    // Nos resultados da pesquisa mostra-se onde está cada item (sem colunas).
+    final searching = _showingResults;
+    final table = _view == ViewMode.details && wide && !searching;
     return ListView.builder(
-      itemCount: entries.length + (table ? 1 : 0),
+      itemCount: entries.length + (table ? 1 : 0) + (_truncated ? 1 : 0),
       itemBuilder: (context, i) {
+        if (_truncated && i == entries.length + (table ? 1 : 0)) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text(
+              'Há mais resultados. Escreve mais palavras para afinar a pesquisa.',
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
         if (table && i == 0) {
           return _DetailsHeader(
             sort: _sort,
@@ -716,6 +783,7 @@ class _FilesScreenState extends State<FilesScreen> {
           entry: e,
           view: _view,
           table: table,
+          showLocation: searching,
           thumbnail: FileThumbnail(
             entry: e,
             space: _space,
@@ -735,11 +803,13 @@ class _FilesScreenState extends State<FilesScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       // Botão "voltar" do Android: sobe uma pasta em vez de fechar a app.
-      canPop: _path.isEmpty && !_selecting,
+      canPop: _path.isEmpty && !_selecting && !_searchOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_selecting) {
           setState(_exitSelection);
+        } else if (_searchOpen) {
+          _closeSearch();
         } else {
           _goUp();
         }
@@ -752,20 +822,62 @@ class _FilesScreenState extends State<FilesScreen> {
                   tooltip: 'Cancelar seleção',
                   onPressed: () => setState(_exitSelection),
                 )
+              : _searchOpen
+              ? IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: 'Fechar pesquisa',
+                  onPressed: _closeSearch,
+                )
               : _path.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: _goUp,
                 ),
-          title: Text(
-            _selecting
-                ? '${_selected.length} selecionado(s)'
-                : _path.isEmpty
-                ? 'Meu Cloud'
-                : _path.split('/').last,
-          ),
-          actions: _selecting ? _selectionActions() : _normalActions(context),
+          title: _searchOpen && !_selecting
+              ? TextField(
+                  controller: _searchText,
+                  autofocus: true,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: _path.isEmpty
+                        ? 'Pesquisar em todo o espaço'
+                        : 'Pesquisar em "${_path.split('/').last}"',
+                    border: InputBorder.none,
+                  ),
+                  onChanged: _onSearchChanged,
+                  onSubmitted: (_) {
+                    _searchDebounce?.cancel();
+                    setState(_load);
+                  },
+                )
+              : Text(
+                  _selecting
+                      ? '${_selected.length} selecionado(s)'
+                      : _path.isEmpty
+                      ? 'Meu Cloud'
+                      : _path.split('/').last,
+                ),
+          actions: _selecting
+              ? _selectionActions()
+              : _searchOpen
+              ? [
+                  if (_query.isNotEmpty)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      tooltip: 'Limpar',
+                      onPressed: () => setState(() {
+                        _searchText.clear();
+                        _load();
+                      }),
+                    ),
+                  IconButton(
+                    icon: const Icon(Icons.checklist),
+                    tooltip: 'Selecionar',
+                    onPressed: () => setState(() => _selecting = true),
+                  ),
+                ]
+              : _normalActions(context),
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(_transfer == null ? 60 : 80),
             child: Column(
@@ -834,7 +946,15 @@ class _FilesScreenState extends State<FilesScreen> {
                 return _Message(e is ApiException ? e.message : '$e');
               }
               final entries = snapshot.data!;
-              if (entries.isEmpty) return const _Message('Pasta vazia');
+              if (entries.isEmpty) {
+                return _Message(
+                  _showingResults
+                      ? 'Nenhum resultado para "$_query"'
+                      : _searchOpen
+                      ? 'Escreve para pesquisar nesta pasta e nas subpastas'
+                      : 'Pasta vazia',
+                );
+              }
 
               _visible = _sort.apply(entries);
               return _buildEntries(context, _visible);
@@ -1008,10 +1128,14 @@ class _EntryRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onLongPress,
+    this.showLocation = false,
   });
 
   final FileEntry entry;
   final ViewMode view;
+
+  /// Resultados da pesquisa: mostra a pasta onde está o item.
+  final bool showLocation;
 
   /// Vista Detalhes em ecrã largo: colunas Data, Tipo e Tamanho.
   final bool table;
@@ -1065,7 +1189,14 @@ class _EntryRow extends StatelessWidget {
       );
     } else {
       title = name;
-      if (view == ViewMode.details) {
+      if (showLocation) {
+        final folder = entry.parentFolder.isEmpty ? 'raiz' : entry.parentFolder;
+        subtitle = Text(
+          'Em $folder · ${_sizeLabel(entry)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        );
+      } else if (view == ViewMode.details) {
         subtitle = Text(
           '${_sizeLabel(entry)} · ${_formatDate(entry.modifiedAt)}',
         );

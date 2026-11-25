@@ -23,6 +23,12 @@ class FileEntry {
   /// Pastas: quantos itens têm dentro (para avisar antes de apagar).
   final int? itemCount;
 
+  /// Pasta onde está ("" = raiz do espaço). Útil nos resultados da pesquisa.
+  String get parentFolder {
+    final i = path.lastIndexOf('/');
+    return i < 0 ? '' : path.substring(0, i);
+  }
+
   /// Pastas com conteúdo (apagar leva tudo o que está dentro).
   bool get isNonEmptyFolder => isFolder && (itemCount ?? 0) > 0;
 

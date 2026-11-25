@@ -51,6 +51,17 @@ export interface UploadLimit {
 
 const TEMP_SUFFIX = '.part';
 
+/** Máximo de resultados de uma pesquisa (evita respostas enormes). */
+export const SEARCH_LIMIT = 200;
+
+/** Minúsculas e sem acentos: "Férias" -> "ferias". */
+export function normalizeForSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 /** Deixa passar os dados mas falha assim que o total passar de [maxBytes]. */
 function byteLimiter(maxBytes: number, onExceeded: () => Error, counter: { bytes: number }) {
   return new Transform({
@@ -185,6 +196,46 @@ export class FilesService {
       mimeType: mimeTypeFor(name),
       modifiedAt: stat.mtime,
     };
+  }
+
+  /**
+   * Procura por nome em [relPath] e em todas as subpastas.
+   * Cada palavra de [query] tem de aparecer no nome, sem distinguir maiúsculas nem
+   * acentos ("ferias 2024" encontra "Férias de verão 2024"). Pára ao fim de [limit].
+   */
+  async search(
+    ctx: SpaceContext,
+    relPath: string,
+    query: string,
+    limit = SEARCH_LIMIT,
+  ): Promise<{ entries: FileEntry[]; truncated: boolean }> {
+    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const start = resolveInside(base, relPath);
+    const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
+    if (terms.length === 0) return { entries: [], truncated: false };
+
+    const entries: FileEntry[] = [];
+    let truncated = false;
+    // Percorre em largura: os resultados mais perto da pasta atual aparecem primeiro.
+    const queue = [start];
+    while (queue.length > 0 && !truncated) {
+      const dir = queue.shift()!;
+      const dirents = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
+      for (const d of dirents) {
+        if (d.name.endsWith(TEMP_SUFFIX) || !(d.isFile() || d.isDirectory())) continue;
+        const full = path.join(dir, d.name);
+        if (d.isDirectory()) queue.push(full);
+        const name = normalizeForSearch(d.name);
+        if (!terms.every((t) => name.includes(t))) continue;
+        if (entries.length >= limit) {
+          truncated = true;
+          break;
+        }
+        const entry = await this.describe(base, full);
+        if (entry) entries.push(entry);
+      }
+    }
+    return { entries, truncated };
   }
 
   /**

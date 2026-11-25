@@ -125,6 +125,19 @@ const linkableItemQuery = {
   },
 } as const;
 
+const searchQuery = {
+  querystring: {
+    type: 'object',
+    required: ['q'],
+    additionalProperties: false,
+    properties: {
+      space: { type: 'string', enum: SPACES, default: 'personal' },
+      path: { type: 'string', maxLength: 1024, default: '' },
+      q: { type: 'string', minLength: 1, maxLength: 200 },
+    },
+  },
+} as const;
+
 const renameSchema = {
   querystring: {
     type: 'object',
@@ -237,6 +250,17 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       const access = issueFileToken(app, user, request.query.space, request.query.path);
       return { access, expiresIn: FILE_LINK_TTL };
     });
+
+    // Pesquisar por nome na pasta atual e em todas as subpastas
+    app.get<{ Querystring: SpaceQuery & { q: string } }>(
+      '/search',
+      { schema: searchQuery },
+      async (request) => {
+        const { space, path: where, q } = request.query;
+        const result = await filesService.search(context(request), where, q);
+        return { space, path: where, query: q, ...result };
+      },
+    );
 
     // Mudar o nome de um ficheiro ou pasta
     app.post<{ Querystring: { space: Space }; Body: { path: string; name: string } }>(

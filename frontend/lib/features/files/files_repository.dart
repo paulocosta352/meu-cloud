@@ -24,6 +24,23 @@ class FilesRepository {
         .toList();
   }
 
+  /// Procura por nome em [path] e em todas as subpastas (sem distinguir
+  /// maiúsculas nem acentos). [truncated] = há mais resultados do que os devolvidos.
+  Future<({List<FileEntry> entries, bool truncated})> search(
+    Space space,
+    String path,
+    String query,
+  ) async {
+    final data = await _api.get(
+      '/files/search',
+      query: {'space': space.name, 'path': path, 'q': query},
+    );
+    final entries = (data['entries'] as List<dynamic>)
+        .map((e) => FileEntry.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return (entries: entries, truncated: data['truncated'] == true);
+  }
+
   /// URL para ver um ficheiro (imagem, vídeo...) diretamente.
   /// Com [access] (link assinado) funciona sem o cabeçalho Authorization.
   Uri viewUrl(Space space, String path, {String? access}) => _api.uri(

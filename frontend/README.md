@@ -1,28 +1,73 @@
-# Frontend — app Flutter
+# Frontend: app Flutter
 
-App móvel (Android e iOS) da Meu Cloud. **Ainda por criar (Fase 2).**
+App da Meu Cloud para **Android, iOS e Web**, a partir do mesmo código. A versão web é
+servida pelo próprio backend (ver o [README principal](../README.md)).
 
-Será criada aqui com:
+## Correr e compilar
 
 ```powershell
 cd C:\dev\meu-cloud\frontend
-flutter create --org pt.meucloud --project-name meu_cloud --platforms android,ios .
+flutter pub get
+
+flutter run                                        # telemóvel ou emulador ligado
+flutter build apk --release                        # APK Android
+flutter build web --release --no-web-resources-cdn # site (o backend serve build/web)
 ```
 
-## Estrutura prevista
+No telemóvel, o endereço do servidor escreve-se no ecrã de login e fica guardado. Para
+fixá-lo na compilação (sem o campo no login):
+`flutter run --dart-define=API_URL=http://<endereço>:3000`. Na web usa-se sempre o servidor
+que serviu a página.
+
+## Estrutura
 
 ```
-frontend/
-  lib/
-    main.dart
-    app/            tema, rotas, arranque
-    core/           cliente HTTP da API, erros, armazenamento seguro do token
-    features/
-      auth/         ecrãs de login e registo (com código de convite)
-      files/        listagem, upload, download, visualização
-      settings/     servidor, conta, mudar password
-  test/             testes unitários e de widgets
+lib/
+├── main.dart                 arranque: endereço do servidor, sessão, login ↔ ficheiros
+├── core/
+│   ├── api/                  ApiClient (Dio), ApiException, ServerSettings (endereço do servidor)
+│   ├── format/               tamanhos, velocidades, tempo restante (TransferStats)
+│   └── platform/             código só do browser (download, localStorage) com imports condicionais
+└── features/
+    ├── auth/                 login, recuperar password, sessão (token guardado)
+    ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
+    │                         pesquisa, mudar o nome, copiar/cortar/colar, upload, download,
+    │                         visualizadores de imagem e vídeo
+    ├── storage/              ecrã Armazenamento e quotas (admin)
+    └── trash/                Lixo: restaurar, apagar de vez, esvaziar
+test/
+├── core/ e features/         testes unitários e de widgets (espelham lib/)
+└── helpers/                  fakes: FakeApiClient, FakeTokenStorage, FakeFilePicker, ...
 ```
 
-A app comunica **apenas** através da API HTTP do backend (ver [docs/api.md](../docs/api.md))
-e decide o que fazer com os erros pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)).
+Cada funcionalidade segue o mesmo padrão: **ecrã → repositório → `ApiClient`**. Os ecrãs não
+fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
+
+## Regras
+
+- A app comunica **apenas** com a API HTTP do backend (ver [docs/api.md](../docs/api.md)).
+  Não decide permissões: confia nas respostas do servidor.
+- Os erros tratam-se pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)). A
+  mensagem do servidor, em português, é mostrada ao utilizador.
+- Sessão: no telemóvel, o token fica encriptado (Keystore/Keychain). Na web fica no
+  `localStorage`, porque a WebCrypto só existe em HTTPS ou localhost.
+
+## Qualidade
+
+```powershell
+flutter analyze   # sem avisos
+flutter test      # testes unitários e de widgets
+```
+
+Ou, na raiz do repositório, `scripts/check.sh`, que verifica o backend e o frontend em
+paralelo.
+
+## Dependências principais
+
+| Pacote | Para quê |
+| --- | --- |
+| `dio` | Pedidos HTTP com progresso (upload/download) |
+| `flutter_secure_storage` | Guardar o token encriptado no telemóvel |
+| `file_picker` | Escolher ficheiros para enviar e "Guardar como" |
+| `video_player` | Leitor de vídeo |
+| `web` | APIs do browser (download, localStorage) na versão web |

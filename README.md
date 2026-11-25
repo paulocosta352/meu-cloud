@@ -10,6 +10,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 **Ficheiros (como no Explorador do Windows)**
 - **Vistas** Detalhes (colunas ordenáveis), Lista, Ícones médios e Ícones grandes, com
   **miniaturas** de fotos e vídeos geradas no servidor.
+- **Pesquisa** por nome na pasta atual e em todas as subpastas, sem distinguir maiúsculas
+  nem acentos ("ferias" encontra "Férias").
 - **Ordenar** por nome (ordem natural: "foto2" antes de "foto10"), data, tamanho ou tipo.
 - **Seleção múltipla** e "selecionar tudo"; **mudar o nome**; **copiar, cortar e colar**
   entre pastas e entre os espaços pessoal e partilhado.
@@ -164,7 +166,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Estado do armazenamento, velocidade das transferências e quotas
 - [x] Lista estilo Explorador: vistas, ordenação, miniaturas, seleção, mudar o nome,
       copiar/mover e Lixo
-- [ ] Pesquisa por nome em todas as pastas
+- [x] Pesquisa por nome em todas as subpastas
 - [ ] Uploads retomáveis (tus), upload de pastas e arrastar-e-largar na web
 - [ ] Backup automático das fotos do telemóvel
 - [ ] Partilhar com pessoas concretas e links públicos

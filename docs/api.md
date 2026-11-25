@@ -165,3 +165,11 @@ São guardadas em cache em `<storage>/system/thumbnails` e geradas no máximo 3 
 nome são ignoradas). Mudar só maiúsculas/minúsculas é permitido. Nome já usado →
 `409 ALREADY_EXISTS`; nome inválido → `400 INVALID_NAME`; raiz → `400 CANNOT_RENAME_ROOT`.
 
+## Pesquisa
+
+`GET /files/search?space=&path=&q=` → `{space, path, query, entries: [entry], truncated}`.
+Procura em `path` e em todas as subpastas. Cada palavra de `q` tem de aparecer no nome, por
+qualquer ordem, sem distinguir maiúsculas nem acentos. Os resultados mais perto da pasta
+atual vêm primeiro (pesquisa em largura). No máximo 200 resultados: `truncated: true` indica
+que há mais.
+

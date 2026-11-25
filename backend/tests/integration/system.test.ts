@@ -36,6 +36,66 @@ describe('sistema e tratamento de erros', () => {
     expect(res.json().users).toBe(1);
   });
 
+  describe('GET /storage', () => {
+    const write = (dir: string, name: string, content: string) => {
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(`${dir}/${name}`, content);
+    };
+
+    it('exige sessão', async () => {
+      const res = await t.app.inject({ url: `${API}/storage` });
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('utilizador normal vê o disco, a cloud e o seu espaço, sem caminho nem outros utilizadores', async () => {
+      const ana = await t.createUser('ana');
+      const rui = await t.createUser('rui');
+      const { layout } = t.container;
+      write(layout.userDir(ana.user.id), 'a.txt', '12345');
+      write(layout.userDir(rui.user.id), 'r.txt', '123');
+      write(layout.sharedDir, 's.txt', '12');
+
+      const res = await t.app.inject({ url: `${API}/storage`, headers: ana.auth });
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body.location).toEqual({ available: true });
+      expect(body.disk.totalBytes).toBeGreaterThan(0);
+      expect(body.disk.usedBytes).toBe(body.disk.totalBytes - body.disk.freeBytes);
+      expect(body.cloud).toEqual({
+        usedBytes: 10,
+        files: 3,
+        personalBytes: 8,
+        sharedBytes: 2,
+        sharedFiles: 1,
+        users: 2,
+      });
+      expect(body.me).toEqual({ bytes: 5, files: 1 });
+      expect(body.users).toBeUndefined();
+    });
+
+    it('admin vê também o caminho e o uso de cada utilizador', async () => {
+      const admin = await t.createUser('admin', 'admin');
+      const ana = await t.createUser('ana');
+      write(t.container.layout.userDir(ana.user.id), 'a.txt', '1234');
+
+      const res = await t.app.inject({ url: `${API}/storage`, headers: admin.auth });
+      const body = res.json();
+      expect(body.location.path).toBe(t.container.layout.root);
+      expect(body.users).toEqual([
+        { id: admin.user.id, username: 'admin', bytes: 0, files: 0 },
+        { id: ana.user.id, username: 'ana', bytes: 4, files: 1 },
+      ]);
+    });
+
+    it('disco indisponível -> 503', async () => {
+      const { auth } = await t.createUser('ana');
+      fs.rmSync(t.container.layout.markerFile);
+      const res = await t.app.inject({ url: `${API}/storage`, headers: auth });
+      expect(res.statusCode).toBe(503);
+      expect(res.json().error.code).toBe('STORAGE_UNAVAILABLE');
+    });
+  });
+
   it('rota inexistente devolve o formato de erro padrão', async () => {
     const res = await t.app.inject({ url: `${API}/nao-existe?x=1` });
     expect(res.statusCode).toBe(404);

@@ -11,6 +11,23 @@ Respostas em JSON (exceto download/visualização). Erros: ver [errors.md](error
 | --- | --- | --- | --- |
 | GET | `/health` | público | `200 {status:"ok"}` ou `503 {status:"degraded"}` se o disco estiver indisponível |
 | GET | `/admin/storage` | admin | Espaço total/livre/usado no disco e número de utilizadores |
+| GET | `/storage` | sessão | Estado do armazenamento (ver abaixo) |
+
+`GET /storage` devolve:
+
+```json
+{
+  "location": { "available": true, "path": "/mnt/cloud" },
+  "disk": { "totalBytes": 0, "freeBytes": 0, "usedBytes": 0 },
+  "cloud": { "usedBytes": 0, "files": 0, "personalBytes": 0, "sharedBytes": 0, "sharedFiles": 0, "users": 0 },
+  "me": { "bytes": 0, "files": 0 },
+  "users": [{ "id": 1, "username": "paulo", "bytes": 0, "files": 0 }],
+  "computedAt": "2026-11-25T12:00:00.000Z"
+}
+```
+
+`location.path` e `users` só aparecem para administradores. O uso é calculado a cada pedido,
+percorrendo as pastas (atalhos não são seguidos).
 
 ## Autenticação
 

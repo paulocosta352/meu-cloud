@@ -296,4 +296,35 @@ void main() {
       expect(repo.authHeaders, isEmpty);
     });
   });
+
+  group('onBytes (para a velocidade)', () {
+    test('upload passa os bytes enviados e o total, mesmo sem total', () async {
+      final api = FakeApiClient();
+      final calls = <(int, int)>[];
+      await FilesRepository(api).upload(
+        space: Space.personal,
+        path: '',
+        files: const [],
+        onBytes: (d, t) => calls.add((d, t)),
+      );
+      api.lastOnProgress!(10, 100);
+      api.lastOnProgress!(5, -1);
+      expect(calls, [(10, 100), (5, -1)]);
+    });
+
+    test('download passa os bytes recebidos e o total', () async {
+      final api = FakeApiClient();
+      final calls = <(int, int)>[];
+      final dir = Directory.systemTemp.createTempSync('meu-cloud-');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      await FilesRepository(api).download(
+        space: Space.personal,
+        path: 'a.txt',
+        savePath: '${dir.path}/a.txt',
+        onBytes: (d, t) => calls.add((d, t)),
+      );
+      // O FakeApiClient chama o progresso com o tamanho do ficheiro no fim.
+      expect(calls, [(3, 3)]);
+    });
+  });
 }

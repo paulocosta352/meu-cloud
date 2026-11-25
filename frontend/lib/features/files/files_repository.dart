@@ -61,35 +61,41 @@ class FilesRepository {
     );
   }
 
-  /// Descarrega o ficheiro [path] para [savePath]. [onProgress] recebe 0.0 a 1.0.
+  /// Descarrega o ficheiro [path] para [savePath]. [onProgress] recebe 0.0 a 1.0;
+  /// [onBytes] recebe os bytes recebidos e o total (para calcular a velocidade).
   Future<void> download({
     required Space space,
     required String path,
     required String savePath,
     void Function(double progress)? onProgress,
+    void Function(int done, int total)? onBytes,
   }) async {
     await _api.download(
       '/files/download',
       savePath: savePath,
       query: {'space': space.name, 'path': path},
       onProgress: (received, total) {
+        onBytes?.call(received, total);
         if (total > 0) onProgress?.call(received / total);
       },
     );
   }
 
-  /// Envia ficheiros para [path]. [onProgress] recebe um valor de 0.0 a 1.0.
+  /// Envia ficheiros para [path]. [onProgress] recebe um valor de 0.0 a 1.0;
+  /// [onBytes] recebe os bytes enviados e o total (para calcular a velocidade).
   Future<void> upload({
     required Space space,
     required String path,
     required List<XFile> files,
     void Function(double progress)? onProgress,
+    void Function(int done, int total)? onBytes,
   }) async {
     await _api.upload(
       '/files/upload',
       files: files,
       query: {'space': space.name, 'path': path},
       onProgress: (sent, total) {
+        onBytes?.call(sent, total);
         if (total > 0) onProgress?.call(sent / total);
       },
     );

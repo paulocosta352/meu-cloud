@@ -403,6 +403,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       api.lastOnProgress!(50, 100);
       await tester.pump();
+      expect(find.text('A enviar · 50%'), findsOneWidget);
       expect(
         tester
             .widget<LinearProgressIndicator>(
@@ -421,6 +422,7 @@ void main() {
       completer.complete({});
       await tester.pumpAndSettle();
       expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.textContaining('A enviar'), findsNothing);
     });
 
     testWidgets('erro da API aparece numa SnackBar e não recarrega', (
@@ -832,6 +834,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       api.lastDownloadProgress!(50, 100);
       await tester.pump();
+      expect(find.text('A descarregar · 50%'), findsOneWidget);
       expect(
         tester
             .widget<LinearProgressIndicator>(

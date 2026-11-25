@@ -5,8 +5,12 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/format/format.dart';
+import '../../core/format/transfer_stats.dart';
 import '../../core/platform/browser_download.dart';
 import '../auth/auth_repository.dart';
+import '../storage/storage_repository.dart';
+import '../storage/storage_screen.dart';
 import 'file_entry.dart';
 import 'files_repository.dart';
 import 'image_viewer_screen.dart';
@@ -18,11 +22,15 @@ class FilesScreen extends StatefulWidget {
     required this.files,
     required this.user,
     required this.onLogout,
+    this.storage,
   });
 
   final FilesRepository files;
   final User user;
   final VoidCallback onLogout;
+
+  /// Se definido, mostra o botão "Armazenamento".
+  final StorageRepository? storage;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -33,6 +41,8 @@ class _FilesScreenState extends State<FilesScreen> {
   String _path = ''; // '' = raiz do espaço
   double? _uploadProgress; // null = nenhum envio a decorrer
   double? _downloadProgress; // null = nenhuma transferência a decorrer
+  TransferStats?
+  _transfer; // velocidade e tempo restante do envio/descarga atual
   late Future<List<FileEntry>> _entries;
 
   @override
@@ -97,13 +107,17 @@ class _FilesScreenState extends State<FilesScreen> {
     // XFile funciona no telemóvel e no browser (no browser não há caminhos de ficheiros).
     final files = picked.map((f) => f.xFile).toList();
 
-    setState(() => _uploadProgress = 0);
+    setState(() {
+      _uploadProgress = 0;
+      _transfer = TransferStats();
+    });
     try {
       await widget.files.upload(
         space: _space,
         path: _path,
         files: files,
         onProgress: (p) => setState(() => _uploadProgress = p),
+        onBytes: (done, total) => _transfer?.update(done, total),
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -113,7 +127,12 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     } finally {
-      if (mounted) setState(() => _uploadProgress = null);
+      if (mounted) {
+        setState(() {
+          _uploadProgress = null;
+          _transfer = null;
+        });
+      }
     }
   }
 
@@ -202,7 +221,10 @@ class _FilesScreenState extends State<FilesScreen> {
     }
     final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
     final tempFile = File('${tempDir.path}/${entry.name}');
-    setState(() => _downloadProgress = 0);
+    setState(() {
+      _downloadProgress = 0;
+      _transfer = TransferStats();
+    });
     try {
       await widget.files.download(
         space: _space,
@@ -211,8 +233,14 @@ class _FilesScreenState extends State<FilesScreen> {
         onProgress: (p) {
           if (mounted) setState(() => _downloadProgress = p);
         },
+        onBytes: (done, total) => _transfer?.update(done, total),
       );
-      if (mounted) setState(() => _downloadProgress = null);
+      if (mounted) {
+        setState(() {
+          _downloadProgress = null;
+          _transfer = null;
+        });
+      }
       final saved = await FilePicker.saveFile(
         fileName: entry.name,
         bytes: await tempFile.readAsBytes(),
@@ -225,7 +253,12 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     } finally {
-      if (mounted) setState(() => _downloadProgress = null);
+      if (mounted) {
+        setState(() {
+          _downloadProgress = null;
+          _transfer = null;
+        });
+      }
       await tempDir.delete(recursive: true).catchError((_) => tempDir);
     }
   }
@@ -261,6 +294,17 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
+  /// Ex.: "A enviar · 45% · 12,3 MB/s · faltam 20 s".
+  static String _transferText(TransferStats t, {required bool upload}) {
+    final parts = [upload ? 'A enviar' : 'A descarregar'];
+    final fraction = t.fraction;
+    if (fraction != null) parts.add('${(fraction * 100).round()}%');
+    if (t.bytesPerSecond > 0) parts.add(formatSpeed(t.bytesPerSecond));
+    final remaining = t.remaining;
+    if (remaining != null) parts.add('faltam ${formatRemaining(remaining)}');
+    return parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -284,6 +328,16 @@ class _FilesScreenState extends State<FilesScreen> {
               tooltip: 'Nova pasta',
               onPressed: _createFolder,
             ),
+            if (widget.storage != null)
+              IconButton(
+                icon: const Icon(Icons.pie_chart),
+                tooltip: 'Armazenamento',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => StorageScreen(storage: widget.storage!),
+                  ),
+                ),
+              ),
             IconButton(
               icon: const Icon(Icons.logout),
               tooltip: 'Sair (${widget.user.username})',
@@ -291,7 +345,7 @@ class _FilesScreenState extends State<FilesScreen> {
             ),
           ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
+            preferredSize: Size.fromHeight(_transfer == null ? 60 : 80),
             child: Column(
               children: [
                 Padding(
@@ -317,6 +371,17 @@ class _FilesScreenState extends State<FilesScreen> {
                   LinearProgressIndicator(value: _uploadProgress)
                 else if (_downloadProgress != null)
                   LinearProgressIndicator(value: _downloadProgress),
+                if (_transfer != null)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(
+                      _transferText(
+                        _transfer!,
+                        upload: _uploadProgress != null,
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
               ],
             ),
           ),

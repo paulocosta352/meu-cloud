@@ -277,4 +277,28 @@ void main() {
       expect(loggedIn, isEmpty);
     });
   });
+
+  testWidgets(
+    'erro ao guardar a sessão aparece no ecrã (não falha em silêncio)',
+    (tester) async {
+      api.responder = (_) async => {'token': 't', 'user': _userJson};
+      auth = AuthRepository(api, _FailingTokenStorage());
+      await pumpLogin(tester);
+      await tester.enterText(field('Utilizador'), 'paulo');
+      await tester.enterText(field('Password'), 'pw');
+      await tester.tap(find.text('Entrar'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Não foi possível iniciar sessão'),
+        findsOneWidget,
+      );
+      expect(loggedIn, isEmpty);
+    },
+  );
+}
+
+/// Simula o browser sem WebCrypto: guardar o token falha.
+class _FailingTokenStorage extends FakeTokenStorage {
+  @override
+  Future<void> save(String token) async => throw StateError('sem WebCrypto');
 }

@@ -32,6 +32,13 @@ void main() {
     expect(await storage.read(), isNull);
   });
 
+  test('fora do browser, o modo browser não está disponível (stub)', () {
+    final storage = TokenStorage(null, true);
+    expect(storage.read(), throwsUnsupportedError);
+    expect(storage.save('t'), throwsUnsupportedError);
+    expect(storage.clear(), throwsUnsupportedError);
+  });
+
   test('lê um token que já existia com a chave auth_token', () async {
     FlutterSecureStorage.setMockInitialValues({'auth_token': 'antigo'});
     expect(await TokenStorage().read(), 'antigo');

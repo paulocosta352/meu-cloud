@@ -96,6 +96,9 @@ class _LoginScreenState extends State<LoginScreen> {
       widget.onLoggedIn(user);
     } on ApiException catch (e) {
       setState(() => _error = e.message);
+    } catch (e) {
+      // Ex.: falha ao guardar a sessão no dispositivo. Nunca falhar em silêncio.
+      setState(() => _error = 'Não foi possível iniciar sessão ($e)');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

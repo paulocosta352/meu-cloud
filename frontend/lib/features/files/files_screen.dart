@@ -11,7 +11,11 @@ import '../../core/platform/browser_download.dart';
 import '../auth/auth_repository.dart';
 import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
+import '../trash/trash_repository.dart';
+import '../trash/trash_screen.dart';
 import 'file_entry.dart';
+import 'file_sort.dart';
+import 'file_thumbnail.dart';
 import 'files_repository.dart';
 import 'image_viewer_screen.dart';
 import 'video_viewer_screen.dart';
@@ -23,6 +27,7 @@ class FilesScreen extends StatefulWidget {
     required this.user,
     required this.onLogout,
     this.storage,
+    this.trash,
   });
 
   final FilesRepository files;
@@ -31,6 +36,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Se definido, mostra o botão "Armazenamento".
   final StorageRepository? storage;
+
+  /// Se definido, mostra o botão "Lixo".
+  final TrashRepository? trash;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -44,6 +52,20 @@ class _FilesScreenState extends State<FilesScreen> {
   TransferStats?
   _transfer; // velocidade e tempo restante do envio/descarga atual
   late Future<List<FileEntry>> _entries;
+
+  FileSort _sort = const FileSort();
+  ViewMode _view = ViewMode.details;
+
+  /// Modo de seleção (caixas de seleção em cada linha) e caminhos selecionados.
+  bool _selecting = false;
+  final _selected = <String>{};
+
+  /// Entradas mostradas neste momento (já ordenadas), para "Selecionar tudo".
+  List<FileEntry> _visible = const [];
+
+  /// Itens copiados/cortados, à espera de "Colar aqui" (como no Explorador).
+  _Clipboard? _clipboard;
+  bool _pasting = false;
 
   @override
   void initState() {
@@ -62,8 +84,82 @@ class _FilesScreenState extends State<FilesScreen> {
 
   void _open(String path) => setState(() {
     _path = path;
+    _exitSelection();
     _load();
   });
+
+  void _exitSelection() {
+    _selecting = false;
+    _selected.clear();
+  }
+
+  void _toggleSelected(FileEntry entry) => setState(() {
+    if (!_selected.remove(entry.path)) _selected.add(entry.path);
+  });
+
+  void _toggleSelectAll() => setState(() {
+    if (_selected.length == _visible.length) {
+      _selected.clear();
+    } else {
+      _selected.addAll(_visible.map((e) => e.path));
+    }
+  });
+
+  /// Copiar (ou cortar, [move] = true) os itens para colar noutra pasta.
+  void _toClipboard(List<FileEntry> entries, {required bool move}) {
+    if (entries.isEmpty) return;
+    setState(() {
+      _clipboard = _Clipboard(
+        move: move,
+        space: _space,
+        paths: [for (final e in entries) e.path],
+      );
+      _exitSelection();
+    });
+  }
+
+  Future<void> _paste() async {
+    final clip = _clipboard;
+    if (clip == null) return;
+    setState(() => _pasting = true);
+    try {
+      await widget.files.transfer(
+        move: clip.move,
+        from: clip.space,
+        paths: clip.paths,
+        toSpace: _space,
+        toPath: _path,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${clip.paths.length} item(s) '
+            '${clip.move ? 'movido(s)' : 'copiado(s)'}',
+          ),
+        ),
+      );
+      // Cortar + colar esvazia a área de transferência; copiar deixa colar outra vez.
+      if (clip.move) setState(() => _clipboard = null);
+      await _refresh();
+    } on ApiException catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _pasting = false);
+    }
+  }
+
+  List<FileEntry> get _selectedEntries =>
+      _visible.where((e) => _selected.contains(e.path)).toList();
+
+  Future<void> _openTrash() async {
+    final restored = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => TrashScreen(trash: widget.trash!, space: _space),
+      ),
+    );
+    if (restored == true) await _refresh();
+  }
 
   void _goUp() {
     final i = _path.lastIndexOf('/');
@@ -73,6 +169,7 @@ class _FilesScreenState extends State<FilesScreen> {
   void _switchSpace(Space space) => setState(() {
     _space = space;
     _path = '';
+    _exitSelection();
     _load();
   });
 
@@ -185,12 +282,35 @@ class _FilesScreenState extends State<FilesScreen> {
               title: Text('Apagar "${entry.name}"'),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
+            ListTile(
+              leading: const Icon(Icons.copy),
+              title: const Text('Copiar'),
+              onTap: () => Navigator.pop(context, 'copy'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.content_cut),
+              title: const Text('Cortar (mover)'),
+              onTap: () => Navigator.pop(context, 'cut'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.check_box_outlined),
+              title: const Text('Selecionar'),
+              onTap: () => Navigator.pop(context, 'select'),
+            ),
           ],
         ),
       ),
     );
     if (action == 'download') await _download(entry);
-    if (action == 'delete') await _delete(entry);
+    if (action == 'delete') await _delete([entry]);
+    if (action == 'copy') _toClipboard([entry], move: false);
+    if (action == 'cut') _toClipboard([entry], move: true);
+    if (action == 'select') {
+      setState(() {
+        _selecting = true;
+        _selected.add(entry.path);
+      });
+    }
   }
 
   /// Limite para guardar: o diálogo "Guardar como" do sistema recebe o ficheiro em
@@ -263,15 +383,56 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
-  Future<void> _delete(FileEntry entry) async {
+  /// Confirma e move [entries] para o Lixo. Avisa quando há pastas com conteúdo.
+  Future<void> _delete(List<FileEntry> entries) async {
+    if (entries.isEmpty) return;
+    final nonEmpty = entries.where((e) => e.isNonEmptyFolder).toList();
+    final String what;
+    if (entries.length == 1) {
+      final e = entries.single;
+      what = e.isFolder
+          ? 'A pasta "${e.name}" vai para o Lixo.'
+          : '"${e.name}" vai para o Lixo.';
+    } else {
+      what = '${entries.length} itens vão para o Lixo.';
+    }
+    final warning = nonEmpty.isEmpty
+        ? null
+        : nonEmpty.length == 1
+        ? 'A pasta "${nonEmpty.single.name}" tem ${nonEmpty.single.itemCount} '
+              'item(s) dentro. Tudo o que tem dentro também vai para o Lixo.'
+        : '${nonEmpty.length} pastas têm conteúdo '
+              '(${nonEmpty.map((e) => e.name).join(', ')}). '
+              'Tudo o que têm dentro também vai para o Lixo.';
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        icon: warning == null
+            ? null
+            : Icon(
+                Icons.warning_amber_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
         title: const Text('Apagar?'),
-        content: Text(
-          entry.isFolder
-              ? 'A pasta "${entry.name}" e TUDO o que tem dentro serão apagados.'
-              : '"${entry.name}" será apagado.',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(what),
+            if (warning != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                warning,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            const Text('Podes restaurar a partir do Lixo durante 2 horas.'),
+          ],
         ),
         actions: [
           TextButton(
@@ -287,8 +448,26 @@ class _FilesScreenState extends State<FilesScreen> {
     );
     if (confirmed != true) return;
     try {
-      await widget.files.delete(_space, entry.path);
+      if (entries.length == 1) {
+        await widget.files.delete(_space, entries.single.path);
+      } else {
+        await widget.files.trashMany(_space, [for (final e in entries) e.path]);
+      }
+      setState(_exitSelection);
       await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            entries.length == 1
+                ? '"${entries.single.name}" foi para o Lixo'
+                : '${entries.length} itens foram para o Lixo',
+          ),
+          action: widget.trash == null
+              ? null
+              : SnackBarAction(label: 'Ver Lixo', onPressed: _openTrash),
+        ),
+      );
     } on ApiException catch (e) {
       _showError(e);
     }
@@ -305,48 +484,257 @@ class _FilesScreenState extends State<FilesScreen> {
     return parts.join(' · ');
   }
 
+  /// Ações da barra em modo de seleção.
+  List<Widget> _selectionActions() {
+    final all = _visible.isNotEmpty && _selected.length == _visible.length;
+    return [
+      IconButton(
+        icon: Icon(all ? Icons.deselect : Icons.select_all),
+        tooltip: all ? 'Desmarcar tudo' : 'Selecionar tudo',
+        onPressed: _toggleSelectAll,
+      ),
+      IconButton(
+        icon: const Icon(Icons.copy),
+        tooltip: 'Copiar',
+        onPressed: _selected.isEmpty
+            ? null
+            : () => _toClipboard(_selectedEntries, move: false),
+      ),
+      IconButton(
+        icon: const Icon(Icons.content_cut),
+        tooltip: 'Cortar (mover)',
+        onPressed: _selected.isEmpty
+            ? null
+            : () => _toClipboard(_selectedEntries, move: true),
+      ),
+      IconButton(
+        icon: const Icon(Icons.delete_outline),
+        tooltip: 'Apagar selecionados',
+        onPressed: _selected.isEmpty ? null : () => _delete(_selectedEntries),
+      ),
+    ];
+  }
+
+  /// Ações normais da barra. Em ecrãs estreitos (telemóvel), as menos usadas vão
+  /// para um menu "Mais opções" para não ficarem cortadas.
+  List<Widget> _normalActions(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 600;
+    void openStorage() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StorageScreen(
+          storage: widget.storage!,
+          isAdmin: widget.user.isAdmin,
+        ),
+      ),
+    );
+
+    final sortMenu = PopupMenuButton<Object>(
+      icon: const Icon(Icons.sort),
+      tooltip: 'Ordenar',
+      onSelected: (value) => setState(() {
+        if (value is SortField) {
+          _sort = FileSort(field: value, ascending: _sort.ascending);
+        }
+        if (value is bool) {
+          _sort = FileSort(field: _sort.field, ascending: value);
+        }
+      }),
+      itemBuilder: (_) => [
+        for (final f in SortField.values)
+          CheckedPopupMenuItem(
+            value: f,
+            checked: _sort.field == f,
+            child: Text(f.label),
+          ),
+        const PopupMenuDivider(),
+        CheckedPopupMenuItem(
+          value: true,
+          checked: _sort.ascending,
+          child: const Text('Crescente'),
+        ),
+        CheckedPopupMenuItem(
+          value: false,
+          checked: !_sort.ascending,
+          child: const Text('Decrescente'),
+        ),
+      ],
+    );
+    final viewMenu = PopupMenuButton<ViewMode>(
+      icon: Icon(_view.isGrid ? Icons.grid_view : Icons.view_list),
+      tooltip: 'Ver',
+      onSelected: (v) => setState(() => _view = v),
+      itemBuilder: (_) => [
+        for (final v in ViewMode.values)
+          CheckedPopupMenuItem(
+            value: v,
+            checked: _view == v,
+            child: Text(v.label),
+          ),
+      ],
+    );
+
+    final actions = <Widget>[
+      IconButton(
+        icon: const Icon(Icons.create_new_folder),
+        tooltip: 'Nova pasta',
+        onPressed: _createFolder,
+      ),
+      IconButton(
+        icon: const Icon(Icons.checklist),
+        tooltip: 'Selecionar',
+        onPressed: () => setState(() => _selecting = true),
+      ),
+      sortMenu,
+      viewMenu,
+    ];
+    if (narrow) {
+      actions.add(
+        PopupMenuButton<String>(
+          tooltip: 'Mais opções',
+          onSelected: (v) {
+            if (v == 'trash') _openTrash();
+            if (v == 'storage') openStorage();
+            if (v == 'logout') widget.onLogout();
+          },
+          itemBuilder: (_) => [
+            if (widget.trash != null)
+              const PopupMenuItem(value: 'trash', child: Text('Lixo')),
+            if (widget.storage != null)
+              const PopupMenuItem(
+                value: 'storage',
+                child: Text('Armazenamento'),
+              ),
+            PopupMenuItem(
+              value: 'logout',
+              child: Text('Sair (${widget.user.username})'),
+            ),
+          ],
+        ),
+      );
+    } else {
+      actions.addAll([
+        if (widget.trash != null)
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Lixo',
+            onPressed: _openTrash,
+          ),
+        if (widget.storage != null)
+          IconButton(
+            icon: const Icon(Icons.pie_chart),
+            tooltip: 'Armazenamento',
+            onPressed: openStorage,
+          ),
+        IconButton(
+          icon: const Icon(Icons.logout),
+          tooltip: 'Sair (${widget.user.username})',
+          onPressed: widget.onLogout,
+        ),
+      ]);
+    }
+    return actions;
+  }
+
+  /// A lista na vista escolhida (detalhes, lista ou ícones).
+  Widget _buildEntries(BuildContext context, List<FileEntry> entries) {
+    void tap(FileEntry e) => _selecting ? _toggleSelected(e) : _openEntry(e);
+    void more(FileEntry e) => _showActions(e);
+
+    if (_view.isGrid) {
+      final large = _view == ViewMode.largeIcons;
+      return GridView.builder(
+        padding: const EdgeInsets.all(8),
+        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: large ? 220 : 130,
+          childAspectRatio: 0.8,
+          mainAxisSpacing: 4,
+          crossAxisSpacing: 4,
+        ),
+        itemCount: entries.length,
+        itemBuilder: (context, i) => _EntryGridTile(
+          entry: entries[i],
+          thumbnail: FileThumbnail(
+            entry: entries[i],
+            space: _space,
+            files: widget.files,
+            size: large ? 170 : 90,
+            thumbnailSize: large ? 512 : 256,
+          ),
+          selecting: _selecting,
+          selected: _selected.contains(entries[i].path),
+          onTap: () => tap(entries[i]),
+          onLongPress: () => more(entries[i]),
+        ),
+      );
+    }
+
+    final wide = MediaQuery.sizeOf(context).width >= 600;
+    final table = _view == ViewMode.details && wide;
+    return ListView.builder(
+      itemCount: entries.length + (table ? 1 : 0),
+      itemBuilder: (context, i) {
+        if (table && i == 0) {
+          return _DetailsHeader(
+            sort: _sort,
+            selecting: _selecting,
+            onSort: (f) => setState(() => _sort = _sort.toggle(f)),
+          );
+        }
+        final e = entries[table ? i - 1 : i];
+        return _EntryRow(
+          entry: e,
+          view: _view,
+          table: table,
+          thumbnail: FileThumbnail(
+            entry: e,
+            space: _space,
+            files: widget.files,
+            size: _view == ViewMode.list ? 24 : 40,
+          ),
+          selecting: _selecting,
+          selected: _selected.contains(e.path),
+          onTap: () => tap(e),
+          onLongPress: () => more(e),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       // Botão "voltar" do Android: sobe uma pasta em vez de fechar a app.
-      canPop: _path.isEmpty,
+      canPop: _path.isEmpty && !_selecting,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _goUp();
+        if (didPop) return;
+        if (_selecting) {
+          setState(_exitSelection);
+        } else {
+          _goUp();
+        }
       },
       child: Scaffold(
         appBar: AppBar(
-          leading: _path.isEmpty
+          leading: _selecting
+              ? IconButton(
+                  icon: const Icon(Icons.close),
+                  tooltip: 'Cancelar seleção',
+                  onPressed: () => setState(_exitSelection),
+                )
+              : _path.isEmpty
               ? null
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
                   onPressed: _goUp,
                 ),
-          title: Text(_path.isEmpty ? 'Meu Cloud' : _path.split('/').last),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.create_new_folder),
-              tooltip: 'Nova pasta',
-              onPressed: _createFolder,
-            ),
-            if (widget.storage != null)
-              IconButton(
-                icon: const Icon(Icons.pie_chart),
-                tooltip: 'Armazenamento',
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => StorageScreen(
-                      storage: widget.storage!,
-                      isAdmin: widget.user.isAdmin,
-                    ),
-                  ),
-                ),
-              ),
-            IconButton(
-              icon: const Icon(Icons.logout),
-              tooltip: 'Sair (${widget.user.username})',
-              onPressed: widget.onLogout,
-            ),
-          ],
+          title: Text(
+            _selecting
+                ? '${_selected.length} selecionado(s)'
+                : _path.isEmpty
+                ? 'Meu Cloud'
+                : _path.split('/').last,
+          ),
+          actions: _selecting ? _selectionActions() : _normalActions(context),
           bottom: PreferredSize(
             preferredSize: Size.fromHeight(_transfer == null ? 60 : 80),
             child: Column(
@@ -389,6 +777,14 @@ class _FilesScreenState extends State<FilesScreen> {
             ),
           ),
         ),
+        bottomNavigationBar: _clipboard == null
+            ? null
+            : _ClipboardBar(
+                clipboard: _clipboard!,
+                busy: _pasting,
+                onPaste: _paste,
+                onCancel: () => setState(() => _clipboard = null),
+              ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: _uploadProgress == null ? _upload : null,
           icon: const Icon(Icons.upload),
@@ -409,14 +805,8 @@ class _FilesScreenState extends State<FilesScreen> {
               final entries = snapshot.data!;
               if (entries.isEmpty) return const _Message('Pasta vazia');
 
-              return ListView.builder(
-                itemCount: entries.length,
-                itemBuilder: (context, i) => _EntryTile(
-                  entry: entries[i],
-                  onTap: () => _openEntry(entries[i]),
-                  onLongPress: () => _showActions(entries[i]),
-                ),
-              );
+              _visible = _sort.apply(entries);
+              return _buildEntries(context, _visible);
             },
           ),
         ),
@@ -425,37 +815,317 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 }
 
-/// Uma linha da lista: ícone, nome e detalhes.
-class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry, this.onTap, this.onLongPress});
+String _formatDate(DateTime d) {
+  final l = d.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
+}
 
-  final FileEntry entry;
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
+String _typeLabel(FileEntry e) {
+  if (e.isFolder) return 'Pasta';
+  final ext = e.extension;
+  return ext.isEmpty ? 'Ficheiro' : 'Ficheiro ${ext.toUpperCase()}';
+}
 
-  IconData get _icon {
-    if (entry.isFolder) return Icons.folder;
-    if (entry.isImage) return Icons.image;
-    if (entry.isVideo) return Icons.movie;
-    return Icons.insert_drive_file;
-  }
+String _sizeLabel(FileEntry e) =>
+    e.isFolder ? '${e.itemCount ?? 0} item(s)' : formatBytes(e.size ?? 0);
+
+/// Itens copiados ou cortados à espera de serem colados.
+class _Clipboard {
+  const _Clipboard({
+    required this.move,
+    required this.space,
+    required this.paths,
+  });
+
+  final bool move;
+  final Space space;
+  final List<String> paths;
+}
+
+/// Barra em baixo enquanto há algo para colar: "Colar aqui" na pasta atual.
+class _ClipboardBar extends StatelessWidget {
+  const _ClipboardBar({
+    required this.clipboard,
+    required this.busy,
+    required this.onPaste,
+    required this.onCancel,
+  });
+
+  final _Clipboard clipboard;
+  final bool busy;
+  final VoidCallback onPaste;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
+    final n = clipboard.paths.length;
+    return Material(
+      elevation: 8,
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
+            children: [
+              Icon(clipboard.move ? Icons.content_cut : Icons.copy, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  clipboard.move
+                      ? '$n item(s) para mover'
+                      : '$n item(s) para copiar',
+                ),
+              ),
+              TextButton(
+                onPressed: busy ? null : onCancel,
+                child: const Text('Cancelar'),
+              ),
+              const SizedBox(width: 8),
+              FilledButton.icon(
+                onPressed: busy ? null : onPaste,
+                icon: busy
+                    ? const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.content_paste),
+                label: const Text('Colar aqui'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cabeçalho da vista Detalhes (ecrãs largos): clicar numa coluna ordena por ela.
+class _DetailsHeader extends StatelessWidget {
+  const _DetailsHeader({
+    required this.sort,
+    required this.selecting,
+    required this.onSort,
+  });
+
+  final FileSort sort;
+  final bool selecting;
+  final void Function(SortField field) onSort;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget column(SortField field, String label, int flex, {bool end = false}) {
+      final active = sort.field == field;
+      return Expanded(
+        flex: flex,
+        child: InkWell(
+          onTap: () => onSort(field),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            child: Row(
+              mainAxisAlignment: end
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                if (active)
+                  Icon(
+                    sort.ascending ? Icons.arrow_upward : Icons.arrow_downward,
+                    size: 16,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Theme.of(context).dividerColor),
+        ),
+      ),
+      padding: EdgeInsets.only(left: selecting ? 112 : 72, right: 56),
+      child: Row(
+        children: [
+          column(SortField.name, 'Nome', 5),
+          column(SortField.modified, 'Data de modificação', 3),
+          column(SortField.type, 'Tipo', 2),
+          column(SortField.size, 'Tamanho', 2, end: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// Uma linha nas vistas Detalhes e Lista.
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({
+    required this.entry,
+    required this.view,
+    required this.table,
+    required this.thumbnail,
+    required this.selecting,
+    required this.selected,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final FileEntry entry;
+  final ViewMode view;
+
+  /// Vista Detalhes em ecrã largo: colunas Data, Tipo e Tamanho.
+  final bool table;
+  final Widget thumbnail;
+  final bool selecting;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final leading = selecting
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Checkbox(value: selected, onChanged: (_) => onTap()),
+              thumbnail,
+            ],
+          )
+        : thumbnail;
+    final name = Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+    final Widget title;
+    Widget? subtitle;
+    if (table) {
+      final small = Theme.of(context).textTheme.bodySmall;
+      title = Row(
+        children: [
+          Expanded(flex: 5, child: name),
+          Expanded(
+            flex: 3,
+            child: Text(_formatDate(entry.modifiedAt), style: small),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              _typeLabel(entry),
+              style: small,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
+              _sizeLabel(entry),
+              style: small,
+              textAlign: TextAlign.end,
+            ),
+          ),
+        ],
+      );
+    } else {
+      title = name;
+      if (view == ViewMode.details) {
+        subtitle = Text(
+          '${_sizeLabel(entry)} · ${_formatDate(entry.modifiedAt)}',
+        );
+      }
+    }
+
     return ListTile(
-      leading: Icon(_icon),
-      title: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: entry.isFolder ? null : Text(formatBytes(entry.size ?? 0)),
+      dense: view == ViewMode.list,
+      selected: selected,
+      leading: leading,
+      title: title,
+      subtitle: subtitle,
       onTap: onTap,
       onLongPress: onLongPress,
       // Botão de ações visível: no PC (rato) o toque longo não é natural.
-      trailing: onLongPress == null
+      trailing: selecting
           ? null
           : IconButton(
               icon: const Icon(Icons.more_vert),
               tooltip: 'Mais ações',
               onPressed: onLongPress,
             ),
+    );
+  }
+}
+
+/// Um item nas vistas de ícones (grelha).
+class _EntryGridTile extends StatelessWidget {
+  const _EntryGridTile({
+    required this.entry,
+    required this.thumbnail,
+    required this.selecting,
+    required this.selected,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final FileEntry entry;
+  final Widget thumbnail;
+  final bool selecting;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? colors.primaryContainer : Colors.transparent,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(6),
+              child: Column(
+                children: [
+                  Expanded(child: Center(child: thumbnail)),
+                  const SizedBox(height: 4),
+                  Text(
+                    entry.name,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            if (selecting)
+              Positioned(
+                top: 0,
+                left: 0,
+                child: Checkbox(value: selected, onChanged: (_) => onTap()),
+              )
+            else
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  icon: const Icon(Icons.more_vert, size: 18),
+                  tooltip: 'Mais ações',
+                  onPressed: onLongPress,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -515,16 +1185,4 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
       ],
     );
   }
-}
-
-/// 1536 -> "1.5 KB"
-String formatBytes(int bytes) {
-  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-  var value = bytes.toDouble();
-  var unit = 0;
-  while (value >= 1024 && unit < units.length - 1) {
-    value /= 1024;
-    unit++;
-  }
-  return '${value.toStringAsFixed(unit == 0 ? 0 : 1)} ${units[unit]}';
 }

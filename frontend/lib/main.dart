@@ -9,6 +9,7 @@ import 'features/auth/token_storage.dart';
 import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 import 'features/storage/storage_repository.dart';
+import 'features/trash/trash_repository.dart';
 
 /// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
 /// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
@@ -33,8 +34,15 @@ Future<void> main() async {
   final auth = AuthRepository(api, TokenStorage());
   final files = FilesRepository(api);
   final storage = StorageRepository(api);
+  final trash = TrashRepository(api);
   runApp(
-    MeuCloudApp(auth: auth, files: files, storage: storage, server: server),
+    MeuCloudApp(
+      auth: auth,
+      files: files,
+      storage: storage,
+      trash: trash,
+      server: server,
+    ),
   );
 }
 
@@ -44,12 +52,14 @@ class MeuCloudApp extends StatefulWidget {
     required this.auth,
     required this.files,
     this.storage,
+    this.trash,
     this.server,
   });
 
   final AuthRepository auth;
   final FilesRepository files;
   final StorageRepository? storage;
+  final TrashRepository? trash;
 
   /// `null` na web (o servidor é o que serviu a página).
   final ServerSettings? server;
@@ -93,6 +103,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       screen = FilesScreen(
         files: widget.files,
         storage: widget.storage,
+        trash: widget.trash,
         user: _user!,
         onLogout: _logout,
       );

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
 
@@ -43,6 +45,20 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? query,
   }) => _send(() => _dio.get(path, queryParameters: query, options: _options));
+
+  /// Resposta binária (ex.: miniaturas).
+  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        queryParameters: query,
+        options: _options.copyWith(responseType: ResponseType.bytes),
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (e) {
+      throw _toApiException(e);
+    }
+  }
 
   Future<Map<String, dynamic>> delete(
     String path, {

@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 
 import 'package:meu_cloud/core/api/api_client.dart';
+import 'package:meu_cloud/core/api/api_exception.dart';
 
 /// Pedido registado pelo [FakeApiClient].
 class RecordedRequest {
@@ -55,6 +57,24 @@ class FakeApiClient implements ApiClient {
     String path, {
     Map<String, dynamic>? query,
   }) => _record(RecordedRequest('DELETE', path, query: query));
+
+  /// Resposta de [getBytes]. Por defeito falha (sem miniatura -> a app mostra o ícone).
+  Future<Uint8List> Function(RecordedRequest request) bytesResponder =
+      (_) async => throw const ApiException(
+        code: 'PREVIEW_UNAVAILABLE',
+        message: 'x',
+        statusCode: 415,
+      );
+
+  @override
+  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) {
+    final r = RecordedRequest('GET_BYTES', path, query: query);
+    bytesRequests.add(r);
+    return bytesResponder(r);
+  }
+
+  /// Pedidos de [getBytes] (à parte, para não mudar as contagens de [requests]).
+  final List<RecordedRequest> bytesRequests = [];
 
   @override
   Future<Map<String, dynamic>> put(String path, {Object? data}) =>

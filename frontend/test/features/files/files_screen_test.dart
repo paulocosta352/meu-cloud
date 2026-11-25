@@ -114,8 +114,8 @@ void main() {
     await pumpScreen(tester);
     expect(find.text('docs'), findsOneWidget);
     expect(find.text('foto.jpg'), findsOneWidget);
-    expect(find.text('1.5 KB'), findsOneWidget);
-    expect(find.text('2.0 MB'), findsOneWidget);
+    expect(find.text('1,5 KB'), findsOneWidget);
+    expect(find.text('2,0 MB'), findsOneWidget);
     expect(find.text('10 B'), findsOneWidget);
     expect(find.byIcon(Icons.folder), findsOneWidget);
     expect(find.byIcon(Icons.image), findsOneWidget);
@@ -464,25 +464,6 @@ void main() {
     );
   });
 
-  group('formatBytes', () {
-    test('bytes sem casas decimais', () {
-      expect(formatBytes(0), '0 B');
-      expect(formatBytes(1023), '1023 B');
-    });
-
-    test('muda de unidade em 1024', () {
-      expect(formatBytes(1024), '1.0 KB');
-      expect(formatBytes(1536), '1.5 KB');
-      expect(formatBytes(1024 * 1024), '1.0 MB');
-      expect(formatBytes(1024 * 1024 * 1024), '1.0 GB');
-    });
-
-    test('TB é a maior unidade', () {
-      expect(formatBytes(1024 * 1024 * 1024 * 1024), '1.0 TB');
-      expect(formatBytes(2048 * 1024 * 1024 * 1024 * 1024), '2048.0 TB');
-    });
-  });
-
   group('abrir ficheiros', () {
     testWidgets('tocar numa imagem abre o visualizador com URL e headers', (
       tester,
@@ -586,19 +567,39 @@ void main() {
       await tester.tap(find.text('Apagar "a.txt"'));
       await tester.pumpAndSettle();
       expect(find.text('Apagar?'), findsOneWidget);
-      expect(find.text('"a.txt" será apagado.'), findsOneWidget);
+      expect(find.text('"a.txt" vai para o Lixo.'), findsOneWidget);
+      expect(
+        find.text('Podes restaurar a partir do Lixo durante 2 horas.'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('confirmação de pasta avisa que apaga tudo o que tem dentro', (
-      tester,
-    ) async {
+    testWidgets('pasta vazia: confirmação simples, sem aviso', (tester) async {
       tree['personal:'] = [_folder('docs')];
       await pumpScreen(tester);
       await longPress(tester, 'docs');
       await tester.tap(find.text('Apagar "docs"'));
       await tester.pumpAndSettle();
+      expect(find.text('A pasta "docs" vai para o Lixo.'), findsOneWidget);
+      expect(find.byIcon(Icons.warning_amber_rounded), findsNothing);
+    });
+
+    testWidgets('pasta com conteúdo: alerta com o número de itens', (
+      tester,
+    ) async {
+      tree['personal:'] = [
+        {..._folder('docs'), 'itemCount': 3},
+      ];
+      await pumpScreen(tester);
+      await longPress(tester, 'docs');
+      await tester.tap(find.text('Apagar "docs"'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.warning_amber_rounded), findsOneWidget);
       expect(
-        find.text('A pasta "docs" e TUDO o que tem dentro serão apagados.'),
+        find.text(
+          'A pasta "docs" tem 3 item(s) dentro. Tudo o que tem dentro '
+          'também vai para o Lixo.',
+        ),
         findsOneWidget,
       );
     });

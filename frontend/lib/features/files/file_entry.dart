@@ -10,6 +10,7 @@ class FileEntry {
     required this.modifiedAt,
     this.size,
     this.mimeType,
+    this.itemCount,
   });
 
   final String name;
@@ -19,8 +20,23 @@ class FileEntry {
   final String? mimeType;
   final DateTime modifiedAt;
 
+  /// Pastas: quantos itens têm dentro (para avisar antes de apagar).
+  final int? itemCount;
+
+  /// Pastas com conteúdo (apagar leva tudo o que está dentro).
+  bool get isNonEmptyFolder => isFolder && (itemCount ?? 0) > 0;
+
   bool get isImage => mimeType?.startsWith('image/') ?? false;
   bool get isVideo => mimeType?.startsWith('video/') ?? false;
+
+  /// O servidor consegue gerar uma miniatura (fotos e vídeos).
+  bool get hasPreview => isImage || isVideo;
+
+  /// Extensão em minúsculas, sem ponto ("" se não tiver), para ordenar por tipo.
+  String get extension {
+    final i = name.lastIndexOf('.');
+    return isFolder || i <= 0 ? '' : name.substring(i + 1).toLowerCase();
+  }
 
   factory FileEntry.fromJson(Map<String, dynamic> json) => FileEntry(
     name: json['name'] as String,
@@ -29,5 +45,6 @@ class FileEntry {
     size: json['size'] as int?,
     mimeType: json['mimeType'] as String?,
     modifiedAt: DateTime.parse(json['modifiedAt'] as String),
+    itemCount: json['itemCount'] as int?,
   );
 }

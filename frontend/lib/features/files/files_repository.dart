@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:cross_file/cross_file.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_exception.dart';
 import 'file_entry.dart';
 
 /// Operações sobre ficheiros e pastas num espaço.
@@ -45,6 +48,61 @@ class FilesRepository {
   }
 
   Map<String, String> get authHeaders => _api.authHeaders;
+
+  /// Miniaturas já pedidas (a lista é redesenhada muitas vezes: não repetir pedidos).
+  /// A chave inclui a data de modificação: se o ficheiro mudar, pede-se outra.
+  final _thumbnails =
+      <String, Future<Uint8List?>>{}; // LinkedHashMap: mantém a ordem
+  static const _maxCachedThumbnails = 500;
+
+  /// Miniatura WebP de uma foto/vídeo, ou `null` se o servidor não a conseguir gerar.
+  Future<Uint8List?> thumbnail(Space space, FileEntry entry, int size) {
+    final key =
+        '${space.name}|${entry.path}|$size|${entry.modifiedAt.millisecondsSinceEpoch}';
+    final cached = _thumbnails.remove(key);
+    if (cached != null) {
+      return _thumbnails[key] = cached; // passa para o fim (recente)
+    }
+    final future = _api
+        .getBytes(
+          '/files/thumbnail',
+          query: {'space': space.name, 'path': entry.path, 'size': '$size'},
+        )
+        .then<Uint8List?>((bytes) => bytes)
+        .catchError((Object _) => null, test: (e) => e is ApiException);
+    _thumbnails[key] = future;
+    if (_thumbnails.length > _maxCachedThumbnails) {
+      _thumbnails.remove(_thumbnails.keys.first); // a mais antiga
+    }
+    return future;
+  }
+
+  /// Copia ou move [paths] (do espaço [from]) para a pasta [toPath] de [toSpace].
+  Future<void> transfer({
+    required bool move,
+    required Space from,
+    required List<String> paths,
+    required Space toSpace,
+    required String toPath,
+  }) async {
+    await _api.post(
+      move ? '/files/move' : '/files/copy',
+      query: {'space': from.name},
+      data: {
+        'paths': paths,
+        'to': {'space': toSpace.name, 'path': toPath},
+      },
+    );
+  }
+
+  /// Move vários ficheiros/pastas para o Lixo de uma vez.
+  Future<void> trashMany(Space space, List<String> paths) async {
+    await _api.post(
+      '/files/trash',
+      query: {'space': space.name},
+      data: {'paths': paths},
+    );
+  }
 
   Future<void> delete(Space space, String path) =>
       _api.delete('/files', query: {'space': space.name, 'path': path});

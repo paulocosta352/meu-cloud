@@ -2,14 +2,16 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_client.dart';
+import 'core/api/server_settings.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/token_storage.dart';
 import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 
-/// Endereço do servidor (alterável com --dart-define=API_URL=...).
-/// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale.
+/// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
+/// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
+/// o utilizador pode mudá-lo no ecrã de login (fica guardado).
 /// Browser: o próprio servidor que serviu a página (o site e a API vêm do mesmo sítio).
 const _apiUrlOverride = String.fromEnvironment('API_URL');
 const _mobileDefaultApiUrl = 'http://100.116.60.28:3000';
@@ -19,18 +21,32 @@ String get apiUrl {
   return kIsWeb ? Uri.base.origin : _mobileDefaultApiUrl;
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   final api = ApiClient(baseUrl: apiUrl);
+  ServerSettings? server;
+  if (!kIsWeb && _apiUrlOverride.isEmpty) {
+    server = ServerSettings(api, ServerStorage());
+    await server.load();
+  }
   final auth = AuthRepository(api, TokenStorage());
   final files = FilesRepository(api);
-  runApp(MeuCloudApp(auth: auth, files: files));
+  runApp(MeuCloudApp(auth: auth, files: files, server: server));
 }
 
 class MeuCloudApp extends StatefulWidget {
-  const MeuCloudApp({super.key, required this.auth, required this.files});
+  const MeuCloudApp({
+    super.key,
+    required this.auth,
+    required this.files,
+    this.server,
+  });
 
   final AuthRepository auth;
   final FilesRepository files;
+
+  /// `null` na web (o servidor é o que serviu a página).
+  final ServerSettings? server;
 
   @override
   State<MeuCloudApp> createState() => _MeuCloudAppState();
@@ -64,6 +80,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     } else if (_user == null) {
       screen = LoginScreen(
         auth: widget.auth,
+        server: widget.server,
         onLoggedIn: (user) => setState(() => _user = user),
       );
     } else {

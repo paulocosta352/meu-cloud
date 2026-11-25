@@ -20,6 +20,9 @@ class FakeApiClient implements ApiClient {
   final List<RecordedRequest> requests = [];
   String? currentToken;
 
+  @override
+  String baseUrl = 'http://fake';
+
   Future<Map<String, dynamic>> Function(RecordedRequest request) responder = (
     _,
   ) async => {};

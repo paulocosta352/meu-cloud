@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
+import 'package:meu_cloud/core/api/server_settings.dart';
 import 'package:meu_cloud/features/auth/auth_repository.dart';
 import 'package:meu_cloud/features/auth/login_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/fake_server_storage.dart';
 import '../../helpers/fake_token_storage.dart';
 
 const _userJson = {'id': 1, 'username': 'paulo', 'role': 'user'};
@@ -205,4 +207,74 @@ void main() {
       expect(loggedIn, isEmpty);
     },
   );
+
+  group('campo Servidor', () {
+    late FakeServerStorage storage;
+
+    Future<void> pumpWithServer(WidgetTester tester) => tester.pumpWidget(
+      MaterialApp(
+        home: LoginScreen(
+          auth: auth,
+          onLoggedIn: loggedIn.add,
+          server: ServerSettings(api, storage),
+        ),
+      ),
+    );
+
+    setUp(() => storage = FakeServerStorage());
+
+    testWidgets('não aparece sem ServerSettings (web)', (tester) async {
+      await pumpLogin(tester);
+      expect(field('Servidor'), findsNothing);
+    });
+
+    testWidgets('aparece preenchido com o endereço atual', (tester) async {
+      await pumpWithServer(tester);
+      expect(find.text('http://fake'), findsOneWidget);
+    });
+
+    testWidgets('endereço inválido mostra erro e não faz pedidos', (
+      tester,
+    ) async {
+      await pumpWithServer(tester);
+      await tester.enterText(field('Servidor'), 'ftp://x');
+      await tester.enterText(field('Utilizador'), 'paulo');
+      await tester.enterText(field('Password'), 'pw');
+      await tester.tap(find.text('Entrar'));
+      await tester.pump();
+      expect(find.text('Endereço inválido'), findsOneWidget);
+      expect(api.requests, isEmpty);
+    });
+
+    testWidgets('novo endereço: testa /health, guarda e faz login', (
+      tester,
+    ) async {
+      api.responder = (r) async =>
+          r.path == '/auth/login' ? {'token': 't', 'user': _userJson} : {};
+      await pumpWithServer(tester);
+      await tester.enterText(field('Servidor'), 'novo:3000');
+      await tester.enterText(field('Utilizador'), 'paulo');
+      await tester.enterText(field('Password'), 'pw');
+      await tester.tap(find.text('Entrar'));
+      await tester.pumpAndSettle();
+      expect(api.requests.map((r) => r.path), ['/health', '/auth/login']);
+      expect(storage.url, 'http://novo:3000');
+      expect(loggedIn, hasLength(1));
+    });
+
+    testWidgets('servidor inacessível: mostra erro e não tenta login', (
+      tester,
+    ) async {
+      api.responder = (_) async => throw ApiException.network();
+      await pumpWithServer(tester);
+      await tester.enterText(field('Servidor'), 'errado:3000');
+      await tester.enterText(field('Utilizador'), 'paulo');
+      await tester.enterText(field('Password'), 'pw');
+      await tester.tap(find.text('Entrar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Não foi possível ligar ao servidor'), findsOneWidget);
+      expect(api.requests.map((r) => r.path), ['/health']);
+      expect(loggedIn, isEmpty);
+    });
+  });
 }

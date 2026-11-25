@@ -18,6 +18,11 @@ class ApiClient {
   final Dio _dio;
   String? _token;
 
+  /// Endereço do servidor (sem `/api/v1`). Pode mudar em execução (ecrã de login).
+  String get baseUrl =>
+      _dio.options.baseUrl.replaceFirst(RegExp(r'/api/v1$'), '');
+  set baseUrl(String value) => _dio.options.baseUrl = '$value/api/v1';
+
   /// Definido depois do login; `null` depois do logout.
   set token(String? value) => _token = value;
 

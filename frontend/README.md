@@ -32,6 +32,10 @@ lib/
 │                             parte que não depende do browser (testada na VM)
 └── features/
     ├── auth/                 login, recuperar password, sessão (token guardado)
+    ├── backup/               backup automático de fotos (Android): galeria (photo_manager),
+    │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),
+    │                         estado em ficheiros partilhados com o segundo plano (com trinco),
+    │                         agendamento com o WorkManager e o ecrã "Backup de fotos"
     ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizadores de imagem e vídeo; ResumableUploader (envio em
@@ -54,6 +58,22 @@ fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
   mensagem do servidor, em português, é mostrada ao utilizador.
 - Sessão: no telemóvel, o token fica encriptado (Keystore/Keychain). Na web fica no
   `localStorage`, porque a WebCrypto só existe em HTTPS ou localhost.
+
+## Backup de fotos em segundo plano (Android)
+
+- O WorkManager do Android acorda a app de ~30 em 30 minutos (só com Wi-Fi, ou qualquer rede
+  se o utilizador deixar, e bateria não baixa). Corre num processo Dart à parte, sem nada da
+  app em memória: lê as opções, o estado e o token do disco.
+- A app aberta e o segundo plano partilham os ficheiros em `photo_backup/` (pasta da app). Um
+  trinco (`lock`, criado em modo exclusivo, com sinal de vida) garante que só um faz o backup
+  de cada vez; um trinco sem sinal de vida há 2 minutos é de quem morreu e é retomado.
+- Cada passagem tem um limite de 8 minutos em segundo plano (o Android dá ~10). O id de cada
+  envio é guardado antes de os bytes seguirem, por isso a passagem seguinte continua o
+  envio em vez de recomeçar.
+- Permissões em `android/app/src/main/AndroidManifest.xml`: `READ_MEDIA_IMAGES`/`VIDEO`
+  (Android 13+), `READ_MEDIA_VISUAL_USER_SELECTED` (acesso parcial, Android 14+),
+  `ACCESS_MEDIA_LOCATION` (sem ela, o Android tira o GPS das fotos), `INTERNET` e
+  `usesCleartextTraffic` (o servidor fala HTTP dentro da rede Tailscale, que já é cifrada).
 
 ## Qualidade
 

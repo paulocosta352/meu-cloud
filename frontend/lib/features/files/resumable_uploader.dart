@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:cross_file/cross_file.dart';
@@ -147,16 +148,76 @@ class ResumableUploader {
     String folder,
     UploadItem item,
     void Function(int sent) progress,
-  ) async {
-    final created = await _api.post(
-      '/uploads',
-      query: {'space': space.name},
-      data: {'path': folder, 'name': item.name, 'size': item.size},
-    );
-    final id = created['id'] as String;
-    final chunk = (created['chunkSize'] as int?) ?? _defaultChunk;
+  ) => uploadFile(space: space, folder: folder, item: item, onBytes: progress);
 
+  /// Envia UM ficheiro para [folder] de [space].
+  ///
+  /// Com [resumeId] (um envio começado antes, ex.: a app foi fechada a meio), pergunta
+  /// ao servidor quanto já chegou e continua daí. Se o servidor já não o conhecer
+  /// (expirou, ou é de outro ficheiro), começa um envio novo.
+  /// [onCreated] recebe o id do envio assim que ele existe, para quem o quiser guardar
+  /// e retomar mais tarde. [onBytes] recebe os bytes deste ficheiro já enviados.
+  /// Com [cancelOnGiveUp] a `false`, desistir por falta de rede NÃO cancela o envio no
+  /// servidor (quem guardou o id continua-o mais tarde; ao fim de 24 h expira).
+  Future<void> uploadFile({
+    required Space space,
+    required String folder,
+    required UploadItem item,
+    String? resumeId,
+    FutureOr<void> Function(String id)? onCreated,
+    void Function(int sent)? onBytes,
+    bool cancelOnGiveUp = true,
+  }) async {
+    String? id;
     var offset = 0;
+    var chunk = _defaultChunk;
+    if (resumeId != null) {
+      try {
+        final status = await _api.get('/uploads/$resumeId');
+        if ((status['size'] as int?) == item.size) {
+          id = resumeId;
+          offset = status['offset'] as int;
+          chunk = (status['chunkSize'] as int?) ?? chunk;
+        } else {
+          // O ficheiro mudou desde então: o envio antigo já não serve.
+          await _api
+              .delete('/uploads/$resumeId')
+              .catchError((_) => <String, dynamic>{});
+        }
+      } on ApiException catch (e) {
+        if (e.code != 'UPLOAD_NOT_FOUND') rethrow;
+      }
+    }
+    if (id == null) {
+      final created = await _api.post(
+        '/uploads',
+        query: {'space': space.name},
+        data: {'path': folder, 'name': item.name, 'size': item.size},
+      );
+      id = created['id'] as String;
+      chunk = (created['chunkSize'] as int?) ?? _defaultChunk;
+      await onCreated?.call(id);
+    }
+    if (offset > 0) onBytes?.call(offset); // ao retomar, já ia aqui
+    await _sendFrom(
+      id,
+      item,
+      offset,
+      chunk,
+      (sent) => onBytes?.call(sent),
+      cancelOnGiveUp: cancelOnGiveUp,
+    );
+  }
+
+  /// Envia os pedaços de [item] a partir de [offset] até o servidor dizer que acabou.
+  Future<void> _sendFrom(
+    String id,
+    UploadItem item,
+    int offset,
+    int chunk,
+    void Function(int sent) progress, {
+    required bool cancelOnGiveUp,
+  }) async {
     var failures = 0;
     while (true) {
       try {
@@ -174,8 +235,13 @@ class ResumableUploader {
         failures = 0;
         if (result['done'] == true) return;
       } on ApiException catch (e) {
-        if (!_retryable(e) || ++failures > maxRetries) {
-          // Erro definitivo (ex.: quota): o servidor esquece o envio.
+        final retryable = _retryable(e);
+        if (!retryable || ++failures > maxRetries) {
+          // Erro definitivo (ex.: quota), ou demasiadas falhas de rede seguidas.
+          if (retryable && !cancelOnGiveUp) {
+            rethrow; // o envio fica no servidor, para continuar depois
+          }
+          // O servidor esquece o envio.
           await _api
               .delete('/uploads/$id')
               .catchError((_) => <String, dynamic>{});

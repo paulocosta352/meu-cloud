@@ -25,6 +25,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros e pastas do computador para a lista. As subpastas (incluindo as vazias) são
   recriadas no destino. Os ficheiros são lidos aos bocados, por isso ficheiros de vários GB
   não enchem a memória do browser.
+- **Backup automático de fotos** (Android): copia as fotos e vídeos dos álbuns escolhidos
+  (por defeito, a Câmara) para `Pessoal/Fotos do telemóvel/AAAA/MM`. Corre ao abrir a app e,
+  com ela fechada, em segundo plano (WorkManager, ~30 em 30 min). Por defeito só em Wi-Fi.
+  Se um envio ficar a meio (app fechada, rede em baixo), continua de onde parou. Fotos que já
+  estejam no servidor com o mesmo nome e tamanho não são enviadas outra vez.
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
   retomam.
 
@@ -118,6 +123,10 @@ flutter build apk --release
 
 No primeiro ecrã, escreve o endereço do servidor (ex.: `100.116.60.28:3000`). Fica guardado.
 
+Backup de fotos: menu **⋮ → Backup de fotos**. A app pede acesso às fotos (e à localização
+guardada nelas, para a cópia ser igual ao original). Em alguns telemóveis (ex.: Samsung) convém
+tirar a app da otimização de bateria, senão o Android atrasa o backup em segundo plano.
+
 ## Acesso remoto (Tailscale)
 
 O servidor não fica exposto à internet. A app chega-lhe através de uma rede privada
@@ -175,7 +184,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Pesquisa por nome em todas as subpastas
 - [x] Uploads retomáveis (em pedaços, com novas tentativas automáticas)
 - [x] Enviar pastas e arrastar-e-largar na web
-- [ ] Backup automático das fotos do telemóvel
+- [x] Backup automático das fotos do telemóvel (Android, em segundo plano)
+- [ ] Enviar pastas a partir do telemóvel (Android)
 - [ ] Partilhar com pessoas concretas e links públicos
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
 - [ ] Inglês/Português e apagar conta

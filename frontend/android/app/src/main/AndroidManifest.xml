@@ -1,7 +1,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Falar com o servidor (nas versões de debug o Flutter junta-a sozinho; sem
+         ela aqui, a versão final da app não tinha rede). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Backup de fotos: ler a galeria. Android 13+ pede fotos e vídeos à parte; o 14+
+         permite dar acesso só a algumas (USER_SELECTED). Até ao 12 é
+         READ_EXTERNAL_STORAGE (declarada pelo photo_manager). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+    <!-- Sem esta, o Android 10+ apaga a localização GPS das fotos lidas pela app, e a
+         cópia no servidor deixava de ser igual ao original. -->
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION"/>
     <application
         android:label="meu_cloud"
         android:name="${applicationName}"
+        android:requestLegacyExternalStorage="true"
+        android:usesCleartextTraffic="true"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"

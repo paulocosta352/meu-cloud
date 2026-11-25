@@ -12,6 +12,8 @@ import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
 import '../auth/auth_repository.dart';
+import '../backup/backup_screen.dart';
+import '../backup/photo_backup.dart';
 import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
 import '../trash/trash_repository.dart';
@@ -33,6 +35,7 @@ class FilesScreen extends StatefulWidget {
     this.storage,
     this.trash,
     this.browserFiles,
+    this.backup,
   });
 
   final FilesRepository files;
@@ -48,6 +51,9 @@ class FilesScreen extends StatefulWidget {
   /// Seletores e arrastar-e-largar do browser. Por defeito, o do browser na versão web
   /// e nenhum no telemóvel (os testes injetam um falso).
   final BrowserFiles? browserFiles;
+
+  /// Backup de fotos (só no telemóvel). Se definido, mostra "Backup de fotos".
+  final PhotoBackup? backup;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -750,6 +756,12 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    void openBackup() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => BackupScreen(backup: widget.backup!),
+      ),
+    );
+
     final sortMenu = PopupMenuButton<Object>(
       icon: const Icon(Icons.sort),
       tooltip: 'Ordenar',
@@ -828,6 +840,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'upload-folder') _uploadFolder();
             if (v == 'trash') _openTrash();
             if (v == 'storage') openStorage();
+            if (v == 'backup') openBackup();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -843,6 +856,11 @@ class _FilesScreenState extends State<FilesScreen> {
               const PopupMenuItem(
                 value: 'storage',
                 child: Text('Armazenamento'),
+              ),
+            if (widget.backup != null)
+              const PopupMenuItem(
+                value: 'backup',
+                child: Text('Backup de fotos'),
               ),
             PopupMenuItem(
               value: 'logout',
@@ -864,6 +882,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.pie_chart),
             tooltip: 'Armazenamento',
             onPressed: openStorage,
+          ),
+        if (widget.backup != null)
+          IconButton(
+            icon: const Icon(Icons.backup),
+            tooltip: 'Backup de fotos',
+            onPressed: openBackup,
           ),
         IconButton(
           icon: const Icon(Icons.logout),

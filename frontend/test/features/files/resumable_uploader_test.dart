@@ -35,7 +35,16 @@ class _FakeUploadServer {
       return {'id': id, 'offset': 0, 'chunkSize': chunkSize};
     }
     final id = r.path.split('/').last;
-    if (r.method == 'GET') return {'offset': offsets[id]};
+    if (r.method == 'GET') {
+      if (!sizes.containsKey(id)) {
+        throw const ApiException(
+          code: 'UPLOAD_NOT_FOUND',
+          message: 'Envio não encontrado',
+          statusCode: 404,
+        );
+      }
+      return {'offset': offsets[id], 'size': sizes[id], 'chunkSize': chunkSize};
+    }
     if (r.method == 'DELETE') return {};
     if (r.method == 'PATCH') {
       final offset = r.query!['offset'] as int;
@@ -353,6 +362,92 @@ void main() {
       expect(await item.openRead(2, 5).first, 'cde'.codeUnits);
       const solto = UploadItem(name: 'x', size: 0, openRead: _noBytes);
       expect(solto.relativePath, 'x');
+    });
+  });
+
+  group('uploadFile (retomar um envio guardado)', () {
+    UploadItem item(String content) =>
+        UploadItem.fromLocalFile(memFile('v.mp4', content));
+
+    test(
+      'com o id de um envio a meio, continua do offset do servidor',
+      () async {
+        final server = _FakeUploadServer(api);
+        server.sizes['velho'] = 6;
+        server.offsets['velho'] = 4;
+        final sent = <int>[];
+        String? created;
+        await uploader().uploadFile(
+          space: Space.personal,
+          folder: 'f',
+          item: item('abcdef'),
+          resumeId: 'velho',
+          onCreated: (id) => created = id,
+          onBytes: sent.add,
+        );
+        expect(created, isNull); // não criou outro
+        expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
+        final patch = api.requests.singleWhere((r) => r.method == 'PATCH');
+        expect(patch.query, {'offset': 4, 'length': 2});
+        expect(server.offsets['velho'], 6);
+        expect(sent.first, 4);
+        expect(sent.last, 6);
+      },
+    );
+
+    test(
+      'envio que o servidor já esqueceu: cria um novo e avisa o id',
+      () async {
+        _FakeUploadServer(api);
+        final ids = <String>[];
+        await uploader().uploadFile(
+          space: Space.personal,
+          folder: 'f',
+          item: item('abc'),
+          resumeId: 'expirado',
+          onCreated: ids.add,
+        );
+        expect(ids, ['u0']);
+        expect(api.requests.where((r) => r.method == 'POST'), hasLength(1));
+      },
+    );
+
+    test(
+      'o ficheiro mudou de tamanho: cancela o antigo e começa de novo',
+      () async {
+        final server = _FakeUploadServer(api);
+        server.sizes['velho'] = 99;
+        server.offsets['velho'] = 10;
+        await uploader().uploadFile(
+          space: Space.personal,
+          folder: 'f',
+          item: item('abc'),
+          resumeId: 'velho',
+        );
+        expect(api.requests.map((r) => '${r.method} ${r.path}').take(3), [
+          'GET /uploads/velho',
+          'DELETE /uploads/velho',
+          'POST /uploads',
+        ]);
+      },
+    );
+
+    test('cancelOnGiveUp: false — desistir por falta de rede deixa o envio '
+        'no servidor', () async {
+      final server = _FakeUploadServer(api);
+      server.patchFailures.addAll(
+        List.generate(3, (_) => ApiException.network()),
+      );
+      await expectLater(
+        uploader(maxRetries: 1).uploadFile(
+          space: Space.personal,
+          folder: 'f',
+          item: item('abc'),
+          cancelOnGiveUp: false,
+        ),
+        throwsA(isA<ApiException>()),
+      );
+      expect(api.requests.where((r) => r.method == 'DELETE'), isEmpty);
     });
   });
 }

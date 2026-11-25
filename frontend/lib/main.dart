@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_client.dart';
@@ -6,6 +7,10 @@ import 'core/api/server_settings.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/token_storage.dart';
+import 'features/backup/backup_store.dart';
+import 'features/backup/backup_worker.dart';
+import 'features/backup/media_library.dart';
+import 'features/backup/photo_backup.dart';
 import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 import 'features/storage/storage_repository.dart';
@@ -35,6 +40,17 @@ Future<void> main() async {
   final files = FilesRepository(api);
   final storage = StorageRepository(api);
   final trash = TrashRepository(api);
+  // Backup automático de fotos: só no Android (na web não há galeria).
+  PhotoBackup? backup;
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    backup = PhotoBackup(
+      api: api,
+      store: FileBackupStore(await backupDirectory()),
+      library: PhotoManagerLibrary(),
+      network: ConnectivityNetworkInfo(),
+      scheduler: WorkmanagerBackupScheduler(),
+    );
+  }
   runApp(
     MeuCloudApp(
       auth: auth,
@@ -42,6 +58,7 @@ Future<void> main() async {
       storage: storage,
       trash: trash,
       server: server,
+      backup: backup,
     ),
   );
 }
@@ -54,6 +71,7 @@ class MeuCloudApp extends StatefulWidget {
     this.storage,
     this.trash,
     this.server,
+    this.backup,
   });
 
   final AuthRepository auth;
@@ -64,6 +82,9 @@ class MeuCloudApp extends StatefulWidget {
   /// `null` na web (o servidor é o que serviu a página).
   final ServerSettings? server;
 
+  /// `null` na web e nos testes.
+  final PhotoBackup? backup;
+
   @override
   State<MeuCloudApp> createState() => _MeuCloudAppState();
 }
@@ -71,6 +92,7 @@ class MeuCloudApp extends StatefulWidget {
 class _MeuCloudAppState extends State<MeuCloudApp> {
   User? _user;
   bool _restoring = true;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void initState() {
@@ -80,10 +102,27 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         _user = user;
         _restoring = false;
       });
+      if (user != null) widget.backup?.start(user);
     });
+    // Ao voltar à app, o backup faz uma passagem (as fotos novas vão logo).
+    if (widget.backup != null) {
+      _lifecycle = AppLifecycleListener(onResume: widget.backup!.resumed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  void _loggedIn(User user) {
+    setState(() => _user = user);
+    widget.backup?.start(user);
   }
 
   Future<void> _logout() async {
+    await widget.backup?.stop();
     await widget.auth.logout();
     setState(() => _user = null);
   }
@@ -97,13 +136,14 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       screen = LoginScreen(
         auth: widget.auth,
         server: widget.server,
-        onLoggedIn: (user) => setState(() => _user = user),
+        onLoggedIn: _loggedIn,
       );
     } else {
       screen = FilesScreen(
         files: widget.files,
         storage: widget.storage,
         trash: widget.trash,
+        backup: widget.backup,
         user: _user!,
         onLogout: _logout,
       );

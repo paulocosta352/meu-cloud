@@ -4,7 +4,61 @@ import 'package:cross_file/cross_file.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/platform/local_files.dart';
 import 'file_entry.dart';
+
+/// Um ficheiro a enviar e a subpasta onde fica, relativa à pasta de destino
+/// (ex.: ao enviar a pasta "Fotos", `folder` é "Fotos/2024").
+class UploadItem {
+  const UploadItem({
+    required this.name,
+    required this.size,
+    required this.openRead,
+    this.folder = '',
+  });
+
+  /// Ficheiro escolhido no telemóvel (ou com o seletor normal).
+  static Future<UploadItem> fromXFile(XFile file) async => UploadItem(
+    name: file.name,
+    size: await file.length(),
+    openRead: file.openRead,
+  );
+
+  /// Ficheiro escolhido ou largado no browser (com o caminho dentro da pasta).
+  factory UploadItem.fromLocalFile(LocalFile file) => UploadItem(
+    name: file.name,
+    folder: file.folder,
+    size: file.size,
+    openRead: file.openRead,
+  );
+
+  final String name;
+
+  /// Subpasta relativa à pasta de destino ('' = a própria pasta).
+  final String folder;
+  final int size;
+
+  /// Lê os bytes de [start] a [end] (só esse pedaço).
+  final Stream<List<int>> Function(int start, int end) openRead;
+
+  String get relativePath => folder.isEmpty ? name : '$folder/$name';
+}
+
+/// Um ficheiro que não foi enviado e porquê (ex.: nome inválido).
+class UploadFailure {
+  const UploadFailure(this.path, this.message);
+
+  final String path;
+  final String message;
+}
+
+/// Resultado de um envio de vários ficheiros.
+class UploadReport {
+  const UploadReport({required this.uploaded, this.failures = const []});
+
+  final int uploaded;
+  final List<UploadFailure> failures;
+}
 
 /// Envia ficheiros em pedaços, retomando depois de falhas de rede.
 ///
@@ -28,41 +82,76 @@ class ResumableUploader {
 
   static const _defaultChunk = 8 * 1024 * 1024;
 
-  /// Envia [files] para a pasta [folder] de [space]. [onBytes] recebe os bytes já
-  /// confirmados de TODOS os ficheiros e o total.
-  Future<void> upload({
+  /// Erros que só dizem respeito a UM ficheiro (o envio continua com os outros).
+  /// Os restantes (quota, rede em baixo, sessão expirada...) param tudo.
+  static const _perFileErrors = {
+    'INVALID_NAME',
+    'INVALID_PATH',
+    'FILE_TOO_LARGE',
+    'NOT_A_FOLDER',
+    'VALIDATION_ERROR',
+  };
+
+  /// Envia [files] (escolhidos com o seletor normal) para a pasta [folder] de [space].
+  Future<UploadReport> upload({
     required Space space,
     required String folder,
     required List<XFile> files,
     void Function(int done, int total)? onBytes,
+  }) async => uploadItems(
+    space: space,
+    folder: folder,
+    items: [for (final f in files) await UploadItem.fromXFile(f)],
+    onBytes: onBytes,
+  );
+
+  /// Envia [items] para [folder] de [space], cada um para a sua subpasta.
+  /// [onBytes] recebe os bytes já confirmados de TODOS os ficheiros e o total;
+  /// [onFileUploaded] é chamado a cada ficheiro concluído.
+  Future<UploadReport> uploadItems({
+    required Space space,
+    required String folder,
+    required List<UploadItem> items,
+    void Function(int done, int total)? onBytes,
+    void Function()? onFileUploaded,
   }) async {
-    final sizes = [for (final f in files) await f.length()];
-    final total = sizes.fold<int>(0, (a, b) => a + b);
+    final total = items.fold<int>(0, (sum, item) => sum + item.size);
+    final failures = <UploadFailure>[];
+    var uploaded = 0;
     var before = 0;
-    for (var i = 0; i < files.length; i++) {
+    for (final item in items) {
       final base = before;
-      await _uploadOne(
-        space,
-        folder,
-        files[i],
-        sizes[i],
-        (sent) => onBytes?.call(base + sent, total),
-      );
-      before += sizes[i];
+      try {
+        await _uploadOne(
+          space,
+          _join(folder, item.folder),
+          item,
+          (sent) => onBytes?.call(base + sent, total),
+        );
+        uploaded++;
+        onFileUploaded?.call();
+      } on ApiException catch (e) {
+        if (!_perFileErrors.contains(e.code)) rethrow;
+        failures.add(UploadFailure(item.relativePath, e.message));
+      }
+      before += item.size;
     }
+    return UploadReport(uploaded: uploaded, failures: failures);
   }
+
+  static String _join(String a, String b) =>
+      a.isEmpty ? b : (b.isEmpty ? a : '$a/$b');
 
   Future<void> _uploadOne(
     Space space,
     String folder,
-    XFile file,
-    int size,
+    UploadItem item,
     void Function(int sent) progress,
   ) async {
     final created = await _api.post(
       '/uploads',
       query: {'space': space.name},
-      data: {'path': folder, 'name': file.name, 'size': size},
+      data: {'path': folder, 'name': item.name, 'size': item.size},
     );
     final id = created['id'] as String;
     final chunk = (created['chunkSize'] as int?) ?? _defaultChunk;
@@ -71,13 +160,13 @@ class ResumableUploader {
     var failures = 0;
     while (true) {
       try {
-        final end = min(offset + chunk, size);
+        final end = min(offset + chunk, item.size);
         final start = offset;
         final result = await _api.patchChunk(
           '/uploads/$id',
           offset: start,
           length: end - start,
-          data: file.openRead(start, end),
+          data: item.openRead(start, end),
           onSendProgress: (sent, _) => progress(start + sent),
         );
         offset = result['offset'] as int;

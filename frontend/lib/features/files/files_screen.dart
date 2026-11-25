@@ -9,6 +9,8 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../core/format/transfer_stats.dart';
 import '../../core/platform/browser_download.dart';
+import '../../core/platform/browser_files.dart';
+import '../../core/platform/local_files.dart';
 import '../auth/auth_repository.dart';
 import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
@@ -19,6 +21,7 @@ import 'file_sort.dart';
 import 'file_thumbnail.dart';
 import 'files_repository.dart';
 import 'image_viewer_screen.dart';
+import 'resumable_uploader.dart';
 import 'video_viewer_screen.dart';
 
 class FilesScreen extends StatefulWidget {
@@ -29,6 +32,7 @@ class FilesScreen extends StatefulWidget {
     required this.onLogout,
     this.storage,
     this.trash,
+    this.browserFiles,
   });
 
   final FilesRepository files;
@@ -40,6 +44,10 @@ class FilesScreen extends StatefulWidget {
 
   /// Se definido, mostra o botão "Lixo".
   final TrashRepository? trash;
+
+  /// Seletores e arrastar-e-largar do browser. Por defeito, o do browser na versão web
+  /// e nenhum no telemóvel (os testes injetam um falso).
+  final BrowserFiles? browserFiles;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -75,6 +83,7 @@ class _FilesScreenState extends State<FilesScreen> {
 
   @override
   void dispose() {
+    _stopDrops?.call();
     _searchDebounce?.cancel();
     _searchText.dispose();
     super.dispose();
@@ -104,10 +113,22 @@ class _FilesScreenState extends State<FilesScreen> {
   _Clipboard? _clipboard;
   bool _pasting = false;
 
+  /// Web: seletores do browser e arrastar-e-largar (null no telemóvel).
+  BrowserFiles? _browser;
+  void Function()? _stopDrops;
+
+  /// Há ficheiros a ser arrastados por cima da página.
+  bool _dragOver = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _browser = widget.browserFiles ?? createBrowserFiles();
+    _stopDrops = _browser?.listenForDrops(
+      onDragOver: _onDragOver,
+      onDrop: _onDrop,
+    );
   }
 
   void _load() {
@@ -265,45 +286,160 @@ class _FilesScreenState extends State<FilesScreen> {
     }
   }
 
+  /// "Enviar": escolhe ficheiros e envia-os para a pasta atual.
   Future<void> _upload() async {
+    // Na web usa-se o seletor do próprio browser: lê os ficheiros aos bocados (o do
+    // file_picker carregava cada ficheiro inteiro para a memória, até 2 GB).
+    final browser = _browser;
+    if (browser != null) {
+      final pick = await browser.pickFiles();
+      if (pick == null || pick.isEmpty) return; // cancelou
+      return _uploadPick(pick);
+    }
+
     final picked = await FilePicker.pickFiles();
     if (picked.isEmpty) return; // cancelou
+    final List<UploadItem> items;
+    try {
+      // XFile funciona no telemóvel e no browser (no browser não há caminhos).
+      items = [for (final f in picked) await UploadItem.fromXFile(f.xFile)];
+    } catch (e) {
+      _showError('Não foi possível ler os ficheiros escolhidos: $e');
+      return;
+    }
+    await _uploadItems(items);
+  }
 
-    // XFile funciona no telemóvel e no browser (no browser não há caminhos de ficheiros).
-    final files = picked.map((f) => f.xFile).toList();
+  /// "Enviar pasta" (só na web): a pasta escolhida vai com todas as subpastas.
+  Future<void> _uploadFolder() async {
+    final pick = await _browser!.pickFolder();
+    if (pick == null || pick.isEmpty) return; // cancelou
+    await _uploadPick(pick);
+  }
 
+  /// O ecrã está visível (não há outro por cima, ex.: o Lixo).
+  bool get _isVisible => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+
+  void _onDragOver(bool over) {
+    final show = over && _isVisible;
+    if (mounted && show != _dragOver) setState(() => _dragOver = show);
+  }
+
+  /// Ficheiros ou pastas largados na página: vão para a pasta atual.
+  Future<void> _onDrop(Future<FolderPick> dropped) async {
+    if (!_isVisible) {
+      dropped.ignore();
+      return;
+    }
+    final FolderPick pick;
+    try {
+      pick = await dropped;
+    } catch (e) {
+      _showError('Não foi possível ler o que foi largado: $e');
+      return;
+    }
+    if (pick.isEmpty) return;
+    await _uploadPick(pick);
+  }
+
+  Future<void> _uploadPick(FolderPick pick) => _uploadItems([
+    for (final f in pick.files) UploadItem.fromLocalFile(f),
+  ], emptyFolders: pick.emptyFolders);
+
+  /// Envia [items] para a pasta atual (cada um para a sua subpasta) e cria as
+  /// [emptyFolders], que o envio dos ficheiros não cria sozinho.
+  Future<void> _uploadItems(
+    List<UploadItem> items, {
+    List<String> emptyFolders = const [],
+  }) async {
+    if (_uploadProgress != null) {
+      _showError('Já há um envio a decorrer. Espera que termine.');
+      return;
+    }
     setState(() {
       _uploadProgress = 0;
       _transfer = TransferStats();
     });
+    var uploaded = 0;
+    var foldersCreated = 0;
+    final failures = <UploadFailure>[];
     try {
-      await widget.files.uploadResumable(
-        space: _space,
-        path: _path,
-        files: files,
-        onBytes: (done, total) {
-          _transfer?.update(done, total);
-          if (mounted) {
-            setState(() => _uploadProgress = total > 0 ? done / total : null);
+      if (items.isNotEmpty) {
+        final report = await widget.files.uploadItems(
+          space: _space,
+          path: _path,
+          items: items,
+          onBytes: (done, total) {
+            _transfer?.update(done, total);
+            if (mounted) {
+              setState(() => _uploadProgress = total > 0 ? done / total : null);
+            }
+          },
+          onFileUploaded: () => uploaded++,
+        );
+        failures.addAll(report.failures);
+      }
+      for (final folder in emptyFolders) {
+        final i = folder.lastIndexOf('/');
+        try {
+          await widget.files.createFolder(
+            space: _space,
+            path: _joinPath(_path, i < 0 ? '' : folder.substring(0, i)),
+            name: folder.substring(i + 1),
+          );
+          foldersCreated++;
+        } on ApiException catch (e) {
+          // Já existir não é problema: os ficheiros juntam-se à pasta existente.
+          if (e.code != 'ALREADY_EXISTS') {
+            failures.add(UploadFailure(folder, e.message));
           }
-        },
-      );
+        }
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${files.length} ficheiro(s) enviado(s)')),
+        SnackBar(
+          content: Text(_uploadSummary(uploaded, foldersCreated, failures)),
+        ),
       );
-      await _refresh();
     } on ApiException catch (e) {
       _showError(e);
+    } catch (e) {
+      _showError('Não foi possível enviar: $e');
     } finally {
       if (mounted) {
         setState(() {
           _uploadProgress = null;
           _transfer = null;
         });
+        // Recarrega se algo mudou, mesmo que o envio tenha parado a meio.
+        if (uploaded > 0 || foldersCreated > 0) await _refresh();
       }
     }
   }
+
+  /// Ex.: "12 ficheiro(s) enviado(s) · 1 com erro: "a/con.txt" (Nome inválido)".
+  static String _uploadSummary(
+    int uploaded,
+    int folders,
+    List<UploadFailure> failures,
+  ) {
+    final parts = <String>[
+      if (uploaded > 0 || (folders == 0 && failures.isEmpty))
+        '$uploaded ficheiro(s) enviado(s)',
+      if (folders > 0) '$folders pasta(s) vazia(s) criada(s)',
+    ];
+    if (failures.isNotEmpty) {
+      final first = failures.first;
+      final more = failures.length > 1 ? ' e mais ${failures.length - 1}' : '';
+      parts.add(
+        '${failures.length} com erro: "${first.path}" (${first.message})$more',
+      );
+    }
+    return parts.join(' · ');
+  }
+
+  static String _joinPath(String a, String b) =>
+      a.isEmpty ? b : (b.isEmpty ? a : '$a/$b');
 
   /// Toque numa linha: abre a pasta, mostra a imagem ou reproduz o vídeo.
   Future<void> _openEntry(FileEntry entry) async {
@@ -665,6 +801,12 @@ class _FilesScreenState extends State<FilesScreen> {
         tooltip: 'Nova pasta',
         onPressed: _createFolder,
       ),
+      if (_browser != null && !narrow)
+        IconButton(
+          icon: const Icon(Icons.drive_folder_upload),
+          tooltip: 'Enviar pasta',
+          onPressed: _uploadProgress == null ? _uploadFolder : null,
+        ),
       IconButton(
         icon: const Icon(Icons.search),
         tooltip: 'Pesquisar',
@@ -683,11 +825,18 @@ class _FilesScreenState extends State<FilesScreen> {
         PopupMenuButton<String>(
           tooltip: 'Mais opções',
           onSelected: (v) {
+            if (v == 'upload-folder') _uploadFolder();
             if (v == 'trash') _openTrash();
             if (v == 'storage') openStorage();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
+            if (_browser != null)
+              PopupMenuItem(
+                value: 'upload-folder',
+                enabled: _uploadProgress == null,
+                child: const Text('Enviar pasta'),
+              ),
             if (widget.trash != null)
               const PopupMenuItem(value: 'trash', child: Text('Lixo')),
             if (widget.storage != null)
@@ -937,32 +1086,91 @@ class _FilesScreenState extends State<FilesScreen> {
           icon: const Icon(Icons.upload),
           label: const Text('Enviar'),
         ),
-        body: RefreshIndicator(
-          onRefresh: _refresh,
-          child: FutureBuilder<List<FileEntry>>(
-            future: _entries,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.hasError) {
-                final e = snapshot.error;
-                return _Message(e is ApiException ? e.message : '$e');
-              }
-              final entries = snapshot.data!;
-              if (entries.isEmpty) {
-                return _Message(
-                  _showingResults
-                      ? 'Nenhum resultado para "$_query"'
-                      : _searchOpen
-                      ? 'Escreve para pesquisar nesta pasta e nas subpastas'
-                      : 'Pasta vazia',
-                );
-              }
+        body: Stack(
+          children: [
+            Positioned.fill(child: _buildList(context)),
+            if (_dragOver)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: _DropOverlay(
+                    target: _path.isNotEmpty
+                        ? _path.split('/').last
+                        : (_space == Space.shared ? 'Partilhado' : 'Pessoal'),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
-              _visible = _sort.apply(entries);
-              return _buildEntries(context, _visible);
-            },
+  Widget _buildList(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: FutureBuilder<List<FileEntry>>(
+        future: _entries,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            final e = snapshot.error;
+            return _Message(e is ApiException ? e.message : '$e');
+          }
+          final entries = snapshot.data!;
+          if (entries.isEmpty) {
+            return _Message(
+              _showingResults
+                  ? 'Nenhum resultado para "$_query"'
+                  : _searchOpen
+                  ? 'Escreve para pesquisar nesta pasta e nas subpastas'
+                  : 'Pasta vazia',
+            );
+          }
+
+          _visible = _sort.apply(entries);
+          return _buildEntries(context, _visible);
+        },
+      ),
+    );
+  }
+}
+
+/// Aviso por cima da lista enquanto se arrastam ficheiros para a página.
+class _DropOverlay extends StatelessWidget {
+  const _DropOverlay({required this.target});
+
+  /// Nome da pasta de destino.
+  final String target;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.08),
+        border: Border.all(color: colors.primary, width: 2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Center(
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.upload_file, size: 48, color: colors.primary),
+                const SizedBox(height: 8),
+                Text(
+                  'Larga para enviar para "$target"',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                const Text('Ficheiros e pastas (com as subpastas)'),
+              ],
+            ),
           ),
         ),
       ),

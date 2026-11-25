@@ -21,6 +21,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 - **Uploads retomáveis**: os ficheiros vão em pedaços de 8 MB e, se a ligação cair, o envio
   continua de onde parou (com novas tentativas automáticas), em vez de recomeçar. Mostra a
   velocidade e o tempo restante. Escrita atómica: nunca ficam ficheiros meio escritos.
+- **Enviar pastas e arrastar-e-largar** (na web): escolher uma pasta inteira, ou arrastar
+  ficheiros e pastas do computador para a lista. As subpastas (incluindo as vazias) são
+  recriadas no destino. Os ficheiros são lidos aos bocados, por isso ficheiros de vários GB
+  não enchem a memória do browser.
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
   retomam.
 
@@ -141,7 +145,8 @@ testes em Ubuntu e Windows a cada push.
 | `npm run lint`          | ESLint                                          |
 | `npm run check`         | Tudo o que está acima (o mesmo que corre no CI) |
 
-No frontend: `flutter analyze` e `flutter test`.
+No frontend: `flutter analyze`, `flutter test` e, para o código que só existe no browser,
+`dart test -p chrome` (ver o [README do frontend](frontend/README.md)).
 
 Antes de um commit, na raiz do repositório:
 
@@ -169,7 +174,7 @@ scripts/check.sh --all    # backend + frontend completos
       copiar/mover e Lixo
 - [x] Pesquisa por nome em todas as subpastas
 - [x] Uploads retomáveis (em pedaços, com novas tentativas automáticas)
-- [ ] Upload de pastas e arrastar-e-largar na web
+- [x] Enviar pastas e arrastar-e-largar na web
 - [ ] Backup automático das fotos do telemóvel
 - [ ] Partilhar com pessoas concretas e links públicos
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor

@@ -1,15 +1,46 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import type { Readable } from 'node:stream';
 import { AppError } from '../../errors/app-error.ts';
-import { resolveInside, sanitizeName, uniqueName } from '../../storage/safe-path.ts';
+import { resolveInside, sanitizeName, toRelative, uniqueName } from '../../storage/safe-path.ts';
 import type { StorageLayout } from '../../storage/storage-layout.ts';
 import type { UsageTracker } from '../../storage/usage-tracker.ts';
 import type { FileEntry, FilesService, SpaceContext } from '../files/files.service.ts';
 import type { QuotaService } from '../storage/quota.service.ts';
 import { quotaExceeded } from '../storage/quota.service.ts';
 import type { PendingUpload, UploadsRepository } from './uploads.repository.ts';
+
+/**
+ * Caminho da pasta de destino, seguro e com nomes válidos.
+ *
+ * Primeiro bloqueia fugas ("../"). Depois, cada parte do caminho que AINDA NÃO EXISTE tem o
+ * nome limpo como os ficheiros (ex.: uma pasta do Mac "Fotos: 2024" fica "Fotos_ 2024"); as
+ * que já existem ficam como estão, para os ficheiros irem para a pasta certa.
+ */
+export function cleanFolderPath(base: string, folder: string): string {
+  const relative = toRelative(base, resolveInside(base, folder));
+  let current = base;
+  for (const part of relative.split('/').filter(Boolean)) {
+    const existing = path.join(current, part);
+    current = fs.existsSync(existing) ? existing : path.join(current, sanitizeName(part));
+  }
+  return toRelative(base, current);
+}
+
+/** Cria a pasta (e as de cima). Se uma delas for um ficheiro: NOT_A_FOLDER. */
+async function ensureFolder(dir: string): Promise<void> {
+  try {
+    await fsp.mkdir(dir, { recursive: true });
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === 'EEXIST' || code === 'ENOTDIR' || code === 'ENOENT') {
+      throw new AppError('NOT_A_FOLDER', { message: 'Uma das pastas do destino é um ficheiro' });
+    }
+    throw err;
+  }
+}
 
 /** Tamanho dos pedaços sugerido à app (cada PATCH pode trazer até este tamanho). */
 export const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
@@ -82,20 +113,21 @@ export class UploadsService {
     if (size > this.maxFileBytes) {
       throw new AppError('FILE_TOO_LARGE', { details: { name, maxBytes: this.maxFileBytes } });
     }
-    // A pasta de destino tem de existir já (como no upload normal, cria-se se faltar).
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
-    const dir = resolveInside(base, folder);
-    const stat = await fsp.stat(dir).catch(() => null);
-    if (stat && !stat.isDirectory()) throw new AppError('NOT_A_FOLDER');
+    const cleanFolder = cleanFolderPath(base, folder);
 
     const allowance = await this.quotas.allowance(ctx.space, ctx.userId);
     if (size > allowance.bytes) throw quotaExceeded(allowance.limitedBy);
+
+    // A pasta de destino (e as subpastas de um "enviar pasta") é criada já: um conflito
+    // (ex.: já existe um FICHEIRO com o nome de uma das pastas) é detetado antes de enviar.
+    await ensureFolder(resolveInside(base, cleanFolder));
 
     const upload: PendingUpload = {
       id: crypto.randomUUID(),
       userId: ctx.userId,
       space: ctx.space,
-      folder,
+      folder: cleanFolder,
       name,
       size,
       createdAt: now.toISOString(),

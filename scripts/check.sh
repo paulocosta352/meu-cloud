@@ -5,7 +5,8 @@
 #   scripts/check.sh --all    verifica tudo
 #
 # Backend:  tipos (tsc), lint (eslint), formatação (prettier) e testes (vitest)
-# Frontend: flutter analyze e flutter test
+# Frontend: flutter analyze, flutter test e os testes que só correm no browser
+#           (código web, com @TestOn('browser')) via `dart test -p chrome`
 #
 # Sai com código 0 se tudo passar, 1 se alguma coisa falhar.
 # O CI no GitHub corre sempre tudo, por isso nada fica por verificar.
@@ -51,7 +52,19 @@ backend() {
 frontend() {
   cd "$ROOT/frontend" &&
     flutter analyze &&
-    flutter test
+    flutter test &&
+    browser_tests
+}
+
+# Testes do código que só existe no browser (ex.: arrastar-e-largar). Não usam o
+# Flutter, por isso correm com o executor do Dart, num Chrome sem janela.
+browser_tests() {
+  local files
+  files=$(grep -rl "@TestOn('browser')" test || true)
+  [[ -z "$files" ]] && return 0
+  echo "== testes no browser =="
+  # shellcheck disable=SC2086 # lista de ficheiros, um por palavra
+  dart test -p chrome $files
 }
 
 start=$SECONDS
@@ -76,7 +89,12 @@ for i in "${!pids[@]}"; do
   if wait "${pids[$i]}"; then
     case "$name" in
       backend) summary="$(grep -E '^ +Tests ' "$LOGS/backend.log" | tail -1 | xargs)" ;;
-      frontend) summary="$(grep -oE '\+[0-9]+: All tests passed!' "$LOGS/frontend.log" | tail -1)" ;;
+      frontend)
+        summary="$(grep -oE '\+[0-9]+: All tests passed!' "$LOGS/frontend.log" | head -1)"
+        web="$(sed -n '/== testes no browser ==/,$p' "$LOGS/frontend.log" |
+          grep -oE '\+[0-9]+: All tests passed!' | tail -1)"
+        [[ -n "$web" ]] && summary="$summary · browser ${web%%:*}"
+        ;;
     esac
     echo "✅ $name ${summary:+— $summary}"
   else

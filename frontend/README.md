@@ -27,7 +27,9 @@ lib/
 ├── core/
 │   ├── api/                  ApiClient (Dio), ApiException, ServerSettings (endereço do servidor)
 │   ├── format/               tamanhos, velocidades, tempo restante (TransferStats)
-│   └── platform/             código só do browser (download, localStorage) com imports condicionais
+│   └── platform/             código só do browser (download, localStorage, seletor de pastas,
+│                             arrastar-e-largar) com imports condicionais; local_files.dart tem a
+│                             parte que não depende do browser (testada na VM)
 └── features/
     ├── auth/                 login, recuperar password, sessão (token guardado)
     ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
@@ -57,11 +59,15 @@ fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
 
 ```powershell
 flutter analyze   # sem avisos
-flutter test      # testes unitários e de widgets
+flutter test      # testes unitários e de widgets (na VM)
+
+# Código que só existe no browser (ficheiros marcados com @TestOn('browser')).
+# Não usa o Flutter, por isso corre com o executor de testes do Dart, num Chrome:
+dart test -p chrome test/core/platform/browser_files_web_test.dart
 ```
 
 Ou, na raiz do repositório, `scripts/check.sh`, que verifica o backend e o frontend em
-paralelo.
+paralelo (incluindo os testes no browser).
 
 ## Dependências principais
 

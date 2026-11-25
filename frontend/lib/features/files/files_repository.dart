@@ -167,17 +167,21 @@ class FilesRepository {
   }
 
   /// Envia ficheiros para [path] em pedaços, retomando depois de falhas de rede.
-  /// É o envio que a app usa. [onBytes] recebe os bytes confirmados e o total.
-  Future<void> uploadResumable({
+  /// É o envio que a app usa. Cada item pode ir para uma subpasta (enviar pastas).
+  /// [onBytes] recebe os bytes confirmados e o total; [onFileUploaded] é chamado a
+  /// cada ficheiro concluído.
+  Future<UploadReport> uploadItems({
     required Space space,
     required String path,
-    required List<XFile> files,
+    required List<UploadItem> items,
     void Function(int done, int total)? onBytes,
-  }) => (uploader ?? ResumableUploader(_api)).upload(
+    void Function()? onFileUploaded,
+  }) => (uploader ?? ResumableUploader(_api)).uploadItems(
     space: space,
     folder: path,
-    files: files,
+    items: items,
     onBytes: onBytes,
+    onFileUploaded: onFileUploaded,
   );
 
   /// Envio retomável a usar (os testes injetam um com esperas instantâneas).

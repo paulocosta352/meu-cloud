@@ -7,6 +7,7 @@ import 'package:meu_cloud/features/files/file_entry.dart';
 import 'package:meu_cloud/features/files/resumable_uploader.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/fake_browser_files.dart';
 
 /// Servidor falso de envios retomáveis: guarda o offset de cada envio.
 class _FakeUploadServer {
@@ -235,4 +236,125 @@ void main() {
     expect(ResumableUploader.backoff(6), const Duration(seconds: 30));
     expect(ResumableUploader.backoff(20), const Duration(seconds: 30));
   });
+
+  group('uploadItems (enviar pastas)', () {
+    List<Map<dynamic, dynamic>> created() => [
+      for (final r in api.requests)
+        if (r.method == 'POST' && r.path == '/uploads') r.data! as Map,
+    ];
+
+    test('cada ficheiro vai para a sua subpasta dentro do destino', () async {
+      _FakeUploadServer(api);
+      final report = await uploader().uploadItems(
+        space: Space.personal,
+        folder: 'docs',
+        items: [
+          UploadItem.fromLocalFile(memFile('Fotos/a.jpg', 'aa')),
+          UploadItem.fromLocalFile(memFile('Fotos/2024/b.jpg', 'bbb')),
+          UploadItem.fromLocalFile(memFile('solto.txt', 'c')),
+        ],
+      );
+      expect(created().map((d) => d['path']), [
+        'docs/Fotos',
+        'docs/Fotos/2024',
+        'docs',
+      ]);
+      expect(created().map((d) => d['name']), ['a.jpg', 'b.jpg', 'solto.txt']);
+      expect(report.uploaded, 3);
+      expect(report.failures, isEmpty);
+    });
+
+    test('na raiz do espaço, o caminho é só a subpasta', () async {
+      _FakeUploadServer(api);
+      await uploader().uploadItems(
+        space: Space.shared,
+        folder: '',
+        items: [UploadItem.fromLocalFile(memFile('Fotos/a.jpg', 'x'))],
+      );
+      expect(created().single['path'], 'Fotos');
+      expect(api.requests.first.query, {'space': 'shared'});
+    });
+
+    test(
+      'um ficheiro com problema não impede os outros; fica no relatório',
+      () async {
+        final server = _FakeUploadServer(api);
+        final normal = api.responder;
+        api.responder = (r) async {
+          if (r.method == 'POST' && (r.data! as Map)['name'] == 'con.txt') {
+            throw const ApiException(
+              code: 'INVALID_NAME',
+              message: 'Nome inválido',
+              statusCode: 400,
+            );
+          }
+          return normal(r);
+        };
+        var done = 0;
+        final report = await uploader().uploadItems(
+          space: Space.personal,
+          folder: '',
+          items: [
+            UploadItem.fromLocalFile(memFile('p/a.txt', 'a')),
+            UploadItem.fromLocalFile(memFile('p/con.txt', 'b')),
+            UploadItem.fromLocalFile(memFile('p/c.txt', 'c')),
+          ],
+          onFileUploaded: () => done++,
+        );
+        expect(report.uploaded, 2);
+        expect(done, 2);
+        expect(report.failures.single.path, 'p/con.txt');
+        expect(report.failures.single.message, 'Nome inválido');
+        expect(server.offsets.length, 2);
+      },
+    );
+
+    test(
+      'falta de espaço pára tudo (não vale a pena tentar os seguintes)',
+      () async {
+        _FakeUploadServer(api);
+        final normal = api.responder;
+        var creates = 0;
+        api.responder = (r) async {
+          if (r.method == 'POST' && ++creates == 2) {
+            throw const ApiException(
+              code: 'QUOTA_EXCEEDED',
+              message: 'Sem espaço',
+              statusCode: 413,
+            );
+          }
+          return normal(r);
+        };
+        var done = 0;
+        await expectLater(
+          uploader().uploadItems(
+            space: Space.personal,
+            folder: '',
+            items: [
+              UploadItem.fromLocalFile(memFile('a', 'a')),
+              UploadItem.fromLocalFile(memFile('b', 'b')),
+              UploadItem.fromLocalFile(memFile('c', 'c')),
+            ],
+            onFileUploaded: () => done++,
+          ),
+          throwsA(
+            isA<ApiException>().having((e) => e.code, 'code', 'QUOTA_EXCEEDED'),
+          ),
+        );
+        expect(done, 1); // o primeiro ficou enviado
+        expect(creates, 2); // o terceiro nem foi tentado
+      },
+    );
+
+    test('UploadItem: relativePath e leitura por bocados', () async {
+      final item = UploadItem.fromLocalFile(memFile('a/b/c.txt', 'abcdef'));
+      expect(item.relativePath, 'a/b/c.txt');
+      expect(item.size, 6);
+      expect(await item.openRead(2, 5).first, 'cde'.codeUnits);
+      const solto = UploadItem(name: 'x', size: 0, openRead: _noBytes);
+      expect(solto.relativePath, 'x');
+    });
+  });
 }
+
+Stream<List<int>> _noBytes(int start, int end) => const Stream.empty();

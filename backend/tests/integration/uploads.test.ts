@@ -143,6 +143,53 @@ describe('envios retomáveis', () => {
     expect(noOffset.statusCode).toBe(400);
   });
 
+  describe('enviar pastas (subpastas no destino)', () => {
+    it('cria as subpastas logo ao criar o envio', async () => {
+      const res = await create(ana, { path: 'docs/Fotos/2024', name: 'a.jpg', size: 1 });
+      expect(res.statusCode).toBe(201);
+      expect(res.json().folder).toBe('docs/Fotos/2024');
+      expect(fs.statSync(path.join(anaDir(), 'docs/Fotos/2024')).isDirectory()).toBe(true);
+    });
+
+    it('subpastas novas com nomes inválidos ficam com o nome limpo', async () => {
+      fs.mkdirSync(path.join(anaDir(), 'docs'), { recursive: true });
+      const res = await create(ana, { path: 'docs/Fotos: 2024 /sub', name: 'a.jpg', size: 1 });
+      expect(res.json().folder).toBe('docs/Fotos_ 2024/sub');
+      const { id } = res.json();
+      const done = await patch(ana, id, 0, 'x');
+      expect(done.json().item.path).toBe('docs/Fotos_ 2024/sub/a.jpg');
+    });
+
+    it('nome de pasta reservado -> 400 INVALID_NAME', async () => {
+      const res = await create(ana, { path: 'con/sub', name: 'a.jpg', size: 1 });
+      expect(res.statusCode).toBe(400);
+      expect(res.json().error.code).toBe('INVALID_NAME');
+    });
+
+    it('se uma das pastas do caminho for um ficheiro -> 400 NOT_A_FOLDER', async () => {
+      fs.mkdirSync(anaDir(), { recursive: true });
+      fs.writeFileSync(path.join(anaDir(), 'nota.txt'), 'x');
+      for (const folder of ['nota.txt', 'nota.txt/sub']) {
+        const res = await create(ana, { path: folder, name: 'a.jpg', size: 1 });
+        expect(res.statusCode).toBe(400);
+        expect(res.json().error.code).toBe('NOT_A_FOLDER');
+      }
+    });
+
+    it('a quota é verificada antes de criar pastas', async () => {
+      const admin = await t.createUser('admin', 'admin');
+      await t.app.inject({
+        method: 'PUT',
+        url: `${API}/users/${ana.user.id}/quota`,
+        headers: admin.auth,
+        payload: { quotaBytes: 1 },
+      });
+      const res = await create(ana, { path: 'nova', name: 'a.bin', size: 2 });
+      expect(res.statusCode).toBe(413);
+      expect(fs.existsSync(path.join(anaDir(), 'nova'))).toBe(false);
+    });
+  });
+
   describe('verificações ao criar', () => {
     it('quota: recusa logo se o tamanho não cabe', async () => {
       const admin = await t.createUser('admin', 'admin');

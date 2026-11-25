@@ -193,4 +193,9 @@ parou (o mesmo princípio do protocolo [tus](https://tus.io)). O envio multipart
   rede conta. No último byte, o ficheiro vai para a pasta de destino (rename atómico; nome
   ocupado → `nome (1)`).
 - Cada envio é só de quem o criou. Envios sem atividade há 24 h são apagados.
+- **Enviar pastas:** `path` pode incluir subpastas que ainda não existem (ex.:
+  `docs/Fotos/2024`). São criadas logo ao criar o envio; as partes novas ficam com o nome
+  limpo como os ficheiros (ex.: `Fotos: 2024` → `Fotos_ 2024`), as que já existem ficam
+  como estão. Se uma delas for um ficheiro → `400 NOT_A_FOLDER`. Pastas vazias criam-se
+  com `POST /files/folders`.
 

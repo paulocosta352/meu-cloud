@@ -120,7 +120,7 @@ Invoke-WebRequest "$api/files/download?space=shared&path=fotos/praia.jpg" -Heade
 ## Lixo
 
 Apagar (`DELETE /files` ou `POST /files/trash`) **não apaga logo**: o item vai para o Lixo do
-espaço, de onde pode ser restaurado durante **2 horas**. Depois disso é apagado de vez
+espaço, de onde pode ser restaurado durante **2 horas** por defeito (`TRASH_RETENTION_HOURS`; `GET /trash` devolve-o em `retentionHours`). Depois disso é apagado de vez
 automaticamente (verificação a cada minuto). O Lixo pessoal só é visto pelo dono; o
 partilhado por todos. O Lixo não conta para as quotas.
 

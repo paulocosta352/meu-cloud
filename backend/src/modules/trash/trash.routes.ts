@@ -30,6 +30,7 @@ export function trashRoutes(container: Container, guards: AuthGuards): FastifyPl
 
     app.get<SpaceRequest>('/', { schema: { querystring: spaceQuery } }, async (request) => ({
       items: trashService.list(context(request)),
+      retentionHours: trashService.retentionHours,
     }));
 
     app.post<IdsRequest>(

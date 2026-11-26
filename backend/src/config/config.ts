@@ -18,6 +18,8 @@ export interface AppConfig {
   requireStorageMarker: boolean;
   /** Custo do bcrypt. 12 em produção; os testes usam 4 para serem rápidos. */
   bcryptRounds: number;
+  /** Horas que um item fica no Lixo antes de ser apagado de vez. */
+  trashRetentionHours: number;
   /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
   smtp: SmtpConfig | undefined;
   /** Pasta com a interface web compilada (Flutter Web). Se não existir, o site não é servido. */
@@ -101,6 +103,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     requireStorageMarker: boolean(env, 'REQUIRE_STORAGE_MARKER', true),
     webDir: path.resolve(env.WEB_DIR?.trim() || '../frontend/build/web'),
     bcryptRounds: integer(env, 'BCRYPT_ROUNDS', 12, 4),
+    trashRetentionHours: integer(env, 'TRASH_RETENTION_HOURS', 2, 1),
     smtp: env.SMTP_HOST?.trim()
       ? {
           host: env.SMTP_HOST.trim(),

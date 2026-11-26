@@ -16,7 +16,7 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 - **Seleção múltipla** e "selecionar tudo"; **mudar o nome**; **copiar, cortar e colar**
   entre pastas e entre os espaços pessoal e partilhado.
 - **Lixo** por espaço: apagar não é definitivo. Os itens podem ser restaurados ao sítio
-  original e são apagados de vez automaticamente ao fim de 2 horas. Aviso ao apagar uma
+  original e são apagados de vez automaticamente ao fim de 2 horas (configurável com `TRASH_RETENTION_HOURS`). Aviso ao apagar uma
   pasta com conteúdo.
 - **Uploads retomáveis**: os ficheiros vão em pedaços de 8 MB e, se a ligação cair, o envio
   continua de onde parou (com novas tentativas automáticas), em vez de recomeçar. Mostra a

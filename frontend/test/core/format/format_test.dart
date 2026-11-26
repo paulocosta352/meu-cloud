@@ -24,6 +24,14 @@ void main() {
     expect(formatSpeed(2.5 * 1024 * 1024), '2,5 MB/s');
   });
 
+  test('formatHours: horas ou dias', () {
+    expect(formatHours(1), '1 hora');
+    expect(formatHours(2), '2 horas');
+    expect(formatHours(24), '1 dia');
+    expect(formatHours(720), '30 dias');
+    expect(formatHours(36), '36 horas');
+  });
+
   group('formatRemaining', () {
     test('segundos', () {
       expect(formatRemaining(const Duration(seconds: 8)), '8 s');

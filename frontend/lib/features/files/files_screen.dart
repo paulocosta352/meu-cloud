@@ -943,7 +943,7 @@ class _FilesScreenState extends State<FilesScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            const Text('Podes restaurar a partir do Lixo durante 2 horas.'),
+            const Text('Vai para o Lixo, de onde o podes restaurar.'),
           ],
         ),
         actions: [

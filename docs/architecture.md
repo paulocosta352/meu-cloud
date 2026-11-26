@@ -58,7 +58,7 @@ backend/
 │   │   ├── files/           ficheiros e pastas: listar, pesquisar, copiar/mover, mudar o
 │   │   │                    nome, ver/descarregar (Range) e miniaturas
 │   │   ├── uploads/         envios retomáveis em pedaços (ideia do protocolo tus)
-│   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim de 2 h
+│   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim do prazo (2 h)
 │   │   ├── links/           links públicos (/links com sessão, /public sem sessão)
 │   │   ├── favorites/       favoritos de cada pessoa (GET/POST/DELETE /favorites)
 │   │   ├── shares/          pastas partilhadas com pessoas da cloud (só ver / pode editar)
@@ -92,7 +92,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Token dos links públicos = id + HMAC (não guardado na BD)** | Uma fuga da BD não abre os links, o dono pode copiá-los outra vez e revogar é apagar a linha. |
 | **Pasta partilhada = uma "raiz" no contexto do pedido** (`SpaceContext.root`) | Todas as rotas de ficheiros funcionam numa pasta partilhada sem código novo; os caminhos ficam relativos a ela e `resolveInside` impede sair. Quota e Lixo continuam a ser do dono. |
 | **ZIP gerado em stream** (`archiver`, sem compressão, ZIP64) | Nada é escrito em disco no servidor e o download começa logo; comprimir fotos e vídeos gastava CPU sem ganhar espaço. |
-| **Lixo com purga automática** (2 h) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
+| **Lixo com purga automática** (`TRASH_RETENTION_HOURS`, 2 h por defeito) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

@@ -19,6 +19,15 @@ String formatBytes(num bytes) {
 /// Bytes por segundo -> "12,3 MB/s".
 String formatSpeed(double bytesPerSecond) => '${formatBytes(bytesPerSecond)}/s';
 
+/// Prazo legível em horas ou dias: "1 hora", "2 horas", "1 dia", "30 dias".
+String formatHours(int hours) {
+  if (hours % 24 == 0) {
+    final days = hours ~/ 24;
+    return days == 1 ? '1 dia' : '$days dias';
+  }
+  return hours == 1 ? '1 hora' : '$hours horas';
+}
+
 /// Tempo restante legível: "8 s", "2 min 05 s", "1 h 03 min".
 String formatRemaining(Duration d) {
   final s = d.inSeconds;

@@ -63,7 +63,7 @@ void main() {
     test('list, restore, delete e empty usam o espaço certo', () async {
       final repo = TrashRepository(api);
       items = [_item(1, 'a.txt')];
-      expect((await repo.list(Space.shared)).single.id, 1);
+      expect((await repo.list(Space.shared)).items.single.id, 1);
       expect(api.requests.last.query, {'space': 'shared'});
 
       expect(await repo.restore(Space.personal, [1]), ['x']);

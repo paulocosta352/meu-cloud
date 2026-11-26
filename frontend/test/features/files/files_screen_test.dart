@@ -607,7 +607,7 @@ void main() {
       expect(find.text('Apagar?'), findsOneWidget);
       expect(find.text('"a.txt" vai para o Lixo.'), findsOneWidget);
       expect(
-        find.text('Podes restaurar a partir do Lixo durante 2 horas.'),
+        find.text('Vai para o Lixo, de onde o podes restaurar.'),
         findsOneWidget,
       );
     });

@@ -47,17 +47,30 @@ class TrashItem {
   );
 }
 
+/// O conteúdo do Lixo e o prazo até os itens saírem de vez.
+class TrashListing {
+  const TrashListing(this.items, this.retentionHours);
+
+  final List<TrashItem> items;
+
+  /// Horas no Lixo antes de serem apagados (null = servidor antigo, não disse).
+  final int? retentionHours;
+}
+
 /// Lixo de um espaço: listar, restaurar, apagar de vez e esvaziar.
 class TrashRepository {
   TrashRepository(this._api);
 
   final ApiClient _api;
 
-  Future<List<TrashItem>> list(Space space) async {
+  Future<TrashListing> list(Space space) async {
     final data = await _api.get('/trash', query: {'space': space.name});
-    return (data['items'] as List<dynamic>)
-        .map((e) => TrashItem.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return TrashListing(
+      (data['items'] as List<dynamic>)
+          .map((e) => TrashItem.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      (data['retentionHours'] as num?)?.toInt(),
+    );
   }
 
   /// Devolve os itens ao sítio original. Retorna os caminhos onde ficaram.

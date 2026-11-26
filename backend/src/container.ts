@@ -96,7 +96,12 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       path.join(layout.systemDir, 'thumbnails'),
       config.ffmpegPath,
     ),
-    trashService: new TrashService(layout, new TrashRepository(db), usageTracker),
+    trashService: new TrashService(
+      layout,
+      new TrashRepository(db),
+      usageTracker,
+      config.trashRetentionHours * 3_600_000,
+    ),
     quotaService,
     uploadsService: new UploadsService({
       layout,

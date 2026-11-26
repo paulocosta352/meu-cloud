@@ -47,6 +47,33 @@ describe('Lixo', () => {
       expect(ttl).toBe(TRASH_RETENTION_MS);
     });
 
+    it('a lista diz o prazo do Lixo, em horas', async () => {
+      expect((await req(ana, 'GET', '/trash')).json().retentionHours).toBe(2);
+    });
+
+    it('TRASH_RETENTION_HOURS muda o prazo', async () => {
+      const t30 = await createTestApp({ trashRetentionHours: 720 });
+      try {
+        const eva = await t30.createUser('eva');
+        const dir = t30.container.layout.userDir(eva.user.id);
+        write(dir, 'a.txt');
+        const del = await t30.app.inject({
+          method: 'DELETE',
+          url: `${API}/files?path=a.txt`,
+          headers: eva.auth,
+        });
+        expect(del.statusCode).toBeLessThan(300);
+        const res = (
+          await t30.app.inject({ method: 'GET', url: `${API}/trash`, headers: eva.auth })
+        ).json();
+        expect(res.retentionHours).toBe(720);
+        const [item] = res.items;
+        expect(Date.parse(item.expiresAt) - Date.parse(item.deletedAt)).toBe(720 * 3_600_000);
+      } finally {
+        await t30.close();
+      }
+    });
+
     it('pasta com conteúdo: guarda tamanho e número de ficheiros', async () => {
       write(anaDir(), 'fotos/1.jpg', '123');
       write(anaDir(), 'fotos/sub/2.jpg', '45');

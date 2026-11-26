@@ -9,7 +9,7 @@ import type { UsageTracker } from '../../storage/usage-tracker.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 import type { TrashItem, TrashRepository } from './trash.repository.ts';
 
-/** Quanto tempo um item fica no Lixo antes de ser apagado de vez. */
+/** Quanto tempo um item fica no Lixo, por defeito (TRASH_RETENTION_HOURS muda-o). */
 export const TRASH_RETENTION_MS = 2 * 60 * 60 * 1000;
 
 /** Item do Lixo como é enviado ao cliente. */
@@ -39,7 +39,7 @@ function toPublic(item: TrashItem): PublicTrashItem {
 
 /**
  * Lixo: em vez de apagar, o item é MOVIDO (rename, instantâneo e atómico no mesmo disco)
- * para trash/<id>/<nome>. Pode ser restaurado durante 2 h; depois disso, ou se for
+ * para trash/<id>/<nome>. Pode ser restaurado durante o prazo configurado (2 h por defeito); depois disso, ou se for
  * apagado manualmente, sai do disco de vez.
  *
  * Cada espaço tem o seu Lixo: o pessoal só é visto pelo dono; o partilhado por todos.
@@ -60,6 +60,11 @@ export class TrashService {
     this.repo = repo;
     this.tracker = tracker;
     this.retentionMs = retentionMs;
+  }
+
+  /** Prazo do Lixo em horas, para a app o mostrar. */
+  get retentionHours(): number {
+    return this.retentionMs / 3_600_000;
   }
 
   /** Move [relPaths] para o Lixo. Valida TODOS antes de mover algum. */

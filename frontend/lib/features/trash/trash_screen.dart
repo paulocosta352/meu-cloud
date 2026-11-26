@@ -5,7 +5,8 @@ import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'trash_repository.dart';
 
-/// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim de 2 h.
+/// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim do prazo
+/// definido no servidor (TRASH_RETENTION_HOURS).
 /// Permite selecionar (um a um ou todos), restaurar, apagar de vez e esvaziar.
 class TrashScreen extends StatefulWidget {
   const TrashScreen({
@@ -27,6 +28,7 @@ class TrashScreen extends StatefulWidget {
 
 class _TrashScreenState extends State<TrashScreen> {
   List<TrashItem>? _items;
+  int? _retentionHours;
   String? _error;
   bool _busy = false;
   final _selected = <int>{};
@@ -42,10 +44,12 @@ class _TrashScreenState extends State<TrashScreen> {
 
   Future<void> _load() async {
     try {
-      final items = await widget.trash.list(widget.space);
+      final listing = await widget.trash.list(widget.space);
+      final items = listing.items;
       if (!mounted) return;
       setState(() {
         _items = items;
+        _retentionHours = listing.retentionHours;
         _error = null;
         _selected.removeWhere((id) => !items.any((i) => i.id == id));
       });
@@ -171,10 +175,14 @@ class _TrashScreenState extends State<TrashScreen> {
         itemCount: items.length + 1,
         itemBuilder: (context, i) {
           if (i == 0) {
-            return const Padding(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
+            final hours = _retentionHours;
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Text(
-                'Os itens são apagados de vez automaticamente 2 horas depois de irem para o Lixo.',
+                hours == null
+                    ? 'Os itens são apagados de vez automaticamente passado algum tempo.'
+                    : 'Os itens são apagados de vez automaticamente '
+                          '${formatHours(hours)} depois de irem para o Lixo.',
               ),
             );
           }

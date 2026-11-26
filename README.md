@@ -25,6 +25,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros e pastas do computador para a lista. As subpastas (incluindo as vazias) são
   recriadas no destino. Os ficheiros são lidos aos bocados, por isso ficheiros de vários GB
   não enchem a memória do browser.
+- **Links públicos**: partilhar um ficheiro ou pasta com quem não tem conta. Validade à escolha
+  (1, 7 ou 30 dias, ou sem fim) e password opcional; "Os meus links" para copiar ou revogar. Quem
+  abre vê uma página web com a pasta, miniaturas e downloads.
 - **Backup automático de fotos** (Android): copia as fotos e vídeos dos álbuns escolhidos
   (por defeito, a Câmara) para `Pessoal/Fotos do telemóvel/AAAA/MM`. Corre ao abrir a app e,
   com ela fechada, em segundo plano (WorkManager, ~30 em 30 min). Por defeito só em Wi-Fi.
@@ -78,7 +81,7 @@ meu-cloud/
 │   ├── src/          código da aplicação, organizado por módulos (auth, files, trash, ...)
 │   └── tests/        testes unitários e de integração (Vitest)
 ├── frontend/         app Flutter (Android, iOS e Web)
-│   ├── lib/          código, organizado por funcionalidade (auth, files, backup, storage, trash)
+│   ├── lib/          código, organizado por funcionalidade (auth, files, backup, links, storage, trash)
 │   └── test/         testes unitários e de widgets (flutter_test)
 ├── docs/             arquitetura, API, erros, armazenamento, email
 ├── scripts/          check.sh (verificações antes de cada commit)
@@ -167,7 +170,7 @@ scripts/check.sh --all    # backend + frontend completos
 ## Documentação
 
 - [Arquitetura e decisões](docs/architecture.md)
-- [Referência da API](docs/api.md) (inclui envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
+- [Referência da API](docs/api.md) (inclui links públicos, envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
@@ -186,7 +189,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Enviar pastas e arrastar-e-largar na web
 - [x] Backup automático das fotos do telemóvel (Android, em segundo plano)
 - [ ] Enviar pastas a partir do telemóvel (Android)
-- [ ] Partilhar com pessoas concretas e links públicos
+- [x] Links públicos (validade, password, revogar)
+- [ ] Partilhar pastas com outras pessoas da cloud
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
 - [ ] Inglês/Português e apagar conta
 - [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa

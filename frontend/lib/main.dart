@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_client.dart';
 import 'core/api/server_settings.dart';
+import 'core/platform/browser_download.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/token_storage.dart';
@@ -13,6 +14,8 @@ import 'features/backup/media_library.dart';
 import 'features/backup/photo_backup.dart';
 import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
+import 'features/links/links_repository.dart';
+import 'features/links/public_share_screen.dart';
 import 'features/storage/storage_repository.dart';
 import 'features/trash/trash_repository.dart';
 
@@ -31,6 +34,24 @@ String get apiUrl {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final api = ApiClient(baseUrl: apiUrl);
+
+  // Link público (web): /s/<token> abre a página do link, sem login.
+  final shared = kIsWeb
+      ? RegExp(r'^/s/([\w.-]+)$').firstMatch(Uri.base.path)
+      : null;
+  if (shared != null) {
+    runApp(
+      MaterialApp(
+        title: 'Meu Cloud',
+        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        home: PublicShareScreen(
+          client: PublicLinkClient(api, shared.group(1)!),
+          onDownload: startBrowserDownload,
+        ),
+      ),
+    );
+    return;
+  }
   ServerSettings? server;
   if (!kIsWeb && _apiUrlOverride.isEmpty) {
     server = ServerSettings(api, ServerStorage());
@@ -40,6 +61,7 @@ Future<void> main() async {
   final files = FilesRepository(api);
   final storage = StorageRepository(api);
   final trash = TrashRepository(api);
+  final links = LinksRepository(api);
   // Backup automático de fotos: só no Android (na web não há galeria).
   PhotoBackup? backup;
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -59,6 +81,7 @@ Future<void> main() async {
       trash: trash,
       server: server,
       backup: backup,
+      links: links,
     ),
   );
 }
@@ -72,6 +95,7 @@ class MeuCloudApp extends StatefulWidget {
     this.trash,
     this.server,
     this.backup,
+    this.links,
   });
 
   final AuthRepository auth;
@@ -84,6 +108,7 @@ class MeuCloudApp extends StatefulWidget {
 
   /// `null` na web e nos testes.
   final PhotoBackup? backup;
+  final LinksRepository? links;
 
   @override
   State<MeuCloudApp> createState() => _MeuCloudAppState();
@@ -144,6 +169,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         storage: widget.storage,
         trash: widget.trash,
         backup: widget.backup,
+        links: widget.links,
         user: _user!,
         onLogout: _logout,
       );

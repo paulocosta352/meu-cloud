@@ -40,6 +40,8 @@ lib/
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizadores de imagem e vídeo; ResumableUploader (envio em
     │                         pedaços que retoma depois de falhas de rede)
+    ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
+    │                         links" e a página pública /s/<token> (abre sem login, na web)
     ├── storage/              ecrã Armazenamento e quotas (admin)
     └── trash/                Lixo: restaurar, apagar de vez, esvaziar
 test/

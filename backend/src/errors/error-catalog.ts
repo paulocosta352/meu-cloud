@@ -28,6 +28,8 @@ export const ERROR_CATALOG = {
   INVALID_CREDENTIALS: { status: 401, message: 'Nome de utilizador ou password errados' },
   INVALID_CURRENT_PASSWORD: { status: 401, message: 'A password atual está errada' },
   FORBIDDEN: { status: 403, message: 'Sem permissão para esta operação' },
+  LINK_PASSWORD_REQUIRED: { status: 401, message: 'Este link está protegido por password' },
+  LINK_PASSWORD_WRONG: { status: 401, message: 'Password errada' },
 
   // 404 / 409 — recursos
   ROUTE_NOT_FOUND: { status: 404, message: 'Rota não encontrada' },
@@ -36,6 +38,7 @@ export const ERROR_CATALOG = {
   INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
   UPLOAD_NOT_FOUND: { status: 404, message: 'Envio não encontrado (pode ter expirado)' },
   TRASH_ITEM_NOT_FOUND: { status: 404, message: 'Item não encontrado no Lixo' },
+  LINK_NOT_FOUND: { status: 404, message: 'Link não encontrado, expirado ou revogado' },
   ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
   UPLOAD_CONFLICT: { status: 409, message: 'Conflito no envio' },
   USERNAME_TAKEN: { status: 409, message: 'Esse nome de utilizador já está a ser usado' },

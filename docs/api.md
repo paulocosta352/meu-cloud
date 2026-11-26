@@ -199,3 +199,37 @@ parou (o mesmo princípio do protocolo [tus](https://tus.io)). O envio multipart
   como estão. Se uma delas for um ficheiro → `400 NOT_A_FOLDER`. Pastas vazias criam-se
   com `POST /files/folders`.
 
+
+## Links públicos
+
+Um link dá acesso a UM ficheiro ou pasta a quem o tiver, **sem conta**. A página pública é a
+versão web da app em `/s/<token>`.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| POST | `/links?space=` | `{path, expiresInDays?: 1\|7\|30\|null, password?}` (por defeito 7 dias) | `201 {link}` |
+| GET | `/links` | — | `{links: [...]}` os links de quem pede (incluindo expirados) |
+| DELETE | `/links/:id` | — | `204` revogado (só o dono ou um admin) |
+
+`link`: `{id, token, space, path, name, type, hasPassword, createdAt, expiresAt}`.
+
+- O token é `<id>.<assinatura>`: um HMAC do id com um segredo do servidor. **Não fica guardado
+  na BD**: quem vê a BD não consegue abrir os links. O dono pode copiá-lo outra vez a qualquer
+  momento, e revogar apaga a linha.
+- O link aponta para o caminho: se o item mudar de nome, sair do sítio ou for apagado, o link
+  deixa de funcionar (`404 LINK_NOT_FOUND`). Links expirados são apagados de minuto a minuto.
+
+**Sem sessão** (quem abre o link). `access` só é preciso em links com password:
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/public/:token` | `{name, type, size, mimeType, expiresAt, needsPassword}`; com password e sem acesso: só `{needsPassword: true, expiresAt}` |
+| POST | `/public/:token/unlock` | Corpo `{password}` → `{access, expiresIn: "1h"}` (limite de tentativas por minuto) |
+| GET | `/public/:token/files?path=&access=` | Conteúdo da pasta partilhada (`path` relativo a ela) |
+| GET | `/public/:token/view?path=&access=` | Ver (com Range) |
+| GET | `/public/:token/download?path=&access=` | Descarregar (com Range) |
+| GET | `/public/:token/thumbnail?path=&size=&access=` | Miniatura WebP |
+
+- `path` nunca sai da pasta partilhada (`../` → `400 INVALID_PATH`). Os caminhos devolvidos são
+  relativos a ela: quem abre o link não vê as pastas do dono.
+- O `access` do `/unlock` é um token de 1 h só para esse link; não serve como sessão da API.

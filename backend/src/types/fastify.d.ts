@@ -12,10 +12,13 @@ export interface TokenPayload {
   /**
    * Ausente = token de sessão (acesso normal à API).
    * "file" = link assinado: só dá acesso a UM ficheiro (space + path), por pouco tempo.
+   * "share" = acesso a um link público com password, depois de a pessoa a escrever.
    */
-  scope?: 'file';
+  scope?: 'file' | 'share';
   space?: string;
   path?: string;
+  /** Id do link público (scope "share"). */
+  link?: number;
 }
 
 declare module '@fastify/jwt' {

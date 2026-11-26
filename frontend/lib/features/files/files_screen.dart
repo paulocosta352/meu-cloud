@@ -14,6 +14,9 @@ import '../../core/platform/local_files.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
+import '../links/links_repository.dart';
+import '../links/my_links_screen.dart';
+import '../links/share_link_dialog.dart';
 import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
 import '../trash/trash_repository.dart';
@@ -36,6 +39,7 @@ class FilesScreen extends StatefulWidget {
     this.trash,
     this.browserFiles,
     this.backup,
+    this.links,
   });
 
   final FilesRepository files;
@@ -54,6 +58,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Backup de fotos (só no telemóvel). Se definido, mostra "Backup de fotos".
   final PhotoBackup? backup;
+
+  /// Links públicos. Se definido, mostra "Partilhar link" e "Os meus links".
+  final LinksRepository? links;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -496,6 +503,12 @@ class _FilesScreenState extends State<FilesScreen> {
               title: Text('Apagar "${entry.name}"'),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
+            if (widget.links != null)
+              ListTile(
+                leading: const Icon(Icons.link),
+                title: const Text('Partilhar link'),
+                onTap: () => Navigator.pop(context, 'link'),
+              ),
             ListTile(
               leading: const Icon(Icons.drive_file_rename_outline),
               title: const Text('Mudar o nome'),
@@ -523,6 +536,14 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == 'download') await _download(entry);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
+    if (action == 'link' && mounted) {
+      await ShareLinkDialog.show(
+        context,
+        links: widget.links!,
+        space: _space,
+        entry: entry,
+      );
+    }
     if (action == 'copy') _toClipboard([entry], move: false);
     if (action == 'cut') _toClipboard([entry], move: true);
     if (action == 'select') {
@@ -756,6 +777,12 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    void openLinks() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MyLinksScreen(links: widget.links!),
+      ),
+    );
+
     void openBackup() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => BackupScreen(backup: widget.backup!),
@@ -841,6 +868,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'trash') _openTrash();
             if (v == 'storage') openStorage();
             if (v == 'backup') openBackup();
+            if (v == 'links') openLinks();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -857,6 +885,8 @@ class _FilesScreenState extends State<FilesScreen> {
                 value: 'storage',
                 child: Text('Armazenamento'),
               ),
+            if (widget.links != null)
+              const PopupMenuItem(value: 'links', child: Text('Os meus links')),
             if (widget.backup != null)
               const PopupMenuItem(
                 value: 'backup',
@@ -882,6 +912,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.pie_chart),
             tooltip: 'Armazenamento',
             onPressed: openStorage,
+          ),
+        if (widget.links != null)
+          IconButton(
+            icon: const Icon(Icons.link),
+            tooltip: 'Os meus links',
+            onPressed: openLinks,
           ),
         if (widget.backup != null)
           IconButton(

@@ -10,6 +10,7 @@ import type { Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
 import { trashRoutes } from './modules/trash/trash.routes.ts';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.ts';
+import { linksRoutes, publicRoutes } from './modules/links/links.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -73,6 +74,9 @@ export async function buildApp(
   await app.register(filesRoutes(container, guards), { prefix: `${API_PREFIX}/files` });
   await app.register(trashRoutes(container, guards), { prefix: `${API_PREFIX}/trash` });
   await app.register(uploadsRoutes(container, guards), { prefix: `${API_PREFIX}/uploads` });
+  await app.register(linksRoutes(container, guards), { prefix: `${API_PREFIX}/links` });
+  // Sem sessão: o que vê quem abre um link público.
+  await app.register(publicRoutes(container), { prefix: `${API_PREFIX}/public` });
 
   // A cada minuto: Lixo com mais de 2 h e envios abandonados.
   const purgeTimer = setInterval(() => {
@@ -83,6 +87,12 @@ export async function buildApp(
     container.uploadsService
       .purgeStale()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar envios abandonados'));
+    // Links públicos expirados.
+    try {
+      container.linksService.purgeExpired();
+    } catch (err) {
+      app.log.error({ err }, 'Falha a limpar links expirados');
+    }
   }, TRASH_PURGE_INTERVAL_MS);
   purgeTimer.unref(); // não impede o processo de terminar
   app.addHook('onClose', async () => clearInterval(purgeTimer));

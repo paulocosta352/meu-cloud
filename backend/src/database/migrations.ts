@@ -96,6 +96,21 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX uploads_updated ON uploads (updated_at);
   `,
+
+  // 6 — links públicos (o token NÃO é guardado: é derivado do id com um segredo)
+  `
+  CREATE TABLE share_links (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    space          TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    path           TEXT    NOT NULL,
+    type           TEXT    NOT NULL CHECK (type IN ('file', 'folder')),
+    password_hash  TEXT,
+    created_at     TEXT    NOT NULL,
+    expires_at     TEXT
+  );
+  CREATE INDEX share_links_owner ON share_links (owner_id);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

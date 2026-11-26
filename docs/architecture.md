@@ -59,6 +59,7 @@ backend/
 │   │   │                    nome, ver/descarregar (Range) e miniaturas
 │   │   ├── uploads/         envios retomáveis em pedaços (ideia do protocolo tus)
 │   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim de 2 h
+│   │   ├── links/           links públicos (/links com sessão, /public sem sessão)
 │   │   ├── storage/         quotas (global e por utilizador) e definições do armazenamento
 │   │   └── system/          health check, estado do disco
 │   ├── cli/                 ferramenta de administração (linha de comandos)
@@ -86,6 +87,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Redundância no sistema de ficheiros (ZFS), não na app** | Mais fiável e testado do que qualquer cópia feita pela aplicação. Ver [storage.md](storage.md). |
 | **Envios retomáveis em pedaços de 8 MB** (`/uploads`) | Uma ligação que cai não obriga a recomeçar: o tamanho do `.part` no disco diz quanto chegou. No fim, `rename` atómico para o destino. |
 | **Miniaturas geradas no servidor** (sharp; ffmpeg para vídeos) | A app recebe imagens pequenas em vez dos originais. Ficam em cache em disco (`system/thumbnails`). |
+| **Token dos links públicos = id + HMAC (não guardado na BD)** | Uma fuga da BD não abre os links, o dono pode copiá-los outra vez e revogar é apagar a linha. |
 | **Lixo com purga automática** (2 h) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 

@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// Página de um link público (`/s/<token>` na versão web): sem conta nem login.
 /// Pede a password se for preciso; mostra o ficheiro ou navega na pasta partilhada.
@@ -86,13 +87,15 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          item == null || item.needsPassword ? 'Meu Cloud' : item.name,
+          item == null || item.needsPassword
+              ? context.l10n.appTitle
+              : item.name,
         ),
         leading: _path.isEmpty
             ? const Icon(Icons.cloud)
             : IconButton(
                 icon: const Icon(Icons.arrow_upward),
-                tooltip: 'Pasta acima',
+                tooltip: context.l10n.folderUp,
                 onPressed: _up,
               ),
       ),
@@ -127,11 +130,11 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           final e = snapshot.error;
-          return Text(e is ApiException ? e.message : 'Erro ao carregar');
+          return Text(e is ApiException ? e.message : context.l10n.loadError);
         }
         final entries = snapshot.data;
         if (entries == null) return const CircularProgressIndicator();
-        if (entries.isEmpty) return const Text('Pasta vazia');
+        if (entries.isEmpty) return Text(context.l10n.folderEmpty);
         return ListView(
           children: [
             if (_path.isNotEmpty)
@@ -153,7 +156,7 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
       children: [
         const Icon(Icons.lock, size: 48),
         const SizedBox(height: 12),
-        const Text('Este link está protegido por password.'),
+        Text(context.l10n.linkNeedsPassword),
         const SizedBox(height: 12),
         SizedBox(
           width: 320,
@@ -162,14 +165,14 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
             obscureText: true,
             autofocus: true,
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: context.l10n.password,
               errorText: _passwordError,
             ),
             onSubmitted: (_) => _unlock(),
           ),
         ),
         const SizedBox(height: 12),
-        FilledButton(onPressed: _unlock, child: const Text('Abrir')),
+        FilledButton(onPressed: _unlock, child: Text(context.l10n.linkOpen)),
       ],
     ),
   );
@@ -196,7 +199,7 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
         FilledButton.icon(
           onPressed: () => widget.onDownload(_client.downloadUrl(), item.name),
           icon: const Icon(Icons.download),
-          label: const Text('Descarregar'),
+          label: Text(context.l10n.download),
         ),
       ],
     ),
@@ -223,7 +226,7 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
         ? null
         : IconButton(
             icon: const Icon(Icons.download),
-            tooltip: 'Descarregar',
+            tooltip: context.l10n.download,
             onPressed: () =>
                 widget.onDownload(_client.downloadUrl(e.path), e.name),
           ),

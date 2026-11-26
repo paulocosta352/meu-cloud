@@ -1,25 +1,34 @@
+import '../../l10n/l10n.dart';
 import 'file_entry.dart';
 
 /// Por que coluna ordenar (como no Explorador do Windows).
 enum SortField {
-  name('Nome'),
-  modified('Data de modificação'),
-  size('Tamanho'),
-  type('Tipo');
+  name,
+  modified,
+  size,
+  type;
 
-  const SortField(this.label);
-  final String label;
+  String get label => switch (this) {
+    name => strings.sortName,
+    modified => strings.sortModified,
+    size => strings.sortSize,
+    type => strings.sortType,
+  };
 }
 
 /// Como a lista é mostrada.
 enum ViewMode {
-  details('Detalhes'),
-  list('Lista'),
-  mediumIcons('Ícones médios'),
-  largeIcons('Ícones grandes');
+  details,
+  list,
+  mediumIcons,
+  largeIcons;
 
-  const ViewMode(this.label);
-  final String label;
+  String get label => switch (this) {
+    details => strings.viewDetails,
+    list => strings.viewList,
+    mediumIcons => strings.viewMediumIcons,
+    largeIcons => strings.viewLargeIcons,
+  };
 
   bool get isGrid => this == mediumIcons || this == largeIcons;
 }

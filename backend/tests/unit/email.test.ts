@@ -26,7 +26,9 @@ describe('validateEmail', () => {
       } catch (err) {
         expect(err).toBeInstanceOf(AppError);
         expect((err as AppError).code).toBe('VALIDATION_ERROR');
-        expect((err as AppError).details).toEqual([{ field: 'email', message: 'Email inválido' }]);
+        expect((err as AppError).detailsIn('pt')).toEqual([
+          { field: 'email', message: 'Email inválido' },
+        ]);
       }
     },
   );

@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'trash_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim do prazo
 /// definido no servidor (TRASH_RETENTION_HOURS).
@@ -96,7 +97,7 @@ class _TrashScreenState extends State<TrashScreen> {
     _changed = true;
     return _run(
       () => widget.trash.restore(widget.space, ids),
-      '${ids.length} item(s) restaurado(s)',
+      context.l10n.trashRestored(ids.length),
     );
   }
 
@@ -109,11 +110,11 @@ class _TrashScreenState extends State<TrashScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Apagar de vez'),
+              child: Text(context.l10n.trashDeleteForever),
             ),
           ],
         ),
@@ -123,32 +124,39 @@ class _TrashScreenState extends State<TrashScreen> {
   Future<void> _deleteSelected() async {
     final ids = [..._selected];
     if (!await _confirm(
-      'Apagar de vez?',
-      '${ids.length} item(s) serão apagados do servidor. Não é possível desfazer.',
+      context.l10n.trashDeleteConfirm,
+      context.l10n.trashDeleteText(ids.length),
     )) {
       return;
     }
+    if (!mounted) return;
     await _run(
       () => widget.trash.deletePermanently(widget.space, ids),
-      '${ids.length} item(s) apagado(s) de vez',
+      context.l10n.trashDeleted(ids.length),
     );
   }
 
   Future<void> _empty() async {
     if (!await _confirm(
-      'Esvaziar o Lixo?',
-      'Todos os itens do Lixo serão apagados do servidor. Não é possível desfazer.',
+      context.l10n.trashEmptyConfirm,
+      context.l10n.trashEmptyText,
     )) {
       return;
     }
-    await _run(() => widget.trash.empty(widget.space), 'Lixo esvaziado');
+    if (!mounted) return;
+    await _run(
+      () => widget.trash.empty(widget.space),
+      context.l10n.trashEmptied,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final items = _items;
     final selecting = _selected.isNotEmpty;
-    final spaceName = widget.space == Space.shared ? 'partilhado' : 'pessoal';
+    final spaceName = widget.space == Space.shared
+        ? context.l10n.spaceSharedLower
+        : context.l10n.spacePersonalLower;
 
     final Widget body;
     if (items == null && _error == null) {
@@ -162,11 +170,11 @@ class _TrashScreenState extends State<TrashScreen> {
       );
     } else if (items!.isEmpty) {
       body = ListView(
-        children: const [
+        children: [
           SizedBox(height: 120),
           Icon(Icons.delete_outline, size: 64),
           SizedBox(height: 8),
-          Center(child: Text('O Lixo está vazio')),
+          Center(child: Text(context.l10n.trashIsEmpty)),
         ],
       );
     } else {
@@ -180,18 +188,17 @@ class _TrashScreenState extends State<TrashScreen> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
               child: Text(
                 hours == null
-                    ? 'Os itens são apagados de vez automaticamente passado algum tempo.'
-                    : 'Os itens são apagados de vez automaticamente '
-                          '${formatHours(hours)} depois de irem para o Lixo.',
+                    ? context.l10n.trashAutoDeleteUnknown
+                    : context.l10n.trashAutoDelete(formatHours(hours)),
               ),
             );
           }
           final item = items[i - 1];
           final where = item.originalFolder.isEmpty
-              ? 'raiz'
+              ? context.l10n.trashRoot
               : item.originalFolder;
           final details = item.isFolder
-              ? '${item.files} ficheiro(s) · ${formatBytes(item.size)}'
+              ? '${context.l10n.storageFileCount(item.files)} · ${formatBytes(item.size)}'
               : formatBytes(item.size);
           return CheckboxListTile(
             value: _selected.contains(item.id),
@@ -206,8 +213,11 @@ class _TrashScreenState extends State<TrashScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             subtitle: Text(
-              '$details · estava em $where\n'
-              'Apagado de vez dentro de ${formatRemaining(item.timeLeft(now))}',
+              context.l10n.trashItemDetails(
+                details,
+                where,
+                formatRemaining(item.timeLeft(now)),
+              ),
             ),
             isThreeLine: true,
           );
@@ -224,8 +234,8 @@ class _TrashScreenState extends State<TrashScreen> {
         appBar: AppBar(
           title: Text(
             selecting
-                ? '${_selected.length} selecionado(s)'
-                : 'Lixo ($spaceName)',
+                ? context.l10n.selectedCount(_selected.length)
+                : context.l10n.trashTitle(spaceName),
           ),
           actions: [
             if (items != null && items.isNotEmpty)
@@ -236,25 +246,25 @@ class _TrashScreenState extends State<TrashScreen> {
                       : Icons.select_all,
                 ),
                 tooltip: _selected.length == items.length
-                    ? 'Desmarcar tudo'
-                    : 'Selecionar tudo',
+                    ? context.l10n.deselectAll
+                    : context.l10n.selectAll,
                 onPressed: _busy ? null : _toggleAll,
               ),
             if (selecting) ...[
               IconButton(
                 icon: const Icon(Icons.restore),
-                tooltip: 'Restaurar',
+                tooltip: context.l10n.trashRestore,
                 onPressed: _busy ? null : _restore,
               ),
               IconButton(
                 icon: const Icon(Icons.delete_forever),
-                tooltip: 'Apagar de vez',
+                tooltip: context.l10n.trashDeleteForever,
                 onPressed: _busy ? null : _deleteSelected,
               ),
             ] else if (items != null && items.isNotEmpty)
               IconButton(
                 icon: const Icon(Icons.delete_sweep),
-                tooltip: 'Esvaziar o Lixo',
+                tooltip: context.l10n.trashEmpty,
                 onPressed: _busy ? null : _empty,
               ),
           ],

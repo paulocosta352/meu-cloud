@@ -42,7 +42,7 @@ export function sanitizeName(name: string): string {
     throw new AppError('INVALID_NAME', { details: { name } });
   }
   if (Buffer.byteLength(clean) > MAX_NAME_LENGTH) {
-    throw new AppError('INVALID_NAME', { message: 'Nome demasiado comprido', details: { name } });
+    throw new AppError('INVALID_NAME', { key: 'error.nameTooLong', details: { name } });
   }
   return clean;
 }

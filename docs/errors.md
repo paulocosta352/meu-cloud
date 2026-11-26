@@ -16,7 +16,8 @@
 ```
 
 - `code` — identificador **estável**. A app decide o que fazer por aqui (e traduz se quiser).
-- `message` — texto em português, pronto a mostrar, mas pode mudar.
+- `message` — texto pronto a mostrar, na língua pedida no cabeçalho `Accept-Language`
+  (português ou inglês; português por defeito). Pode mudar: a app decide pelo `code`.
 - `details` — opcional; em `VALIDATION_ERROR` é a lista de campos com problemas:
   `[{ "field": "password", "message": "..." }]`.
 - `requestId` — o mesmo valor vem no cabeçalho `X-Request-Id` e aparece nos logs do servidor.
@@ -34,6 +35,16 @@
 3. Erros 5xx são registados como `error`; erros do cliente (4xx) como `info`.
 
 O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-catalog.ts).
+
+### Línguas
+
+As mensagens não estão no código: estão nos ficheiros de frases
+[`src/i18n/locales/pt.json`](../backend/src/i18n/locales/pt.json) e `en.json`, com a chave
+`error.<CÓDIGO>` (ou outra chave, ex.: `new AppError('INVALID_PATH', { key: 'error.cannotShareRoot' })`).
+O handler escolhe a língua pelo `Accept-Language` (`pickLanguage`). Os detalhes dos campos
+(`FieldIssue`) também são chaves, traduzidas na resposta. Um teste garante que todas as línguas
+têm as mesmas chaves e os mesmos `{parâmetros}`; para juntar uma língua basta um `<código>.json`
+e registá-lo em `i18n.ts`.
 
 ## Catálogo
 

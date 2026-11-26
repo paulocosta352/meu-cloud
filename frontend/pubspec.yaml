@@ -46,6 +46,9 @@ dependencies:
   connectivity_plus: ^7.3.2
   path_provider: ^2.1.6
   pdfrx: ^3.2.0
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +67,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  # Gera lib/l10n/app_localizations*.dart a partir dos ficheiros de frases (.arb).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

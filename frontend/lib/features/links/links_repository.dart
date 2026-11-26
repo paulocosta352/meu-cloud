@@ -1,14 +1,12 @@
 import '../../core/api/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 
 /// Validades possíveis de um link (dias); `null` = nunca expira.
 const linkExpiryOptions = <int?>[1, 7, 30, null];
 
-String linkExpiryLabel(int? days) => switch (days) {
-  null => 'Sem fim',
-  1 => '1 dia',
-  _ => '$days dias',
-};
+String linkExpiryLabel(int? days) =>
+    days == null ? strings.linkNoExpiry : strings.durationDays(days);
 
 /// Um link público, como o dono o vê.
 class ShareLink {

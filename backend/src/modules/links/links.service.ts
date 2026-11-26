@@ -101,8 +101,7 @@ export class LinksService {
   async create(ctx: SpaceContext, relPath: string, options: CreateLinkOptions): Promise<LinkView> {
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const entry = await this.files.describeEntry(ctx, resolveInside(base, relPath));
-    if (entry.path === '')
-      throw new AppError('INVALID_PATH', { message: 'Não é possível partilhar a raiz do espaço' });
+    if (entry.path === '') throw new AppError('INVALID_PATH', { key: 'error.cannotShareRoot' });
     const now = this.now();
     const expiresAt =
       options.expiresInDays === null

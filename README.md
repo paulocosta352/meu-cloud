@@ -57,6 +57,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 **Contas e segurança**
 - **Registo só por convite** (códigos de uso único com validade) e recuperação de password
   por código enviado por email.
+- **Português e inglês**: a app usa a língua do dispositivo (português se não for nenhuma
+  das duas) e pode mudar-se em "A minha conta" ou no ecrã de login. As frases estão em
+  ficheiros por língua (`app_pt.arb`, `app_en.arb` na app; `pt.json`, `en.json` no servidor) e o
+  código usa só a chave de cada frase, por isso acrescentar uma língua é juntar um ficheiro.
+  O servidor responde aos erros na língua pedida (`Accept-Language`).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -209,6 +214,6 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
 - [x] Apagar a própria conta
-- [ ] Inglês/Português
+- [x] Inglês/Português (língua do dispositivo por defeito)
 - [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa
 - [ ] iOS (Codemagic) e publicação nas lojas

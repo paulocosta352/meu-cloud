@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 
 /// Recuperar a password em 2 passos:
@@ -82,12 +83,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   });
 
   String? _required(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Obrigatório' : null;
+      (v == null || v.trim().isEmpty) ? context.l10n.required : null;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Recuperar password')),
+      appBar: AppBar(title: Text(l.forgotTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -96,20 +98,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  _codeSent
-                      ? 'Se a conta existir e tiver email, enviámos um código de '
-                            '6 dígitos. Escreve-o abaixo com a nova password.'
-                      : 'Indica o teu nome de utilizador ou email. Vamos enviar '
-                            'um código para o email da conta.',
-                ),
+                Text(_codeSent ? l.forgotCodeSent : l.forgotIntro),
                 const SizedBox(height: 24),
                 TextFormField(
                   controller: _login,
                   enabled: !_codeSent,
-                  decoration: const InputDecoration(
-                    labelText: 'Utilizador ou email',
-                  ),
+                  decoration: InputDecoration(labelText: l.forgotLogin),
                   autocorrect: false,
                   keyboardType: TextInputType.emailAddress,
                   validator: _required,
@@ -118,23 +112,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _code,
-                    decoration: const InputDecoration(
-                      labelText: 'Código (6 dígitos)',
-                    ),
+                    decoration: InputDecoration(labelText: l.forgotCode),
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     validator: (v) =>
                         RegExp(r'^\d{6}$').hasMatch(v?.trim() ?? '')
                         ? null
-                        : 'O código tem 6 dígitos',
+                        : l.forgotCodeInvalid,
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
                     controller: _password,
                     obscureText: !_showPassword,
                     decoration: InputDecoration(
-                      labelText: 'Nova password',
-                      helperText: 'Pelo menos 8 caracteres',
+                      labelText: l.forgotNewPassword,
+                      helperText: l.passwordMinLength,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _showPassword
@@ -142,26 +134,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               : Icons.visibility,
                         ),
                         tooltip: _showPassword
-                            ? 'Esconder password'
-                            : 'Mostrar password',
+                            ? l.passwordHide
+                            : l.passwordShow,
                         onPressed: () =>
                             setState(() => _showPassword = !_showPassword),
                       ),
                     ),
                     validator: (v) => (v == null || v.length < 8)
-                        ? 'Pelo menos 8 caracteres'
+                        ? l.passwordMinLength
                         : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _confirm,
                     obscureText: !_showPassword,
-                    decoration: const InputDecoration(
-                      labelText: 'Repetir nova password',
-                    ),
-                    validator: (v) => v != _password.text
-                        ? 'As passwords não coincidem'
-                        : null,
+                    decoration: InputDecoration(labelText: l.forgotRepeat),
+                    validator: (v) =>
+                        v != _password.text ? l.forgotMismatch : null,
                   ),
                 ],
                 if (_error != null) ...[
@@ -183,14 +172,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(
-                          _codeSent ? 'Guardar nova password' : 'Enviar código',
-                        ),
+                      : Text(_codeSent ? l.forgotSave : l.forgotSend),
                 ),
                 if (_codeSent)
                   TextButton(
                     onPressed: _loading ? null : _resendCode,
-                    child: const Text('Não recebi — enviar outro código'),
+                    child: Text(l.forgotResend),
                   ),
               ],
             ),

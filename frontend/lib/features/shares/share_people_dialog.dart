@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../files/file_entry.dart';
 import 'shares_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// "Partilhar com pessoas": dar acesso a uma pasta do espaço pessoal a outras pessoas da
 /// cloud, escolher se podem editar, mudar ou retirar o acesso.
@@ -91,7 +92,7 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
   Widget build(BuildContext context) {
     final current = _current;
     return AlertDialog(
-      title: Text('Partilhar "${widget.folder.name}"'),
+      title: Text(context.l10n.shareTitle(widget.folder.name)),
       content: SizedBox(
         width: 440,
         child: Column(
@@ -103,8 +104,8 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
                 Expanded(
                   child: TextField(
                     controller: _username,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome de utilizador',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shareUsername,
                     ),
                     onSubmitted: (_) => _add(),
                   ),
@@ -112,16 +113,14 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _busy ? null : _add,
-                  child: const Text('Partilhar'),
+                  child: Text(context.l10n.shareAction),
                 ),
               ],
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Pode editar'),
-              subtitle: const Text(
-                'Enviar, mudar o nome e apagar. Desligado: só ver e descarregar.',
-              ),
+              title: Text(context.l10n.shareCanEdit),
+              subtitle: Text(context.l10n.shareCanEditHelp),
               value: _canEdit,
               onChanged: (v) => setState(() => _canEdit = v),
             ),
@@ -131,16 +130,19 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             const Divider(),
-            Text('Com acesso', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              context.l10n.shareWithAccess,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             if (current == null)
               const Padding(
                 padding: EdgeInsets.all(8),
                 child: LinearProgressIndicator(),
               )
             else if (current.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Ainda ninguém.'),
+                child: Text(context.l10n.shareNobody),
               )
             else
               for (final s in current)
@@ -148,7 +150,11 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.person),
                   title: Text(s.user),
-                  subtitle: Text(s.canEdit ? 'Pode editar' : 'Só ver'),
+                  subtitle: Text(
+                    s.canEdit
+                        ? context.l10n.shareCanEdit
+                        : context.l10n.shareViewOnly,
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -161,7 +167,7 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.person_remove),
-                        tooltip: 'Retirar acesso a ${s.user}',
+                        tooltip: context.l10n.shareRemoveAccess(s.user),
                         onPressed: _busy
                             ? null
                             : () => _run(() => widget.shares.remove(s.id)),
@@ -175,7 +181,7 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Fechar'),
+          child: Text(context.l10n.close),
         ),
       ],
     );

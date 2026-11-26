@@ -1,3 +1,5 @@
+import '../../l10n/l10n.dart';
+
 /// Erro devolvido pela API (ou de rede), já interpretado.
 /// Espelha o formato do backend: {error: { code, message, details, requestId } }
 class ApiException implements Exception {
@@ -21,7 +23,7 @@ class ApiException implements Exception {
 
     return ApiException(
       code: error?['code'] as String? ?? 'UNKNOWN_ERROR',
-      message: error?['message'] as String? ?? 'Erro desconhecido',
+      message: error?['message'] as String? ?? strings.errorUnknown,
       statusCode: statusCode,
       requestId: error?['requestId'] as String?,
       details: error?['details'],
@@ -29,10 +31,8 @@ class ApiException implements Exception {
   }
 
   /// Sem resposta do servidor (sem rede, servidor desligado, timeout, etc).
-  factory ApiException.network() => const ApiException(
-    code: 'NETWORK_ERROR',
-    message: 'Não foi possível contactar o servidor. Verifica a tua ligação.',
-  );
+  factory ApiException.network() =>
+      ApiException(code: 'NETWORK_ERROR', message: strings.errorNetwork);
 
   bool get isUnauthenticated => code == 'UNAUTHENTICATED';
   bool get isRateLimited => code == 'RATE_LIMITED';

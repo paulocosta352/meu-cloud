@@ -1,0 +1,1868 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('pt'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Meu Cloud'**
+  String get appTitle;
+
+  /// No description provided for @cancel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get close;
+
+  /// No description provided for @ok.
+  ///
+  /// In pt, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @password.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @required.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório'**
+  String get required;
+
+  /// No description provided for @loadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro ao carregar'**
+  String get loadError;
+
+  /// No description provided for @download.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarregar'**
+  String get download;
+
+  /// No description provided for @spacePersonal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoal'**
+  String get spacePersonal;
+
+  /// No description provided for @spaceShared.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhado'**
+  String get spaceShared;
+
+  /// Separador decimal nos tamanhos (1,5 MB).
+  ///
+  /// In pt, this message translates to:
+  /// **','**
+  String get decimalSeparator;
+
+  /// No description provided for @durationDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 dia} other{{count} dias}}'**
+  String durationDays(int count);
+
+  /// No description provided for @durationHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 hora} other{{count} horas}}'**
+  String durationHours(int count);
+
+  /// No description provided for @errorUnexpectedResponse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resposta inesperada do servidor'**
+  String get errorUnexpectedResponse;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro desconhecido'**
+  String get errorUnknown;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível contactar o servidor. Verifica a tua ligação.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorFileShorter.
+  ///
+  /// In pt, this message translates to:
+  /// **'O ficheiro acabou antes do esperado (mudou entretanto?)'**
+  String get errorFileShorter;
+
+  /// No description provided for @errorReadFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler \"{name}\"'**
+  String errorReadFile(String name);
+
+  /// No description provided for @errorReadFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler o conteúdo de uma pasta'**
+  String get errorReadFolder;
+
+  /// No description provided for @sortName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get sortName;
+
+  /// No description provided for @sortModified.
+  ///
+  /// In pt, this message translates to:
+  /// **'Data de modificação'**
+  String get sortModified;
+
+  /// No description provided for @sortSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho'**
+  String get sortSize;
+
+  /// No description provided for @sortType.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tipo'**
+  String get sortType;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'Detalhes'**
+  String get viewDetails;
+
+  /// No description provided for @viewList.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lista'**
+  String get viewList;
+
+  /// No description provided for @viewMediumIcons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ícones médios'**
+  String get viewMediumIcons;
+
+  /// No description provided for @viewLargeIcons.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ícones grandes'**
+  String get viewLargeIcons;
+
+  /// No description provided for @linkNoExpiry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem fim'**
+  String get linkNoExpiry;
+
+  /// No description provided for @language.
+  ///
+  /// In pt, this message translates to:
+  /// **'Língua'**
+  String get language;
+
+  /// No description provided for @languageDevice.
+  ///
+  /// In pt, this message translates to:
+  /// **'A do dispositivo'**
+  String get languageDevice;
+
+  /// No description provided for @loginServerError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ligar ao servidor'**
+  String get loginServerError;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível iniciar sessão ({error})'**
+  String loginFailed(String error);
+
+  /// No description provided for @loginServer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Servidor'**
+  String get loginServer;
+
+  /// No description provided for @loginServerHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'ex.: 100.116.60.28:3000'**
+  String get loginServerHint;
+
+  /// No description provided for @loginServerInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço inválido'**
+  String get loginServerInvalid;
+
+  /// No description provided for @loginUsername.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilizador'**
+  String get loginUsername;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esconder password'**
+  String get passwordHide;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar password'**
+  String get passwordShow;
+
+  /// No description provided for @loginSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar'**
+  String get loginSubmit;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci-me da password'**
+  String get loginForgot;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuperar password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotCodeSent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se a conta existir e tiver email, enviámos um código de 6 dígitos. Escreve-o abaixo com a nova password.'**
+  String get forgotCodeSent;
+
+  /// No description provided for @forgotIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indica o teu nome de utilizador ou email. Vamos enviar um código para o email da conta.'**
+  String get forgotIntro;
+
+  /// No description provided for @forgotLogin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilizador ou email'**
+  String get forgotLogin;
+
+  /// No description provided for @forgotCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código (6 dígitos)'**
+  String get forgotCode;
+
+  /// No description provided for @forgotCodeInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código tem 6 dígitos'**
+  String get forgotCodeInvalid;
+
+  /// No description provided for @forgotNewPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova password'**
+  String get forgotNewPassword;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo menos 8 caracteres'**
+  String get passwordMinLength;
+
+  /// No description provided for @forgotRepeat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir nova password'**
+  String get forgotRepeat;
+
+  /// No description provided for @forgotMismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'As passwords não coincidem'**
+  String get forgotMismatch;
+
+  /// No description provided for @forgotSave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar nova password'**
+  String get forgotSave;
+
+  /// No description provided for @forgotSend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar código'**
+  String get forgotSend;
+
+  /// No description provided for @forgotResend.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não recebi — enviar outro código'**
+  String get forgotResend;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A minha conta'**
+  String get accountTitle;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In pt, this message translates to:
+  /// **'Administrador'**
+  String get roleAdmin;
+
+  /// No description provided for @roleUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilizador'**
+  String get roleUser;
+
+  /// No description provided for @accountDeleteSection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a conta'**
+  String get accountDeleteSection;
+
+  /// No description provided for @accountDeleteExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apaga de vez a tua conta e os teus ficheiros pessoais, incluindo o Lixo, os favoritos, os links e as pastas que partilhaste. O que puseste no espaço partilhado fica, porque é de todos. Não dá para desfazer.'**
+  String get accountDeleteExplain;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar conta'**
+  String get accountDelete;
+
+  /// No description provided for @accountTypePassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve a tua password'**
+  String get accountTypePassword;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar a conta de vez?'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteConfirmText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para confirmar, escreve a tua password.'**
+  String get accountDeleteConfirmText;
+
+  /// No description provided for @quickAccessTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso rápido'**
+  String get quickAccessTitle;
+
+  /// No description provided for @quickRecent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recentes'**
+  String get quickRecent;
+
+  /// No description provided for @quickFavorites.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favoritos'**
+  String get quickFavorites;
+
+  /// No description provided for @quickNoFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há ficheiros.'**
+  String get quickNoFiles;
+
+  /// No description provided for @quickNoFavorites.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não tens favoritos. No menu de um ficheiro ou pasta, usa \"Adicionar aos favoritos\".'**
+  String get quickNoFavorites;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link copiado'**
+  String get linkCopied;
+
+  /// No description provided for @linkRevokeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar link?'**
+  String get linkRevokeTitle;
+
+  /// No description provided for @linkRevoke.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar'**
+  String get linkRevoke;
+
+  /// No description provided for @linkRevoked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Link revogado'**
+  String get linkRevoked;
+
+  /// No description provided for @myLinksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os meus links'**
+  String get myLinksTitle;
+
+  /// No description provided for @linkCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar link'**
+  String get linkCopy;
+
+  /// No description provided for @linkNoEnd.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem fim'**
+  String get linkNoEnd;
+
+  /// No description provided for @linkExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'expirado'**
+  String get linkExpired;
+
+  /// No description provided for @linkWithPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'com password'**
+  String get linkWithPassword;
+
+  /// No description provided for @linkRevokeText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem tiver o link de \"{name}\" deixa de conseguir abri-lo.'**
+  String linkRevokeText(String name);
+
+  /// No description provided for @linkExpiresOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'expira a {date}'**
+  String linkExpiresOn(String date);
+
+  /// No description provided for @myLinksEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não criaste links. Num ficheiro ou pasta, usa \"Partilhar link\".'**
+  String get myLinksEmpty;
+
+  /// No description provided for @linkCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar link'**
+  String get linkCreate;
+
+  /// No description provided for @linkWhoCanSee.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem tiver o link pode ver e descarregar, sem conta.'**
+  String get linkWhoCanSee;
+
+  /// No description provided for @linkValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Validade'**
+  String get linkValidity;
+
+  /// No description provided for @linkPasswordOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password (opcional)'**
+  String get linkPasswordOptional;
+
+  /// No description provided for @linkPasswordHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se definires, quem abre o link tem de a escrever.'**
+  String get linkPasswordHelp;
+
+  /// No description provided for @linkNeverExpires.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não expira.'**
+  String get linkNeverExpires;
+
+  /// No description provided for @linkProtected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Protegido por password.'**
+  String get linkProtected;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar \"{name}\"'**
+  String shareTitle(String name);
+
+  /// No description provided for @linkExpiresIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Expira em {time}.'**
+  String linkExpiresIn(String time);
+
+  /// No description provided for @linkReachNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só funciona para quem consegue chegar ao servidor (hoje: pela Tailscale ou pela rede de casa). Podes revogá-lo em \"Os meus links\".'**
+  String get linkReachNote;
+
+  /// No description provided for @folderUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta acima'**
+  String get folderUp;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta vazia'**
+  String get folderEmpty;
+
+  /// No description provided for @linkNeedsPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este link está protegido por password.'**
+  String get linkNeedsPassword;
+
+  /// No description provided for @linkOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get linkOpen;
+
+  /// No description provided for @shareUsername.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome de utilizador'**
+  String get shareUsername;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar'**
+  String get shareAction;
+
+  /// No description provided for @shareCanEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode editar'**
+  String get shareCanEdit;
+
+  /// No description provided for @shareCanEditHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar, mudar o nome e apagar. Desligado: só ver e descarregar.'**
+  String get shareCanEditHelp;
+
+  /// No description provided for @shareWithAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com acesso'**
+  String get shareWithAccess;
+
+  /// No description provided for @shareNobody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda ninguém.'**
+  String get shareNobody;
+
+  /// No description provided for @shareViewOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só ver'**
+  String get shareViewOnly;
+
+  /// No description provided for @shareRemoveAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Retirar acesso a {user}'**
+  String shareRemoveAccess(String user);
+
+  /// No description provided for @storageCloudQuota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quota da cloud'**
+  String get storageCloudQuota;
+
+  /// No description provided for @storageTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Armazenamento'**
+  String get storageTitle;
+
+  /// No description provided for @refresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get refresh;
+
+  /// No description provided for @storageLocal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Local'**
+  String get storageLocal;
+
+  /// No description provided for @storageServerFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta no servidor'**
+  String get storageServerFolder;
+
+  /// No description provided for @storageServerDisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disco do servidor'**
+  String get storageServerDisk;
+
+  /// No description provided for @storageOthers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get storageOthers;
+
+  /// No description provided for @storageFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Livre'**
+  String get storageFree;
+
+  /// No description provided for @storageTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total'**
+  String get storageTotal;
+
+  /// No description provided for @storageEditCloudQuota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar quota da cloud'**
+  String get storageEditCloudQuota;
+
+  /// No description provided for @storageFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiros'**
+  String get storageFiles;
+
+  /// No description provided for @storagePersonalSpaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaços pessoais'**
+  String get storagePersonalSpaces;
+
+  /// No description provided for @storageSharedSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço partilhado'**
+  String get storageSharedSpace;
+
+  /// No description provided for @storageUsers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilizadores'**
+  String get storageUsers;
+
+  /// No description provided for @storageMySpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'O meu espaço'**
+  String get storageMySpace;
+
+  /// No description provided for @storagePerUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por utilizador'**
+  String get storagePerUser;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ocupado'**
+  String get storageUsed;
+
+  /// No description provided for @storageQuotaInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Indica um valor em GB maior que 0'**
+  String get storageQuotaInvalid;
+
+  /// No description provided for @storageLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limite'**
+  String get storageLimit;
+
+  /// No description provided for @storageNoLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem limite'**
+  String get storageNoLimit;
+
+  /// No description provided for @save.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @storageStatus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estado'**
+  String get storageStatus;
+
+  /// No description provided for @storageAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disponível'**
+  String get storageAvailable;
+
+  /// No description provided for @storageUserQuota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quota de {user}'**
+  String storageUserQuota(String user);
+
+  /// No description provided for @storageEditUserQuota.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alterar quota de {user}'**
+  String storageEditUserQuota(String user);
+
+  /// No description provided for @storageFileCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ficheiro(s)'**
+  String storageFileCount(int count);
+
+  /// No description provided for @storageUpdatedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizado às {time}'**
+  String storageUpdatedAt(String time);
+
+  /// No description provided for @storageUsedNoLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'{used} · sem limite'**
+  String storageUsedNoLimit(String used);
+
+  /// No description provided for @storageUsedOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{used} de {total} ({percent}%)'**
+  String storageUsedOf(String used, String total, int percent);
+
+  /// No description provided for @trashDeleteForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar de vez'**
+  String get trashDeleteForever;
+
+  /// No description provided for @trashDeleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar de vez?'**
+  String get trashDeleteConfirm;
+
+  /// No description provided for @trashEmptyConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esvaziar o Lixo?'**
+  String get trashEmptyConfirm;
+
+  /// No description provided for @trashEmptyText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os itens do Lixo serão apagados do servidor. Não é possível desfazer.'**
+  String get trashEmptyText;
+
+  /// No description provided for @trashEmptied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lixo esvaziado'**
+  String get trashEmptied;
+
+  /// No description provided for @trashIsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Lixo está vazio'**
+  String get trashIsEmpty;
+
+  /// No description provided for @trashRoot.
+  ///
+  /// In pt, this message translates to:
+  /// **'raiz'**
+  String get trashRoot;
+
+  /// No description provided for @deselectAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desmarcar tudo'**
+  String get deselectAll;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar tudo'**
+  String get selectAll;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar'**
+  String get trashRestore;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esvaziar o Lixo'**
+  String get trashEmpty;
+
+  /// No description provided for @trashAutoDeleteUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os itens são apagados de vez automaticamente passado algum tempo.'**
+  String get trashAutoDeleteUnknown;
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) restaurado(s)'**
+  String trashRestored(int count);
+
+  /// No description provided for @trashDeleteText.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) serão apagados do servidor. Não é possível desfazer.'**
+  String trashDeleteText(int count);
+
+  /// No description provided for @trashDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) apagado(s) de vez'**
+  String trashDeleted(int count);
+
+  /// No description provided for @trashAutoDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os itens são apagados de vez automaticamente {time} depois de irem para o Lixo.'**
+  String trashAutoDelete(String time);
+
+  /// No description provided for @trashItemDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{details} · estava em {where}\nApagado de vez dentro de {time}'**
+  String trashItemDetails(String details, String where, String time);
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} selecionado(s)'**
+  String selectedCount(int count);
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lixo ({space})'**
+  String trashTitle(String space);
+
+  /// No description provided for @spacePersonalLower.
+  ///
+  /// In pt, this message translates to:
+  /// **'pessoal'**
+  String get spacePersonalLower;
+
+  /// No description provided for @spaceSharedLower.
+  ///
+  /// In pt, this message translates to:
+  /// **'partilhado'**
+  String get spaceSharedLower;
+
+  /// No description provided for @previous.
+  ///
+  /// In pt, this message translates to:
+  /// **'Anterior'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguinte'**
+  String get next;
+
+  /// No description provided for @viewerCantOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir este ficheiro'**
+  String get viewerCantOpen;
+
+  /// No description provided for @viewerCantOpenImage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a imagem'**
+  String get viewerCantOpenImage;
+
+  /// No description provided for @viewerWatchVideo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver vídeo'**
+  String get viewerWatchVideo;
+
+  /// No description provided for @viewerPosition.
+  ///
+  /// In pt, this message translates to:
+  /// **'{index} de {total}'**
+  String viewerPosition(int index, int total);
+
+  /// No description provided for @videoCantPlay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível reproduzir o vídeo'**
+  String get videoCantPlay;
+
+  /// No description provided for @videoPause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausa'**
+  String get videoPause;
+
+  /// No description provided for @videoPlay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reproduzir'**
+  String get videoPlay;
+
+  /// No description provided for @backupNoAccessSnack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso às fotos, o backup não pode ser ligado.'**
+  String get backupNoAccessSnack;
+
+  /// No description provided for @settings.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definições'**
+  String get settings;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup de fotos'**
+  String get backupTitle;
+
+  /// No description provided for @backupAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup automático'**
+  String get backupAuto;
+
+  /// No description provided for @backupAppNoAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'A app não tem acesso às fotos'**
+  String get backupAppNoAccess;
+
+  /// No description provided for @backupGrantAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dar acesso'**
+  String get backupGrantAccess;
+
+  /// No description provided for @backupLimited.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso só a algumas fotos'**
+  String get backupLimited;
+
+  /// No description provided for @backupLimitedHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só as fotos que escolheste ao dar acesso entram no backup.'**
+  String get backupLimitedHelp;
+
+  /// No description provided for @backupOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Opções'**
+  String get backupOptions;
+
+  /// No description provided for @backupIncludeVideos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Incluir vídeos'**
+  String get backupIncludeVideos;
+
+  /// No description provided for @backupMobileData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar dados móveis'**
+  String get backupMobileData;
+
+  /// No description provided for @backupMobileDataHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desligado: só envia com Wi-Fi.'**
+  String get backupMobileDataHelp;
+
+  /// No description provided for @backupAlbums.
+  ///
+  /// In pt, this message translates to:
+  /// **'Álbuns a copiar'**
+  String get backupAlbums;
+
+  /// No description provided for @backupNoAlbums.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum álbum encontrado.'**
+  String get backupNoAlbums;
+
+  /// No description provided for @backupRunNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer backup agora'**
+  String get backupRunNow;
+
+  /// No description provided for @backupNoAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso às fotos'**
+  String get backupNoAccess;
+
+  /// No description provided for @backupSessionExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão expirada'**
+  String get backupSessionExpired;
+
+  /// No description provided for @backupStoppedError.
+  ///
+  /// In pt, this message translates to:
+  /// **'O backup parou com um erro'**
+  String get backupStoppedError;
+
+  /// No description provided for @backupNeverRan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não correu'**
+  String get backupNeverRan;
+
+  /// No description provided for @backupAllCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo copiado'**
+  String get backupAllCopied;
+
+  /// No description provided for @agoNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'agora mesmo'**
+  String get agoNow;
+
+  /// No description provided for @backupAutoHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copia as fotos e vídeos do telemóvel para \"{folder}\", por ano e mês.'**
+  String backupAutoHelp(String folder);
+
+  /// No description provided for @backupBackgroundNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Com a app fechada, o Android faz o backup mais ou menos de 30 em 30 minutos, quando há rede e bateria suficiente. Ao abrir a app, faz logo uma passagem. Se um envio ficar a meio, continua de onde parou.'**
+  String get backupBackgroundNote;
+
+  /// No description provided for @backupAlbumCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens'**
+  String backupAlbumCount(int count);
+
+  /// No description provided for @backupCurrentProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {sent} de {size}'**
+  String backupCurrentProgress(String name, String sent, String size);
+
+  /// No description provided for @backupLastCheck.
+  ///
+  /// In pt, this message translates to:
+  /// **'Última verificação: {when}'**
+  String backupLastCheck(String when);
+
+  /// No description provided for @backupNotCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não copiados ({count}):'**
+  String backupNotCopied(int count);
+
+  /// No description provided for @backupCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'A copiar {current} de {total}'**
+  String backupCopying(int current, int total);
+
+  /// No description provided for @backupWaitingWifi.
+  ///
+  /// In pt, this message translates to:
+  /// **'À espera de Wi-Fi{pending}'**
+  String backupWaitingWifi(String pending);
+
+  /// No description provided for @backupNoServer.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem ligação ao servidor{pending}'**
+  String backupNoServer(String pending);
+
+  /// No description provided for @backupRemaining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Faltam {count} — continua na próxima passagem'**
+  String backupRemaining(int count);
+
+  /// No description provided for @backupPending.
+  ///
+  /// In pt, this message translates to:
+  /// **' ({count} por copiar)'**
+  String backupPending(int count);
+
+  /// No description provided for @agoMinutes.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} min'**
+  String agoMinutes(int count);
+
+  /// No description provided for @agoHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} h'**
+  String agoHours(int count);
+
+  /// No description provided for @agoDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'há {count} dia(s)'**
+  String agoDays(int count);
+
+  /// No description provided for @backupUnexpected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Erro inesperado: {error}'**
+  String backupUnexpected(String error);
+
+  /// No description provided for @backupOtherAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'A app tem outra conta aberta. Liga o backup outra vez.'**
+  String get backupOtherAccount;
+
+  /// No description provided for @backupNoAccessDot.
+  ///
+  /// In pt, this message translates to:
+  /// **'A app não tem acesso às fotos.'**
+  String get backupNoAccessDot;
+
+  /// No description provided for @backupGone.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} (já não existe no telemóvel)'**
+  String backupGone(String name);
+
+  /// No description provided for @backupFileError.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} ({error})'**
+  String backupFileError(String name, String error);
+
+  /// No description provided for @backupCantRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} (não foi possível ler: {error})'**
+  String backupCantRead(String name, String error);
+
+  /// No description provided for @backupSessionExpiredLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sessão expirou. Entra outra vez na app.'**
+  String get backupSessionExpiredLong;
+
+  /// No description provided for @backupNoServerLong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem ligação ao servidor. Tenta outra vez mais tarde.'**
+  String get backupNoServerLong;
+
+  /// No description provided for @leaveFolderTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da pasta?'**
+  String get leaveFolderTitle;
+
+  /// No description provided for @leave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair'**
+  String get leave;
+
+  /// No description provided for @uploadBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já há um envio a decorrer. Espera que termine.'**
+  String get uploadBusy;
+
+  /// No description provided for @downloadZip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarregar em ZIP'**
+  String get downloadZip;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover dos favoritos'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar aos favoritos'**
+  String get favoriteAdd;
+
+  /// No description provided for @shareWithPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar com pessoas'**
+  String get shareWithPeople;
+
+  /// No description provided for @shareLink.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar link'**
+  String get shareLink;
+
+  /// No description provided for @rename.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar o nome'**
+  String get rename;
+
+  /// No description provided for @copy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar'**
+  String get copy;
+
+  /// No description provided for @cut.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cortar (mover)'**
+  String get cut;
+
+  /// No description provided for @select.
+  ///
+  /// In pt, this message translates to:
+  /// **'Selecionar'**
+  String get select;
+
+  /// No description provided for @zipTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'ZIP demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).'**
+  String get zipTooBig;
+
+  /// No description provided for @fileTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).'**
+  String get fileTooBig;
+
+  /// No description provided for @deleteConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar?'**
+  String get deleteConfirm;
+
+  /// No description provided for @deleteGoesToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vai para o Lixo, de onde o podes restaurar.'**
+  String get deleteGoesToTrash;
+
+  /// No description provided for @delete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get delete;
+
+  /// No description provided for @viewTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver Lixo'**
+  String get viewTrash;
+
+  /// No description provided for @uploading.
+  ///
+  /// In pt, this message translates to:
+  /// **'A enviar'**
+  String get uploading;
+
+  /// No description provided for @downloading.
+  ///
+  /// In pt, this message translates to:
+  /// **'A descarregar'**
+  String get downloading;
+
+  /// No description provided for @downloadZipShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarregar (ZIP)'**
+  String get downloadZipShort;
+
+  /// No description provided for @deleteSelected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar selecionados'**
+  String get deleteSelected;
+
+  /// No description provided for @sort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ordenar'**
+  String get sort;
+
+  /// No description provided for @ascending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crescente'**
+  String get ascending;
+
+  /// No description provided for @descending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decrescente'**
+  String get descending;
+
+  /// No description provided for @view.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver'**
+  String get view;
+
+  /// No description provided for @newFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova pasta'**
+  String get newFolder;
+
+  /// No description provided for @uploadFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar pasta'**
+  String get uploadFolder;
+
+  /// No description provided for @search.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar'**
+  String get search;
+
+  /// No description provided for @recentAndFavorites.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recentes e favoritos'**
+  String get recentAndFavorites;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais opções'**
+  String get moreOptions;
+
+  /// No description provided for @trash.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lixo'**
+  String get trash;
+
+  /// No description provided for @searchMoreResults.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há mais resultados. Escreve mais palavras para afinar a pesquisa.'**
+  String get searchMoreResults;
+
+  /// No description provided for @cancelSelection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cancelar seleção'**
+  String get cancelSelection;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar pesquisa'**
+  String get closeSearch;
+
+  /// No description provided for @searchEverywhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar em todo o espaço'**
+  String get searchEverywhere;
+
+  /// No description provided for @clear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Limpar'**
+  String get clear;
+
+  /// No description provided for @spaceIncoming.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comigo'**
+  String get spaceIncoming;
+
+  /// No description provided for @upload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar'**
+  String get upload;
+
+  /// No description provided for @noSharesWithMe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda ninguém partilhou pastas contigo.'**
+  String get noSharesWithMe;
+
+  /// No description provided for @leaveFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair da pasta'**
+  String get leaveFolder;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve para pesquisar nesta pasta e nas subpastas'**
+  String get searchHint;
+
+  /// No description provided for @dropHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiros e pastas (com as subpastas)'**
+  String get dropHint;
+
+  /// No description provided for @kindFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta'**
+  String get kindFolder;
+
+  /// No description provided for @kindFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiro'**
+  String get kindFile;
+
+  /// No description provided for @pasteHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Colar aqui'**
+  String get pasteHere;
+
+  /// No description provided for @favorite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Favorito'**
+  String get favorite;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais ações'**
+  String get moreActions;
+
+  /// No description provided for @newName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo nome'**
+  String get newName;
+
+  /// No description provided for @create.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get create;
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" saiu dos favoritos'**
+  String favoriteRemoved(String name);
+
+  /// No description provided for @favoriteAdded.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" adicionado aos favoritos'**
+  String favoriteAdded(String name);
+
+  /// No description provided for @itemsMoved.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) movido(s)'**
+  String itemsMoved(int count);
+
+  /// No description provided for @itemsCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) copiado(s)'**
+  String itemsCopied(int count);
+
+  /// No description provided for @leaveFolderText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deixas de ver \"{name}\". {owner} pode voltar a partilhá-la.'**
+  String leaveFolderText(String name, String owner);
+
+  /// No description provided for @cantReadPicked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler os ficheiros escolhidos: {error}'**
+  String cantReadPicked(String error);
+
+  /// No description provided for @cantReadFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler a pasta: {error}'**
+  String cantReadFolder(String error);
+
+  /// No description provided for @cantReadDropped.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível ler o que foi largado: {error}'**
+  String cantReadDropped(String error);
+
+  /// No description provided for @cantUpload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível enviar: {error}'**
+  String cantUpload(String error);
+
+  /// No description provided for @filesUploaded.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ficheiro(s) enviado(s)'**
+  String filesUploaded(int count);
+
+  /// No description provided for @emptyFoldersCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pasta(s) vazia(s) criada(s)'**
+  String emptyFoldersCreated(int count);
+
+  /// No description provided for @andMore.
+  ///
+  /// In pt, this message translates to:
+  /// **' e mais {count}'**
+  String andMore(int count);
+
+  /// No description provided for @uploadErrors.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} com erro: \"{path}\" ({error}){more}'**
+  String uploadErrors(int count, String path, String error, String more);
+
+  /// No description provided for @downloadNamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarregar \"{name}\"'**
+  String downloadNamed(String name);
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar \"{name}\"'**
+  String deleteNamed(String name);
+
+  /// No description provided for @savedNamed.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" guardado'**
+  String savedNamed(String name);
+
+  /// No description provided for @folderGoesToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pasta \"{name}\" vai para o Lixo.'**
+  String folderGoesToTrash(String name);
+
+  /// No description provided for @itemGoesToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" vai para o Lixo.'**
+  String itemGoesToTrash(String name);
+
+  /// No description provided for @itemsGoToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens vão para o Lixo.'**
+  String itemsGoToTrash(int count);
+
+  /// No description provided for @folderHasItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pasta \"{name}\" tem {count} item(s) dentro. Tudo o que tem dentro também vai para o Lixo.'**
+  String folderHasItems(String name, int count);
+
+  /// No description provided for @foldersHaveItems.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pastas têm conteúdo ({names}). Tudo o que têm dentro também vai para o Lixo.'**
+  String foldersHaveItems(int count, String names);
+
+  /// No description provided for @itemWentToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" foi para o Lixo'**
+  String itemWentToTrash(String name);
+
+  /// No description provided for @itemsWentToTrash.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens foram para o Lixo'**
+  String itemsWentToTrash(int count);
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'faltam {time}'**
+  String timeLeft(String time);
+
+  /// No description provided for @logout.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sair ({user})'**
+  String logout(String user);
+
+  /// No description provided for @searchIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pesquisar em \"{folder}\"'**
+  String searchIn(String folder);
+
+  /// No description provided for @sharedBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'De {owner} · {access}'**
+  String sharedBy(String owner, String access);
+
+  /// No description provided for @accessCanEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'pode editar'**
+  String get accessCanEdit;
+
+  /// No description provided for @accessViewOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'só ver'**
+  String get accessViewOnly;
+
+  /// No description provided for @noResults.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhum resultado para \"{query}\"'**
+  String noResults(String query);
+
+  /// No description provided for @dropToUpload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Larga para enviar para \"{target}\"'**
+  String dropToUpload(String target);
+
+  /// No description provided for @kindFileExt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiro {ext}'**
+  String kindFileExt(String ext);
+
+  /// No description provided for @itemCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s)'**
+  String itemCount(int count);
+
+  /// No description provided for @itemsToMove.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) para mover'**
+  String itemsToMove(int count);
+
+  /// No description provided for @itemsToCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} item(s) para copiar'**
+  String itemsToCopy(int count);
+
+  /// No description provided for @inFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em {folder} · {size}'**
+  String inFolder(String folder, String size);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'pt':
+      return AppLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

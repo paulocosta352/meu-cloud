@@ -1,5 +1,5 @@
 import fsp from 'node:fs/promises';
-import { AppError } from '../../errors/app-error.ts';
+import { AppError, type FieldIssue } from '../../errors/app-error.ts';
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -25,7 +25,7 @@ export function normalizeEmail(email: string): string {
 export function validateEmail(email: string): void {
   if (!EMAIL_REGEX.test(email) || email.length > EMAIL_MAX_LENGTH) {
     throw new AppError('VALIDATION_ERROR', {
-      details: [{ field: 'email', message: 'Email inválido' }],
+      details: [{ field: 'email', key: 'validation.email' } satisfies FieldIssue],
     });
   }
 }
@@ -36,17 +36,18 @@ export function normalizeUsername(username: string): string {
 
 /** Valida as regras de nome e password. Lança VALIDATION_ERROR com os detalhes. */
 export function validateCredentials(username: string, password: string): void {
-  const details: { field: string; message: string }[] = [];
+  const details: FieldIssue[] = [];
   if (!usernameRegex.test(username)) {
     details.push({
       field: 'username',
-      message: 'Entre 3 e 32 caracteres: letras minúsculas, números, - e _',
+      key: 'validation.username',
     });
   }
   if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
     details.push({
       field: 'password',
-      message: `Entre ${PASSWORD_MIN_LENGTH} e ${PASSWORD_MAX_LENGTH} caracteres`,
+      key: 'validation.password',
+      params: { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH },
     });
   }
   if (details.length > 0) throw new AppError('VALIDATION_ERROR', { details });
@@ -72,7 +73,7 @@ export class UsersService {
   async create(rawUsername: string, password: string, role: Role = 'user'): Promise<User> {
     const username = normalizeUsername(rawUsername);
     validateCredentials(username, password);
-    if (!ROLES.includes(role)) throw new AppError('VALIDATION_ERROR', { message: 'Role inválido' });
+    if (!ROLES.includes(role)) throw new AppError('VALIDATION_ERROR', { key: 'error.invalidRole' });
     if (this.users.findByUsername(username)) throw new AppError('USERNAME_TAKEN');
 
     const passwordHash = await this.hasher.hash(password);

@@ -1,13 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../../src/errors/app-error.ts';
-import { ERROR_CATALOG } from '../../src/errors/error-catalog.ts';
 import { toAppError } from '../../src/errors/error-handler.ts';
 
 describe('AppError', () => {
-  it('usa o estado e a mensagem do catálogo', () => {
+  it('usa o estado do catálogo e a frase do código (português por defeito)', () => {
     const err = new AppError('FILE_NOT_FOUND');
     expect(err.statusCode).toBe(404);
-    expect(err.message).toBe(ERROR_CATALOG.FILE_NOT_FOUND.message);
+    expect(err.message).toBe('Ficheiro ou pasta não encontrado');
+    expect(err.messageIn('en')).toBe('File or folder not found');
+  });
+
+  it('frase própria com parâmetros, nas duas línguas', () => {
+    const err = new AppError('VALIDATION_ERROR', {
+      key: 'error.zipTooManyItems',
+      params: { max: 5 },
+    });
+    expect(err.message).toBe('Demasiados ficheiros para um ZIP (máximo 5)');
+    expect(err.messageIn('en')).toBe('Too many files for a ZIP (maximum 5)');
+  });
+
+  it('detalhes dos campos traduzidos', () => {
+    const err = new AppError('VALIDATION_ERROR', {
+      details: [{ field: 'password', key: 'validation.password', params: { min: 8, max: 72 } }],
+    });
+    expect(err.detailsIn('en')).toEqual([
+      { field: 'password', message: 'Between 8 and 72 characters' },
+    ]);
+    expect(err.detailsIn('pt')).toEqual([
+      { field: 'password', message: 'Entre 8 e 72 caracteres' },
+    ]);
   });
 
   it('permite mensagem e detalhes próprios', () => {

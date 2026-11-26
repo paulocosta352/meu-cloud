@@ -4,6 +4,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'file_entry.dart';
 import 'video_viewer_screen.dart';
+import '../../l10n/l10n.dart';
 
 /// Endereço (e cabeçalhos) para mostrar um ficheiro.
 typedef ViewSource = ({Uri url, Map<String, String> headers});
@@ -102,7 +103,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               if (total > 1)
                 Text(
-                  '${_index + 1} de $total',
+                  context.l10n.viewerPosition(_index + 1, total),
                   style: const TextStyle(fontSize: 12, color: Colors.white70),
                 ),
             ],
@@ -111,7 +112,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
             if (widget.onDownload != null)
               IconButton(
                 icon: const Icon(Icons.download),
-                tooltip: 'Descarregar',
+                tooltip: context.l10n.download,
                 onPressed: () => widget.onDownload!(entry),
               ),
           ],
@@ -135,7 +136,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 alignment: Alignment.centerLeft,
                 child: _NavButton(
                   icon: Icons.chevron_left,
-                  tooltip: 'Anterior',
+                  tooltip: context.l10n.previous,
                   onPressed: () => _go(-1),
                 ),
               ),
@@ -144,7 +145,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
                 alignment: Alignment.centerRight,
                 child: _NavButton(
                   icon: Icons.chevron_right,
-                  tooltip: 'Seguinte',
+                  tooltip: context.l10n.next,
                   onPressed: () => _go(1),
                 ),
               ),
@@ -160,7 +161,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     builder: (context, snapshot) {
       final source = snapshot.data;
       if (snapshot.hasError) {
-        return const _Message('Não foi possível abrir este ficheiro');
+        return _Message(context.l10n.viewerCantOpen);
       }
       if (source == null) {
         return const Center(child: CircularProgressIndicator());
@@ -236,8 +237,7 @@ class _ZoomableImageState extends State<_ZoomableImage> {
           headers: widget.source.headers,
           loadingBuilder: (context, child, progress) =>
               progress == null ? child : const CircularProgressIndicator(),
-          errorBuilder: (_, _, _) =>
-              const _Message('Não foi possível abrir a imagem'),
+          errorBuilder: (_, _, _) => _Message(context.l10n.viewerCantOpenImage),
         ),
       ),
     ),
@@ -257,7 +257,7 @@ class _VideoCard extends StatelessWidget {
       children: [
         IconButton.filled(
           iconSize: 64,
-          tooltip: 'Ver vídeo',
+          tooltip: context.l10n.viewerWatchVideo,
           icon: const Icon(Icons.play_arrow),
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(

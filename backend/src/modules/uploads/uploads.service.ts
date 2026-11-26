@@ -36,7 +36,7 @@ async function ensureFolder(dir: string): Promise<void> {
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     if (code === 'EEXIST' || code === 'ENOTDIR' || code === 'ENOENT') {
-      throw new AppError('NOT_A_FOLDER', { message: 'Uma das pastas do destino é um ficheiro' });
+      throw new AppError('NOT_A_FOLDER', { key: 'error.destinationIsFile' });
     }
     throw err;
   }
@@ -161,14 +161,14 @@ export class UploadsService {
   ): Promise<{ status: UploadStatus; item: FileEntry | null }> {
     const upload = this.get(userId, id);
     if (this.busy.has(id)) {
-      throw new AppError('UPLOAD_CONFLICT', { message: 'Este envio já está a receber dados' });
+      throw new AppError('UPLOAD_CONFLICT', { key: 'error.uploadBusy' });
     }
     this.busy.add(id);
     try {
       const current = await this.offsetOf(upload);
       if (offset !== current) {
         throw new AppError('UPLOAD_CONFLICT', {
-          message: 'O envio não está nesse ponto: pergunta ao servidor quanto já chegou',
+          key: 'error.uploadOffsetMismatch',
           details: { offset: current },
         });
       }
@@ -183,7 +183,7 @@ export class UploadsService {
             if (room > 0) await file.write(chunk.subarray(0, room));
             data.destroy();
             throw new AppError('FILE_TOO_LARGE', {
-              message: 'Mais dados do que o tamanho anunciado',
+              key: 'error.uploadTooMuchData',
             });
           }
           await file.write(chunk);

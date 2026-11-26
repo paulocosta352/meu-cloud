@@ -69,10 +69,7 @@ export class QuotaService {
 /** Erro QUOTA_EXCEEDED com uma mensagem que diz qual o limite atingido. */
 export function quotaExceeded(limitedBy: Allowance['limitedBy']): AppError {
   return new AppError('QUOTA_EXCEEDED', {
-    message:
-      limitedBy === 'user'
-        ? 'Sem espaço: atingiste a tua quota de armazenamento'
-        : 'Sem espaço: a quota de armazenamento da cloud foi atingida',
+    key: limitedBy === 'user' ? 'error.quotaUser' : 'error.quotaCloud',
     details: { limitedBy },
   });
 }

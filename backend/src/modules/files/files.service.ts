@@ -322,13 +322,13 @@ export class FilesService {
       const src = resolveInside(srcBase, rel);
       if (src === srcBase)
         throw new AppError('INVALID_DESTINATION', {
-          message: 'Não é possível copiar ou mover a raiz do espaço',
+          key: 'error.cannotMoveRoot',
         });
       if (!fs.existsSync(src)) throw new AppError('FILE_NOT_FOUND', { details: { path: rel } });
       // Uma pasta não pode ir para dentro dela própria.
       if (destDir === src || destDir.startsWith(src + path.sep)) {
         throw new AppError('INVALID_DESTINATION', {
-          message: 'Não é possível colocar uma pasta dentro dela própria',
+          key: 'error.folderIntoItself',
           details: { path: rel },
         });
       }
@@ -386,7 +386,8 @@ export class FilesService {
     const add = (item: ZipItem) => {
       if (items.length >= ZIP_MAX_ITEMS) {
         throw new AppError('VALIDATION_ERROR', {
-          message: `Demasiados ficheiros para um ZIP (máximo ${ZIP_MAX_ITEMS})`,
+          key: 'error.zipTooManyItems',
+          params: { max: ZIP_MAX_ITEMS },
         });
       }
       items.push(item);

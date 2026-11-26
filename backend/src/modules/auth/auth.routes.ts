@@ -1,4 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
+import { pickLanguage, t } from '../../i18n/i18n.ts';
 import type { Container } from '../../container.ts';
 import { currentUser, issueToken, type AuthGuards } from '../../http/auth-guards.ts';
 import { PASSWORD_MAX_LENGTH } from '../../lib/password-hasher.ts';
@@ -149,7 +150,7 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       async (request, reply) => {
         await authService.requestPasswordReset(request.body.login);
         return reply.status(202).send({
-          message: 'Se a conta existir e tiver email, foi enviado um código de recuperação.',
+          message: t(pickLanguage(request.headers['accept-language']), 'auth.resetCodeSent'),
         });
       },
     );

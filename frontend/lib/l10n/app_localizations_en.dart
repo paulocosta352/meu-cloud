@@ -1,0 +1,1148 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Meu Cloud';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get loadError => 'Couldn\'t load';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get spacePersonal => 'Personal';
+
+  @override
+  String get spaceShared => 'Shared';
+
+  @override
+  String get decimalSeparator => '.';
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorUnexpectedResponse => 'Unexpected response from the server';
+
+  @override
+  String get errorUnknown => 'Unknown error';
+
+  @override
+  String get errorNetwork =>
+      'Couldn\'t reach the server. Check your connection.';
+
+  @override
+  String get errorFileShorter =>
+      'The file ended sooner than expected (did it change meanwhile?)';
+
+  @override
+  String errorReadFile(String name) {
+    return 'Couldn\'t read \"$name\"';
+  }
+
+  @override
+  String get errorReadFolder => 'Couldn\'t read a folder\'s contents';
+
+  @override
+  String get sortName => 'Name';
+
+  @override
+  String get sortModified => 'Date modified';
+
+  @override
+  String get sortSize => 'Size';
+
+  @override
+  String get sortType => 'Type';
+
+  @override
+  String get viewDetails => 'Details';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get viewMediumIcons => 'Medium icons';
+
+  @override
+  String get viewLargeIcons => 'Large icons';
+
+  @override
+  String get linkNoExpiry => 'Never';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageDevice => 'Same as device';
+
+  @override
+  String get loginServerError => 'Couldn\'t connect to the server';
+
+  @override
+  String loginFailed(String error) {
+    return 'Couldn\'t sign in ($error)';
+  }
+
+  @override
+  String get loginServer => 'Server';
+
+  @override
+  String get loginServerHint => 'e.g. 100.116.60.28:3000';
+
+  @override
+  String get loginServerInvalid => 'Invalid address';
+
+  @override
+  String get loginUsername => 'Username';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get loginSubmit => 'Sign in';
+
+  @override
+  String get loginForgot => 'I forgot my password';
+
+  @override
+  String get forgotTitle => 'Reset password';
+
+  @override
+  String get forgotCodeSent =>
+      'If the account exists and has an email, we sent a 6-digit code. Enter it below with your new password.';
+
+  @override
+  String get forgotIntro =>
+      'Enter your username or email. We\'ll send a code to the account\'s email.';
+
+  @override
+  String get forgotLogin => 'Username or email';
+
+  @override
+  String get forgotCode => 'Code (6 digits)';
+
+  @override
+  String get forgotCodeInvalid => 'The code has 6 digits';
+
+  @override
+  String get forgotNewPassword => 'New password';
+
+  @override
+  String get passwordMinLength => 'At least 8 characters';
+
+  @override
+  String get forgotRepeat => 'Repeat new password';
+
+  @override
+  String get forgotMismatch => 'The passwords don\'t match';
+
+  @override
+  String get forgotSave => 'Save new password';
+
+  @override
+  String get forgotSend => 'Send code';
+
+  @override
+  String get forgotResend => 'Didn\'t get it — send another code';
+
+  @override
+  String get accountTitle => 'My account';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get roleUser => 'User';
+
+  @override
+  String get accountDeleteSection => 'Delete account';
+
+  @override
+  String get accountDeleteExplain =>
+      'Permanently deletes your account and your personal files, including the Trash, favourites, links and the folders you shared. What you put in the shared space stays, because it belongs to everyone. This can\'t be undone.';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountTypePassword => 'Type your password';
+
+  @override
+  String get accountDeleteConfirm => 'Delete your account for good?';
+
+  @override
+  String get accountDeleteConfirmText => 'To confirm, type your password.';
+
+  @override
+  String get quickAccessTitle => 'Quick access';
+
+  @override
+  String get quickRecent => 'Recent';
+
+  @override
+  String get quickFavorites => 'Favourites';
+
+  @override
+  String get quickNoFiles => 'No files yet.';
+
+  @override
+  String get quickNoFavorites =>
+      'You have no favourites yet. In the menu of a file or folder, use \"Add to favourites\".';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkRevokeTitle => 'Revoke link?';
+
+  @override
+  String get linkRevoke => 'Revoke';
+
+  @override
+  String get linkRevoked => 'Link revoked';
+
+  @override
+  String get myLinksTitle => 'My links';
+
+  @override
+  String get linkCopy => 'Copy link';
+
+  @override
+  String get linkNoEnd => 'no expiry';
+
+  @override
+  String get linkExpired => 'expired';
+
+  @override
+  String get linkWithPassword => 'with password';
+
+  @override
+  String linkRevokeText(String name) {
+    return 'Anyone with the link to \"$name\" will no longer be able to open it.';
+  }
+
+  @override
+  String linkExpiresOn(String date) {
+    return 'expires on $date';
+  }
+
+  @override
+  String get myLinksEmpty =>
+      'You haven\'t created any links yet. On a file or folder, use \"Share link\".';
+
+  @override
+  String get linkCreate => 'Create link';
+
+  @override
+  String get linkWhoCanSee =>
+      'Anyone with the link can view and download, without an account.';
+
+  @override
+  String get linkValidity => 'Expires';
+
+  @override
+  String get linkPasswordOptional => 'Password (optional)';
+
+  @override
+  String get linkPasswordHelp =>
+      'If you set one, whoever opens the link has to type it.';
+
+  @override
+  String get linkNeverExpires => 'Doesn\'t expire.';
+
+  @override
+  String get linkProtected => 'Password protected.';
+
+  @override
+  String shareTitle(String name) {
+    return 'Share \"$name\"';
+  }
+
+  @override
+  String linkExpiresIn(String time) {
+    return 'Expires in $time.';
+  }
+
+  @override
+  String get linkReachNote =>
+      'It only works for people who can reach the server (today: through Tailscale or the home network). You can revoke it in \"My links\".';
+
+  @override
+  String get folderUp => 'Up one folder';
+
+  @override
+  String get folderEmpty => 'Empty folder';
+
+  @override
+  String get linkNeedsPassword => 'This link is password protected.';
+
+  @override
+  String get linkOpen => 'Open';
+
+  @override
+  String get shareUsername => 'Username';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get shareCanEdit => 'Can edit';
+
+  @override
+  String get shareCanEditHelp =>
+      'Upload, rename and delete. Off: view and download only.';
+
+  @override
+  String get shareWithAccess => 'With access';
+
+  @override
+  String get shareNobody => 'Nobody yet.';
+
+  @override
+  String get shareViewOnly => 'View only';
+
+  @override
+  String shareRemoveAccess(String user) {
+    return 'Remove access for $user';
+  }
+
+  @override
+  String get storageCloudQuota => 'Cloud quota';
+
+  @override
+  String get storageTitle => 'Storage';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get storageLocal => 'Location';
+
+  @override
+  String get storageServerFolder => 'Folder on the server';
+
+  @override
+  String get storageServerDisk => 'Server disk';
+
+  @override
+  String get storageOthers => 'Other';
+
+  @override
+  String get storageFree => 'Free';
+
+  @override
+  String get storageTotal => 'Total';
+
+  @override
+  String get storageEditCloudQuota => 'Change cloud quota';
+
+  @override
+  String get storageFiles => 'Files';
+
+  @override
+  String get storagePersonalSpaces => 'Personal spaces';
+
+  @override
+  String get storageSharedSpace => 'Shared space';
+
+  @override
+  String get storageUsers => 'Users';
+
+  @override
+  String get storageMySpace => 'My space';
+
+  @override
+  String get storagePerUser => 'Per user';
+
+  @override
+  String get storageUsed => 'Used';
+
+  @override
+  String get storageQuotaInvalid => 'Enter a value in GB greater than 0';
+
+  @override
+  String get storageLimit => 'Limit';
+
+  @override
+  String get storageNoLimit => 'No limit';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get storageStatus => 'Status';
+
+  @override
+  String get storageAvailable => 'Available';
+
+  @override
+  String storageUserQuota(String user) {
+    return '$user\'s quota';
+  }
+
+  @override
+  String storageEditUserQuota(String user) {
+    return 'Change $user\'s quota';
+  }
+
+  @override
+  String storageFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storageUpdatedAt(String time) {
+    return 'Updated at $time';
+  }
+
+  @override
+  String storageUsedNoLimit(String used) {
+    return '$used · no limit';
+  }
+
+  @override
+  String storageUsedOf(String used, String total, int percent) {
+    return '$used of $total ($percent%)';
+  }
+
+  @override
+  String get trashDeleteForever => 'Delete forever';
+
+  @override
+  String get trashDeleteConfirm => 'Delete forever?';
+
+  @override
+  String get trashEmptyConfirm => 'Empty the Trash?';
+
+  @override
+  String get trashEmptyText =>
+      'Everything in the Trash will be deleted from the server. This can\'t be undone.';
+
+  @override
+  String get trashEmptied => 'Trash emptied';
+
+  @override
+  String get trashIsEmpty => 'The Trash is empty';
+
+  @override
+  String get trashRoot => 'root';
+
+  @override
+  String get deselectAll => 'Deselect all';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String get trashEmpty => 'Empty the Trash';
+
+  @override
+  String get trashAutoDeleteUnknown =>
+      'Items are deleted forever automatically after a while.';
+
+  @override
+  String trashRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items restored',
+      one: '1 item restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashDeleteText(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items will be deleted from the server. This can\'t be undone.',
+      one: '1 item will be deleted from the server. This can\'t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items deleted forever',
+      one: '1 item deleted forever',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashAutoDelete(String time) {
+    return 'Items are deleted forever automatically $time after going to the Trash.';
+  }
+
+  @override
+  String trashItemDetails(String details, String where, String time) {
+    return '$details · was in $where\nDeleted forever in $time';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String trashTitle(String space) {
+    return 'Trash ($space)';
+  }
+
+  @override
+  String get spacePersonalLower => 'personal';
+
+  @override
+  String get spaceSharedLower => 'shared';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get viewerCantOpen => 'Couldn\'t open this file';
+
+  @override
+  String get viewerCantOpenImage => 'Couldn\'t open the image';
+
+  @override
+  String get viewerWatchVideo => 'Watch video';
+
+  @override
+  String viewerPosition(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get videoCantPlay => 'Couldn\'t play the video';
+
+  @override
+  String get videoPause => 'Pause';
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get backupNoAccessSnack =>
+      'Without access to your photos, backup can\'t be turned on.';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get backupTitle => 'Photo backup';
+
+  @override
+  String get backupAuto => 'Automatic backup';
+
+  @override
+  String get backupAppNoAccess => 'The app doesn\'t have access to your photos';
+
+  @override
+  String get backupGrantAccess => 'Allow access';
+
+  @override
+  String get backupLimited => 'Access to some photos only';
+
+  @override
+  String get backupLimitedHelp =>
+      'Only the photos you picked when allowing access are backed up.';
+
+  @override
+  String get backupOptions => 'Options';
+
+  @override
+  String get backupIncludeVideos => 'Include videos';
+
+  @override
+  String get backupMobileData => 'Use mobile data';
+
+  @override
+  String get backupMobileDataHelp => 'Off: uploads only on Wi-Fi.';
+
+  @override
+  String get backupAlbums => 'Albums to back up';
+
+  @override
+  String get backupNoAlbums => 'No albums found.';
+
+  @override
+  String get backupRunNow => 'Back up now';
+
+  @override
+  String get backupNoAccess => 'No access to photos';
+
+  @override
+  String get backupSessionExpired => 'Session expired';
+
+  @override
+  String get backupStoppedError => 'Backup stopped with an error';
+
+  @override
+  String get backupNeverRan => 'Hasn\'t run yet';
+
+  @override
+  String get backupAllCopied => 'Everything backed up';
+
+  @override
+  String get agoNow => 'just now';
+
+  @override
+  String backupAutoHelp(String folder) {
+    return 'Copies the photos and videos on the phone to \"$folder\", by year and month.';
+  }
+
+  @override
+  String get backupBackgroundNote =>
+      'With the app closed, Android backs up roughly every 30 minutes, when there is network and enough battery. Opening the app runs a pass straight away. If an upload stops halfway, it continues where it left off.';
+
+  @override
+  String backupAlbumCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupCurrentProgress(String name, String sent, String size) {
+    return '$name · $sent of $size';
+  }
+
+  @override
+  String backupLastCheck(String when) {
+    return 'Last check: $when';
+  }
+
+  @override
+  String backupNotCopied(int count) {
+    return 'Not backed up ($count):';
+  }
+
+  @override
+  String backupCopying(int current, int total) {
+    return 'Backing up $current of $total';
+  }
+
+  @override
+  String backupWaitingWifi(String pending) {
+    return 'Waiting for Wi-Fi$pending';
+  }
+
+  @override
+  String backupNoServer(String pending) {
+    return 'No connection to the server$pending';
+  }
+
+  @override
+  String backupRemaining(int count) {
+    return '$count left — continues on the next pass';
+  }
+
+  @override
+  String backupPending(int count) {
+    return ' ($count to back up)';
+  }
+
+  @override
+  String agoMinutes(int count) {
+    return '$count min ago';
+  }
+
+  @override
+  String agoHours(int count) {
+    return '$count h ago';
+  }
+
+  @override
+  String agoDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupUnexpected(String error) {
+    return 'Unexpected error: $error';
+  }
+
+  @override
+  String get backupOtherAccount =>
+      'The app has another account signed in. Turn backup on again.';
+
+  @override
+  String get backupNoAccessDot =>
+      'The app doesn\'t have access to your photos.';
+
+  @override
+  String backupGone(String name) {
+    return '$name (no longer on the phone)';
+  }
+
+  @override
+  String backupFileError(String name, String error) {
+    return '$name ($error)';
+  }
+
+  @override
+  String backupCantRead(String name, String error) {
+    return '$name (couldn\'t read: $error)';
+  }
+
+  @override
+  String get backupSessionExpiredLong =>
+      'Your session expired. Sign in to the app again.';
+
+  @override
+  String get backupNoServerLong =>
+      'No connection to the server. Try again later.';
+
+  @override
+  String get leaveFolderTitle => 'Leave folder?';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String get uploadBusy =>
+      'There\'s already an upload in progress. Wait for it to finish.';
+
+  @override
+  String get downloadZip => 'Download as ZIP';
+
+  @override
+  String get favoriteRemove => 'Remove from favourites';
+
+  @override
+  String get favoriteAdd => 'Add to favourites';
+
+  @override
+  String get shareWithPeople => 'Share with people';
+
+  @override
+  String get shareLink => 'Share link';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get cut => 'Cut (move)';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get zipTooBig =>
+      'ZIP too large to save on the phone (max. 300 MB, for now).';
+
+  @override
+  String get fileTooBig =>
+      'File too large to save on the phone (max. 300 MB, for now).';
+
+  @override
+  String get deleteConfirm => 'Delete?';
+
+  @override
+  String get deleteGoesToTrash =>
+      'It goes to the Trash, where you can restore it.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get viewTrash => 'View Trash';
+
+  @override
+  String get uploading => 'Uploading';
+
+  @override
+  String get downloading => 'Downloading';
+
+  @override
+  String get downloadZipShort => 'Download (ZIP)';
+
+  @override
+  String get deleteSelected => 'Delete selected';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get ascending => 'Ascending';
+
+  @override
+  String get descending => 'Descending';
+
+  @override
+  String get view => 'View';
+
+  @override
+  String get newFolder => 'New folder';
+
+  @override
+  String get uploadFolder => 'Upload folder';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get recentAndFavorites => 'Recent and favourites';
+
+  @override
+  String get moreOptions => 'More options';
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get searchMoreResults =>
+      'There are more results. Type more words to narrow the search.';
+
+  @override
+  String get cancelSelection => 'Cancel selection';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get searchEverywhere => 'Search the whole space';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get spaceIncoming => 'Shared with me';
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String get noSharesWithMe => 'Nobody has shared folders with you yet.';
+
+  @override
+  String get leaveFolder => 'Leave folder';
+
+  @override
+  String get searchHint => 'Type to search this folder and its subfolders';
+
+  @override
+  String get dropHint => 'Files and folders (with subfolders)';
+
+  @override
+  String get kindFolder => 'Folder';
+
+  @override
+  String get kindFile => 'File';
+
+  @override
+  String get pasteHere => 'Paste here';
+
+  @override
+  String get favorite => 'Favourite';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get newName => 'New name';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String favoriteRemoved(String name) {
+    return '\"$name\" removed from favourites';
+  }
+
+  @override
+  String favoriteAdded(String name) {
+    return '\"$name\" added to favourites';
+  }
+
+  @override
+  String itemsMoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items moved',
+      one: '1 item moved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items copied',
+      one: '1 item copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leaveFolderText(String name, String owner) {
+    return 'You will no longer see \"$name\". $owner can share it again.';
+  }
+
+  @override
+  String cantReadPicked(String error) {
+    return 'Couldn\'t read the chosen files: $error';
+  }
+
+  @override
+  String cantReadFolder(String error) {
+    return 'Couldn\'t read the folder: $error';
+  }
+
+  @override
+  String cantReadDropped(String error) {
+    return 'Couldn\'t read what was dropped: $error';
+  }
+
+  @override
+  String cantUpload(String error) {
+    return 'Couldn\'t upload: $error';
+  }
+
+  @override
+  String filesUploaded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files uploaded',
+      one: '1 file uploaded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String emptyFoldersCreated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count empty folders created',
+      one: '1 empty folder created',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String andMore(int count) {
+    return ' and $count more';
+  }
+
+  @override
+  String uploadErrors(int count, String path, String error, String more) {
+    return '$count with errors: \"$path\" ($error)$more';
+  }
+
+  @override
+  String downloadNamed(String name) {
+    return 'Download \"$name\"';
+  }
+
+  @override
+  String deleteNamed(String name) {
+    return 'Delete \"$name\"';
+  }
+
+  @override
+  String savedNamed(String name) {
+    return '\"$name\" saved';
+  }
+
+  @override
+  String folderGoesToTrash(String name) {
+    return 'The folder \"$name\" goes to the Trash.';
+  }
+
+  @override
+  String itemGoesToTrash(String name) {
+    return '\"$name\" goes to the Trash.';
+  }
+
+  @override
+  String itemsGoToTrash(int count) {
+    return '$count items go to the Trash.';
+  }
+
+  @override
+  String folderHasItems(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'The folder \"$name\" has $_temp0 inside. Everything in it also goes to the Trash.';
+  }
+
+  @override
+  String foldersHaveItems(int count, String names) {
+    return '$count folders have content ($names). Everything in them also goes to the Trash.';
+  }
+
+  @override
+  String itemWentToTrash(String name) {
+    return '\"$name\" went to the Trash';
+  }
+
+  @override
+  String itemsWentToTrash(int count) {
+    return '$count items went to the Trash';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String logout(String user) {
+    return 'Sign out ($user)';
+  }
+
+  @override
+  String searchIn(String folder) {
+    return 'Search in \"$folder\"';
+  }
+
+  @override
+  String sharedBy(String owner, String access) {
+    return 'From $owner · $access';
+  }
+
+  @override
+  String get accessCanEdit => 'can edit';
+
+  @override
+  String get accessViewOnly => 'view only';
+
+  @override
+  String noResults(String query) {
+    return 'No results for \"$query\"';
+  }
+
+  @override
+  String dropToUpload(String target) {
+    return 'Drop to upload to \"$target\"';
+  }
+
+  @override
+  String kindFileExt(String ext) {
+    return '$ext file';
+  }
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsToMove(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to move',
+      one: '1 item to move',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemsToCopy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items to copy',
+      one: '1 item to copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String inFolder(String folder, String size) {
+    return 'In $folder · $size';
+  }
+}

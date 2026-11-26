@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
 
+import '../../l10n/l10n.dart';
 import 'api_exception.dart';
 
 /// Único ponto de comunicação da app com o servidor.
@@ -26,6 +27,9 @@ class ApiClient {
   String get baseUrl =>
       _dio.options.baseUrl.replaceFirst(RegExp(r'/api/v1$'), '');
   set baseUrl(String value) => _dio.options.baseUrl = '$value/api/v1';
+
+  /// Língua das mensagens de erro do servidor (cabeçalho Accept-Language).
+  set language(String code) => _dio.options.headers['Accept-Language'] = code;
 
   /// Definido depois do login; `null` depois do logout.
   set token(String? value) => _token = value;
@@ -178,7 +182,7 @@ class ApiClient {
     }
     return ApiException(
       code: 'UNKNOWN_ERROR',
-      message: 'Resposta inesperada do servidor',
+      message: strings.errorUnexpectedResponse,
       statusCode: response.statusCode,
     );
   }

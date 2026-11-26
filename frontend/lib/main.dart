@@ -20,6 +20,8 @@ import 'features/shares/shares_repository.dart';
 import 'features/favorites/favorites_repository.dart';
 import 'features/storage/storage_repository.dart';
 import 'features/trash/trash_repository.dart';
+import 'l10n/l10n.dart';
+import 'l10n/language_settings.dart';
 
 /// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
 /// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
@@ -33,9 +35,29 @@ String get apiUrl {
   return kIsWeb ? Uri.base.origin : _mobileDefaultApiUrl;
 }
 
+/// Traduções da app (Material incluído) e as línguas que existem.
+const _localizationsDelegates = appLocalizationsDelegates;
+const _supportedLocales = AppLocalizations.supportedLocales;
+
+/// Aplica a língua escolhida (ou a do dispositivo): às frases fora dos ecrãs e às
+/// mensagens de erro do servidor.
+Locale _applyLocale(ApiClient api, String? chosen, List<Locale>? device) {
+  final locale = resolveLocale(chosen, device);
+  strings = lookupAppLocalizations(locale);
+  api.language = locale.languageCode;
+  return locale;
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final api = ApiClient(baseUrl: apiUrl);
+  final language = LanguageSettings(LanguageStorage());
+  await language.load();
+  _applyLocale(
+    api,
+    language.value,
+    WidgetsBinding.instance.platformDispatcher.locales,
+  );
 
   // Link público (web): /s/<token> abre a página do link, sem login.
   final shared = kIsWeb
@@ -44,8 +66,12 @@ Future<void> main() async {
   if (shared != null) {
     runApp(
       MaterialApp(
-        title: 'Meu Cloud',
+        onGenerateTitle: (context) => context.l10n.appTitle,
         theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        localizationsDelegates: _localizationsDelegates,
+        supportedLocales: _supportedLocales,
+        localeListResolutionCallback: (device, _) =>
+            _applyLocale(api, null, device),
         home: PublicShareScreen(
           client: PublicLinkClient(api, shared.group(1)!),
           onDownload: startBrowserDownload,
@@ -79,6 +105,8 @@ Future<void> main() async {
   }
   runApp(
     MeuCloudApp(
+      api: api,
+      language: language,
       auth: auth,
       files: files,
       storage: storage,
@@ -95,7 +123,9 @@ Future<void> main() async {
 class MeuCloudApp extends StatefulWidget {
   const MeuCloudApp({
     super.key,
+    required this.api,
     required this.auth,
+    this.language,
     required this.files,
     this.storage,
     this.trash,
@@ -106,8 +136,12 @@ class MeuCloudApp extends StatefulWidget {
     this.favorites,
   });
 
+  final ApiClient api;
   final AuthRepository auth;
   final FilesRepository files;
+
+  /// Língua escolhida em "A minha conta" (null nos testes: a do dispositivo).
+  final LanguageSettings? language;
   final StorageRepository? storage;
   final TrashRepository? trash;
 
@@ -125,6 +159,8 @@ class MeuCloudApp extends StatefulWidget {
 }
 
 class _MeuCloudAppState extends State<MeuCloudApp> {
+  /// Sem [MeuCloudApp.language] (testes): sempre a língua do dispositivo.
+  final _deviceLanguage = ValueNotifier<String?>(null);
   User? _user;
   bool _restoring = true;
   AppLifecycleListener? _lifecycle;
@@ -177,6 +213,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       screen = LoginScreen(
         auth: widget.auth,
         server: widget.server,
+        language: widget.language,
         onLoggedIn: _loggedIn,
       );
     } else {
@@ -191,13 +228,24 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         user: _user!,
         onLogout: _logout,
         onDeleteAccount: _deleteAccount,
+        language: widget.language,
       );
     }
 
-    return MaterialApp(
-      title: 'Meu Cloud',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      home: screen,
+    // Muda de língua sem reiniciar: a app é reconstruída com a nova.
+    return ValueListenableBuilder<String?>(
+      valueListenable: widget.language ?? _deviceLanguage,
+      builder: (context, chosen, _) => MaterialApp(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        localizationsDelegates: _localizationsDelegates,
+        supportedLocales: _supportedLocales,
+        // Escolhida em "A minha conta" ou, por defeito, a do dispositivo.
+        locale: chosen == null ? null : Locale(chosen),
+        localeListResolutionCallback: (preferred, _) =>
+            _applyLocale(widget.api, null, preferred),
+        home: screen,
+      ),
     );
   }
 }

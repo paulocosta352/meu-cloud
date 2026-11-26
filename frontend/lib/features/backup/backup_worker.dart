@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../core/api/api_client.dart';
+import '../../l10n/l10n.dart';
 import '../auth/token_storage.dart';
 import 'backup_runner.dart';
 import 'backup_store.dart';
@@ -70,6 +71,10 @@ class WorkmanagerBackupScheduler implements BackupScheduler {
 void backupCallbackDispatcher() {
   Workmanager().executeTask((task, input) async {
     WidgetsFlutterBinding.ensureInitialized();
+    // Sem ecrã: as mensagens do backup vão na língua do dispositivo.
+    strings = lookupAppLocalizations(
+      resolveLocale(null, WidgetsBinding.instance.platformDispatcher.locales),
+    );
     try {
       await runBackgroundBackup();
     } on Object catch (e) {

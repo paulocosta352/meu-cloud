@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// "Os meus links": os links públicos criados, para copiar ou revogar.
 class MyLinksScreen extends StatefulWidget {
@@ -35,25 +36,23 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
 
   Future<void> _copy(ShareLink link) async {
     await Clipboard.setData(ClipboardData(text: widget.links.urlOf(link)));
-    _message('Link copiado');
+    if (mounted) _message(context.l10n.linkCopied);
   }
 
   Future<void> _revoke(ShareLink link) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Revogar link?'),
-        content: Text(
-          'Quem tiver o link de "${link.name}" deixa de conseguir abri-lo.',
-        ),
+        title: Text(context.l10n.linkRevokeTitle),
+        content: Text(context.l10n.linkRevokeText(link.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Revogar'),
+            child: Text(context.l10n.linkRevoke),
           ),
         ],
       ),
@@ -61,7 +60,8 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
     if (ok != true) return;
     try {
       await widget.links.revoke(link.id);
-      _message('Link revogado');
+      if (!mounted) return;
+      _message(context.l10n.linkRevoked);
       _reload();
     } on ApiException catch (e) {
       _message(e.message);
@@ -69,16 +69,17 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
   }
 
   String _subtitle(ShareLink link, DateTime now) {
-    final where = link.space == Space.shared ? 'Partilhado' : 'Pessoal';
+    final l = context.l10n;
+    final where = link.space == Space.shared ? l.spaceShared : l.spacePersonal;
     final parts = [
       '$where/${link.path}',
       if (link.expiresAt == null)
-        'sem fim'
+        context.l10n.linkNoEnd
       else if (link.isExpired(now))
-        'expirado'
+        context.l10n.linkExpired
       else
-        'expira a ${_date(link.expiresAt!)}',
-      if (link.hasPassword) 'com password',
+        l.linkExpiresOn(_date(link.expiresAt!)),
+      if (link.hasPassword) context.l10n.linkWithPassword,
     ];
     return parts.join(' · ');
   }
@@ -92,7 +93,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
   Widget build(BuildContext context) {
     final now = widget.now?.call() ?? DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('Os meus links')),
+      appBar: AppBar(title: Text(context.l10n.myLinksTitle)),
       body: FutureBuilder<List<ShareLink>>(
         future: _items,
         builder: (context, snapshot) {
@@ -100,7 +101,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
             final error = snapshot.error;
             return Center(
               child: Text(
-                error is ApiException ? error.message : 'Erro ao carregar',
+                error is ApiException ? error.message : context.l10n.loadError,
               ),
             );
           }
@@ -109,12 +110,11 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Ainda não criaste links. Num ficheiro ou pasta, usa '
-                  '"Partilhar link".',
+                  context.l10n.myLinksEmpty,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -136,12 +136,12 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
                       if (!link.isExpired(now))
                         IconButton(
                           icon: const Icon(Icons.copy),
-                          tooltip: 'Copiar link',
+                          tooltip: context.l10n.linkCopy,
                           onPressed: () => _copy(link),
                         ),
                       IconButton(
                         icon: const Icon(Icons.link_off),
-                        tooltip: 'Revogar',
+                        tooltip: context.l10n.linkRevoke,
                         onPressed: () => _revoke(link),
                       ),
                     ],

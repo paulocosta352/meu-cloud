@@ -3,7 +3,8 @@
 Base: `http://<servidor>:3000/api/v1`
 
 Rotas protegidas exigem o cabeçalho `Authorization: Bearer <token>`.
-Respostas em JSON (exceto download/visualização). Erros: ver [errors.md](errors.md).
+Respostas em JSON (exceto download/visualização). Erros: ver [errors.md](errors.md); as
+mensagens vêm na língua do cabeçalho `Accept-Language` (`pt` por defeito, ou `en`).
 
 ## Sistema
 

@@ -33,6 +33,9 @@ class FakeApiClient implements ApiClient {
   set token(String? value) => currentToken = value;
 
   @override
+  String language = 'pt';
+
+  @override
   Map<String, String> get authHeaders => {
     if (currentToken != null) 'Authorization': 'Bearer $currentToken',
   };

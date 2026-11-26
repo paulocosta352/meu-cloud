@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// Diálogo "Partilhar link": escolher a validade e uma password opcional, criar o link e
 /// mostrá-lo com um botão para copiar.
@@ -70,14 +71,14 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
     await Clipboard.setData(ClipboardData(text: url));
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Link copiado')));
+        .showSnackBar(SnackBar(content: Text(context.l10n.linkCopied)));
   }
 
   @override
   Widget build(BuildContext context) {
     final created = _created;
     return AlertDialog(
-      title: Text('Partilhar "${widget.entry.name}"'),
+      title: Text(context.l10n.shareTitle(widget.entry.name)),
       content: SizedBox(
         width: 420,
         child: created == null ? _form() : _result(created),
@@ -86,22 +87,22 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
           ? [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Cancelar'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: _busy ? null : _create,
-                child: const Text('Criar link'),
+                child: Text(context.l10n.linkCreate),
               ),
             ]
           : [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Fechar'),
+                child: Text(context.l10n.close),
               ),
               FilledButton.icon(
                 onPressed: () => _copy(widget.links.urlOf(created)),
                 icon: const Icon(Icons.copy),
-                label: const Text('Copiar link'),
+                label: Text(context.l10n.linkCopy),
               ),
             ],
     );
@@ -111,9 +112,9 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Quem tiver o link pode ver e descarregar, sem conta.'),
+      Text(context.l10n.linkWhoCanSee),
       const SizedBox(height: 16),
-      const Text('Validade'),
+      Text(context.l10n.linkValidity),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -130,9 +131,9 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
       TextField(
         controller: _password,
         obscureText: true,
-        decoration: const InputDecoration(
-          labelText: 'Password (opcional)',
-          helperText: 'Se definires, quem abre o link tem de a escrever.',
+        decoration: InputDecoration(
+          labelText: context.l10n.linkPasswordOptional,
+          helperText: context.l10n.linkPasswordHelp,
         ),
       ),
       if (_error != null) ...[
@@ -153,15 +154,12 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
       const SizedBox(height: 12),
       Text(
         link.expiresAt == null
-            ? 'Não expira.'
-            : 'Expira em ${linkExpiryLabel(_days)}.',
+            ? context.l10n.linkNeverExpires
+            : context.l10n.linkExpiresIn(linkExpiryLabel(_days)),
       ),
-      if (link.hasPassword) const Text('Protegido por password.'),
+      if (link.hasPassword) Text(context.l10n.linkProtected),
       const SizedBox(height: 8),
-      const Text(
-        'Só funciona para quem consegue chegar ao servidor (hoje: pela Tailscale ou '
-        'pela rede de casa). Podes revogá-lo em "Os meus links".',
-      ),
+      Text(context.l10n.linkReachNote),
     ],
   );
 }

@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
+import '../../l10n/l10n.dart';
 
 const _gb = 1024 * 1024 * 1024;
 
@@ -89,14 +90,14 @@ class _StorageScreenState extends State<StorageScreen> {
         status: s,
         onEditCloudQuota: widget.isAdmin
             ? () => _editQuota(
-                title: 'Quota da cloud',
+                title: context.l10n.storageCloudQuota,
                 current: s.cloudQuota,
                 save: widget.storage.setCloudQuota,
               )
             : null,
         onEditUserQuota: widget.isAdmin
             ? (u) => _editQuota(
-                title: 'Quota de ${u.username}',
+                title: context.l10n.storageUserQuota(u.username),
                 current: u.quotaBytes,
                 save: (bytes) => widget.storage.setUserQuota(u.id, bytes),
               )
@@ -106,11 +107,11 @@ class _StorageScreenState extends State<StorageScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Armazenamento'),
+        title: Text(context.l10n.storageTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Atualizar',
+            tooltip: context.l10n.refresh,
             onPressed: _loading ? null : () => _load(refresh: true),
           ),
         ],
@@ -145,15 +146,19 @@ class _StatusView extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         _Section(
-          title: 'Local',
+          title: context.l10n.storageLocal,
           icon: Icons.storage,
           children: [
-            const _Row('Estado', 'Disponível', icon: Icons.check_circle),
-            if (s.path != null) _Row('Pasta no servidor', s.path!),
+            _Row(
+              context.l10n.storageStatus,
+              context.l10n.storageAvailable,
+              icon: Icons.check_circle,
+            ),
+            if (s.path != null) _Row(context.l10n.storageServerFolder, s.path!),
           ],
         ),
         _Section(
-          title: 'Disco do servidor',
+          title: context.l10n.storageServerDisk,
           icon: Icons.album,
           children: [
             _UsageBar(
@@ -166,53 +171,56 @@ class _StatusView extends StatelessWidget {
             const SizedBox(height: 8),
             _Legend(
               color: colors.primary,
-              label: 'Meu Cloud',
+              label: context.l10n.appTitle,
               value: s.cloudUsed,
             ),
             _Legend(
               color: colors.tertiary,
-              label: 'Outros',
+              label: context.l10n.storageOthers,
               value: s.otherUsed,
             ),
             _Legend(
               color: colors.surfaceContainerHighest,
-              label: 'Livre',
+              label: context.l10n.storageFree,
               value: s.diskFree,
             ),
-            _Row('Total', formatBytes(s.diskTotal)),
+            _Row(context.l10n.storageTotal, formatBytes(s.diskTotal)),
           ],
         ),
         _Section(
-          title: 'Meu Cloud',
+          title: context.l10n.appTitle,
           icon: Icons.cloud,
           trailing: onEditCloudQuota == null
               ? null
               : _EditButton(
-                  tooltip: 'Alterar quota da cloud',
+                  tooltip: context.l10n.storageEditCloudQuota,
                   onPressed: onEditCloudQuota!,
                 ),
           children: [
             _QuotaRow(used: s.cloudUsed, quota: s.cloudQuota),
-            _Row('Ficheiros', '${s.cloudFiles}'),
-            _Row('Espaços pessoais', formatBytes(s.personalBytes)),
+            _Row(context.l10n.storageFiles, '${s.cloudFiles}'),
             _Row(
-              'Espaço partilhado',
-              '${formatBytes(s.sharedBytes)} · ${s.sharedFiles} ficheiro(s)',
+              context.l10n.storagePersonalSpaces,
+              formatBytes(s.personalBytes),
             ),
-            _Row('Utilizadores', '${s.userCount}'),
+            _Row(
+              context.l10n.storageSharedSpace,
+              '${formatBytes(s.sharedBytes)} · ${context.l10n.storageFileCount(s.sharedFiles)}',
+            ),
+            _Row(context.l10n.storageUsers, '${s.userCount}'),
           ],
         ),
         _Section(
-          title: 'O meu espaço',
+          title: context.l10n.storageMySpace,
           icon: Icons.person,
           children: [
             _QuotaRow(used: s.myBytes, quota: s.myQuota),
-            _Row('Ficheiros', '${s.myFiles}'),
+            _Row(context.l10n.storageFiles, '${s.myFiles}'),
           ],
         ),
         if (s.users.isNotEmpty)
           _Section(
-            title: 'Por utilizador',
+            title: context.l10n.storagePerUser,
             icon: Icons.group,
             children: [
               for (final u in s.users)
@@ -224,14 +232,19 @@ class _StatusView extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _Row(u.username, '${u.files} ficheiro(s)'),
+                            _Row(
+                              u.username,
+                              context.l10n.storageFileCount(u.files),
+                            ),
                             _QuotaRow(used: u.bytes, quota: u.quotaBytes),
                           ],
                         ),
                       ),
                       if (onEditUserQuota != null)
                         _EditButton(
-                          tooltip: 'Alterar quota de ${u.username}',
+                          tooltip: context.l10n.storageEditUserQuota(
+                            u.username,
+                          ),
                           onPressed: () => onEditUserQuota!(u),
                         ),
                     ],
@@ -242,7 +255,7 @@ class _StatusView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            'Atualizado às $time',
+            context.l10n.storageUpdatedAt(time),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
           ),
@@ -263,7 +276,10 @@ class _QuotaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = quota;
     if (q == null) {
-      return _Row('Ocupado', '${formatBytes(used)} · sem limite');
+      return _Row(
+        context.l10n.storageUsed,
+        context.l10n.storageUsedNoLimit(formatBytes(used)),
+      );
     }
     final fraction = q > 0 ? used / q : 1.0;
     final colors = Theme.of(context).colorScheme;
@@ -273,9 +289,12 @@ class _QuotaRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Row(
-          'Ocupado',
-          '${formatBytes(used)} de ${formatBytes(q)} '
-              '(${(fraction * 100).clamp(0, 999).round()}%)',
+          context.l10n.storageUsed,
+          context.l10n.storageUsedOf(
+            formatBytes(used),
+            formatBytes(q),
+            (fraction * 100).clamp(0, 999).round(),
+          ),
         ),
         const SizedBox(height: 4),
         _UsageBar(segments: [(used, color)], total: q, height: 8),
@@ -324,8 +343,9 @@ class _QuotaDialogState extends State<_QuotaDialog> {
   );
   String? _error;
 
-  static String _trimZeros(String s) =>
-      s.replaceFirst(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+  static String _trimZeros(String s) => s
+      .replaceFirst(RegExp(r'\.?0+$'), '')
+      .replaceAll('.', strings.decimalSeparator);
 
   @override
   void dispose() {
@@ -336,7 +356,7 @@ class _QuotaDialogState extends State<_QuotaDialog> {
   void _save() {
     final gb = double.tryParse(_controller.text.trim().replaceAll(',', '.'));
     if (gb == null || gb <= 0) {
-      setState(() => _error = 'Indica um valor em GB maior que 0');
+      setState(() => _error = context.l10n.storageQuotaInvalid);
       return;
     }
     Navigator.pop(context, _QuotaChoice((gb * _gb).round()));
@@ -354,7 +374,7 @@ class _QuotaDialogState extends State<_QuotaDialog> {
           FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
         ],
         decoration: InputDecoration(
-          labelText: 'Limite',
+          labelText: context.l10n.storageLimit,
           suffixText: 'GB',
           errorText: _error,
         ),
@@ -363,13 +383,13 @@ class _QuotaDialogState extends State<_QuotaDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, const _QuotaChoice(null)),
-          child: const Text('Sem limite'),
+          child: Text(context.l10n.storageNoLimit),
         ),
-        FilledButton(onPressed: _save, child: const Text('Guardar')),
+        FilledButton(onPressed: _save, child: Text(context.l10n.save)),
       ],
     );
   }

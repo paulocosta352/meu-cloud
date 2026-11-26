@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'favorites_repository.dart';
+import '../../l10n/l10n.dart';
 
 /// "Recentes e favoritos". Tocar num item fecha o ecrã e devolve-o: o ecrã dos ficheiros
 /// abre a pasta (ou a pasta onde está o ficheiro).
@@ -23,22 +24,20 @@ class QuickAccessScreen extends StatelessWidget {
     initialIndex: initialTab,
     child: Scaffold(
       appBar: AppBar(
-        title: const Text('Acesso rápido'),
-        bottom: const TabBar(
+        title: Text(context.l10n.quickAccessTitle),
+        bottom: TabBar(
           tabs: [
-            Tab(icon: Icon(Icons.history), text: 'Recentes'),
-            Tab(icon: Icon(Icons.star), text: 'Favoritos'),
+            Tab(icon: Icon(Icons.history), text: context.l10n.quickRecent),
+            Tab(icon: Icon(Icons.star), text: context.l10n.quickFavorites),
           ],
         ),
       ),
       body: TabBarView(
         children: [
-          _EntryList(load: favorites.recent, empty: 'Ainda não há ficheiros.'),
+          _EntryList(load: favorites.recent, empty: context.l10n.quickNoFiles),
           _EntryList(
             load: favorites.favorites,
-            empty:
-                'Ainda não tens favoritos. No menu de um ficheiro ou pasta, '
-                'usa "Adicionar aos favoritos".',
+            empty: context.l10n.quickNoFavorites,
           ),
         ],
       ),
@@ -66,7 +65,7 @@ class _EntryListState extends State<_EntryList> {
       if (snapshot.hasError) {
         final e = snapshot.error;
         return Center(
-          child: Text(e is ApiException ? e.message : 'Erro ao carregar'),
+          child: Text(e is ApiException ? e.message : context.l10n.loadError),
         );
       }
       final items = snapshot.data;
@@ -104,7 +103,9 @@ class _EntryListState extends State<_EntryList> {
   );
 
   static String _where(SpacedEntry item) {
-    final space = item.space == Space.shared ? 'Partilhado' : 'Pessoal';
+    final space = item.space == Space.shared
+        ? strings.spaceShared
+        : strings.spacePersonal;
     final folder = item.entry.parentFolder;
     final where = folder.isEmpty ? space : '$space/$folder';
     final size = item.entry.isFolder

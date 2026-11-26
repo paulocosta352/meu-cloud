@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 import '../files/resumable_uploader.dart';
 import 'backup_settings.dart';
@@ -90,7 +91,7 @@ class BackupRunner {
       return await _run(settings);
     } on Object catch (e) {
       // Erro inesperado (ex.: a galeria do Android falhou): fica registado no ecrã.
-      return await _stop(BackupPhase.error, 'Erro inesperado: $e');
+      return await _stop(BackupPhase.error, strings.backupUnexpected('$e'));
     } finally {
       beat.cancel();
       await store.unlock();
@@ -107,7 +108,7 @@ class BackupRunner {
       if ('${settings.serverUrl}#${user['id']}' != settings.owner) {
         return await _stop(
           BackupPhase.sessionExpired,
-          'A app tem outra conta aberta. Liga o backup outra vez.',
+          strings.backupOtherAccount,
         );
       }
     } on ApiException catch (e) {
@@ -119,7 +120,7 @@ class BackupRunner {
     if (wait != null) return wait;
 
     if (await library.access() == MediaAccess.denied) {
-      return _stop(BackupPhase.noPermission, 'A app não tem acesso às fotos.');
+      return _stop(BackupPhase.noPermission, strings.backupNoAccessDot);
     }
 
     final done = await store.readDone();
@@ -159,7 +160,7 @@ class BackupRunner {
       try {
         final file = await asset.open();
         if (file == null) {
-          _addFailure(failures, '${asset.name} (já não existe no telemóvel)');
+          _addFailure(failures, strings.backupGone(asset.name));
           continue;
         }
         final folder = BackupSettings.folderFor(asset.createdAt);
@@ -217,12 +218,9 @@ class BackupRunner {
         );
       } on ApiException catch (e) {
         if (!_perFileErrors.contains(e.code)) return _stopFor(e);
-        _addFailure(failures, '${asset.name} (${e.message})');
+        _addFailure(failures, strings.backupFileError(asset.name, e.message));
       } on FileSystemException catch (e) {
-        _addFailure(
-          failures,
-          '${asset.name} (não foi possível ler: ${e.message})',
-        );
+        _addFailure(failures, strings.backupCantRead(asset.name, e.message));
       }
     }
     return _finish(
@@ -287,11 +285,11 @@ class BackupRunner {
   Future<BackupOutcome> _stopFor(ApiException e) => switch (e) {
     ApiException(statusCode: 401) => _stop(
       BackupPhase.sessionExpired,
-      'A sessão expirou. Entra outra vez na app.',
+      strings.backupSessionExpiredLong,
     ),
     ApiException(code: 'NETWORK_ERROR') => _stop(
       BackupPhase.waitingNetwork,
-      'Sem ligação ao servidor. Tenta outra vez mais tarde.',
+      strings.backupNoServerLong,
     ),
     _ => _stop(BackupPhase.error, e.message),
   };

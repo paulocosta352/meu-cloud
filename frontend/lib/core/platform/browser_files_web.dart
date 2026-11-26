@@ -170,7 +170,7 @@ class _WebEntry implements DroppedEntry {
     (_entry as web.FileSystemFileEntry).file(
       ((web.File f) => completer.complete(localFileFromBlob(f, f.name))).toJS,
       ((JSAny? _) => completer.completeError(
-        StateError('Não foi possível ler "${_entry.name}"'),
+        LocalReadException(_entry.name),
       )).toJS,
     );
     return completer.future;
@@ -185,9 +185,7 @@ Future<List<web.FileSystemEntry>> _readEntries(
     ((JSArray<web.FileSystemEntry> entries) => completer.complete(
       entries.toDart,
     )).toJS,
-    ((JSAny? _) => completer.completeError(
-      StateError('Não foi possível ler o conteúdo de uma pasta'),
-    )).toJS,
+    ((JSAny? _) => completer.completeError(const LocalReadException())).toJS,
   );
   return completer.future;
 }

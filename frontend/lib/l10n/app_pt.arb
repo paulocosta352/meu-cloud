@@ -1,0 +1,867 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Meu Cloud",
+  "cancel": "Cancelar",
+  "close": "Fechar",
+  "ok": "OK",
+  "password": "Password",
+  "required": "Obrigatório",
+  "loadError": "Erro ao carregar",
+  "download": "Descarregar",
+  "spacePersonal": "Pessoal",
+  "spaceShared": "Partilhado",
+  "decimalSeparator": ",",
+  "@decimalSeparator": {
+    "description": "Separador decimal nos tamanhos (1,5 MB)."
+  },
+  "durationDays": "{count, plural, =1{1 dia} other{{count} dias}}",
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{count, plural, =1{1 hora} other{{count} horas}}",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpectedResponse": "Resposta inesperada do servidor",
+  "errorUnknown": "Erro desconhecido",
+  "errorNetwork": "Não foi possível contactar o servidor. Verifica a tua ligação.",
+  "errorFileShorter": "O ficheiro acabou antes do esperado (mudou entretanto?)",
+  "errorReadFile": "Não foi possível ler \"{name}\"",
+  "@errorReadFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorReadFolder": "Não foi possível ler o conteúdo de uma pasta",
+  "sortName": "Nome",
+  "sortModified": "Data de modificação",
+  "sortSize": "Tamanho",
+  "sortType": "Tipo",
+  "viewDetails": "Detalhes",
+  "viewList": "Lista",
+  "viewMediumIcons": "Ícones médios",
+  "viewLargeIcons": "Ícones grandes",
+  "linkNoExpiry": "Sem fim",
+  "language": "Língua",
+  "languageDevice": "A do dispositivo",
+  "loginServerError": "Não foi possível ligar ao servidor",
+  "loginFailed": "Não foi possível iniciar sessão ({error})",
+  "@loginFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "loginServer": "Servidor",
+  "loginServerHint": "ex.: 100.116.60.28:3000",
+  "loginServerInvalid": "Endereço inválido",
+  "loginUsername": "Utilizador",
+  "passwordHide": "Esconder password",
+  "passwordShow": "Mostrar password",
+  "loginSubmit": "Entrar",
+  "loginForgot": "Esqueci-me da password",
+  "forgotTitle": "Recuperar password",
+  "forgotCodeSent": "Se a conta existir e tiver email, enviámos um código de 6 dígitos. Escreve-o abaixo com a nova password.",
+  "forgotIntro": "Indica o teu nome de utilizador ou email. Vamos enviar um código para o email da conta.",
+  "forgotLogin": "Utilizador ou email",
+  "forgotCode": "Código (6 dígitos)",
+  "forgotCodeInvalid": "O código tem 6 dígitos",
+  "forgotNewPassword": "Nova password",
+  "passwordMinLength": "Pelo menos 8 caracteres",
+  "forgotRepeat": "Repetir nova password",
+  "forgotMismatch": "As passwords não coincidem",
+  "forgotSave": "Guardar nova password",
+  "forgotSend": "Enviar código",
+  "forgotResend": "Não recebi — enviar outro código",
+  "accountTitle": "A minha conta",
+  "roleAdmin": "Administrador",
+  "roleUser": "Utilizador",
+  "accountDeleteSection": "Apagar a conta",
+  "accountDeleteExplain": "Apaga de vez a tua conta e os teus ficheiros pessoais, incluindo o Lixo, os favoritos, os links e as pastas que partilhaste. O que puseste no espaço partilhado fica, porque é de todos. Não dá para desfazer.",
+  "accountDelete": "Apagar conta",
+  "accountTypePassword": "Escreve a tua password",
+  "accountDeleteConfirm": "Apagar a conta de vez?",
+  "accountDeleteConfirmText": "Para confirmar, escreve a tua password.",
+  "quickAccessTitle": "Acesso rápido",
+  "quickRecent": "Recentes",
+  "quickFavorites": "Favoritos",
+  "quickNoFiles": "Ainda não há ficheiros.",
+  "quickNoFavorites": "Ainda não tens favoritos. No menu de um ficheiro ou pasta, usa \"Adicionar aos favoritos\".",
+  "linkCopied": "Link copiado",
+  "linkRevokeTitle": "Revogar link?",
+  "linkRevoke": "Revogar",
+  "linkRevoked": "Link revogado",
+  "myLinksTitle": "Os meus links",
+  "linkCopy": "Copiar link",
+  "linkNoEnd": "sem fim",
+  "linkExpired": "expirado",
+  "linkWithPassword": "com password",
+  "linkRevokeText": "Quem tiver o link de \"{name}\" deixa de conseguir abri-lo.",
+  "@linkRevokeText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkExpiresOn": "expira a {date}",
+  "@linkExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "myLinksEmpty": "Ainda não criaste links. Num ficheiro ou pasta, usa \"Partilhar link\".",
+  "linkCreate": "Criar link",
+  "linkWhoCanSee": "Quem tiver o link pode ver e descarregar, sem conta.",
+  "linkValidity": "Validade",
+  "linkPasswordOptional": "Password (opcional)",
+  "linkPasswordHelp": "Se definires, quem abre o link tem de a escrever.",
+  "linkNeverExpires": "Não expira.",
+  "linkProtected": "Protegido por password.",
+  "shareTitle": "Partilhar \"{name}\"",
+  "@shareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "linkExpiresIn": "Expira em {time}.",
+  "@linkExpiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "linkReachNote": "Só funciona para quem consegue chegar ao servidor (hoje: pela Tailscale ou pela rede de casa). Podes revogá-lo em \"Os meus links\".",
+  "folderUp": "Pasta acima",
+  "folderEmpty": "Pasta vazia",
+  "linkNeedsPassword": "Este link está protegido por password.",
+  "linkOpen": "Abrir",
+  "shareUsername": "Nome de utilizador",
+  "shareAction": "Partilhar",
+  "shareCanEdit": "Pode editar",
+  "shareCanEditHelp": "Enviar, mudar o nome e apagar. Desligado: só ver e descarregar.",
+  "shareWithAccess": "Com acesso",
+  "shareNobody": "Ainda ninguém.",
+  "shareViewOnly": "Só ver",
+  "shareRemoveAccess": "Retirar acesso a {user}",
+  "@shareRemoveAccess": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "storageCloudQuota": "Quota da cloud",
+  "storageTitle": "Armazenamento",
+  "refresh": "Atualizar",
+  "storageLocal": "Local",
+  "storageServerFolder": "Pasta no servidor",
+  "storageServerDisk": "Disco do servidor",
+  "storageOthers": "Outros",
+  "storageFree": "Livre",
+  "storageTotal": "Total",
+  "storageEditCloudQuota": "Alterar quota da cloud",
+  "storageFiles": "Ficheiros",
+  "storagePersonalSpaces": "Espaços pessoais",
+  "storageSharedSpace": "Espaço partilhado",
+  "storageUsers": "Utilizadores",
+  "storageMySpace": "O meu espaço",
+  "storagePerUser": "Por utilizador",
+  "storageUsed": "Ocupado",
+  "storageQuotaInvalid": "Indica um valor em GB maior que 0",
+  "storageLimit": "Limite",
+  "storageNoLimit": "Sem limite",
+  "save": "Guardar",
+  "storageStatus": "Estado",
+  "storageAvailable": "Disponível",
+  "storageUserQuota": "Quota de {user}",
+  "@storageUserQuota": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "storageEditUserQuota": "Alterar quota de {user}",
+  "@storageEditUserQuota": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "storageFileCount": "{count} ficheiro(s)",
+  "@storageFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storageUpdatedAt": "Atualizado às {time}",
+  "@storageUpdatedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "storageUsedNoLimit": "{used} · sem limite",
+  "@storageUsedNoLimit": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "storageUsedOf": "{used} de {total} ({percent}%)",
+  "@storageUsedOf": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDeleteForever": "Apagar de vez",
+  "trashDeleteConfirm": "Apagar de vez?",
+  "trashEmptyConfirm": "Esvaziar o Lixo?",
+  "trashEmptyText": "Todos os itens do Lixo serão apagados do servidor. Não é possível desfazer.",
+  "trashEmptied": "Lixo esvaziado",
+  "trashIsEmpty": "O Lixo está vazio",
+  "trashRoot": "raiz",
+  "deselectAll": "Desmarcar tudo",
+  "selectAll": "Selecionar tudo",
+  "trashRestore": "Restaurar",
+  "trashEmpty": "Esvaziar o Lixo",
+  "trashAutoDeleteUnknown": "Os itens são apagados de vez automaticamente passado algum tempo.",
+  "trashRestored": "{count} item(s) restaurado(s)",
+  "@trashRestored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDeleteText": "{count} item(s) serão apagados do servidor. Não é possível desfazer.",
+  "@trashDeleteText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashDeleted": "{count} item(s) apagado(s) de vez",
+  "@trashDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashAutoDelete": "Os itens são apagados de vez automaticamente {time} depois de irem para o Lixo.",
+  "@trashAutoDelete": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "trashItemDetails": "{details} · estava em {where}\nApagado de vez dentro de {time}",
+  "@trashItemDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      },
+      "where": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedCount": "{count} selecionado(s)",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trashTitle": "Lixo ({space})",
+  "@trashTitle": {
+    "placeholders": {
+      "space": {
+        "type": "String"
+      }
+    }
+  },
+  "spacePersonalLower": "pessoal",
+  "spaceSharedLower": "partilhado",
+  "previous": "Anterior",
+  "next": "Seguinte",
+  "viewerCantOpen": "Não foi possível abrir este ficheiro",
+  "viewerCantOpenImage": "Não foi possível abrir a imagem",
+  "viewerWatchVideo": "Ver vídeo",
+  "viewerPosition": "{index} de {total}",
+  "@viewerPosition": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoCantPlay": "Não foi possível reproduzir o vídeo",
+  "videoPause": "Pausa",
+  "videoPlay": "Reproduzir",
+  "backupNoAccessSnack": "Sem acesso às fotos, o backup não pode ser ligado.",
+  "settings": "Definições",
+  "backupTitle": "Backup de fotos",
+  "backupAuto": "Backup automático",
+  "backupAppNoAccess": "A app não tem acesso às fotos",
+  "backupGrantAccess": "Dar acesso",
+  "backupLimited": "Acesso só a algumas fotos",
+  "backupLimitedHelp": "Só as fotos que escolheste ao dar acesso entram no backup.",
+  "backupOptions": "Opções",
+  "backupIncludeVideos": "Incluir vídeos",
+  "backupMobileData": "Usar dados móveis",
+  "backupMobileDataHelp": "Desligado: só envia com Wi-Fi.",
+  "backupAlbums": "Álbuns a copiar",
+  "backupNoAlbums": "Nenhum álbum encontrado.",
+  "backupRunNow": "Fazer backup agora",
+  "backupNoAccess": "Sem acesso às fotos",
+  "backupSessionExpired": "Sessão expirada",
+  "backupStoppedError": "O backup parou com um erro",
+  "backupNeverRan": "Ainda não correu",
+  "backupAllCopied": "Tudo copiado",
+  "agoNow": "agora mesmo",
+  "backupAutoHelp": "Copia as fotos e vídeos do telemóvel para \"{folder}\", por ano e mês.",
+  "@backupAutoHelp": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "backupBackgroundNote": "Com a app fechada, o Android faz o backup mais ou menos de 30 em 30 minutos, quando há rede e bateria suficiente. Ao abrir a app, faz logo uma passagem. Se um envio ficar a meio, continua de onde parou.",
+  "backupAlbumCount": "{count} itens",
+  "@backupAlbumCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCurrentProgress": "{name} · {sent} de {size}",
+  "@backupCurrentProgress": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "sent": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupLastCheck": "Última verificação: {when}",
+  "@backupLastCheck": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNotCopied": "Não copiados ({count}):",
+  "@backupNotCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupCopying": "A copiar {current} de {total}",
+  "@backupCopying": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "backupWaitingWifi": "À espera de Wi-Fi{pending}",
+  "@backupWaitingWifi": {
+    "placeholders": {
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNoServer": "Sem ligação ao servidor{pending}",
+  "@backupNoServer": {
+    "placeholders": {
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRemaining": "Faltam {count} — continua na próxima passagem",
+  "@backupRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupPending": " ({count} por copiar)",
+  "@backupPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoMinutes": "há {count} min",
+  "@agoMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "há {count} h",
+  "@agoHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "há {count} dia(s)",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupUnexpected": "Erro inesperado: {error}",
+  "@backupUnexpected": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOtherAccount": "A app tem outra conta aberta. Liga o backup outra vez.",
+  "backupNoAccessDot": "A app não tem acesso às fotos.",
+  "backupGone": "{name} (já não existe no telemóvel)",
+  "@backupGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFileError": "{name} ({error})",
+  "@backupFileError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupCantRead": "{name} (não foi possível ler: {error})",
+  "@backupCantRead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupSessionExpiredLong": "A sessão expirou. Entra outra vez na app.",
+  "backupNoServerLong": "Sem ligação ao servidor. Tenta outra vez mais tarde.",
+  "leaveFolderTitle": "Sair da pasta?",
+  "leave": "Sair",
+  "uploadBusy": "Já há um envio a decorrer. Espera que termine.",
+  "downloadZip": "Descarregar em ZIP",
+  "favoriteRemove": "Remover dos favoritos",
+  "favoriteAdd": "Adicionar aos favoritos",
+  "shareWithPeople": "Partilhar com pessoas",
+  "shareLink": "Partilhar link",
+  "rename": "Mudar o nome",
+  "copy": "Copiar",
+  "cut": "Cortar (mover)",
+  "select": "Selecionar",
+  "zipTooBig": "ZIP demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).",
+  "fileTooBig": "Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).",
+  "deleteConfirm": "Apagar?",
+  "deleteGoesToTrash": "Vai para o Lixo, de onde o podes restaurar.",
+  "delete": "Apagar",
+  "viewTrash": "Ver Lixo",
+  "uploading": "A enviar",
+  "downloading": "A descarregar",
+  "downloadZipShort": "Descarregar (ZIP)",
+  "deleteSelected": "Apagar selecionados",
+  "sort": "Ordenar",
+  "ascending": "Crescente",
+  "descending": "Decrescente",
+  "view": "Ver",
+  "newFolder": "Nova pasta",
+  "uploadFolder": "Enviar pasta",
+  "search": "Pesquisar",
+  "recentAndFavorites": "Recentes e favoritos",
+  "moreOptions": "Mais opções",
+  "trash": "Lixo",
+  "searchMoreResults": "Há mais resultados. Escreve mais palavras para afinar a pesquisa.",
+  "cancelSelection": "Cancelar seleção",
+  "closeSearch": "Fechar pesquisa",
+  "searchEverywhere": "Pesquisar em todo o espaço",
+  "clear": "Limpar",
+  "spaceIncoming": "Comigo",
+  "upload": "Enviar",
+  "noSharesWithMe": "Ainda ninguém partilhou pastas contigo.",
+  "leaveFolder": "Sair da pasta",
+  "searchHint": "Escreve para pesquisar nesta pasta e nas subpastas",
+  "dropHint": "Ficheiros e pastas (com as subpastas)",
+  "kindFolder": "Pasta",
+  "kindFile": "Ficheiro",
+  "pasteHere": "Colar aqui",
+  "favorite": "Favorito",
+  "moreActions": "Mais ações",
+  "newName": "Novo nome",
+  "create": "Criar",
+  "favoriteRemoved": "\"{name}\" saiu dos favoritos",
+  "@favoriteRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "favoriteAdded": "\"{name}\" adicionado aos favoritos",
+  "@favoriteAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsMoved": "{count} item(s) movido(s)",
+  "@itemsMoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsCopied": "{count} item(s) copiado(s)",
+  "@itemsCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveFolderText": "Deixas de ver \"{name}\". {owner} pode voltar a partilhá-la.",
+  "@leaveFolderText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "cantReadPicked": "Não foi possível ler os ficheiros escolhidos: {error}",
+  "@cantReadPicked": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cantReadFolder": "Não foi possível ler a pasta: {error}",
+  "@cantReadFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cantReadDropped": "Não foi possível ler o que foi largado: {error}",
+  "@cantReadDropped": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "cantUpload": "Não foi possível enviar: {error}",
+  "@cantUpload": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "filesUploaded": "{count} ficheiro(s) enviado(s)",
+  "@filesUploaded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyFoldersCreated": "{count} pasta(s) vazia(s) criada(s)",
+  "@emptyFoldersCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "andMore": " e mais {count}",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadErrors": "{count} com erro: \"{path}\" ({error}){more}",
+  "@uploadErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      },
+      "more": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadNamed": "Descarregar \"{name}\"",
+  "@downloadNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteNamed": "Apagar \"{name}\"",
+  "@deleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "savedNamed": "\"{name}\" guardado",
+  "@savedNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "folderGoesToTrash": "A pasta \"{name}\" vai para o Lixo.",
+  "@folderGoesToTrash": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemGoesToTrash": "\"{name}\" vai para o Lixo.",
+  "@itemGoesToTrash": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsGoToTrash": "{count} itens vão para o Lixo.",
+  "@itemsGoToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderHasItems": "A pasta \"{name}\" tem {count} item(s) dentro. Tudo o que tem dentro também vai para o Lixo.",
+  "@folderHasItems": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersHaveItems": "{count} pastas têm conteúdo ({names}). Tudo o que têm dentro também vai para o Lixo.",
+  "@foldersHaveItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "itemWentToTrash": "\"{name}\" foi para o Lixo",
+  "@itemWentToTrash": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsWentToTrash": "{count} itens foram para o Lixo",
+  "@itemsWentToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLeft": "faltam {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "logout": "Sair ({user})",
+  "@logout": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "searchIn": "Pesquisar em \"{folder}\"",
+  "@searchIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedBy": "De {owner} · {access}",
+  "@sharedBy": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      },
+      "access": {
+        "type": "String"
+      }
+    }
+  },
+  "accessCanEdit": "pode editar",
+  "accessViewOnly": "só ver",
+  "noResults": "Nenhum resultado para \"{query}\"",
+  "@noResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "dropToUpload": "Larga para enviar para \"{target}\"",
+  "@dropToUpload": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "kindFileExt": "Ficheiro {ext}",
+  "@kindFileExt": {
+    "placeholders": {
+      "ext": {
+        "type": "String"
+      }
+    }
+  },
+  "itemCount": "{count} item(s)",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsToMove": "{count} item(s) para mover",
+  "@itemsToMove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsToCopy": "{count} item(s) para copiar",
+  "@itemsToCopy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inFolder": "Em {folder} · {size}",
+  "@inFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  }
+}

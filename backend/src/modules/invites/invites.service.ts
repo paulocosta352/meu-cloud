@@ -33,7 +33,8 @@ export class InvitesService {
     const days = options.expiresInDays ?? INVITE_DEFAULT_DAYS;
     if (!Number.isInteger(days) || days < 1 || days > INVITE_MAX_DAYS) {
       throw new AppError('VALIDATION_ERROR', {
-        message: `A validade tem de ser entre 1 e ${INVITE_MAX_DAYS} dias`,
+        key: 'error.inviteDays',
+        params: { max: INVITE_MAX_DAYS },
       });
     }
     const code = generateInviteCode();

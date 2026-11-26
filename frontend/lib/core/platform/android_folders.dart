@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
 import 'package:flutter/services.dart';
 
+import '../../l10n/l10n.dart';
 import 'local_files.dart';
 
 /// Só no Android: o seletor de pastas do sistema (ver MainActivity.kt).
@@ -49,9 +50,7 @@ class AndroidFolderPicker implements FolderPicker {
         'length': want,
       });
       if (bytes == null || bytes.isEmpty) {
-        throw StateError(
-          'O ficheiro acabou antes do esperado (mudou entretanto?)',
-        );
+        throw StateError(strings.errorFileShorter);
       }
       yield bytes;
       pos += bytes.length;

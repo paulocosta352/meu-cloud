@@ -70,7 +70,7 @@ export class SharesService {
     const base = await this.layout.spaceRoot('personal', ownerId);
     const entry = await this.files.describeEntry(ctx, resolveInside(base, relPath));
     if (entry.path === '') {
-      throw new AppError('INVALID_PATH', { message: 'Não é possível partilhar a raiz do espaço' });
+      throw new AppError('INVALID_PATH', { key: 'error.cannotShareRoot' });
     }
     if (entry.type !== 'folder') throw new AppError('NOT_A_FOLDER');
     const share = this.repo.upsert({
@@ -118,7 +118,7 @@ export class SharesService {
     const share = this.repo.findById(id);
     if (!share || share.userId !== actorId) throw new AppError('SHARE_NOT_FOUND');
     if (write && !share.canEdit) {
-      throw new AppError('FORBIDDEN', { message: 'Só tens permissão para ver esta pasta' });
+      throw new AppError('FORBIDDEN', { key: 'error.viewOnly' });
     }
     return { userId: share.ownerId, space: 'personal', root: share.path, actorId };
   }

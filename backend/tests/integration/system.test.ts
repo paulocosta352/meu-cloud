@@ -97,6 +97,22 @@ describe('sistema e tratamento de erros', () => {
     });
   });
 
+  it('Accept-Language: en devolve as mensagens em inglês (também nos campos)', async () => {
+    const headers = { 'accept-language': 'en-GB,en;q=0.9' };
+    const res = await t.app.inject({ url: `${API}/nao-existe`, headers });
+    expect(res.json().error.message).toBe('Route not found: GET /api/v1/nao-existe');
+    const reg = await t.app.inject({
+      method: 'POST',
+      url: `${API}/auth/register`,
+      headers,
+      payload: { inviteCode: 'x', username: 'A', email: 'a@exemplo.pt', password: '1' },
+    });
+    expect(reg.json().error.details).toContainEqual({
+      field: 'password',
+      message: 'Between 8 and 72 characters',
+    });
+  });
+
   it('rota inexistente devolve o formato de erro padrão', async () => {
     const res = await t.app.inject({ url: `${API}/nao-existe?x=1` });
     expect(res.statusCode).toBe(404);

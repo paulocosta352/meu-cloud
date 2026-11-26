@@ -81,12 +81,13 @@ export function uploadsRoutes(container: Container, guards: AuthGuards): Fastify
       async (request) => {
         if (request.headers['content-type'] !== CHUNK_CONTENT_TYPE) {
           throw new AppError('VALIDATION_ERROR', {
-            message: `Content-Type tem de ser ${CHUNK_CONTENT_TYPE}`,
+            key: 'error.chunkContentType',
+            params: { type: CHUNK_CONTENT_TYPE },
           });
         }
         const offset = Number(request.headers['upload-offset']);
         if (!Number.isInteger(offset) || offset < 0) {
-          throw new AppError('VALIDATION_ERROR', { message: 'Cabeçalho Upload-Offset inválido' });
+          throw new AppError('VALIDATION_ERROR', { key: 'error.uploadOffsetHeader' });
         }
         const { status, item } = await uploadsService.append(
           currentUser(request).id,

@@ -34,6 +34,8 @@ import 'file_thumbnail.dart';
 import 'files_repository.dart';
 import 'media_viewer_screen.dart';
 import 'resumable_uploader.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/language_settings.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -50,6 +52,7 @@ class FilesScreen extends StatefulWidget {
     this.shares,
     this.favorites,
     this.onDeleteAccount,
+    this.language,
   });
 
   final FilesRepository files;
@@ -85,6 +88,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Apagar a própria conta. Se definido, mostra "A minha conta".
   final Future<void> Function(String password)? onDeleteAccount;
+
+  /// Língua escolhida (para o seletor em "A minha conta").
+  final LanguageSettings? language;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -141,8 +147,8 @@ class _FilesScreenState extends State<FilesScreen> {
           SnackBar(
             content: Text(
               was
-                  ? '"${e.name}" saiu dos favoritos'
-                  : '"${e.name}" adicionado aos favoritos',
+                  ? context.l10n.favoriteRemoved(e.name)
+                  : context.l10n.favoriteAdded(e.name),
             ),
           ),
         );
@@ -338,8 +344,9 @@ class _FilesScreenState extends State<FilesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${clip.paths.length} item(s) '
-            '${clip.move ? 'movido(s)' : 'copiado(s)'}',
+            clip.move
+                ? context.l10n.itemsMoved(clip.paths.length)
+                : context.l10n.itemsCopied(clip.paths.length),
           ),
         ),
       );
@@ -434,18 +441,16 @@ class _FilesScreenState extends State<FilesScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Sair da pasta?'),
-        content: Text(
-          'Deixas de ver "${share.name}". ${share.owner} pode voltar a partilhá-la.',
-        ),
+        title: Text(context.l10n.leaveFolderTitle),
+        content: Text(context.l10n.leaveFolderText(share.name, share.owner)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Sair'),
+            child: Text(context.l10n.leave),
           ),
         ],
       ),
@@ -504,7 +509,7 @@ class _FilesScreenState extends State<FilesScreen> {
       // XFile funciona no telemóvel e no browser (no browser não há caminhos).
       items = [for (final f in picked) await UploadItem.fromXFile(f.xFile)];
     } catch (e) {
-      _showError('Não foi possível ler os ficheiros escolhidos: $e');
+      _showError(strings.cantReadPicked('$e'));
       return;
     }
     await _uploadItems(items);
@@ -516,12 +521,18 @@ class _FilesScreenState extends State<FilesScreen> {
     try {
       pick = await _folders!.pickFolder();
     } on PlatformException catch (e) {
-      _showError('Não foi possível ler a pasta: ${e.message}');
+      _showError(strings.cantReadFolder('${e.message}'));
       return;
     }
     if (pick == null || pick.isEmpty) return; // cancelou
     await _uploadPick(pick);
   }
+
+  static String _describeReadError(Object e) => switch (e) {
+    LocalReadException(name: final String name) => strings.errorReadFile(name),
+    LocalReadException() => strings.errorReadFolder,
+    _ => '$e',
+  };
 
   /// O ecrã está visível (não há outro por cima, ex.: o Lixo).
   bool get _isVisible => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
@@ -541,7 +552,7 @@ class _FilesScreenState extends State<FilesScreen> {
     try {
       pick = await dropped;
     } catch (e) {
-      _showError('Não foi possível ler o que foi largado: $e');
+      _showError(strings.cantReadDropped(_describeReadError(e)));
       return;
     }
     if (pick.isEmpty) return;
@@ -559,7 +570,7 @@ class _FilesScreenState extends State<FilesScreen> {
     List<String> emptyFolders = const [],
   }) async {
     if (_uploadProgress != null) {
-      _showError('Já há um envio a decorrer. Espera que termine.');
+      _showError(context.l10n.uploadBusy);
       return;
     }
     setState(() {
@@ -610,7 +621,7 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     } catch (e) {
-      _showError('Não foi possível enviar: $e');
+      _showError(context.l10n.cantUpload('$e'));
     } finally {
       if (mounted) {
         setState(() {
@@ -631,14 +642,16 @@ class _FilesScreenState extends State<FilesScreen> {
   ) {
     final parts = <String>[
       if (uploaded > 0 || (folders == 0 && failures.isEmpty))
-        '$uploaded ficheiro(s) enviado(s)',
-      if (folders > 0) '$folders pasta(s) vazia(s) criada(s)',
+        strings.filesUploaded(uploaded),
+      if (folders > 0) strings.emptyFoldersCreated(folders),
     ];
     if (failures.isNotEmpty) {
       final first = failures.first;
-      final more = failures.length > 1 ? ' e mais ${failures.length - 1}' : '';
+      final more = failures.length > 1
+          ? strings.andMore(failures.length - 1)
+          : '';
       parts.add(
-        '${failures.length} com erro: "${first.path}" (${first.message})$more',
+        strings.uploadErrors(failures.length, first.path, first.message, more),
       );
     }
     return parts.join(' · ');
@@ -697,18 +710,18 @@ class _FilesScreenState extends State<FilesScreen> {
               if (entry.isFolder)
                 ListTile(
                   leading: const Icon(Icons.archive_outlined),
-                  title: const Text('Descarregar em ZIP'),
+                  title: Text(context.l10n.downloadZip),
                   onTap: () => Navigator.pop(context, 'zip'),
                 ),
               if (!entry.isFolder)
                 ListTile(
                   leading: const Icon(Icons.download),
-                  title: Text('Descarregar "${entry.name}"'),
+                  title: Text(context.l10n.downloadNamed(entry.name)),
                   onTap: () => Navigator.pop(context, 'download'),
                 ),
               ListTile(
                 leading: const Icon(Icons.delete_outline),
-                title: Text('Apagar "${entry.name}"'),
+                title: Text(context.l10n.deleteNamed(entry.name)),
                 onTap: () => Navigator.pop(context, 'delete'),
               ),
               if (widget.favorites != null && !_incoming)
@@ -718,8 +731,8 @@ class _FilesScreenState extends State<FilesScreen> {
                   ),
                   title: Text(
                     _isFavorite(entry)
-                        ? 'Remover dos favoritos'
-                        : 'Adicionar aos favoritos',
+                        ? context.l10n.favoriteRemove
+                        : context.l10n.favoriteAdd,
                   ),
                   onTap: () => Navigator.pop(context, 'favorite'),
                 ),
@@ -729,33 +742,33 @@ class _FilesScreenState extends State<FilesScreen> {
                   _space == Space.personal)
                 ListTile(
                   leading: const Icon(Icons.person_add),
-                  title: const Text('Partilhar com pessoas'),
+                  title: Text(context.l10n.shareWithPeople),
                   onTap: () => Navigator.pop(context, 'people'),
                 ),
               if (widget.links != null && !_incoming)
                 ListTile(
                   leading: const Icon(Icons.link),
-                  title: const Text('Partilhar link'),
+                  title: Text(context.l10n.shareLink),
                   onTap: () => Navigator.pop(context, 'link'),
                 ),
               ListTile(
                 leading: const Icon(Icons.drive_file_rename_outline),
-                title: const Text('Mudar o nome'),
+                title: Text(context.l10n.rename),
                 onTap: () => Navigator.pop(context, 'rename'),
               ),
               ListTile(
                 leading: const Icon(Icons.copy),
-                title: const Text('Copiar'),
+                title: Text(context.l10n.copy),
                 onTap: () => Navigator.pop(context, 'copy'),
               ),
               ListTile(
                 leading: const Icon(Icons.content_cut),
-                title: const Text('Cortar (mover)'),
+                title: Text(context.l10n.cut),
                 onTap: () => Navigator.pop(context, 'cut'),
               ),
               ListTile(
                 leading: const Icon(Icons.check_box_outlined),
-                title: const Text('Selecionar'),
+                title: Text(context.l10n.select),
                 onTap: () => Navigator.pop(context, 'select'),
               ),
             ],
@@ -830,9 +843,7 @@ class _FilesScreenState extends State<FilesScreen> {
         onBytes: (done, total) => _transfer?.update(done, total),
       );
       if (await tempFile.length() > _maxSaveBytes) {
-        _showError(
-          'ZIP demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
-        );
+        _showError(strings.zipTooBig);
         return;
       }
       final saved = await FilePicker.saveFile(
@@ -842,8 +853,9 @@ class _FilesScreenState extends State<FilesScreen> {
       );
       if (saved != null && mounted) {
         if (_selecting) setState(_exitSelection);
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('"$name" guardado')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.savedNamed(name))));
       }
     } on ApiException catch (e) {
       _showError(e);
@@ -868,9 +880,7 @@ class _FilesScreenState extends State<FilesScreen> {
       return;
     }
     if ((entry.size ?? 0) > _maxSaveBytes) {
-      _showError(
-        'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
-      );
+      _showError(context.l10n.fileTooBig);
       return;
     }
     final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
@@ -901,8 +911,9 @@ class _FilesScreenState extends State<FilesScreen> {
         mimeType: entry.mimeType ?? 'application/octet-stream',
       );
       if (saved != null && mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('"${entry.name}" guardado')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.savedNamed(entry.name))),
+        );
       }
     } on ApiException catch (e) {
       _showError(e);
@@ -925,19 +936,22 @@ class _FilesScreenState extends State<FilesScreen> {
     if (entries.length == 1) {
       final e = entries.single;
       what = e.isFolder
-          ? 'A pasta "${e.name}" vai para o Lixo.'
-          : '"${e.name}" vai para o Lixo.';
+          ? context.l10n.folderGoesToTrash(e.name)
+          : context.l10n.itemGoesToTrash(e.name);
     } else {
-      what = '${entries.length} itens vão para o Lixo.';
+      what = context.l10n.itemsGoToTrash(entries.length);
     }
     final warning = nonEmpty.isEmpty
         ? null
         : nonEmpty.length == 1
-        ? 'A pasta "${nonEmpty.single.name}" tem ${nonEmpty.single.itemCount} '
-              'item(s) dentro. Tudo o que tem dentro também vai para o Lixo.'
-        : '${nonEmpty.length} pastas têm conteúdo '
-              '(${nonEmpty.map((e) => e.name).join(', ')}). '
-              'Tudo o que têm dentro também vai para o Lixo.';
+        ? context.l10n.folderHasItems(
+            nonEmpty.single.name,
+            nonEmpty.single.itemCount ?? 0,
+          )
+        : context.l10n.foldersHaveItems(
+            nonEmpty.length,
+            nonEmpty.map((e) => e.name).join(', '),
+          );
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -948,7 +962,7 @@ class _FilesScreenState extends State<FilesScreen> {
                 Icons.warning_amber_rounded,
                 color: Theme.of(context).colorScheme.error,
               ),
-        title: const Text('Apagar?'),
+        title: Text(context.l10n.deleteConfirm),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -965,17 +979,17 @@ class _FilesScreenState extends State<FilesScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            const Text('Vai para o Lixo, de onde o podes restaurar.'),
+            Text(context.l10n.deleteGoesToTrash),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Apagar'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -994,12 +1008,15 @@ class _FilesScreenState extends State<FilesScreen> {
         SnackBar(
           content: Text(
             entries.length == 1
-                ? '"${entries.single.name}" foi para o Lixo'
-                : '${entries.length} itens foram para o Lixo',
+                ? context.l10n.itemWentToTrash(entries.single.name)
+                : context.l10n.itemsWentToTrash(entries.length),
           ),
           action: widget.trash == null
               ? null
-              : SnackBarAction(label: 'Ver Lixo', onPressed: _openTrash),
+              : SnackBarAction(
+                  label: context.l10n.viewTrash,
+                  onPressed: _openTrash,
+                ),
         ),
       );
     } on ApiException catch (e) {
@@ -1009,12 +1026,14 @@ class _FilesScreenState extends State<FilesScreen> {
 
   /// Ex.: "A enviar · 45% · 12,3 MB/s · faltam 20 s".
   static String _transferText(TransferStats t, {required bool upload}) {
-    final parts = [upload ? 'A enviar' : 'A descarregar'];
+    final parts = [upload ? strings.uploading : strings.downloading];
     final fraction = t.fraction;
     if (fraction != null) parts.add('${(fraction * 100).round()}%');
     if (t.bytesPerSecond > 0) parts.add(formatSpeed(t.bytesPerSecond));
     final remaining = t.remaining;
-    if (remaining != null) parts.add('faltam ${formatRemaining(remaining)}');
+    if (remaining != null) {
+      parts.add(strings.timeLeft(formatRemaining(remaining)));
+    }
     return parts.join(' · ');
   }
 
@@ -1024,12 +1043,12 @@ class _FilesScreenState extends State<FilesScreen> {
     return [
       IconButton(
         icon: Icon(all ? Icons.deselect : Icons.select_all),
-        tooltip: all ? 'Desmarcar tudo' : 'Selecionar tudo',
+        tooltip: all ? context.l10n.deselectAll : context.l10n.selectAll,
         onPressed: _toggleSelectAll,
       ),
       IconButton(
         icon: const Icon(Icons.drive_file_rename_outline),
-        tooltip: 'Mudar o nome',
+        tooltip: context.l10n.rename,
         // Como no Explorador: só com um item selecionado.
         onPressed: _selected.length == 1
             ? () => _rename(_selectedEntries.single)
@@ -1037,28 +1056,28 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
       IconButton(
         icon: const Icon(Icons.copy),
-        tooltip: 'Copiar',
+        tooltip: context.l10n.copy,
         onPressed: _selected.isEmpty
             ? null
             : () => _toClipboard(_selectedEntries, move: false),
       ),
       IconButton(
         icon: const Icon(Icons.content_cut),
-        tooltip: 'Cortar (mover)',
+        tooltip: context.l10n.cut,
         onPressed: _selected.isEmpty
             ? null
             : () => _toClipboard(_selectedEntries, move: true),
       ),
       IconButton(
         icon: const Icon(Icons.archive_outlined),
-        tooltip: 'Descarregar (ZIP)',
+        tooltip: context.l10n.downloadZipShort,
         onPressed: _selected.isEmpty
             ? null
             : () => _downloadZip(_selectedEntries),
       ),
       IconButton(
         icon: const Icon(Icons.delete_outline),
-        tooltip: 'Apagar selecionados',
+        tooltip: context.l10n.deleteSelected,
         onPressed: _selected.isEmpty ? null : () => _delete(_selectedEntries),
       ),
     ];
@@ -1082,6 +1101,7 @@ class _FilesScreenState extends State<FilesScreen> {
         builder: (_) => AccountScreen(
           user: widget.user,
           onDeleteAccount: widget.onDeleteAccount!,
+          language: widget.language,
         ),
       ),
     );
@@ -1100,7 +1120,7 @@ class _FilesScreenState extends State<FilesScreen> {
 
     final sortMenu = PopupMenuButton<Object>(
       icon: const Icon(Icons.sort),
-      tooltip: 'Ordenar',
+      tooltip: context.l10n.sort,
       onSelected: (value) => setState(() {
         if (value is SortField) {
           _sort = FileSort(field: value, ascending: _sort.ascending);
@@ -1120,18 +1140,18 @@ class _FilesScreenState extends State<FilesScreen> {
         CheckedPopupMenuItem(
           value: true,
           checked: _sort.ascending,
-          child: const Text('Crescente'),
+          child: Text(context.l10n.ascending),
         ),
         CheckedPopupMenuItem(
           value: false,
           checked: !_sort.ascending,
-          child: const Text('Decrescente'),
+          child: Text(context.l10n.descending),
         ),
       ],
     );
     final viewMenu = PopupMenuButton<ViewMode>(
       icon: Icon(_view.isGrid ? Icons.grid_view : Icons.view_list),
-      tooltip: 'Ver',
+      tooltip: context.l10n.view,
       onSelected: (v) => setState(() => _view = v),
       itemBuilder: (_) => [
         for (final v in ViewMode.values)
@@ -1146,29 +1166,29 @@ class _FilesScreenState extends State<FilesScreen> {
     final actions = <Widget>[
       IconButton(
         icon: const Icon(Icons.create_new_folder),
-        tooltip: 'Nova pasta',
+        tooltip: context.l10n.newFolder,
         onPressed: _readOnly ? null : _createFolder,
       ),
       if (_folders != null && !narrow)
         IconButton(
           icon: const Icon(Icons.drive_folder_upload),
-          tooltip: 'Enviar pasta',
+          tooltip: context.l10n.uploadFolder,
           onPressed: _uploadProgress == null ? _uploadFolder : null,
         ),
       IconButton(
         icon: const Icon(Icons.search),
-        tooltip: 'Pesquisar',
+        tooltip: context.l10n.search,
         onPressed: _openSearch,
       ),
       if (widget.favorites != null)
         IconButton(
           icon: const Icon(Icons.history),
-          tooltip: 'Recentes e favoritos',
+          tooltip: context.l10n.recentAndFavorites,
           onPressed: _openQuickAccess,
         ),
       IconButton(
         icon: const Icon(Icons.checklist),
-        tooltip: 'Selecionar',
+        tooltip: context.l10n.select,
         onPressed: () => setState(() => _selecting = true),
       ),
       sortMenu,
@@ -1177,7 +1197,7 @@ class _FilesScreenState extends State<FilesScreen> {
     if (narrow) {
       actions.add(
         PopupMenuButton<String>(
-          tooltip: 'Mais opções',
+          tooltip: context.l10n.moreOptions,
           onSelected: (v) {
             if (v == 'upload-folder') _uploadFolder();
             if (v == 'trash') _openTrash();
@@ -1192,30 +1212,33 @@ class _FilesScreenState extends State<FilesScreen> {
               PopupMenuItem(
                 value: 'upload-folder',
                 enabled: _uploadProgress == null,
-                child: const Text('Enviar pasta'),
+                child: Text(context.l10n.uploadFolder),
               ),
             if (widget.trash != null)
-              const PopupMenuItem(value: 'trash', child: Text('Lixo')),
+              PopupMenuItem(value: 'trash', child: Text(context.l10n.trash)),
             if (widget.storage != null)
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'storage',
-                child: Text('Armazenamento'),
+                child: Text(context.l10n.storageTitle),
               ),
             if (widget.links != null)
-              const PopupMenuItem(value: 'links', child: Text('Os meus links')),
+              PopupMenuItem(
+                value: 'links',
+                child: Text(context.l10n.myLinksTitle),
+              ),
             if (widget.backup != null)
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'backup',
-                child: Text('Backup de fotos'),
+                child: Text(context.l10n.backupTitle),
               ),
             if (widget.onDeleteAccount != null)
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'account',
-                child: Text('A minha conta'),
+                child: Text(context.l10n.accountTitle),
               ),
             PopupMenuItem(
               value: 'logout',
-              child: Text('Sair (${widget.user.username})'),
+              child: Text(context.l10n.logout(widget.user.username)),
             ),
           ],
         ),
@@ -1225,36 +1248,36 @@ class _FilesScreenState extends State<FilesScreen> {
         if (widget.trash != null)
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Lixo',
+            tooltip: context.l10n.trash,
             onPressed: _openTrash,
           ),
         if (widget.storage != null)
           IconButton(
             icon: const Icon(Icons.pie_chart),
-            tooltip: 'Armazenamento',
+            tooltip: context.l10n.storageTitle,
             onPressed: openStorage,
           ),
         if (widget.links != null)
           IconButton(
             icon: const Icon(Icons.link),
-            tooltip: 'Os meus links',
+            tooltip: context.l10n.myLinksTitle,
             onPressed: openLinks,
           ),
         if (widget.backup != null)
           IconButton(
             icon: const Icon(Icons.backup),
-            tooltip: 'Backup de fotos',
+            tooltip: context.l10n.backupTitle,
             onPressed: openBackup,
           ),
         if (widget.onDeleteAccount != null)
           IconButton(
             icon: const Icon(Icons.manage_accounts),
-            tooltip: 'A minha conta',
+            tooltip: context.l10n.accountTitle,
             onPressed: openAccount,
           ),
         IconButton(
           icon: const Icon(Icons.logout),
-          tooltip: 'Sair (${widget.user.username})',
+          tooltip: context.l10n.logout(widget.user.username),
           onPressed: widget.onLogout,
         ),
       ]);
@@ -1303,10 +1326,10 @@ class _FilesScreenState extends State<FilesScreen> {
       itemCount: entries.length + (table ? 1 : 0) + (_truncated ? 1 : 0),
       itemBuilder: (context, i) {
         if (_truncated && i == entries.length + (table ? 1 : 0)) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.all(16),
             child: Text(
-              'Há mais resultados. Escreve mais palavras para afinar a pesquisa.',
+              context.l10n.searchMoreResults,
               textAlign: TextAlign.center,
             ),
           );
@@ -1360,13 +1383,13 @@ class _FilesScreenState extends State<FilesScreen> {
           leading: _selecting
               ? IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'Cancelar seleção',
+                  tooltip: context.l10n.cancelSelection,
                   onPressed: () => setState(_exitSelection),
                 )
               : _searchOpen
               ? IconButton(
                   icon: const Icon(Icons.arrow_back),
-                  tooltip: 'Fechar pesquisa',
+                  tooltip: context.l10n.closeSearch,
                   onPressed: _closeSearch,
                 )
               : _atTop
@@ -1382,8 +1405,8 @@ class _FilesScreenState extends State<FilesScreen> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: _path.isEmpty
-                        ? 'Pesquisar em todo o espaço'
-                        : 'Pesquisar em "${_path.split('/').last}"',
+                        ? context.l10n.searchEverywhere
+                        : context.l10n.searchIn(_path.split('/').last),
                     border: InputBorder.none,
                   ),
                   onChanged: _onSearchChanged,
@@ -1394,9 +1417,9 @@ class _FilesScreenState extends State<FilesScreen> {
                 )
               : Text(
                   _selecting
-                      ? '${_selected.length} selecionado(s)'
+                      ? context.l10n.selectedCount(_selected.length)
                       : _path.isEmpty
-                      ? (_share?.name ?? 'Meu Cloud')
+                      ? (_share?.name ?? context.l10n.appTitle)
                       : _path.split('/').last,
                 ),
           actions: _selecting
@@ -1406,7 +1429,7 @@ class _FilesScreenState extends State<FilesScreen> {
                   if (_query.isNotEmpty)
                     IconButton(
                       icon: const Icon(Icons.clear),
-                      tooltip: 'Limpar',
+                      tooltip: context.l10n.clear,
                       onPressed: () => setState(() {
                         _searchText.clear();
                         _load();
@@ -1414,7 +1437,7 @@ class _FilesScreenState extends State<FilesScreen> {
                     ),
                   IconButton(
                     icon: const Icon(Icons.checklist),
-                    tooltip: 'Selecionar',
+                    tooltip: context.l10n.select,
                     onPressed: () => setState(() => _selecting = true),
                   ),
                 ]
@@ -1427,20 +1450,20 @@ class _FilesScreenState extends State<FilesScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: SegmentedButton<String>(
                     segments: [
-                      const ButtonSegment(
+                      ButtonSegment(
                         value: 'personal',
-                        label: Text('Pessoal'),
+                        label: Text(context.l10n.spacePersonal),
                         icon: Icon(Icons.person),
                       ),
-                      const ButtonSegment(
+                      ButtonSegment(
                         value: 'shared',
-                        label: Text('Partilhado'),
+                        label: Text(context.l10n.spaceShared),
                         icon: Icon(Icons.group),
                       ),
                       if (widget.shares != null)
-                        const ButtonSegment(
+                        ButtonSegment(
                           value: 'incoming',
-                          label: Text('Comigo'),
+                          label: Text(context.l10n.spaceIncoming),
                           icon: Icon(Icons.folder_shared),
                         ),
                     ],
@@ -1484,7 +1507,7 @@ class _FilesScreenState extends State<FilesScreen> {
             : FloatingActionButton.extended(
                 onPressed: _uploadProgress == null ? _upload : null,
                 icon: const Icon(Icons.upload),
-                label: const Text('Enviar'),
+                label: Text(context.l10n.upload),
               ),
         body: Stack(
           children: [
@@ -1501,8 +1524,8 @@ class _FilesScreenState extends State<FilesScreen> {
                         ? _path.split('/').last
                         : (_share?.name ??
                               (_space == Space.shared
-                                  ? 'Partilhado'
-                                  : 'Pessoal')),
+                                  ? context.l10n.spaceShared
+                                  : context.l10n.spacePersonal)),
                   ),
                 ),
               ),
@@ -1519,7 +1542,7 @@ class _FilesScreenState extends State<FilesScreen> {
       if (snapshot.hasError) {
         final e = snapshot.error;
         return Center(
-          child: Text(e is ApiException ? e.message : 'Erro ao carregar'),
+          child: Text(e is ApiException ? e.message : context.l10n.loadError),
         );
       }
       final shares = snapshot.data;
@@ -1527,11 +1550,11 @@ class _FilesScreenState extends State<FilesScreen> {
         return const Center(child: CircularProgressIndicator());
       }
       if (shares.isEmpty) {
-        return const Center(
+        return Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: Text(
-              'Ainda ninguém partilhou pastas contigo.',
+              context.l10n.noSharesWithMe,
               textAlign: TextAlign.center,
             ),
           ),
@@ -1544,12 +1567,17 @@ class _FilesScreenState extends State<FilesScreen> {
               leading: const Icon(Icons.folder_shared),
               title: Text(share.name),
               subtitle: Text(
-                'De ${share.owner} · ${share.canEdit ? 'pode editar' : 'só ver'}',
+                context.l10n.sharedBy(
+                  share.owner,
+                  share.canEdit
+                      ? context.l10n.accessCanEdit
+                      : context.l10n.accessViewOnly,
+                ),
               ),
               onTap: () => _enterShare(share),
               trailing: IconButton(
                 icon: const Icon(Icons.logout),
-                tooltip: 'Sair da pasta',
+                tooltip: context.l10n.leaveFolder,
                 onPressed: () => _leaveIncomingShare(share),
               ),
             ),
@@ -1575,10 +1603,10 @@ class _FilesScreenState extends State<FilesScreen> {
           if (entries.isEmpty) {
             return _Message(
               _showingResults
-                  ? 'Nenhum resultado para "$_query"'
+                  ? context.l10n.noResults(_query)
                   : _searchOpen
-                  ? 'Escreve para pesquisar nesta pasta e nas subpastas'
-                  : 'Pasta vazia',
+                  ? context.l10n.searchHint
+                  : context.l10n.folderEmpty,
             );
           }
 
@@ -1617,11 +1645,11 @@ class _DropOverlay extends StatelessWidget {
                 Icon(Icons.upload_file, size: 48, color: colors.primary),
                 const SizedBox(height: 8),
                 Text(
-                  'Larga para enviar para "$target"',
+                  context.l10n.dropToUpload(target),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
-                const Text('Ficheiros e pastas (com as subpastas)'),
+                Text(context.l10n.dropHint),
               ],
             ),
           ),
@@ -1638,13 +1666,15 @@ String _formatDate(DateTime d) {
 }
 
 String _typeLabel(FileEntry e) {
-  if (e.isFolder) return 'Pasta';
+  if (e.isFolder) return strings.kindFolder;
   final ext = e.extension;
-  return ext.isEmpty ? 'Ficheiro' : 'Ficheiro ${ext.toUpperCase()}';
+  return ext.isEmpty
+      ? strings.kindFile
+      : strings.kindFileExt(ext.toUpperCase());
 }
 
 String _sizeLabel(FileEntry e) =>
-    e.isFolder ? '${e.itemCount ?? 0} item(s)' : formatBytes(e.size ?? 0);
+    e.isFolder ? strings.itemCount(e.itemCount ?? 0) : formatBytes(e.size ?? 0);
 
 /// Itens copiados ou cortados à espera de serem colados.
 class _Clipboard {
@@ -1690,13 +1720,13 @@ class _ClipboardBar extends StatelessWidget {
               Expanded(
                 child: Text(
                   clipboard.move
-                      ? '$n item(s) para mover'
-                      : '$n item(s) para copiar',
+                      ? context.l10n.itemsToMove(n)
+                      : context.l10n.itemsToCopy(n),
                 ),
               ),
               TextButton(
                 onPressed: busy ? null : onCancel,
-                child: const Text('Cancelar'),
+                child: Text(context.l10n.cancel),
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
@@ -1707,7 +1737,7 @@ class _ClipboardBar extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.content_paste),
-                label: const Text('Colar aqui'),
+                label: Text(context.l10n.pasteHere),
               ),
             ],
           ),
@@ -1772,10 +1802,10 @@ class _DetailsHeader extends StatelessWidget {
       padding: EdgeInsets.only(left: selecting ? 112 : 72, right: 56),
       child: Row(
         children: [
-          column(SortField.name, 'Nome', 5),
-          column(SortField.modified, 'Data de modificação', 3),
-          column(SortField.type, 'Tipo', 2),
-          column(SortField.size, 'Tamanho', 2, end: true),
+          column(SortField.name, context.l10n.sortName, 5),
+          column(SortField.modified, context.l10n.sortModified, 3),
+          column(SortField.type, context.l10n.sortType, 2),
+          column(SortField.size, context.l10n.sortSize, 2, end: true),
         ],
       ),
     );
@@ -1831,11 +1861,11 @@ class _EntryRow extends StatelessWidget {
             children: [
               Flexible(child: text),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.star,
                 size: 16,
                 color: Colors.amber,
-                semanticLabel: 'Favorito',
+                semanticLabel: context.l10n.favorite,
               ),
             ],
           )
@@ -1873,9 +1903,11 @@ class _EntryRow extends StatelessWidget {
     } else {
       title = name;
       if (showLocation) {
-        final folder = entry.parentFolder.isEmpty ? 'raiz' : entry.parentFolder;
+        final folder = entry.parentFolder.isEmpty
+            ? context.l10n.trashRoot
+            : entry.parentFolder;
         subtitle = Text(
-          'Em $folder · ${_sizeLabel(entry)}',
+          context.l10n.inFolder(folder, _sizeLabel(entry)),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         );
@@ -1899,7 +1931,7 @@ class _EntryRow extends StatelessWidget {
           ? null
           : IconButton(
               icon: const Icon(Icons.more_vert),
-              tooltip: 'Mais ações',
+              tooltip: context.l10n.moreActions,
               onPressed: onLongPress,
             ),
     );
@@ -1964,7 +1996,7 @@ class _EntryGridTile extends StatelessWidget {
                 right: 0,
                 child: IconButton(
                   icon: const Icon(Icons.more_vert, size: 18),
-                  tooltip: 'Mais ações',
+                  tooltip: context.l10n.moreActions,
                   onPressed: onLongPress,
                 ),
               ),
@@ -2024,21 +2056,21 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Mudar o nome'),
+      title: Text(context.l10n.rename),
       content: TextField(
         controller: _name,
         autofocus: true,
-        decoration: const InputDecoration(labelText: 'Novo nome'),
+        decoration: InputDecoration(labelText: context.l10n.newName),
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _name.text),
-          child: const Text('Guardar'),
+          child: Text(context.l10n.save),
         ),
       ],
     );
@@ -2064,21 +2096,21 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nova pasta'),
+      title: Text(context.l10n.newFolder),
       content: TextField(
         controller: _name,
         autofocus: true,
-        decoration: const InputDecoration(labelText: 'Nome'),
+        decoration: InputDecoration(labelText: context.l10n.sortName),
         onSubmitted: (v) => Navigator.pop(context, v),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, _name.text),
-          child: const Text('Criar'),
+          child: Text(context.l10n.create),
         ),
       ],
     );

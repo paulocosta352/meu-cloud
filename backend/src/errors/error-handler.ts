@@ -1,4 +1,5 @@
 import type { FastifyError, FastifyInstance } from 'fastify';
+import { pickLanguage } from '../i18n/i18n.ts';
 import { AppError, type ErrorResponseBody } from './app-error.ts';
 
 /**
@@ -29,9 +30,7 @@ export function toAppError(err: unknown): AppError {
     case 'FST_PARTS_LIMIT':
       return new AppError('TOO_MANY_FILES');
     case 'FST_INVALID_MULTIPART_CONTENT_TYPE':
-      return new AppError('VALIDATION_ERROR', {
-        message: 'O pedido tem de ser multipart/form-data',
-      });
+      return new AppError('VALIDATION_ERROR', { key: 'error.multipartRequired' });
     case 'FST_ERR_CTP_EMPTY_JSON_BODY':
     case 'FST_ERR_CTP_INVALID_MEDIA_TYPE':
     case 'FST_ERR_CTP_BODY_TOO_LARGE':
@@ -62,11 +61,12 @@ export function registerErrorHandling(
       request.log.info({ code: appError.code, msg: appError.message }, 'Pedido rejeitado');
     }
 
+    const lang = pickLanguage(request.headers['accept-language']);
     const body: ErrorResponseBody = {
       error: {
         code: appError.code,
-        message: appError.message,
-        ...(appError.details !== undefined && { details: appError.details }),
+        message: appError.messageIn(lang),
+        ...(appError.details !== undefined && { details: appError.detailsIn(lang) }),
         requestId: request.id,
       },
     };
@@ -81,7 +81,8 @@ export function registerErrorHandling(
         .sendFile('index.html', { cacheControl: false });
     }
     throw new AppError('ROUTE_NOT_FOUND', {
-      message: `Rota não encontrada: ${request.method} ${request.url.split('?')[0]}`,
+      key: 'error.routeNotFoundAt',
+      params: { method: request.method, url: request.url.split('?')[0] ?? '' },
     });
   });
 }

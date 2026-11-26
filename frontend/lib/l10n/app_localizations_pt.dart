@@ -1,0 +1,1061 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get appTitle => 'Meu Cloud';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get close => 'Fechar';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get required => 'Obrigatório';
+
+  @override
+  String get loadError => 'Erro ao carregar';
+
+  @override
+  String get download => 'Descarregar';
+
+  @override
+  String get spacePersonal => 'Pessoal';
+
+  @override
+  String get spaceShared => 'Partilhado';
+
+  @override
+  String get decimalSeparator => ',';
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorUnexpectedResponse => 'Resposta inesperada do servidor';
+
+  @override
+  String get errorUnknown => 'Erro desconhecido';
+
+  @override
+  String get errorNetwork =>
+      'Não foi possível contactar o servidor. Verifica a tua ligação.';
+
+  @override
+  String get errorFileShorter =>
+      'O ficheiro acabou antes do esperado (mudou entretanto?)';
+
+  @override
+  String errorReadFile(String name) {
+    return 'Não foi possível ler \"$name\"';
+  }
+
+  @override
+  String get errorReadFolder => 'Não foi possível ler o conteúdo de uma pasta';
+
+  @override
+  String get sortName => 'Nome';
+
+  @override
+  String get sortModified => 'Data de modificação';
+
+  @override
+  String get sortSize => 'Tamanho';
+
+  @override
+  String get sortType => 'Tipo';
+
+  @override
+  String get viewDetails => 'Detalhes';
+
+  @override
+  String get viewList => 'Lista';
+
+  @override
+  String get viewMediumIcons => 'Ícones médios';
+
+  @override
+  String get viewLargeIcons => 'Ícones grandes';
+
+  @override
+  String get linkNoExpiry => 'Sem fim';
+
+  @override
+  String get language => 'Língua';
+
+  @override
+  String get languageDevice => 'A do dispositivo';
+
+  @override
+  String get loginServerError => 'Não foi possível ligar ao servidor';
+
+  @override
+  String loginFailed(String error) {
+    return 'Não foi possível iniciar sessão ($error)';
+  }
+
+  @override
+  String get loginServer => 'Servidor';
+
+  @override
+  String get loginServerHint => 'ex.: 100.116.60.28:3000';
+
+  @override
+  String get loginServerInvalid => 'Endereço inválido';
+
+  @override
+  String get loginUsername => 'Utilizador';
+
+  @override
+  String get passwordHide => 'Esconder password';
+
+  @override
+  String get passwordShow => 'Mostrar password';
+
+  @override
+  String get loginSubmit => 'Entrar';
+
+  @override
+  String get loginForgot => 'Esqueci-me da password';
+
+  @override
+  String get forgotTitle => 'Recuperar password';
+
+  @override
+  String get forgotCodeSent =>
+      'Se a conta existir e tiver email, enviámos um código de 6 dígitos. Escreve-o abaixo com a nova password.';
+
+  @override
+  String get forgotIntro =>
+      'Indica o teu nome de utilizador ou email. Vamos enviar um código para o email da conta.';
+
+  @override
+  String get forgotLogin => 'Utilizador ou email';
+
+  @override
+  String get forgotCode => 'Código (6 dígitos)';
+
+  @override
+  String get forgotCodeInvalid => 'O código tem 6 dígitos';
+
+  @override
+  String get forgotNewPassword => 'Nova password';
+
+  @override
+  String get passwordMinLength => 'Pelo menos 8 caracteres';
+
+  @override
+  String get forgotRepeat => 'Repetir nova password';
+
+  @override
+  String get forgotMismatch => 'As passwords não coincidem';
+
+  @override
+  String get forgotSave => 'Guardar nova password';
+
+  @override
+  String get forgotSend => 'Enviar código';
+
+  @override
+  String get forgotResend => 'Não recebi — enviar outro código';
+
+  @override
+  String get accountTitle => 'A minha conta';
+
+  @override
+  String get roleAdmin => 'Administrador';
+
+  @override
+  String get roleUser => 'Utilizador';
+
+  @override
+  String get accountDeleteSection => 'Apagar a conta';
+
+  @override
+  String get accountDeleteExplain =>
+      'Apaga de vez a tua conta e os teus ficheiros pessoais, incluindo o Lixo, os favoritos, os links e as pastas que partilhaste. O que puseste no espaço partilhado fica, porque é de todos. Não dá para desfazer.';
+
+  @override
+  String get accountDelete => 'Apagar conta';
+
+  @override
+  String get accountTypePassword => 'Escreve a tua password';
+
+  @override
+  String get accountDeleteConfirm => 'Apagar a conta de vez?';
+
+  @override
+  String get accountDeleteConfirmText =>
+      'Para confirmar, escreve a tua password.';
+
+  @override
+  String get quickAccessTitle => 'Acesso rápido';
+
+  @override
+  String get quickRecent => 'Recentes';
+
+  @override
+  String get quickFavorites => 'Favoritos';
+
+  @override
+  String get quickNoFiles => 'Ainda não há ficheiros.';
+
+  @override
+  String get quickNoFavorites =>
+      'Ainda não tens favoritos. No menu de um ficheiro ou pasta, usa \"Adicionar aos favoritos\".';
+
+  @override
+  String get linkCopied => 'Link copiado';
+
+  @override
+  String get linkRevokeTitle => 'Revogar link?';
+
+  @override
+  String get linkRevoke => 'Revogar';
+
+  @override
+  String get linkRevoked => 'Link revogado';
+
+  @override
+  String get myLinksTitle => 'Os meus links';
+
+  @override
+  String get linkCopy => 'Copiar link';
+
+  @override
+  String get linkNoEnd => 'sem fim';
+
+  @override
+  String get linkExpired => 'expirado';
+
+  @override
+  String get linkWithPassword => 'com password';
+
+  @override
+  String linkRevokeText(String name) {
+    return 'Quem tiver o link de \"$name\" deixa de conseguir abri-lo.';
+  }
+
+  @override
+  String linkExpiresOn(String date) {
+    return 'expira a $date';
+  }
+
+  @override
+  String get myLinksEmpty =>
+      'Ainda não criaste links. Num ficheiro ou pasta, usa \"Partilhar link\".';
+
+  @override
+  String get linkCreate => 'Criar link';
+
+  @override
+  String get linkWhoCanSee =>
+      'Quem tiver o link pode ver e descarregar, sem conta.';
+
+  @override
+  String get linkValidity => 'Validade';
+
+  @override
+  String get linkPasswordOptional => 'Password (opcional)';
+
+  @override
+  String get linkPasswordHelp =>
+      'Se definires, quem abre o link tem de a escrever.';
+
+  @override
+  String get linkNeverExpires => 'Não expira.';
+
+  @override
+  String get linkProtected => 'Protegido por password.';
+
+  @override
+  String shareTitle(String name) {
+    return 'Partilhar \"$name\"';
+  }
+
+  @override
+  String linkExpiresIn(String time) {
+    return 'Expira em $time.';
+  }
+
+  @override
+  String get linkReachNote =>
+      'Só funciona para quem consegue chegar ao servidor (hoje: pela Tailscale ou pela rede de casa). Podes revogá-lo em \"Os meus links\".';
+
+  @override
+  String get folderUp => 'Pasta acima';
+
+  @override
+  String get folderEmpty => 'Pasta vazia';
+
+  @override
+  String get linkNeedsPassword => 'Este link está protegido por password.';
+
+  @override
+  String get linkOpen => 'Abrir';
+
+  @override
+  String get shareUsername => 'Nome de utilizador';
+
+  @override
+  String get shareAction => 'Partilhar';
+
+  @override
+  String get shareCanEdit => 'Pode editar';
+
+  @override
+  String get shareCanEditHelp =>
+      'Enviar, mudar o nome e apagar. Desligado: só ver e descarregar.';
+
+  @override
+  String get shareWithAccess => 'Com acesso';
+
+  @override
+  String get shareNobody => 'Ainda ninguém.';
+
+  @override
+  String get shareViewOnly => 'Só ver';
+
+  @override
+  String shareRemoveAccess(String user) {
+    return 'Retirar acesso a $user';
+  }
+
+  @override
+  String get storageCloudQuota => 'Quota da cloud';
+
+  @override
+  String get storageTitle => 'Armazenamento';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get storageLocal => 'Local';
+
+  @override
+  String get storageServerFolder => 'Pasta no servidor';
+
+  @override
+  String get storageServerDisk => 'Disco do servidor';
+
+  @override
+  String get storageOthers => 'Outros';
+
+  @override
+  String get storageFree => 'Livre';
+
+  @override
+  String get storageTotal => 'Total';
+
+  @override
+  String get storageEditCloudQuota => 'Alterar quota da cloud';
+
+  @override
+  String get storageFiles => 'Ficheiros';
+
+  @override
+  String get storagePersonalSpaces => 'Espaços pessoais';
+
+  @override
+  String get storageSharedSpace => 'Espaço partilhado';
+
+  @override
+  String get storageUsers => 'Utilizadores';
+
+  @override
+  String get storageMySpace => 'O meu espaço';
+
+  @override
+  String get storagePerUser => 'Por utilizador';
+
+  @override
+  String get storageUsed => 'Ocupado';
+
+  @override
+  String get storageQuotaInvalid => 'Indica um valor em GB maior que 0';
+
+  @override
+  String get storageLimit => 'Limite';
+
+  @override
+  String get storageNoLimit => 'Sem limite';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get storageStatus => 'Estado';
+
+  @override
+  String get storageAvailable => 'Disponível';
+
+  @override
+  String storageUserQuota(String user) {
+    return 'Quota de $user';
+  }
+
+  @override
+  String storageEditUserQuota(String user) {
+    return 'Alterar quota de $user';
+  }
+
+  @override
+  String storageFileCount(int count) {
+    return '$count ficheiro(s)';
+  }
+
+  @override
+  String storageUpdatedAt(String time) {
+    return 'Atualizado às $time';
+  }
+
+  @override
+  String storageUsedNoLimit(String used) {
+    return '$used · sem limite';
+  }
+
+  @override
+  String storageUsedOf(String used, String total, int percent) {
+    return '$used de $total ($percent%)';
+  }
+
+  @override
+  String get trashDeleteForever => 'Apagar de vez';
+
+  @override
+  String get trashDeleteConfirm => 'Apagar de vez?';
+
+  @override
+  String get trashEmptyConfirm => 'Esvaziar o Lixo?';
+
+  @override
+  String get trashEmptyText =>
+      'Todos os itens do Lixo serão apagados do servidor. Não é possível desfazer.';
+
+  @override
+  String get trashEmptied => 'Lixo esvaziado';
+
+  @override
+  String get trashIsEmpty => 'O Lixo está vazio';
+
+  @override
+  String get trashRoot => 'raiz';
+
+  @override
+  String get deselectAll => 'Desmarcar tudo';
+
+  @override
+  String get selectAll => 'Selecionar tudo';
+
+  @override
+  String get trashRestore => 'Restaurar';
+
+  @override
+  String get trashEmpty => 'Esvaziar o Lixo';
+
+  @override
+  String get trashAutoDeleteUnknown =>
+      'Os itens são apagados de vez automaticamente passado algum tempo.';
+
+  @override
+  String trashRestored(int count) {
+    return '$count item(s) restaurado(s)';
+  }
+
+  @override
+  String trashDeleteText(int count) {
+    return '$count item(s) serão apagados do servidor. Não é possível desfazer.';
+  }
+
+  @override
+  String trashDeleted(int count) {
+    return '$count item(s) apagado(s) de vez';
+  }
+
+  @override
+  String trashAutoDelete(String time) {
+    return 'Os itens são apagados de vez automaticamente $time depois de irem para o Lixo.';
+  }
+
+  @override
+  String trashItemDetails(String details, String where, String time) {
+    return '$details · estava em $where\nApagado de vez dentro de $time';
+  }
+
+  @override
+  String selectedCount(int count) {
+    return '$count selecionado(s)';
+  }
+
+  @override
+  String trashTitle(String space) {
+    return 'Lixo ($space)';
+  }
+
+  @override
+  String get spacePersonalLower => 'pessoal';
+
+  @override
+  String get spaceSharedLower => 'partilhado';
+
+  @override
+  String get previous => 'Anterior';
+
+  @override
+  String get next => 'Seguinte';
+
+  @override
+  String get viewerCantOpen => 'Não foi possível abrir este ficheiro';
+
+  @override
+  String get viewerCantOpenImage => 'Não foi possível abrir a imagem';
+
+  @override
+  String get viewerWatchVideo => 'Ver vídeo';
+
+  @override
+  String viewerPosition(int index, int total) {
+    return '$index de $total';
+  }
+
+  @override
+  String get videoCantPlay => 'Não foi possível reproduzir o vídeo';
+
+  @override
+  String get videoPause => 'Pausa';
+
+  @override
+  String get videoPlay => 'Reproduzir';
+
+  @override
+  String get backupNoAccessSnack =>
+      'Sem acesso às fotos, o backup não pode ser ligado.';
+
+  @override
+  String get settings => 'Definições';
+
+  @override
+  String get backupTitle => 'Backup de fotos';
+
+  @override
+  String get backupAuto => 'Backup automático';
+
+  @override
+  String get backupAppNoAccess => 'A app não tem acesso às fotos';
+
+  @override
+  String get backupGrantAccess => 'Dar acesso';
+
+  @override
+  String get backupLimited => 'Acesso só a algumas fotos';
+
+  @override
+  String get backupLimitedHelp =>
+      'Só as fotos que escolheste ao dar acesso entram no backup.';
+
+  @override
+  String get backupOptions => 'Opções';
+
+  @override
+  String get backupIncludeVideos => 'Incluir vídeos';
+
+  @override
+  String get backupMobileData => 'Usar dados móveis';
+
+  @override
+  String get backupMobileDataHelp => 'Desligado: só envia com Wi-Fi.';
+
+  @override
+  String get backupAlbums => 'Álbuns a copiar';
+
+  @override
+  String get backupNoAlbums => 'Nenhum álbum encontrado.';
+
+  @override
+  String get backupRunNow => 'Fazer backup agora';
+
+  @override
+  String get backupNoAccess => 'Sem acesso às fotos';
+
+  @override
+  String get backupSessionExpired => 'Sessão expirada';
+
+  @override
+  String get backupStoppedError => 'O backup parou com um erro';
+
+  @override
+  String get backupNeverRan => 'Ainda não correu';
+
+  @override
+  String get backupAllCopied => 'Tudo copiado';
+
+  @override
+  String get agoNow => 'agora mesmo';
+
+  @override
+  String backupAutoHelp(String folder) {
+    return 'Copia as fotos e vídeos do telemóvel para \"$folder\", por ano e mês.';
+  }
+
+  @override
+  String get backupBackgroundNote =>
+      'Com a app fechada, o Android faz o backup mais ou menos de 30 em 30 minutos, quando há rede e bateria suficiente. Ao abrir a app, faz logo uma passagem. Se um envio ficar a meio, continua de onde parou.';
+
+  @override
+  String backupAlbumCount(int count) {
+    return '$count itens';
+  }
+
+  @override
+  String backupCurrentProgress(String name, String sent, String size) {
+    return '$name · $sent de $size';
+  }
+
+  @override
+  String backupLastCheck(String when) {
+    return 'Última verificação: $when';
+  }
+
+  @override
+  String backupNotCopied(int count) {
+    return 'Não copiados ($count):';
+  }
+
+  @override
+  String backupCopying(int current, int total) {
+    return 'A copiar $current de $total';
+  }
+
+  @override
+  String backupWaitingWifi(String pending) {
+    return 'À espera de Wi-Fi$pending';
+  }
+
+  @override
+  String backupNoServer(String pending) {
+    return 'Sem ligação ao servidor$pending';
+  }
+
+  @override
+  String backupRemaining(int count) {
+    return 'Faltam $count — continua na próxima passagem';
+  }
+
+  @override
+  String backupPending(int count) {
+    return ' ($count por copiar)';
+  }
+
+  @override
+  String agoMinutes(int count) {
+    return 'há $count min';
+  }
+
+  @override
+  String agoHours(int count) {
+    return 'há $count h';
+  }
+
+  @override
+  String agoDays(int count) {
+    return 'há $count dia(s)';
+  }
+
+  @override
+  String backupUnexpected(String error) {
+    return 'Erro inesperado: $error';
+  }
+
+  @override
+  String get backupOtherAccount =>
+      'A app tem outra conta aberta. Liga o backup outra vez.';
+
+  @override
+  String get backupNoAccessDot => 'A app não tem acesso às fotos.';
+
+  @override
+  String backupGone(String name) {
+    return '$name (já não existe no telemóvel)';
+  }
+
+  @override
+  String backupFileError(String name, String error) {
+    return '$name ($error)';
+  }
+
+  @override
+  String backupCantRead(String name, String error) {
+    return '$name (não foi possível ler: $error)';
+  }
+
+  @override
+  String get backupSessionExpiredLong =>
+      'A sessão expirou. Entra outra vez na app.';
+
+  @override
+  String get backupNoServerLong =>
+      'Sem ligação ao servidor. Tenta outra vez mais tarde.';
+
+  @override
+  String get leaveFolderTitle => 'Sair da pasta?';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String get uploadBusy => 'Já há um envio a decorrer. Espera que termine.';
+
+  @override
+  String get downloadZip => 'Descarregar em ZIP';
+
+  @override
+  String get favoriteRemove => 'Remover dos favoritos';
+
+  @override
+  String get favoriteAdd => 'Adicionar aos favoritos';
+
+  @override
+  String get shareWithPeople => 'Partilhar com pessoas';
+
+  @override
+  String get shareLink => 'Partilhar link';
+
+  @override
+  String get rename => 'Mudar o nome';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get cut => 'Cortar (mover)';
+
+  @override
+  String get select => 'Selecionar';
+
+  @override
+  String get zipTooBig =>
+      'ZIP demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).';
+
+  @override
+  String get fileTooBig =>
+      'Ficheiro demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).';
+
+  @override
+  String get deleteConfirm => 'Apagar?';
+
+  @override
+  String get deleteGoesToTrash => 'Vai para o Lixo, de onde o podes restaurar.';
+
+  @override
+  String get delete => 'Apagar';
+
+  @override
+  String get viewTrash => 'Ver Lixo';
+
+  @override
+  String get uploading => 'A enviar';
+
+  @override
+  String get downloading => 'A descarregar';
+
+  @override
+  String get downloadZipShort => 'Descarregar (ZIP)';
+
+  @override
+  String get deleteSelected => 'Apagar selecionados';
+
+  @override
+  String get sort => 'Ordenar';
+
+  @override
+  String get ascending => 'Crescente';
+
+  @override
+  String get descending => 'Decrescente';
+
+  @override
+  String get view => 'Ver';
+
+  @override
+  String get newFolder => 'Nova pasta';
+
+  @override
+  String get uploadFolder => 'Enviar pasta';
+
+  @override
+  String get search => 'Pesquisar';
+
+  @override
+  String get recentAndFavorites => 'Recentes e favoritos';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get trash => 'Lixo';
+
+  @override
+  String get searchMoreResults =>
+      'Há mais resultados. Escreve mais palavras para afinar a pesquisa.';
+
+  @override
+  String get cancelSelection => 'Cancelar seleção';
+
+  @override
+  String get closeSearch => 'Fechar pesquisa';
+
+  @override
+  String get searchEverywhere => 'Pesquisar em todo o espaço';
+
+  @override
+  String get clear => 'Limpar';
+
+  @override
+  String get spaceIncoming => 'Comigo';
+
+  @override
+  String get upload => 'Enviar';
+
+  @override
+  String get noSharesWithMe => 'Ainda ninguém partilhou pastas contigo.';
+
+  @override
+  String get leaveFolder => 'Sair da pasta';
+
+  @override
+  String get searchHint => 'Escreve para pesquisar nesta pasta e nas subpastas';
+
+  @override
+  String get dropHint => 'Ficheiros e pastas (com as subpastas)';
+
+  @override
+  String get kindFolder => 'Pasta';
+
+  @override
+  String get kindFile => 'Ficheiro';
+
+  @override
+  String get pasteHere => 'Colar aqui';
+
+  @override
+  String get favorite => 'Favorito';
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get newName => 'Novo nome';
+
+  @override
+  String get create => 'Criar';
+
+  @override
+  String favoriteRemoved(String name) {
+    return '\"$name\" saiu dos favoritos';
+  }
+
+  @override
+  String favoriteAdded(String name) {
+    return '\"$name\" adicionado aos favoritos';
+  }
+
+  @override
+  String itemsMoved(int count) {
+    return '$count item(s) movido(s)';
+  }
+
+  @override
+  String itemsCopied(int count) {
+    return '$count item(s) copiado(s)';
+  }
+
+  @override
+  String leaveFolderText(String name, String owner) {
+    return 'Deixas de ver \"$name\". $owner pode voltar a partilhá-la.';
+  }
+
+  @override
+  String cantReadPicked(String error) {
+    return 'Não foi possível ler os ficheiros escolhidos: $error';
+  }
+
+  @override
+  String cantReadFolder(String error) {
+    return 'Não foi possível ler a pasta: $error';
+  }
+
+  @override
+  String cantReadDropped(String error) {
+    return 'Não foi possível ler o que foi largado: $error';
+  }
+
+  @override
+  String cantUpload(String error) {
+    return 'Não foi possível enviar: $error';
+  }
+
+  @override
+  String filesUploaded(int count) {
+    return '$count ficheiro(s) enviado(s)';
+  }
+
+  @override
+  String emptyFoldersCreated(int count) {
+    return '$count pasta(s) vazia(s) criada(s)';
+  }
+
+  @override
+  String andMore(int count) {
+    return ' e mais $count';
+  }
+
+  @override
+  String uploadErrors(int count, String path, String error, String more) {
+    return '$count com erro: \"$path\" ($error)$more';
+  }
+
+  @override
+  String downloadNamed(String name) {
+    return 'Descarregar \"$name\"';
+  }
+
+  @override
+  String deleteNamed(String name) {
+    return 'Apagar \"$name\"';
+  }
+
+  @override
+  String savedNamed(String name) {
+    return '\"$name\" guardado';
+  }
+
+  @override
+  String folderGoesToTrash(String name) {
+    return 'A pasta \"$name\" vai para o Lixo.';
+  }
+
+  @override
+  String itemGoesToTrash(String name) {
+    return '\"$name\" vai para o Lixo.';
+  }
+
+  @override
+  String itemsGoToTrash(int count) {
+    return '$count itens vão para o Lixo.';
+  }
+
+  @override
+  String folderHasItems(String name, int count) {
+    return 'A pasta \"$name\" tem $count item(s) dentro. Tudo o que tem dentro também vai para o Lixo.';
+  }
+
+  @override
+  String foldersHaveItems(int count, String names) {
+    return '$count pastas têm conteúdo ($names). Tudo o que têm dentro também vai para o Lixo.';
+  }
+
+  @override
+  String itemWentToTrash(String name) {
+    return '\"$name\" foi para o Lixo';
+  }
+
+  @override
+  String itemsWentToTrash(int count) {
+    return '$count itens foram para o Lixo';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'faltam $time';
+  }
+
+  @override
+  String logout(String user) {
+    return 'Sair ($user)';
+  }
+
+  @override
+  String searchIn(String folder) {
+    return 'Pesquisar em \"$folder\"';
+  }
+
+  @override
+  String sharedBy(String owner, String access) {
+    return 'De $owner · $access';
+  }
+
+  @override
+  String get accessCanEdit => 'pode editar';
+
+  @override
+  String get accessViewOnly => 'só ver';
+
+  @override
+  String noResults(String query) {
+    return 'Nenhum resultado para \"$query\"';
+  }
+
+  @override
+  String dropToUpload(String target) {
+    return 'Larga para enviar para \"$target\"';
+  }
+
+  @override
+  String kindFileExt(String ext) {
+    return 'Ficheiro $ext';
+  }
+
+  @override
+  String itemCount(int count) {
+    return '$count item(s)';
+  }
+
+  @override
+  String itemsToMove(int count) {
+    return '$count item(s) para mover';
+  }
+
+  @override
+  String itemsToCopy(int count) {
+    return '$count item(s) para copiar';
+  }
+
+  @override
+  String inFolder(String folder, String size) {
+    return 'Em $folder · $size';
+  }
+}

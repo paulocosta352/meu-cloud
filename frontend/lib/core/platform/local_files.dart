@@ -36,6 +36,18 @@ class LocalFile {
       LocalFile(relativePath: path, size: size, openRead: openRead);
 }
 
+/// Não foi possível ler um ficheiro ([name]) ou o conteúdo de uma pasta (sem nome).
+/// A mensagem para o utilizador é escrita no ecrã, na língua da app (este ficheiro
+/// não depende do Flutter, para ser testado no browser sem ele).
+class LocalReadException implements Exception {
+  const LocalReadException([this.name]);
+
+  final String? name;
+
+  @override
+  String toString() => 'LocalReadException(${name ?? 'pasta'})';
+}
+
 /// O que foi escolhido ou largado: os ficheiros e TODAS as pastas (incluindo vazias).
 class FolderPick {
   const FolderPick({required this.files, this.folders = const []});

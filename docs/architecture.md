@@ -46,6 +46,7 @@ backend/
 │   ├── container.ts         injeção de dependências
 │   ├── config/              variáveis de ambiente → AppConfig validado
 │   ├── errors/              catálogo, AppError, handler central
+│   ├── i18n/                frases por língua (locales/pt.json, en.json) e Accept-Language
 │   ├── database/            ligação SQLite, transações, migrações
 │   ├── storage/             organização do disco, caminhos seguros, MIME, HTTP Range,
 │   │                        espaço ocupado (com cache curta)
@@ -93,6 +94,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Pasta partilhada = uma "raiz" no contexto do pedido** (`SpaceContext.root`) | Todas as rotas de ficheiros funcionam numa pasta partilhada sem código novo; os caminhos ficam relativos a ela e `resolveInside` impede sair. Quota e Lixo continuam a ser do dono. |
 | **ZIP gerado em stream** (`archiver`, sem compressão, ZIP64) | Nada é escrito em disco no servidor e o download começa logo; comprimir fotos e vídeos gastava CPU sem ganhar espaço. |
 | **Lixo com purga automática** (`TRASH_RETENTION_HOURS`, 2 h por defeito) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
+| **Frases em ficheiros por língua, código só com chaves** (app: `.arb` + gen-l10n; servidor: JSON) | Juntar uma língua é juntar um ficheiro; testes garantem que todas têm as mesmas chaves e parâmetros. A app segue a língua do dispositivo e envia-a ao servidor (`Accept-Language`). |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

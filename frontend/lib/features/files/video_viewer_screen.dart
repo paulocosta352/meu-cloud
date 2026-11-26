@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Reproduz um vídeo do servidor em streaming.
 ///
 /// O vídeo começa a tocar sem ser descarregado todo: o leitor pede ao servidor só
@@ -73,9 +75,9 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
         future: _initialized,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
+            return Center(
               child: Text(
-                'Não foi possível reproduzir o vídeo',
+                context.l10n.videoCantPlay,
                 style: TextStyle(color: Colors.white),
               ),
             );
@@ -119,7 +121,9 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
                     IconButton(
                       iconSize: 40,
                       color: Colors.white,
-                      tooltip: value.isPlaying ? 'Pausa' : 'Reproduzir',
+                      tooltip: value.isPlaying
+                          ? context.l10n.videoPause
+                          : context.l10n.videoPlay,
                       icon: Icon(
                         value.isPlaying ? Icons.pause : Icons.play_arrow,
                       ),

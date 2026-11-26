@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/api/server_settings.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/language_picker.dart';
+import '../../l10n/language_settings.dart';
 import 'auth_repository.dart';
 import 'forgot_password_screen.dart';
 
@@ -11,9 +14,13 @@ class LoginScreen extends StatefulWidget {
     required this.auth,
     required this.onLoggedIn,
     this.server,
+    this.language,
   });
 
   final AuthRepository auth;
+
+  /// Se definido, mostra o seletor de língua.
+  final LanguageSettings? language;
 
   /// Se definido, mostra o campo "Servidor" (telemóvel). Na web é `null`:
   /// a API é o próprio servidor que serviu a página.
@@ -41,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
       await server.connect(ServerSettings.normalize(_server.text)!);
       return true;
     } on ApiException {
-      setState(() => _error = 'Não foi possível ligar ao servidor');
+      setState(() => _error = context.l10n.loginServerError);
       return false;
     }
   }
@@ -98,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = e.message);
     } catch (e) {
       // Ex.: falha ao guardar a sessão no dispositivo. Nunca falhar em silêncio.
-      setState(() => _error = 'Não foi possível iniciar sessão ($e)');
+      setState(() => _error = context.l10n.loginFailed('$e'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -106,6 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -119,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Icon(Icons.cloud, size: 72),
                   const SizedBox(height: 8),
                   Text(
-                    'Meu Cloud',
+                    l.appTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
@@ -127,33 +135,33 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (widget.server != null) ...[
                     TextFormField(
                       controller: _server,
-                      decoration: const InputDecoration(
-                        labelText: 'Servidor',
-                        hintText: 'ex.: 100.116.60.28:3000',
+                      decoration: InputDecoration(
+                        labelText: l.loginServer,
+                        hintText: l.loginServerHint,
                       ),
                       autocorrect: false,
                       keyboardType: TextInputType.url,
                       textInputAction: TextInputAction.next,
                       validator: (v) =>
                           ServerSettings.normalize(v ?? '') == null
-                          ? 'Endereço inválido'
+                          ? l.loginServerInvalid
                           : null,
                     ),
                     const SizedBox(height: 16),
                   ],
                   TextFormField(
                     controller: _username,
-                    decoration: const InputDecoration(labelText: 'Utilizador'),
+                    decoration: InputDecoration(labelText: l.loginUsername),
                     autocorrect: false,
                     textInputAction: TextInputAction.next,
                     validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
+                        (v == null || v.trim().isEmpty) ? l.required : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _password,
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: l.password,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _showPassword
@@ -161,8 +169,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               : Icons.visibility,
                         ),
                         tooltip: _showPassword
-                            ? 'Esconder password'
-                            : 'Mostrar password',
+                            ? l.passwordHide
+                            : l.passwordShow,
                         onPressed: () =>
                             setState(() => _showPassword = !_showPassword),
                       ),
@@ -170,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: !_showPassword,
                     onFieldSubmitted: (_) => _submit(),
                     validator: (v) =>
-                        (v == null || v.isEmpty) ? 'Obrigatório' : null,
+                        (v == null || v.isEmpty) ? l.required : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -189,13 +197,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Entrar'),
+                        : Text(l.loginSubmit),
                   ),
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: _loading ? null : _forgotPassword,
-                    child: const Text('Esqueci-me da password'),
+                    child: Text(l.loginForgot),
                   ),
+                  if (widget.language != null) ...[
+                    const SizedBox(height: 16),
+                    LanguagePicker(settings: widget.language!),
+                  ],
                 ],
               ),
             ),

@@ -6,6 +6,7 @@ import '../../core/format/format.dart';
 import 'backup_settings.dart';
 import 'media_library.dart';
 import 'photo_backup.dart';
+import '../../l10n/l10n.dart';
 
 /// Ecrã "Backup de fotos": ligar/desligar, estado, álbuns e opções de rede.
 class BackupScreen extends StatefulWidget {
@@ -82,11 +83,9 @@ class _BackupScreenState extends State<BackupScreen> {
         if (!ok && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text(
-                'Sem acesso às fotos, o backup não pode ser ligado.',
-              ),
+              content: Text(strings.backupNoAccessSnack),
               action: SnackBarAction(
-                label: 'Definições',
+                label: strings.settings,
                 onPressed: _backup.openSettings,
               ),
             ),
@@ -124,29 +123,25 @@ class _BackupScreenState extends State<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup de fotos')),
+      appBar: AppBar(title: Text(strings.backupTitle)),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               children: [
                 SwitchListTile(
-                  title: const Text('Backup automático'),
-                  subtitle: const Text(
-                    'Copia as fotos e vídeos do telemóvel para '
-                    '"Pessoal/${BackupSettings.baseFolder}", por ano e mês.',
+                  title: Text(strings.backupAuto),
+                  subtitle: Text(
+                    context.l10n.backupAutoHelp(
+                      '${context.l10n.spacePersonal}/${BackupSettings.baseFolder}',
+                    ),
                   ),
                   value: _enabled,
                   onChanged: _busy ? null : _toggle,
                 ),
                 if (_enabled) ..._enabledSections(context),
-                const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'Com a app fechada, o Android faz o backup mais ou menos de '
-                    '30 em 30 minutos, quando há rede e bateria suficiente. Ao abrir '
-                    'a app, faz logo uma passagem. Se um envio ficar a meio, continua '
-                    'de onde parou.',
-                  ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(context.l10n.backupBackgroundNote),
                 ),
               ],
             ),
@@ -164,39 +159,36 @@ class _BackupScreenState extends State<BackupScreen> {
       if (_access == MediaAccess.denied)
         ListTile(
           leading: const Icon(Icons.no_photography),
-          title: const Text('A app não tem acesso às fotos'),
+          title: Text(strings.backupAppNoAccess),
           trailing: TextButton(
             onPressed: _askAccess,
-            child: const Text('Dar acesso'),
+            child: Text(strings.backupGrantAccess),
           ),
         ),
       if (_access == MediaAccess.limited)
-        const ListTile(
+        ListTile(
           leading: Icon(Icons.info_outline),
-          title: Text('Acesso só a algumas fotos'),
-          subtitle: Text(
-            'Só as fotos que escolheste ao dar acesso entram no backup.',
-          ),
+          title: Text(strings.backupLimited),
+          subtitle: Text(strings.backupLimitedHelp),
         ),
-      const _Header('Opções'),
+      _Header(strings.backupOptions),
       SwitchListTile(
-        title: const Text('Incluir vídeos'),
+        title: Text(strings.backupIncludeVideos),
         value: _settings.includeVideos,
         onChanged: (v) => _update(_settings.copyWith(includeVideos: v)),
       ),
       SwitchListTile(
-        title: const Text('Usar dados móveis'),
-        subtitle: const Text('Desligado: só envia com Wi-Fi.'),
+        title: Text(strings.backupMobileData),
+        subtitle: Text(strings.backupMobileDataHelp),
         value: _settings.allowMobileData,
         onChanged: (v) => _update(_settings.copyWith(allowMobileData: v)),
       ),
-      const _Header('Álbuns a copiar'),
-      if (albums.isEmpty)
-        const ListTile(title: Text('Nenhum álbum encontrado.')),
+      _Header(strings.backupAlbums),
+      if (albums.isEmpty) ListTile(title: Text(strings.backupNoAlbums)),
       for (final album in albums)
         CheckboxListTile(
           title: Text(album.name),
-          subtitle: Text('${album.count} itens'),
+          subtitle: Text(context.l10n.backupAlbumCount(album.count)),
           value: _settings.albumIds.contains(album.id),
           onChanged: (v) => _update(
             _settings.copyWith(
@@ -247,11 +239,15 @@ class _StatusCard extends StatelessWidget {
     final details = <String>[
       if (status.isRunning && status.currentName != null)
         status.currentSize > 0
-            ? '${status.currentName} · ${formatBytes(status.currentSent)} de ${formatBytes(status.currentSize)}'
+            ? strings.backupCurrentProgress(
+                status.currentName!,
+                formatBytes(status.currentSent),
+                formatBytes(status.currentSize),
+              )
             : status.currentName!,
       if (!status.isRunning && status.message != null) status.message!,
       if (status.lastRunAt != null)
-        'Última verificação: ${_ago(status.lastRunAt!)}',
+        strings.backupLastCheck(_ago(status.lastRunAt!)),
     ];
     return Card(
       margin: const EdgeInsets.all(16),
@@ -283,7 +279,7 @@ class _StatusCard extends StatelessWidget {
             if (status.failures.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Não copiados (${status.failures.length}):',
+                strings.backupNotCopied(status.failures.length),
                 style: Theme.of(context).textTheme.labelLarge,
               ),
               for (final f in status.failures) Text('• $f'),
@@ -292,7 +288,7 @@ class _StatusCard extends StatelessWidget {
             FilledButton.tonalIcon(
               onPressed: onRunNow,
               icon: const Icon(Icons.backup),
-              label: const Text('Fazer backup agora'),
+              label: Text(strings.backupRunNow),
             ),
           ],
         ),
@@ -303,41 +299,47 @@ class _StatusCard extends StatelessWidget {
   (IconData, String) _headline() => switch (status.phase) {
     BackupPhase.running => (
       Icons.cloud_upload,
-      'A copiar ${status.done + 1 > status.total ? status.total : status.done + 1} de ${status.total}',
+      strings.backupCopying(
+        status.done + 1 > status.total ? status.total : status.done + 1,
+        status.total,
+      ),
     ),
     BackupPhase.waitingWifi => (
       Icons.wifi_off,
-      'À espera de Wi-Fi${_pending()}',
+      strings.backupWaitingWifi(_pending()),
     ),
     BackupPhase.waitingNetwork => (
       Icons.cloud_off,
-      'Sem ligação ao servidor${_pending()}',
+      strings.backupNoServer(_pending()),
     ),
-    BackupPhase.noPermission => (Icons.no_photography, 'Sem acesso às fotos'),
-    BackupPhase.sessionExpired => (Icons.lock_clock, 'Sessão expirada'),
-    BackupPhase.error => (Icons.error_outline, 'O backup parou com um erro'),
+    BackupPhase.noPermission => (Icons.no_photography, strings.backupNoAccess),
+    BackupPhase.sessionExpired => (
+      Icons.lock_clock,
+      strings.backupSessionExpired,
+    ),
+    BackupPhase.error => (Icons.error_outline, strings.backupStoppedError),
     BackupPhase.idle when status.lastRunAt == null => (
       Icons.schedule,
-      'Ainda não correu',
+      strings.backupNeverRan,
     ),
     BackupPhase.idle when status.remaining == 0 => (
       Icons.cloud_done,
-      'Tudo copiado',
+      strings.backupAllCopied,
     ),
     BackupPhase.idle => (
       Icons.cloud_queue,
-      'Faltam ${status.remaining} — continua na próxima passagem',
+      strings.backupRemaining(status.remaining),
     ),
   };
 
   String _pending() =>
-      status.remaining > 0 ? ' (${status.remaining} por copiar)' : '';
+      status.remaining > 0 ? strings.backupPending(status.remaining) : '';
 
   String _ago(DateTime at) {
     final d = now.difference(at);
-    if (d.inMinutes < 1) return 'agora mesmo';
-    if (d.inHours < 1) return 'há ${d.inMinutes} min';
-    if (d.inDays < 1) return 'há ${d.inHours} h';
-    return 'há ${d.inDays} dia(s)';
+    if (d.inMinutes < 1) return strings.agoNow;
+    if (d.inHours < 1) return strings.agoMinutes(d.inMinutes);
+    if (d.inDays < 1) return strings.agoHours(d.inHours);
+    return strings.agoDays(d.inDays);
   }
 }

@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../core/format/transfer_stats.dart';
+import '../../core/platform/android_folders.dart';
 import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
@@ -41,6 +43,7 @@ class FilesScreen extends StatefulWidget {
     this.storage,
     this.trash,
     this.browserFiles,
+    this.folderPicker,
     this.backup,
     this.links,
     this.shares,
@@ -60,6 +63,10 @@ class FilesScreen extends StatefulWidget {
   /// Seletores e arrastar-e-largar do browser. Por defeito, o do browser na versão web
   /// e nenhum no telemóvel (os testes injetam um falso).
   final BrowserFiles? browserFiles;
+
+  /// "Enviar pasta". Por defeito: o do browser na web e o seletor do sistema no
+  /// Android (os testes injetam um falso).
+  final FolderPicker? folderPicker;
 
   /// Backup de fotos (só no telemóvel). Se definido, mostra "Backup de fotos".
   final PhotoBackup? backup;
@@ -225,6 +232,9 @@ class _FilesScreenState extends State<FilesScreen> {
 
   /// Web: seletores do browser e arrastar-e-largar (null no telemóvel).
   BrowserFiles? _browser;
+
+  /// "Enviar pasta" (web e Android; null onde não há).
+  FolderPicker? _folders;
   void Function()? _stopDrops;
 
   /// Há ficheiros a ser arrastados por cima da página.
@@ -236,6 +246,7 @@ class _FilesScreenState extends State<FilesScreen> {
     _loadFavorites();
     _load();
     _browser = widget.browserFiles ?? createBrowserFiles();
+    _folders = widget.folderPicker ?? _browser ?? createAndroidFolderPicker();
     _stopDrops = _browser?.listenForDrops(
       onDragOver: _onDragOver,
       onDrop: _onDrop,
@@ -494,9 +505,15 @@ class _FilesScreenState extends State<FilesScreen> {
     await _uploadItems(items);
   }
 
-  /// "Enviar pasta" (só na web): a pasta escolhida vai com todas as subpastas.
+  /// "Enviar pasta" (web e Android): a pasta escolhida vai com todas as subpastas.
   Future<void> _uploadFolder() async {
-    final pick = await _browser!.pickFolder();
+    final FolderPick? pick;
+    try {
+      pick = await _folders!.pickFolder();
+    } on PlatformException catch (e) {
+      _showError('Não foi possível ler a pasta: ${e.message}');
+      return;
+    }
     if (pick == null || pick.isEmpty) return; // cancelou
     await _uploadPick(pick);
   }
@@ -1118,7 +1135,7 @@ class _FilesScreenState extends State<FilesScreen> {
         tooltip: 'Nova pasta',
         onPressed: _readOnly ? null : _createFolder,
       ),
-      if (_browser != null && !narrow)
+      if (_folders != null && !narrow)
         IconButton(
           icon: const Icon(Icons.drive_folder_upload),
           tooltip: 'Enviar pasta',
@@ -1156,7 +1173,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
-            if (_browser != null)
+            if (_folders != null)
               PopupMenuItem(
                 value: 'upload-folder',
                 enabled: _uploadProgress == null,

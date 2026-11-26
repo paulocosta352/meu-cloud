@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
@@ -89,11 +90,23 @@ void main() {
   int listings() =>
       api.requests.where((r) => r.method == 'GET' && r.path == '/files').length;
 
-  testWidgets('sem BrowserFiles (telemóvel) não há "Enviar pasta"', (
+  testWidgets(
+    'iOS (sem browser nem seletor de pastas): não há "Enviar pasta"',
+    (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pump(tester, withBrowser: false);
+      expect(find.byTooltip('Enviar pasta'), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    },
+  );
+
+  testWidgets('Android: "Enviar pasta" usa o seletor de pastas do sistema', (
     tester,
   ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await pump(tester, withBrowser: false);
-    expect(find.byTooltip('Enviar pasta'), findsNothing);
+    expect(find.byTooltip('Enviar pasta'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   group('Enviar pasta', () {

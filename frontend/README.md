@@ -29,7 +29,9 @@ lib/
 │   ├── format/               tamanhos, velocidades, tempo restante (TransferStats)
 │   └── platform/             código só do browser (download, localStorage, seletor de pastas,
 │                             arrastar-e-largar) com imports condicionais; local_files.dart tem a
-│                             parte que não depende do browser (testada na VM)
+│                             parte que não depende do browser (testada na VM);
+│                             android_folders.dart: "Enviar pasta" no Android (canal para o
+│                             MainActivity.kt, seletor de pastas do sistema / SAF)
 └── features/
     ├── auth/                 login, recuperar password, sessão (token guardado)
     ├── backup/               backup automático de fotos (Android): galeria (photo_manager),

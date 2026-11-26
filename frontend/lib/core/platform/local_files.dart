@@ -115,12 +115,19 @@ Future<FolderPick> collectDropped(List<DroppedEntry> roots) async {
   return FolderPick(files: files, folders: folders);
 }
 
+/// Escolher uma pasta para enviar (no browser ou, no Android, com o seletor do sistema).
+abstract class FolderPicker {
+  /// A pasta escolhida, com tudo o que tem dentro; null se cancelou.
+  Future<FolderPick?> pickFolder();
+}
+
 /// Escolher ficheiros e pastas, e receber o que é largado na página (só no browser).
-abstract class BrowserFiles {
+abstract class BrowserFiles implements FolderPicker {
   /// Seletor de ficheiros do browser. `null` se cancelou.
   Future<FolderPick?> pickFiles();
 
   /// Seletor de PASTAS do browser (com todas as subpastas). `null` se cancelou.
+  @override
   Future<FolderPick?> pickFolder();
 
   /// Começa a ouvir ficheiros e pastas arrastados para a página.

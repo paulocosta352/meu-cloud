@@ -25,6 +25,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros e pastas do computador para a lista. As subpastas (incluindo as vazias) são
   recriadas no destino. Os ficheiros são lidos aos bocados, por isso ficheiros de vários GB
   não enchem a memória do browser.
+- **Enviar pastas no Android**: "Enviar pasta" abre o seletor de pastas do sistema (Storage
+  Access Framework), que só dá acesso à pasta escolhida, sem pedir permissões de armazenamento.
+  Subpastas (incluindo as vazias) são recriadas e os ficheiros são lidos aos bocados (1 MB).
 - **Partilhar pastas com pessoas da cloud**: "só ver" ou "pode editar". Quem recebe vê-as no
   separador **Comigo**; o que lá envia conta para a quota do dono e o que apaga vai para o Lixo
   do dono.
@@ -196,7 +199,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Enviar pastas e arrastar-e-largar na web
 - [x] Backup automático das fotos do telemóvel (Android, em segundo plano)
 - [x] Visualizador: deslizar entre fotos, zoom e PDFs
-- [ ] Enviar pastas a partir do telemóvel (Android)
+- [x] Enviar pastas a partir do telemóvel (Android)
 - [x] Descarregar pastas e seleções em ZIP
 - [x] Recentes e favoritos
 - [x] Links públicos (validade, password, revogar)

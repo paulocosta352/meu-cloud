@@ -85,6 +85,15 @@ const changeEmailSchema = {
   },
 } as const;
 
+const deleteAccountSchema = {
+  body: {
+    type: 'object',
+    required: ['currentPassword'],
+    additionalProperties: false,
+    properties: { currentPassword: text(PASSWORD_MAX_LENGTH) },
+  },
+} as const;
+
 const loginSchema = {
   body: {
     type: 'object',
@@ -182,6 +191,20 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
         const { currentPassword, email } = request.body;
         const user = await authService.changeEmail(currentUser(request).id, currentPassword, email);
         return { user: toPublicUser(user) };
+      },
+    );
+
+    // Apagar a própria conta (exige a password). Os tokens deixam de servir porque o
+    // utilizador já não existe.
+    app.post<{ Body: { currentPassword: string } }>(
+      '/delete-account',
+      { onRequest: guards.authenticate, schema: deleteAccountSchema, config: rateLimited },
+      async (request, reply) => {
+        const { id } = currentUser(request);
+        await authService.verifyCurrentPassword(id, request.body.currentPassword);
+        await container.usersService.deleteOwnAccount(id);
+        container.usageTracker.invalidate(id);
+        return reply.status(204).send();
       },
     );
   };

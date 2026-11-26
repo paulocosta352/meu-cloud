@@ -177,7 +177,8 @@ export class AuthService {
       : this.users.findByUsername(normalizeUsername(login));
   }
 
-  private async verifyCurrentPassword(userId: number, password: string): Promise<User> {
+  /** Confirma a password de quem está com sessão iniciada (ex.: antes de apagar a conta). */
+  async verifyCurrentPassword(userId: number, password: string): Promise<User> {
     const user = this.users.findById(userId);
     if (!user) throw new AppError('UNAUTHENTICATED');
     if (!(await this.hasher.verify(password, user.passwordHash))) {

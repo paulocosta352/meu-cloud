@@ -46,6 +46,7 @@ apagado). Erro: `QUOTA_EXCEEDED`.
 | POST | `/auth/login` | público | `{username, password}` | `200 {token, user}` |
 | GET | `/auth/me` | sessão | — | `{user, spaces}` |
 | POST | `/auth/change-password` | sessão | `{currentPassword, newPassword}` | `{token}` (as outras sessões terminam) |
+| POST | `/auth/delete-account` | sessão | `{currentPassword}` | `204`. Apaga a conta e os ficheiros pessoais; `LAST_ADMIN` se for o único admin |
 
 Regras: nome com 3–32 caracteres `a-z 0-9 - _` (é convertido para minúsculas);
 password com 8–72 caracteres. Login, registo e mudança de password têm limite de

@@ -102,6 +102,22 @@ export class UsersService {
    * Remove um utilizador. Por defeito os ficheiros pessoais ficam no disco
    * (podem ser recuperados); com `deleteFiles` são apagados de vez.
    */
+  /**
+   * Apaga a PRÓPRIA conta: o registo (os favoritos, links, partilhas e o Lixo pessoal vão
+   * atrás, por ON DELETE CASCADE) e os ficheiros pessoais, de vez. O que pôs no espaço
+   * partilhado fica, porque é de todos. O último admin não se pode apagar: o servidor
+   * ficava sem ninguém para gerir contas e convites.
+   */
+  async deleteOwnAccount(userId: number): Promise<void> {
+    const user = this.users.findById(userId);
+    if (!user) throw new AppError('UNAUTHENTICATED');
+    if (user.role === 'admin' && this.users.list().filter((u) => u.role === 'admin').length <= 1) {
+      throw new AppError('LAST_ADMIN');
+    }
+    this.users.delete(userId);
+    await fsp.rm(this.layout.userDir(userId), { recursive: true, force: true });
+  }
+
   async delete(actorId: number, targetId: number, deleteFiles: boolean): Promise<void> {
     if (actorId === targetId) throw new AppError('CANNOT_DELETE_SELF');
     if (!this.users.delete(targetId)) throw new AppError('USER_NOT_FOUND');

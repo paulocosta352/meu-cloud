@@ -18,6 +18,10 @@ export const ERROR_CATALOG = {
   INVALID_DESTINATION: { status: 400, message: 'Destino inválido' },
   CANNOT_RENAME_ROOT: { status: 400, message: 'Não é possível mudar o nome da raiz do espaço' },
   CANNOT_SHARE_WITH_SELF: { status: 400, message: 'Não podes partilhar uma pasta contigo próprio' },
+  LAST_ADMIN: {
+    status: 409,
+    message: 'És o único administrador: dá a outra pessoa o papel de admin antes de apagar a conta',
+  },
   CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
   RESET_CODE_INVALID: {
     status: 400,

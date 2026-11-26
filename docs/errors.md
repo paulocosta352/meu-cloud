@@ -66,6 +66,7 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
+| `LAST_ADMIN` | 409 | O único admin a tentar apagar a própria conta |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |

@@ -13,6 +13,7 @@ import '../../core/platform/android_folders.dart';
 import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
+import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
@@ -48,6 +49,7 @@ class FilesScreen extends StatefulWidget {
     this.links,
     this.shares,
     this.favorites,
+    this.onDeleteAccount,
   });
 
   final FilesRepository files;
@@ -80,6 +82,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Favoritos e recentes. Se definido, mostra "Acesso rápido" e a estrela.
   final FavoritesRepository? favorites;
+
+  /// Apagar a própria conta. Se definido, mostra "A minha conta".
+  final Future<void> Function(String password)? onDeleteAccount;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1072,6 +1077,15 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    void openAccount() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => AccountScreen(
+          user: widget.user,
+          onDeleteAccount: widget.onDeleteAccount!,
+        ),
+      ),
+    );
+
     void openLinks() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MyLinksScreen(links: widget.links!),
@@ -1170,6 +1184,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'storage') openStorage();
             if (v == 'backup') openBackup();
             if (v == 'links') openLinks();
+            if (v == 'account') openAccount();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -1192,6 +1207,11 @@ class _FilesScreenState extends State<FilesScreen> {
               const PopupMenuItem(
                 value: 'backup',
                 child: Text('Backup de fotos'),
+              ),
+            if (widget.onDeleteAccount != null)
+              const PopupMenuItem(
+                value: 'account',
+                child: Text('A minha conta'),
               ),
             PopupMenuItem(
               value: 'logout',
@@ -1225,6 +1245,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.backup),
             tooltip: 'Backup de fotos',
             onPressed: openBackup,
+          ),
+        if (widget.onDeleteAccount != null)
+          IconButton(
+            icon: const Icon(Icons.manage_accounts),
+            tooltip: 'A minha conta',
+            onPressed: openAccount,
           ),
         IconButton(
           icon: const Icon(Icons.logout),

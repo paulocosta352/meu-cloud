@@ -57,6 +57,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 **Contas e segurança**
 - **Registo só por convite** (códigos de uso único com validade) e recuperação de password
   por código enviado por email.
+- **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
+  pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
+  espaço partilhado fica. O último admin não se pode apagar.
 - Passwords com bcrypt, sessões JWT revogáveis, limite de tentativas e proteção contra
   *path traversal*.
 - **Erros uniformes**: todas as respostas de erro têm o mesmo formato, um código estável e
@@ -205,6 +208,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Links públicos (validade, password, revogar)
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
-- [ ] Inglês/Português e apagar conta
+- [x] Apagar a própria conta
+- [ ] Inglês/Português
 - [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa
 - [ ] iOS (Codemagic) e publicação nas lojas

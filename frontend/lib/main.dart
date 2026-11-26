@@ -162,6 +162,12 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     setState(() => _user = null);
   }
 
+  /// Apaga a conta no servidor; se correr bem, termina a sessão como no "Sair".
+  Future<void> _deleteAccount(String password) async {
+    await widget.auth.deleteAccount(password);
+    await _logout();
+  }
+
   @override
   Widget build(BuildContext context) {
     final Widget screen;
@@ -184,6 +190,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         favorites: widget.favorites,
         user: _user!,
         onLogout: _logout,
+        onDeleteAccount: _deleteAccount,
       );
     }
 

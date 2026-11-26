@@ -84,6 +84,15 @@ class AuthRepository {
     }
   }
 
+  /// Apaga a própria conta (exige a password) e esquece a sessão.
+  Future<void> deleteAccount(String password) async {
+    await _api.post(
+      '/auth/delete-account',
+      data: {'currentPassword': password},
+    );
+    await logout();
+  }
+
   Future<void> logout() async {
     _api.token = null;
     await _tokens.clear();

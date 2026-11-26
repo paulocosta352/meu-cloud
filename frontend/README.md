@@ -33,7 +33,7 @@ lib/
 │                             android_folders.dart: "Enviar pasta" no Android (canal para o
 │                             MainActivity.kt, seletor de pastas do sistema / SAF)
 └── features/
-    ├── auth/                 login, recuperar password, sessão (token guardado)
+    ├── auth/                 login, recuperar password, sessão (token guardado), "A minha conta" (apagar conta)
     ├── backup/               backup automático de fotos (Android): galeria (photo_manager),
     │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),
     │                         estado em ficheiros partilhados com o segundo plano (com trinco),

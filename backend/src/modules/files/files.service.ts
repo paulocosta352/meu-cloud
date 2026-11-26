@@ -64,6 +64,10 @@ export interface ZipItem {
   absolute: string | null;
 }
 
+/** Quantos ficheiros recentes se devolvem, e quantos se olham no máximo. */
+export const RECENT_LIMIT = 50;
+const RECENT_MAX_SCANNED = 100_000;
+
 /** Máximo de ficheiros num ZIP (evita pedidos que percorrem o disco inteiro). */
 export const ZIP_MAX_ITEMS = 50_000;
 
@@ -411,6 +415,40 @@ export class FilesService {
     }
     const single = relPaths.length === 1 ? path.basename(resolveInside(base, relPaths[0]!)) : null;
     return { name: single ?? 'meu-cloud', items };
+  }
+
+  /**
+   * Os ficheiros modificados (ou enviados) há menos tempo, em todo o espaço. Percorre o
+   * disco (como a pesquisa) e fica com os [limit] mais recentes.
+   */
+  async recent(ctx: SpaceContext, limit = RECENT_LIMIT): Promise<FileEntry[]> {
+    const base = await this.layout.rootOf(ctx);
+    const files: { full: string; mtime: number }[] = [];
+    const queue = [base];
+    while (queue.length > 0 && files.length < RECENT_MAX_SCANNED) {
+      const dir = queue.shift()!;
+      const dirents = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
+      for (const d of dirents) {
+        if (d.name.endsWith(TEMP_SUFFIX)) continue;
+        const full = path.join(dir, d.name);
+        if (d.isDirectory()) queue.push(full);
+        else if (d.isFile()) {
+          const stat = await fsp.stat(full).catch(() => null);
+          if (stat) files.push({ full, mtime: stat.mtimeMs });
+        }
+      }
+    }
+    files.sort((a, b) => b.mtime - a.mtime);
+    const entries = await Promise.all(
+      files.slice(0, limit).map((f) => this.describe(base, f.full)),
+    );
+    return entries.filter((e): e is FileEntry => e !== null);
+  }
+
+  /** Descreve [relPath] se existir (`null` se não). Para os favoritos. */
+  async find(ctx: SpaceContext, relPath: string): Promise<FileEntry | null> {
+    const base = await this.layout.rootOf(ctx);
+    return this.describe(base, resolveInside(base, relPath));
   }
 
   async remove(ctx: SpaceContext, relPath: string): Promise<void> {

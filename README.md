@@ -38,6 +38,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   estejam no servidor com o mesmo nome e tamanho não são enviadas outra vez.
 - **Visualizador**: desliza entre as fotos, vídeos e PDFs da pasta, com zoom (dois dedos,
   roda do rato ou duplo toque) e setas do teclado na web. PDFs abrem dentro da app.
+- **Recentes e favoritos**: estrela em ficheiros e pastas (cada pessoa tem os seus) e um ecrã
+  de acesso rápido com os ficheiros mudados há menos tempo nos dois espaços.
 - **Descarregar em ZIP** uma pasta inteira ou vários itens selecionados. O ZIP é gerado em
   stream pelo servidor (sem ficheiros temporários, ZIP64 para mais de 4 GB).
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
@@ -86,7 +88,7 @@ meu-cloud/
 │   ├── src/          código da aplicação, organizado por módulos (auth, files, trash, ...)
 │   └── tests/        testes unitários e de integração (Vitest)
 ├── frontend/         app Flutter (Android, iOS e Web)
-│   ├── lib/          código, organizado por funcionalidade (auth, files, backup, links, shares, storage, trash)
+│   ├── lib/          código, organizado por funcionalidade (auth, files, backup, favorites, links, shares, storage, trash)
 │   └── test/         testes unitários e de widgets (flutter_test)
 ├── docs/             arquitetura, API, erros, armazenamento, email
 ├── scripts/          check.sh (verificações antes de cada commit)
@@ -196,7 +198,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Visualizador: deslizar entre fotos, zoom e PDFs
 - [ ] Enviar pastas a partir do telemóvel (Android)
 - [x] Descarregar pastas e seleções em ZIP
-- [ ] Recentes e favoritos
+- [x] Recentes e favoritos
 - [x] Links públicos (validade, password, revogar)
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor

@@ -12,6 +12,7 @@ import { LinksRepository } from './modules/links/links.repository.ts';
 import { LinksService } from './modules/links/links.service.ts';
 import { SharesRepository } from './modules/shares/shares.repository.ts';
 import { SharesService } from './modules/shares/shares.service.ts';
+import { FavoritesService } from './modules/favorites/favorites.service.ts';
 import { QuotaService } from './modules/storage/quota.service.ts';
 import { SettingsRepository } from './modules/storage/settings.repository.ts';
 import { TrashRepository } from './modules/trash/trash.repository.ts';
@@ -49,6 +50,7 @@ export interface Container {
   uploadsService: UploadsService;
   linksService: LinksService;
   sharesService: SharesService;
+  favoritesService: FavoritesService;
   close(): void;
 }
 
@@ -117,6 +119,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       files: filesService,
       layout,
     }),
+    favoritesService: new FavoritesService(db, filesService),
     close: () => db.close(),
   };
 }

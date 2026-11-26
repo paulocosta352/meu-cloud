@@ -60,6 +60,7 @@ backend/
 │   │   ├── uploads/         envios retomáveis em pedaços (ideia do protocolo tus)
 │   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim de 2 h
 │   │   ├── links/           links públicos (/links com sessão, /public sem sessão)
+│   │   ├── favorites/       favoritos de cada pessoa (GET/POST/DELETE /favorites)
 │   │   ├── shares/          pastas partilhadas com pessoas da cloud (só ver / pode editar)
 │   │   ├── storage/         quotas (global e por utilizador) e definições do armazenamento
 │   │   └── system/          health check, estado do disco

@@ -40,6 +40,7 @@ lib/
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em
     │                         pedaços que retoma depois de falhas de rede)
+    ├── favorites/            favoritos (estrela) e o ecrã "Recentes e favoritos"
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
     ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o

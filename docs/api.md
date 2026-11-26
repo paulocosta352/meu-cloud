@@ -272,3 +272,16 @@ passam a ser relativos à pasta partilhada (`''` = a própria pasta) e `../` nã
 - Gerado **em stream** (os bytes saem à medida que os ficheiros são lidos), sem compressão
   (fotos e vídeos já vêm comprimidos) e com ZIP64 (mais de 4 GB). Máximo 50 000 ficheiros.
 - Na web usa-se `?access=` do `/zip-link` (o browser não envia o cabeçalho `Authorization`).
+
+## Recentes e favoritos
+
+| Método | Rota | Parâmetros | Resposta |
+| --- | --- | --- | --- |
+| GET | `/files/recent` | `space`, `share?` | `{entries}`: os 50 ficheiros modificados há menos tempo em todo o espaço |
+| GET | `/favorites` | — | `{favorites: [{space, entry, createdAt}]}` os favoritos de quem pede, mais recentes primeiro |
+| POST | `/favorites` | `space`, `path` | `201 {favorite}` (marcar outra vez não duplica) |
+| DELETE | `/favorites` | `space`, `path` | `204` |
+
+- Os recentes percorrem o disco (como a pesquisa): só ficheiros, sem envios a meio.
+- Os favoritos guardam o caminho: se o item mudar de nome ou for apagado, sai da lista sozinho
+  na próxima vez que ela é pedida.

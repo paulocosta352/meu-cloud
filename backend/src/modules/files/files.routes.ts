@@ -376,6 +376,23 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
+    // Os ficheiros mudados ou enviados há menos tempo, em todo o espaço.
+    app.get<{ Querystring: { space: Space; share?: number } }>(
+      '/recent',
+      {
+        schema: {
+          querystring: {
+            type: 'object',
+            additionalProperties: false,
+            properties: { space: spaceProperty, share: shareProperty },
+          },
+        },
+      },
+      async (request) => ({
+        entries: await filesService.recent(resolveContext(container, request)),
+      }),
+    );
+
     // Pesquisar por nome na pasta atual e em todas as subpastas
     app.get<{ Querystring: SpaceQuery & { q: string } }>(
       '/search',

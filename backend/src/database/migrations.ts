@@ -128,6 +128,17 @@ const MIGRATIONS: string[] = [
   -- Envio para a pasta de outra pessoa: o ficheiro fica no espaço do dono.
   ALTER TABLE uploads ADD COLUMN owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
   `,
+
+  // 8 — favoritos (cada pessoa marca ficheiros/pastas do seu espaço pessoal ou do partilhado)
+  `
+  CREATE TABLE favorites (
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    space       TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    path        TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL,
+    PRIMARY KEY (user_id, space, path)
+  );
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

@@ -14,6 +14,8 @@ import '../../core/platform/local_files.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
+import '../favorites/favorites_repository.dart';
+import '../favorites/quick_access_screen.dart';
 import '../links/links_repository.dart';
 import '../links/my_links_screen.dart';
 import '../links/share_link_dialog.dart';
@@ -42,6 +44,7 @@ class FilesScreen extends StatefulWidget {
     this.backup,
     this.links,
     this.shares,
+    this.favorites,
   });
 
   final FilesRepository files;
@@ -68,6 +71,9 @@ class FilesScreen extends StatefulWidget {
   /// "Partilhar com pessoas" nas pastas do espaço pessoal.
   final SharesRepository? shares;
 
+  /// Favoritos e recentes. Se definido, mostra "Acesso rápido" e a estrela.
+  final FavoritesRepository? favorites;
+
   @override
   State<FilesScreen> createState() => _FilesScreenState();
 }
@@ -84,6 +90,75 @@ class _FilesScreenState extends State<FilesScreen> {
   FilesRepository? _shareFiles;
 
   FilesRepository get _files => _shareFiles ?? widget.files;
+
+  /// Favoritos ("espaço:caminho"), para mostrar a estrela na lista.
+  Set<String> _favoriteKeys = {};
+
+  bool _isFavorite(FileEntry e) =>
+      !_incoming && _favoriteKeys.contains(favoriteKey(_space, e.path));
+
+  Future<void> _loadFavorites() async {
+    final repo = widget.favorites;
+    if (repo == null) return;
+    try {
+      final list = await repo.favorites();
+      if (!mounted) return;
+      setState(() => _favoriteKeys = {for (final f in list) f.key});
+    } on ApiException {
+      // Sem favoritos não há estrela; não vale a pena incomodar com um erro.
+    }
+  }
+
+  Future<void> _toggleFavorite(FileEntry e) async {
+    final repo = widget.favorites!;
+    final was = _isFavorite(e);
+    try {
+      if (was) {
+        await repo.remove(_space, e.path);
+      } else {
+        await repo.add(_space, e.path);
+      }
+      if (!mounted) return;
+      setState(() {
+        final key = favoriteKey(_space, e.path);
+        was ? _favoriteKeys.remove(key) : _favoriteKeys.add(key);
+      });
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              was
+                  ? '"${e.name}" saiu dos favoritos'
+                  : '"${e.name}" adicionado aos favoritos',
+            ),
+          ),
+        );
+    } on ApiException catch (err) {
+      _showError(err);
+    }
+  }
+
+  /// "Acesso rápido": recentes e favoritos. Ao escolher um, abre a pasta onde está.
+  Future<void> _openQuickAccess() async {
+    final item = await Navigator.of(context).push<SpacedEntry>(
+      MaterialPageRoute(
+        builder: (_) => QuickAccessScreen(favorites: widget.favorites!),
+      ),
+    );
+    await _loadFavorites();
+    if (item == null || !mounted) return;
+    setState(() {
+      _incoming = false;
+      _share = null;
+      _shareFiles = null;
+      _clipboard = null;
+      _space = item.space;
+      _path = item.entry.isFolder ? item.entry.path : item.entry.parentFolder;
+      _exitSelection();
+      _load();
+    });
+  }
 
   /// Numa pasta partilhada só para ver não se envia nem se cria nada.
   bool get _readOnly => _incoming && !(_share?.canEdit ?? false);
@@ -158,6 +233,7 @@ class _FilesScreenState extends State<FilesScreen> {
   @override
   void initState() {
     super.initState();
+    _loadFavorites();
     _load();
     _browser = widget.browserFiles ?? createBrowserFiles();
     _stopDrops = _browser?.listenForDrops(
@@ -613,6 +689,18 @@ class _FilesScreenState extends State<FilesScreen> {
                 title: Text('Apagar "${entry.name}"'),
                 onTap: () => Navigator.pop(context, 'delete'),
               ),
+              if (widget.favorites != null && !_incoming)
+                ListTile(
+                  leading: Icon(
+                    _isFavorite(entry) ? Icons.star : Icons.star_border,
+                  ),
+                  title: Text(
+                    _isFavorite(entry)
+                        ? 'Remover dos favoritos'
+                        : 'Adicionar aos favoritos',
+                  ),
+                  onTap: () => Navigator.pop(context, 'favorite'),
+                ),
               if (widget.shares != null &&
                   entry.isFolder &&
                   !_incoming &&
@@ -657,6 +745,7 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == 'zip') await _downloadZip([entry]);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
+    if (action == 'favorite') await _toggleFavorite(entry);
     if (action == 'people' && mounted) {
       await SharePeopleDialog.show(
         context,
@@ -1040,6 +1129,12 @@ class _FilesScreenState extends State<FilesScreen> {
         tooltip: 'Pesquisar',
         onPressed: _openSearch,
       ),
+      if (widget.favorites != null)
+        IconButton(
+          icon: const Icon(Icons.history),
+          tooltip: 'Recentes e favoritos',
+          onPressed: _openQuickAccess,
+        ),
       IconButton(
         icon: const Icon(Icons.checklist),
         tooltip: 'Selecionar',
@@ -1183,6 +1278,7 @@ class _FilesScreenState extends State<FilesScreen> {
         final e = entries[table ? i - 1 : i];
         return _EntryRow(
           entry: e,
+          favorite: _isFavorite(e),
           view: _view,
           table: table,
           showLocation: searching,
@@ -1655,6 +1751,7 @@ class _EntryRow extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     this.showLocation = false,
+    this.favorite = false,
   });
 
   final FileEntry entry;
@@ -1662,6 +1759,9 @@ class _EntryRow extends StatelessWidget {
 
   /// Resultados da pesquisa: mostra a pasta onde está o item.
   final bool showLocation;
+
+  /// Mostra uma estrela ao lado do nome.
+  final bool favorite;
 
   /// Vista Detalhes em ecrã largo: colunas Data, Tipo e Tamanho.
   final bool table;
@@ -1682,7 +1782,21 @@ class _EntryRow extends StatelessWidget {
             ],
           )
         : thumbnail;
-    final name = Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final text = Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final Widget name = favorite
+        ? Row(
+            children: [
+              Flexible(child: text),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.star,
+                size: 16,
+                color: Colors.amber,
+                semanticLabel: 'Favorito',
+              ),
+            ],
+          )
+        : text;
 
     final Widget title;
     Widget? subtitle;

@@ -1,0 +1,115 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/format/format.dart';
+import '../files/file_entry.dart';
+import 'favorites_repository.dart';
+
+/// "Recentes e favoritos". Tocar num item fecha o ecrã e devolve-o: o ecrã dos ficheiros
+/// abre a pasta (ou a pasta onde está o ficheiro).
+class QuickAccessScreen extends StatelessWidget {
+  const QuickAccessScreen({
+    super.key,
+    required this.favorites,
+    this.initialTab = 0,
+  });
+
+  final FavoritesRepository favorites;
+  final int initialTab;
+
+  @override
+  Widget build(BuildContext context) => DefaultTabController(
+    length: 2,
+    initialIndex: initialTab,
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text('Acesso rápido'),
+        bottom: const TabBar(
+          tabs: [
+            Tab(icon: Icon(Icons.history), text: 'Recentes'),
+            Tab(icon: Icon(Icons.star), text: 'Favoritos'),
+          ],
+        ),
+      ),
+      body: TabBarView(
+        children: [
+          _EntryList(load: favorites.recent, empty: 'Ainda não há ficheiros.'),
+          _EntryList(
+            load: favorites.favorites,
+            empty:
+                'Ainda não tens favoritos. No menu de um ficheiro ou pasta, '
+                'usa "Adicionar aos favoritos".',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _EntryList extends StatefulWidget {
+  const _EntryList({required this.load, required this.empty});
+
+  final Future<List<SpacedEntry>> Function() load;
+  final String empty;
+
+  @override
+  State<_EntryList> createState() => _EntryListState();
+}
+
+class _EntryListState extends State<_EntryList> {
+  late final Future<List<SpacedEntry>> _items = widget.load();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<SpacedEntry>>(
+    future: _items,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        final e = snapshot.error;
+        return Center(
+          child: Text(e is ApiException ? e.message : 'Erro ao carregar'),
+        );
+      }
+      final items = snapshot.data;
+      if (items == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (items.isEmpty) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(widget.empty, textAlign: TextAlign.center),
+          ),
+        );
+      }
+      return ListView(
+        children: [
+          for (final item in items)
+            ListTile(
+              leading: Icon(
+                item.entry.isFolder
+                    ? Icons.folder
+                    : item.entry.isImage
+                    ? Icons.image
+                    : item.entry.isVideo
+                    ? Icons.movie
+                    : Icons.insert_drive_file,
+              ),
+              title: Text(item.entry.name),
+              subtitle: Text(_where(item)),
+              onTap: () => Navigator.of(context).pop(item),
+            ),
+        ],
+      );
+    },
+  );
+
+  static String _where(SpacedEntry item) {
+    final space = item.space == Space.shared ? 'Partilhado' : 'Pessoal';
+    final folder = item.entry.parentFolder;
+    final where = folder.isEmpty ? space : '$space/$folder';
+    final size = item.entry.isFolder
+        ? ''
+        : ' · ${formatBytes(item.entry.size ?? 0)}';
+    return '$where$size';
+  }
+}

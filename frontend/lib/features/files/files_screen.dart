@@ -589,61 +589,72 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _showActions(FileEntry entry) async {
     final action = await showModalBottomSheet<String>(
       context: context,
+      // Com muitas ações, o menu desliza em vez de ficar cortado em ecrãs pequenos.
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (!entry.isFolder)
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (entry.isFolder)
+                ListTile(
+                  leading: const Icon(Icons.archive_outlined),
+                  title: const Text('Descarregar em ZIP'),
+                  onTap: () => Navigator.pop(context, 'zip'),
+                ),
+              if (!entry.isFolder)
+                ListTile(
+                  leading: const Icon(Icons.download),
+                  title: Text('Descarregar "${entry.name}"'),
+                  onTap: () => Navigator.pop(context, 'download'),
+                ),
               ListTile(
-                leading: const Icon(Icons.download),
-                title: Text('Descarregar "${entry.name}"'),
-                onTap: () => Navigator.pop(context, 'download'),
+                leading: const Icon(Icons.delete_outline),
+                title: Text('Apagar "${entry.name}"'),
+                onTap: () => Navigator.pop(context, 'delete'),
               ),
-            ListTile(
-              leading: const Icon(Icons.delete_outline),
-              title: Text('Apagar "${entry.name}"'),
-              onTap: () => Navigator.pop(context, 'delete'),
-            ),
-            if (widget.shares != null &&
-                entry.isFolder &&
-                !_incoming &&
-                _space == Space.personal)
+              if (widget.shares != null &&
+                  entry.isFolder &&
+                  !_incoming &&
+                  _space == Space.personal)
+                ListTile(
+                  leading: const Icon(Icons.person_add),
+                  title: const Text('Partilhar com pessoas'),
+                  onTap: () => Navigator.pop(context, 'people'),
+                ),
+              if (widget.links != null && !_incoming)
+                ListTile(
+                  leading: const Icon(Icons.link),
+                  title: const Text('Partilhar link'),
+                  onTap: () => Navigator.pop(context, 'link'),
+                ),
               ListTile(
-                leading: const Icon(Icons.person_add),
-                title: const Text('Partilhar com pessoas'),
-                onTap: () => Navigator.pop(context, 'people'),
+                leading: const Icon(Icons.drive_file_rename_outline),
+                title: const Text('Mudar o nome'),
+                onTap: () => Navigator.pop(context, 'rename'),
               ),
-            if (widget.links != null && !_incoming)
               ListTile(
-                leading: const Icon(Icons.link),
-                title: const Text('Partilhar link'),
-                onTap: () => Navigator.pop(context, 'link'),
+                leading: const Icon(Icons.copy),
+                title: const Text('Copiar'),
+                onTap: () => Navigator.pop(context, 'copy'),
               ),
-            ListTile(
-              leading: const Icon(Icons.drive_file_rename_outline),
-              title: const Text('Mudar o nome'),
-              onTap: () => Navigator.pop(context, 'rename'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.copy),
-              title: const Text('Copiar'),
-              onTap: () => Navigator.pop(context, 'copy'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.content_cut),
-              title: const Text('Cortar (mover)'),
-              onTap: () => Navigator.pop(context, 'cut'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.check_box_outlined),
-              title: const Text('Selecionar'),
-              onTap: () => Navigator.pop(context, 'select'),
-            ),
-          ],
+              ListTile(
+                leading: const Icon(Icons.content_cut),
+                title: const Text('Cortar (mover)'),
+                onTap: () => Navigator.pop(context, 'cut'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.check_box_outlined),
+                title: const Text('Selecionar'),
+                onTap: () => Navigator.pop(context, 'select'),
+              ),
+            ],
+          ),
         ),
       ),
     );
     if (action == 'download') await _download(entry);
+    if (action == 'zip') await _downloadZip([entry]);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
     if (action == 'people' && mounted) {
@@ -677,6 +688,60 @@ class _FilesScreenState extends State<FilesScreen> {
 
   /// Descarrega para uma pasta temporária (com progresso) e abre o "Guardar como"
   /// do sistema, onde o utilizador escolhe a pasta (por defeito, Transferências).
+  /// Descarrega [entries] (ficheiros e pastas) num só ZIP, gerado pelo servidor.
+  Future<void> _downloadZip(List<FileEntry> entries) async {
+    final paths = [for (final e in entries) e.path];
+    final name = FilesRepository.zipName(entries);
+    if (kIsWeb) {
+      try {
+        final access = await _files.zipAccess(_space, paths);
+        startBrowserDownload(
+          _files.zipUrl(_space, paths, access: access),
+          name,
+        );
+        if (_selecting) setState(_exitSelection);
+      } on ApiException catch (e) {
+        _showError(e);
+      }
+      return;
+    }
+    final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
+    final tempFile = File('${tempDir.path}/$name');
+    setState(() {
+      _downloadProgress = null;
+      _transfer = TransferStats();
+    });
+    try {
+      await _files.downloadZip(
+        space: _space,
+        paths: paths,
+        savePath: tempFile.path,
+        onBytes: (done, total) => _transfer?.update(done, total),
+      );
+      if (await tempFile.length() > _maxSaveBytes) {
+        _showError(
+          'ZIP demasiado grande para guardar no telemóvel (máx. 300 MB, por agora).',
+        );
+        return;
+      }
+      final saved = await FilePicker.saveFile(
+        fileName: name,
+        bytes: await tempFile.readAsBytes(),
+        mimeType: 'application/zip',
+      );
+      if (saved != null && mounted) {
+        if (_selecting) setState(_exitSelection);
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('"$name" guardado')));
+      }
+    } on ApiException catch (e) {
+      _showError(e);
+    } finally {
+      if (mounted) setState(() => _transfer = null);
+      await tempDir.delete(recursive: true).catchError((_) => tempDir);
+    }
+  }
+
   Future<void> _download(FileEntry entry) async {
     // No browser é o próprio browser que descarrega (sem limite de tamanho).
     if (kIsWeb) {
@@ -872,6 +937,13 @@ class _FilesScreenState extends State<FilesScreen> {
         onPressed: _selected.isEmpty
             ? null
             : () => _toClipboard(_selectedEntries, move: true),
+      ),
+      IconButton(
+        icon: const Icon(Icons.archive_outlined),
+        tooltip: 'Descarregar (ZIP)',
+        onPressed: _selected.isEmpty
+            ? null
+            : () => _downloadZip(_selectedEntries),
       ),
       IconButton(
         icon: const Icon(Icons.delete_outline),

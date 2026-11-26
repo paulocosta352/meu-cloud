@@ -67,6 +67,44 @@ class FilesRepository {
     query: {..._scope(space), 'path': path, 'access': ?access},
   );
 
+  /// Nome do ZIP: o do item, se for um só; senão "meu-cloud.zip".
+  static String zipName(List<FileEntry> entries) =>
+      entries.length == 1 ? '${entries.single.name}.zip' : 'meu-cloud.zip';
+
+  /// Endereço para descarregar [paths] num ZIP (na web, com o link de [zipAccess]).
+  Uri zipUrl(Space space, List<String> paths, {String? access}) => _api
+      .uri('/files/zip')
+      .replace(
+        queryParameters: {
+          for (final e in _scope(space).entries) e.key: '${e.value}',
+          'paths': paths,
+          'access': ?access,
+        },
+      );
+
+  /// Link assinado para um ZIP destes [paths] (15 min). Necessário no browser.
+  Future<String> zipAccess(Space space, List<String> paths) async {
+    final data = await _api.post(
+      '/files/zip-link',
+      query: _scope(space),
+      data: {'paths': paths},
+    );
+    return data['access'] as String;
+  }
+
+  /// Descarrega [paths] num ZIP para [savePath] (o tamanho total não se sabe à partida).
+  Future<void> downloadZip({
+    required Space space,
+    required List<String> paths,
+    required String savePath,
+    void Function(int done, int total)? onBytes,
+  }) => _api.download(
+    '/files/zip',
+    savePath: savePath,
+    query: {..._scope(space), 'paths': paths},
+    onProgress: (received, total) => onBytes?.call(received, total),
+  );
+
   /// Pede um link assinado (15 min, só para este ficheiro). Necessário no browser,
   /// onde o leitor de vídeo e os downloads não conseguem enviar o token no cabeçalho.
   Future<String> fileAccess(Space space, String path) async {

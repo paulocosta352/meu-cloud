@@ -14,11 +14,14 @@ export interface TokenPayload {
    * "file" = link assinado: só dá acesso a UM ficheiro (space + path), por pouco tempo.
    * "share" = acesso a um link público com password, depois de a pessoa a escrever.
    */
-  scope?: 'file' | 'share';
+  scope?: 'file' | 'share' | 'zip';
   space?: string;
   path?: string;
   /** Id do link público (scope "share"). */
   link?: number;
+  /** ZIP (scope "zip"): os caminhos pedidos e a pasta partilhada, se houver. */
+  paths?: string[];
+  share?: number;
 }
 
 declare module '@fastify/jwt' {

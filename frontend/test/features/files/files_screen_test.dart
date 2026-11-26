@@ -755,7 +755,7 @@ void main() {
       await pumpScreen(tester);
       await tester.longPress(find.text('docs'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Descarregar'), findsNothing);
+      expect(find.textContaining('Descarregar "'), findsNothing);
       expect(find.text('Apagar "docs"'), findsOneWidget);
     });
 
@@ -779,6 +779,45 @@ void main() {
       expect(picker.savedFileName, 'a.pdf');
       expect(picker.savedBytes, [9, 8, 7]);
       expect(picker.savedMimeType, 'application/pdf');
+    });
+
+    testWidgets('pasta: "Descarregar em ZIP" guarda <pasta>.zip', (
+      tester,
+    ) async {
+      tree['personal:'] = [_folder('docs')];
+      api.downloadBytes = [80, 75];
+      await pumpScreen(tester);
+      await tester.longPress(find.text('docs'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descarregar em ZIP'));
+      await tester.pumpAndSettle();
+      await settleIo(tester);
+
+      final r = downloads().single;
+      expect(r.path, '/files/zip');
+      expect(r.query, {
+        'space': 'personal',
+        'paths': ['docs'],
+      });
+      expect(picker.savedFileName, 'docs.zip');
+      expect(picker.savedMimeType, 'application/zip');
+      expect(picker.savedBytes, [80, 75]);
+    });
+
+    testWidgets('seleção: "Descarregar (ZIP)" junta tudo em meu-cloud.zip', (
+      tester,
+    ) async {
+      tree['personal:'] = [_folder('docs'), _file('a.txt', 1)];
+      await pumpScreen(tester);
+      await tester.tap(find.byTooltip('Selecionar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Selecionar tudo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Descarregar (ZIP)'));
+      await tester.pumpAndSettle();
+      await settleIo(tester);
+      expect(downloads().single.query?['paths'], ['docs', 'a.txt']);
+      expect(picker.savedFileName, 'meu-cloud.zip');
     });
 
     testWidgets('sem mimeType usa application/octet-stream', (tester) async {
@@ -913,7 +952,7 @@ void main() {
       await tester.tap(find.byTooltip('Mais ações'));
       await tester.pumpAndSettle();
       expect(find.text('Apagar "docs"'), findsOneWidget);
-      expect(find.textContaining('Descarregar'), findsNothing);
+      expect(find.textContaining('Descarregar "'), findsNothing);
       expect(gets(), hasLength(1));
     });
   });

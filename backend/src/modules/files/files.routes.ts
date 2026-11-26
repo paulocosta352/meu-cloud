@@ -4,13 +4,15 @@ import {
   currentUser,
   FILE_LINK_TTL,
   issueFileToken,
+  issueZipToken,
   type AuthGuards,
 } from '../../http/auth-guards.ts';
+import { ZipArchive } from 'archiver';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from './files.service.ts';
 import { quotaExceeded } from '../storage/quota.service.ts';
 import { THUMBNAIL_SIZES, type ThumbnailSize } from './thumbnail.service.ts';
-import { sendFile } from './send-file.ts';
+import { contentDisposition, sendFile } from './send-file.ts';
 
 interface SpaceQuery {
   space: Space;
@@ -185,6 +187,41 @@ const createFolderSchema = {
   },
 } as const;
 
+const zipPaths = {
+  type: 'array',
+  minItems: 1,
+  maxItems: 1000,
+  items: { type: 'string', minLength: 1, maxLength: 1024 },
+} as const;
+
+const zipQuery = {
+  querystring: {
+    type: 'object',
+    required: ['paths'],
+    additionalProperties: false,
+    properties: {
+      space: spaceProperty,
+      share: shareProperty,
+      paths: zipPaths,
+      access: { type: 'string', maxLength: 4000 },
+    },
+  },
+} as const;
+
+const zipLinkSchema = {
+  querystring: {
+    type: 'object',
+    additionalProperties: false,
+    properties: { space: spaceProperty, share: shareProperty },
+  },
+  body: {
+    type: 'object',
+    required: ['paths'],
+    additionalProperties: false,
+    properties: { paths: zipPaths },
+  },
+} as const;
+
 export function context(
   request: FastifyRequest<{ Querystring: { space: Space; share?: number } }>,
 ): SpaceContext {
@@ -294,6 +331,50 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       const access = issueFileToken(app, user, request.query.space, request.query.path);
       return { access, expiresIn: FILE_LINK_TTL };
     });
+
+    // Descarregar vários ficheiros/pastas num ZIP, gerado em stream: os bytes vão saindo
+    // à medida que os ficheiros são lidos (sem ficheiros temporários, sem limite de 4 GB
+    // — ZIP64). Sem compressão: fotos e vídeos já vêm comprimidos.
+    app.get<{ Querystring: { space: Space; share?: number; paths: string[] } }>(
+      '/zip',
+      { schema: zipQuery, config: { allowFileLink: true } },
+      async (request, reply) => {
+        const { name, items } = await filesService.zipItems(
+          resolveContext(container, request),
+          request.query.paths,
+        );
+        const archive = new ZipArchive({ store: true });
+        archive.on('warning', (err) => request.log.warn({ err }, 'ZIP: aviso'));
+        archive.on('error', (err) => request.log.error({ err }, 'ZIP: erro'));
+        for (const item of items) {
+          if (item.absolute === null) archive.append(Buffer.alloc(0), { name: item.name });
+          else archive.file(item.absolute, { name: item.name });
+        }
+        void archive.finalize();
+        return reply
+          .header('Content-Type', 'application/zip')
+          .header('Content-Disposition', contentDisposition('attachment', `${name}.zip`))
+          .header('Cache-Control', 'no-store')
+          .send(archive);
+      },
+    );
+
+    // Link assinado para um ZIP (na web, o browser descarrega sem o cabeçalho Authorization).
+    app.post<{ Querystring: { space: Space; share?: number }; Body: { paths: string[] } }>(
+      '/zip-link',
+      { schema: zipLinkSchema },
+      async (request) => {
+        const ctx = resolveContext(container, request);
+        await filesService.zipItems(ctx, request.body.paths); // tem de existir tudo
+        const user = container.usersRepository.findById(currentUser(request).id)!;
+        const access = issueZipToken(app, user, {
+          space: request.query.space,
+          share: request.query.share,
+          paths: request.body.paths,
+        });
+        return { access, expiresIn: FILE_LINK_TTL };
+      },
+    );
 
     // Pesquisar por nome na pasta atual e em todas as subpastas
     app.get<{ Querystring: SpaceQuery & { q: string } }>(

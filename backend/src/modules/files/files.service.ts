@@ -56,6 +56,17 @@ export interface UploadLimit {
 
 const TEMP_SUFFIX = '.part';
 
+/** Uma entrada de um ZIP: ficheiro (com o caminho no disco) ou pasta vazia. */
+export interface ZipItem {
+  /** Caminho dentro do ZIP, com "/" (pastas acabam em "/"). */
+  name: string;
+  /** Ficheiro no disco; `null` = pasta (para manter as pastas vazias). */
+  absolute: string | null;
+}
+
+/** Máximo de ficheiros num ZIP (evita pedidos que percorrem o disco inteiro). */
+export const ZIP_MAX_ITEMS = 50_000;
+
 /** Máximo de resultados de uma pesquisa (evita respostas enormes). */
 export const SEARCH_LIMIT = 200;
 
@@ -357,6 +368,51 @@ export class FilesService {
   }
 
   /** Apaga um ficheiro ou uma pasta (com tudo o que tiver dentro). */
+  /**
+   * O que vai num ZIP com [relPaths] (ficheiros e pastas, com tudo o que têm dentro).
+   * Devolve também o nome sugerido: o da pasta/ficheiro, se for um só, senão "meu-cloud".
+   * Os nomes dentro do ZIP começam no item escolhido (não revelam as pastas acima).
+   */
+  async zipItems(
+    ctx: SpaceContext,
+    relPaths: string[],
+  ): Promise<{ name: string; items: ZipItem[] }> {
+    const base = await this.layout.rootOf(ctx);
+    const items: ZipItem[] = [];
+    const add = (item: ZipItem) => {
+      if (items.length >= ZIP_MAX_ITEMS) {
+        throw new AppError('VALIDATION_ERROR', {
+          message: `Demasiados ficheiros para um ZIP (máximo ${ZIP_MAX_ITEMS})`,
+        });
+      }
+      items.push(item);
+    };
+    const walk = async (absolute: string, name: string): Promise<void> => {
+      const stat = await fsp.stat(absolute).catch(() => null);
+      if (!stat) throw new AppError('FILE_NOT_FOUND', { details: { path: name } });
+      if (stat.isFile()) return add({ name, absolute });
+      add({ name: `${name}/`, absolute: null });
+      for (const d of await fsp.readdir(absolute, { withFileTypes: true })) {
+        if (d.name.endsWith(TEMP_SUFFIX)) continue; // envios a decorrer
+        if (d.isFile() || d.isDirectory()) {
+          await walk(path.join(absolute, d.name), `${name}/${d.name}`);
+        }
+      }
+    };
+    const used = new Set<string>();
+    for (const rel of relPaths) {
+      const absolute = resolveInside(base, rel);
+      if (absolute === base) throw new AppError('INVALID_PATH');
+      let top = path.basename(absolute);
+      // Dois itens com o mesmo nome (de pastas diferentes): "nome (1)".
+      for (let i = 1; used.has(top); i++) top = `${path.basename(absolute)} (${i})`;
+      used.add(top);
+      await walk(absolute, top);
+    }
+    const single = relPaths.length === 1 ? path.basename(resolveInside(base, relPaths[0]!)) : null;
+    return { name: single ?? 'meu-cloud', items };
+  }
+
   async remove(ctx: SpaceContext, relPath: string): Promise<void> {
     const base = await this.layout.rootOf(ctx);
     const target = resolveInside(base, relPath);

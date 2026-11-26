@@ -20,8 +20,20 @@ export interface AuthGuards {
 
 interface FileQuery {
   space?: string;
+  share?: string;
   path?: string;
+  paths?: string | string[];
   access?: string;
+}
+
+/** Os parâmetros de um ZIP batem certo com os do link? (corre antes da validação) */
+function sameZip(payload: TokenPayload, query: FileQuery, space: string): boolean {
+  const paths = query.paths === undefined ? [] : [query.paths].flat();
+  return (
+    payload.space === space &&
+    String(payload.share ?? '') === (query.share ?? '') &&
+    JSON.stringify(payload.paths) === JSON.stringify(paths)
+  );
 }
 
 export function createAuthGuards(app: FastifyInstance, authService: AuthService): AuthGuards {
@@ -45,9 +57,11 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
           throw new AppError('UNAUTHENTICATED');
         }
         const space = query.space ?? 'personal';
-        if (payload.scope !== 'file' || payload.space !== space || payload.path !== query.path) {
-          throw new AppError('UNAUTHENTICATED');
-        }
+        const valid =
+          payload.scope === 'zip'
+            ? sameZip(payload, query, space)
+            : payload.scope === 'file' && payload.space === space && payload.path === query.path;
+        if (!valid) throw new AppError('UNAUTHENTICATED');
         return setUser(request, payload);
       }
 
@@ -77,6 +91,18 @@ export function currentUser(request: FastifyRequest): AuthUser {
 /** Emite um token de sessão para o utilizador. */
 export function issueToken(app: FastifyInstance, user: User): string {
   return app.jwt.sign({ sub: String(user.id), ver: user.tokenVersion });
+}
+
+/** Link assinado para um ZIP: só para ESTES caminhos (e esta pasta partilhada). */
+export function issueZipToken(
+  app: FastifyInstance,
+  user: AuthUser & { tokenVersion: number },
+  zip: { space: string; share?: number; paths: string[] },
+): string {
+  return app.jwt.sign(
+    { sub: String(user.id), ver: user.tokenVersion, scope: 'zip', ...zip },
+    { expiresIn: FILE_LINK_TTL },
+  );
 }
 
 /** Emite um link assinado: acesso de curta duração a UM ficheiro. */

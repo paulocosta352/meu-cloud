@@ -327,4 +327,47 @@ void main() {
       expect(calls, [(3, 3)]);
     });
   });
+
+  group('ZIP', () {
+    test('zipUrl: paths repetidos e o link assinado', () {
+      final api = FakeApiClient();
+      final url = FilesRepository(api)
+          .zipUrl(Space.shared, ['a b', 'c'], access: 'X');
+      expect(url.path, '/api/v1/files/zip');
+      expect(url.queryParametersAll, {
+        'space': ['shared'],
+        'paths': ['a b', 'c'],
+        'access': ['X'],
+      });
+      expect(
+        FilesRepository(api)
+            .forShare(3)
+            .zipUrl(Space.personal, ['x'])
+            .queryParameters['share'],
+        '3',
+      );
+    });
+
+    test('zipAccess pede o link com os caminhos no corpo', () async {
+      final api = FakeApiClient()..responder = (_) async => {'access': 'Z'};
+      expect(await FilesRepository(api).zipAccess(Space.personal, ['a']), 'Z');
+      final r = api.requests.single;
+      expect(r.path, '/files/zip-link');
+      expect(r.query, {'space': 'personal'});
+      expect(r.data, {
+        'paths': ['a'],
+      });
+    });
+
+    test('nome do ZIP: o do item ou meu-cloud.zip', () {
+      FileEntry e(String n) => FileEntry(
+        name: n,
+        path: n,
+        isFolder: true,
+        modifiedAt: DateTime(2026),
+      );
+      expect(FilesRepository.zipName([e('Férias')]), 'Férias.zip');
+      expect(FilesRepository.zipName([e('a'), e('b')]), 'meu-cloud.zip');
+    });
+  });
 }

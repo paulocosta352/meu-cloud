@@ -38,6 +38,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   estejam no servidor com o mesmo nome e tamanho não são enviadas outra vez.
 - **Visualizador**: desliza entre as fotos, vídeos e PDFs da pasta, com zoom (dois dedos,
   roda do rato ou duplo toque) e setas do teclado na web. PDFs abrem dentro da app.
+- **Descarregar em ZIP** uma pasta inteira ou vários itens selecionados. O ZIP é gerado em
+  stream pelo servidor (sem ficheiros temporários, ZIP64 para mais de 4 GB).
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
   retomam.
 - Ecrã **Armazenamento**: disco do servidor, espaço da cloud, o meu espaço e, para o admin,
@@ -193,7 +195,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Backup automático das fotos do telemóvel (Android, em segundo plano)
 - [x] Visualizador: deslizar entre fotos, zoom e PDFs
 - [ ] Enviar pastas a partir do telemóvel (Android)
-- [ ] Descarregar pastas em ZIP; recentes e favoritos
+- [x] Descarregar pastas e seleções em ZIP
+- [ ] Recentes e favoritos
 - [x] Links públicos (validade, password, revogar)
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor

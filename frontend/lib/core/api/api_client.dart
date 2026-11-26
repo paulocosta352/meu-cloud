@@ -14,6 +14,8 @@ class ApiClient {
           baseUrl: '$baseUrl/api/v1',
           connectTimeout: const Duration(seconds: 10),
           receiveTimeout: const Duration(seconds: 30),
+          // Listas na query como `paths=a&paths=b` (ex.: descarregar vários em ZIP).
+          listFormat: ListFormat.multi,
         ),
       );
 

@@ -258,3 +258,17 @@ passam a ser relativos à pasta partilhada (`''` = a própria pasta) e `../` nã
 - O que se envia fica no espaço do dono e **conta para a quota do dono**. O que se apaga vai
   para o **Lixo do dono**, que o pode restaurar.
 - Se a pasta for apagada ou mudar de nome, a partilha deixa de funcionar (`404 SHARE_NOT_FOUND`).
+
+## Descarregar em ZIP
+
+| Método | Rota | Parâmetros | Resposta |
+| --- | --- | --- | --- |
+| GET | `/files/zip` | `space`, `share?`, `paths` (repetido: `paths=a&paths=b`, até 1000) | `application/zip` |
+| POST | `/files/zip-link` | Query `space`, `share?`; corpo `{paths}` | `{access, expiresIn}`: link assinado de 15 min, só para ESTES caminhos |
+
+- Pastas vão com tudo o que têm dentro (incluindo pastas vazias); envios a meio (`.part`) não.
+- Os nomes no ZIP começam no item escolhido (ex.: `Férias/2024/mar.txt`); itens com o mesmo
+  nome ficam `nome (1)`. Nome do ficheiro: `<item>.zip` se for um só, senão `meu-cloud.zip`.
+- Gerado **em stream** (os bytes saem à medida que os ficheiros são lidos), sem compressão
+  (fotos e vídeos já vêm comprimidos) e com ZIP64 (mais de 4 GB). Máximo 50 000 ficheiros.
+- Na web usa-se `?access=` do `/zip-link` (o browser não envia o cabeçalho `Authorization`).

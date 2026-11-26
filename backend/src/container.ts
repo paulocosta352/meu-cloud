@@ -10,6 +10,8 @@ import { InvitesRepository } from './modules/invites/invites.repository.ts';
 import { InvitesService } from './modules/invites/invites.service.ts';
 import { LinksRepository } from './modules/links/links.repository.ts';
 import { LinksService } from './modules/links/links.service.ts';
+import { SharesRepository } from './modules/shares/shares.repository.ts';
+import { SharesService } from './modules/shares/shares.service.ts';
 import { QuotaService } from './modules/storage/quota.service.ts';
 import { SettingsRepository } from './modules/storage/settings.repository.ts';
 import { TrashRepository } from './modules/trash/trash.repository.ts';
@@ -46,6 +48,7 @@ export interface Container {
   thumbnailService: ThumbnailService;
   uploadsService: UploadsService;
   linksService: LinksService;
+  sharesService: SharesService;
   close(): void;
 }
 
@@ -107,6 +110,12 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       layout,
       hasher,
       secret: config.jwtSecret,
+    }),
+    sharesService: new SharesService({
+      repo: new SharesRepository(db),
+      users: usersRepository,
+      files: filesService,
+      layout,
     }),
     close: () => db.close(),
   };

@@ -9,15 +9,27 @@ import 'resumable_uploader.dart';
 
 /// Operações sobre ficheiros e pastas num espaço.
 class FilesRepository {
-  FilesRepository(this._api);
+  FilesRepository(this._api, {this.shareId});
 
   final ApiClient _api;
+
+  /// Pasta partilhada por outra pessoa (`?share=`): os caminhos são relativos a ela.
+  final int? shareId;
+
+  /// O mesmo repositório, mas a trabalhar dentro da pasta partilhada [id].
+  FilesRepository forShare(int id) =>
+      FilesRepository(_api, shareId: id)..uploader = uploader;
+
+  Map<String, dynamic> _scope(Space space) => {
+    'space': space.name,
+    'share': ?shareId?.toString(),
+  };
 
   /// Conteúdo de uma pasta ('' = raiz do espaço).
   Future<List<FileEntry>> list(Space space, String path) async {
     final data = await _api.get(
       '/files',
-      query: {'space': space.name, 'path': path},
+      query: {..._scope(space), 'path': path},
     );
     final entries = data['entries'] as List<dynamic>;
     return entries
@@ -34,7 +46,7 @@ class FilesRepository {
   ) async {
     final data = await _api.get(
       '/files/search',
-      query: {'space': space.name, 'path': path, 'q': query},
+      query: {..._scope(space), 'path': path, 'q': query},
     );
     final entries = (data['entries'] as List<dynamic>)
         .map((e) => FileEntry.fromJson(e as Map<String, dynamic>))
@@ -46,13 +58,13 @@ class FilesRepository {
   /// Com [access] (link assinado) funciona sem o cabeçalho Authorization.
   Uri viewUrl(Space space, String path, {String? access}) => _api.uri(
     '/files/view',
-    query: {'space': space.name, 'path': path, 'access': ?access},
+    query: {..._scope(space), 'path': path, 'access': ?access},
   );
 
   /// URL para descarregar um ficheiro (o servidor envia-o como anexo).
   Uri downloadUrl(Space space, String path, {String? access}) => _api.uri(
     '/files/download',
-    query: {'space': space.name, 'path': path, 'access': ?access},
+    query: {..._scope(space), 'path': path, 'access': ?access},
   );
 
   /// Pede um link assinado (15 min, só para este ficheiro). Necessário no browser,
@@ -60,7 +72,7 @@ class FilesRepository {
   Future<String> fileAccess(Space space, String path) async {
     final data = await _api.post(
       '/files/link',
-      query: {'space': space.name, 'path': path},
+      query: {..._scope(space), 'path': path},
     );
     return data['access'] as String;
   }
@@ -76,7 +88,7 @@ class FilesRepository {
   /// Miniatura WebP de uma foto/vídeo, ou `null` se o servidor não a conseguir gerar.
   Future<Uint8List?> thumbnail(Space space, FileEntry entry, int size) {
     final key =
-        '${space.name}|${entry.path}|$size|${entry.modifiedAt.millisecondsSinceEpoch}';
+        '${space.name}|$shareId|${entry.path}|$size|${entry.modifiedAt.millisecondsSinceEpoch}';
     final cached = _thumbnails.remove(key);
     if (cached != null) {
       return _thumbnails[key] = cached; // passa para o fim (recente)
@@ -84,7 +96,7 @@ class FilesRepository {
     final future = _api
         .getBytes(
           '/files/thumbnail',
-          query: {'space': space.name, 'path': entry.path, 'size': '$size'},
+          query: {..._scope(space), 'path': entry.path, 'size': '$size'},
         )
         .then<Uint8List?>((bytes) => bytes)
         .catchError((Object _) => null, test: (e) => e is ApiException);
@@ -99,7 +111,7 @@ class FilesRepository {
   Future<void> rename(Space space, String path, String name) async {
     await _api.post(
       '/files/rename',
-      query: {'space': space.name},
+      query: _scope(space),
       data: {'path': path, 'name': name},
     );
   }
@@ -126,13 +138,13 @@ class FilesRepository {
   Future<void> trashMany(Space space, List<String> paths) async {
     await _api.post(
       '/files/trash',
-      query: {'space': space.name},
+      query: _scope(space),
       data: {'paths': paths},
     );
   }
 
   Future<void> delete(Space space, String path) =>
-      _api.delete('/files', query: {'space': space.name, 'path': path});
+      _api.delete('/files', query: {..._scope(space), 'path': path});
 
   Future<void> createFolder({
     required Space space,
@@ -141,7 +153,7 @@ class FilesRepository {
   }) async {
     await _api.post(
       '/files/folders',
-      query: {'space': space.name},
+      query: _scope(space),
       data: {'path': path, 'name': name},
     );
   }
@@ -158,7 +170,7 @@ class FilesRepository {
     await _api.download(
       '/files/download',
       savePath: savePath,
-      query: {'space': space.name, 'path': path},
+      query: {..._scope(space), 'path': path},
       onProgress: (received, total) {
         onBytes?.call(received, total);
         if (total > 0) onProgress?.call(received / total);
@@ -176,13 +188,19 @@ class FilesRepository {
     required List<UploadItem> items,
     void Function(int done, int total)? onBytes,
     void Function()? onFileUploaded,
-  }) => (uploader ?? ResumableUploader(_api)).uploadItems(
-    space: space,
-    folder: path,
-    items: items,
-    onBytes: onBytes,
-    onFileUploaded: onFileUploaded,
-  );
+  }) =>
+      (uploader ??
+              ResumableUploader(
+                _api,
+                extraQuery: _scope(Space.personal)..remove('space'),
+              ))
+          .uploadItems(
+            space: space,
+            folder: path,
+            items: items,
+            onBytes: onBytes,
+            onFileUploaded: onFileUploaded,
+          );
 
   /// Envio retomável a usar (os testes injetam um com esperas instantâneas).
   ResumableUploader? uploader;
@@ -199,7 +217,7 @@ class FilesRepository {
     await _api.upload(
       '/files/upload',
       files: files,
-      query: {'space': space.name, 'path': path},
+      query: {..._scope(space), 'path': path},
       onProgress: (sent, total) {
         onBytes?.call(sent, total);
         if (total > 0) onProgress?.call(sent / total);

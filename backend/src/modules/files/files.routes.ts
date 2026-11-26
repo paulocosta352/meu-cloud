@@ -14,6 +14,7 @@ import { sendFile } from './send-file.ts';
 
 interface SpaceQuery {
   space: Space;
+  share?: number;
   path: string;
 }
 
@@ -27,6 +28,7 @@ const thumbnailQuery = {
     additionalProperties: false,
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
+      share: { type: 'integer', minimum: 1 },
       path: { type: 'string', minLength: 1, maxLength: 1024 },
       size: { type: 'integer', enum: THUMBNAIL_SIZES, default: 256 },
     },
@@ -42,7 +44,10 @@ const transferSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: { type: 'string', enum: SPACES, default: 'personal' } },
+    properties: {
+      space: { type: 'string', enum: SPACES, default: 'personal' },
+      share: { type: 'integer', minimum: 1 },
+    },
   },
   body: {
     type: 'object',
@@ -72,7 +77,10 @@ const trashManySchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: { type: 'string', enum: SPACES, default: 'personal' } },
+    properties: {
+      space: { type: 'string', enum: SPACES, default: 'personal' },
+      share: { type: 'integer', minimum: 1 },
+    },
   },
   body: {
     type: 'object',
@@ -90,6 +98,8 @@ const trashManySchema = {
 } as const;
 
 const spaceProperty = { type: 'string', enum: SPACES, default: 'personal' } as const;
+/** Pasta partilhada por outra pessoa (os caminhos passam a ser relativos a ela). */
+const shareProperty = { type: 'integer', minimum: 1 } as const;
 const pathProperty = { type: 'string', maxLength: 1024, default: '' } as const;
 
 /** ?space=personal|shared&path=... (path opcional: raiz do espaço) */
@@ -97,7 +107,7 @@ const folderQuery = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty, path: pathProperty },
+    properties: { space: spaceProperty, share: shareProperty, path: pathProperty },
   },
 } as const;
 
@@ -107,7 +117,11 @@ const itemQuery = {
     type: 'object',
     required: ['path'],
     additionalProperties: false,
-    properties: { space: spaceProperty, path: { type: 'string', minLength: 1, maxLength: 1024 } },
+    properties: {
+      space: spaceProperty,
+      share: shareProperty,
+      path: { type: 'string', minLength: 1, maxLength: 1024 },
+    },
   },
 } as const;
 
@@ -119,6 +133,7 @@ const linkableItemQuery = {
     additionalProperties: false,
     properties: {
       space: spaceProperty,
+      share: shareProperty,
       path: { type: 'string', minLength: 1, maxLength: 1024 },
       access: { type: 'string', minLength: 1, maxLength: 2048 },
     },
@@ -132,6 +147,7 @@ const searchQuery = {
     additionalProperties: false,
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
+      share: { type: 'integer', minimum: 1 },
       path: { type: 'string', maxLength: 1024, default: '' },
       q: { type: 'string', minLength: 1, maxLength: 200 },
     },
@@ -142,7 +158,7 @@ const renameSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty },
+    properties: { space: spaceProperty, share: shareProperty },
   },
   body: {
     type: 'object',
@@ -159,7 +175,7 @@ const createFolderSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty },
+    properties: { space: spaceProperty, share: shareProperty },
   },
   body: {
     type: 'object',
@@ -169,8 +185,24 @@ const createFolderSchema = {
   },
 } as const;
 
-export function context(request: FastifyRequest<{ Querystring: { space: Space } }>): SpaceContext {
+export function context(
+  request: FastifyRequest<{ Querystring: { space: Space; share?: number } }>,
+): SpaceContext {
   return { userId: currentUser(request).id, space: request.query.space };
+}
+
+/**
+ * Contexto de um pedido que pode ser sobre uma pasta partilhada por outra pessoa
+ * (`?share=<id>`). Com [write], exige permissão de edição nessa pasta.
+ */
+export function resolveContext(
+  container: Container,
+  request: FastifyRequest<{ Querystring: { space: Space; share?: number } }>,
+  write = false,
+): SpaceContext {
+  const share = request.query.share;
+  if (share === undefined) return context(request);
+  return container.sharesService.contextFor(currentUser(request).id, share, write);
 }
 
 /** /api/v1/files — listar, enviar, descarregar, ver, criar pastas e apagar. */
@@ -182,7 +214,10 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
 
     // Listar o conteúdo de uma pasta
     app.get<{ Querystring: SpaceQuery }>('/', { schema: folderQuery }, async (request) => {
-      const { path, entries } = await filesService.list(context(request), request.query.path);
+      const { path, entries } = await filesService.list(
+        resolveContext(container, request),
+        request.query.path,
+      );
       return { space: request.query.space, path, entries };
     });
 
@@ -191,7 +226,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       '/upload',
       { schema: folderQuery },
       async (request, reply) => {
-        const ctx = context(request);
+        const ctx = resolveContext(container, request, true);
         const allowance = await container.quotaService.allowance(ctx.space, ctx.userId);
         const error = () => quotaExceeded(allowance.limitedBy);
         // Se o tamanho anunciado já não cabe, recusa logo (sem esperar pelo envio todo).
@@ -213,7 +248,10 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       '/download',
       { schema: linkableItemQuery, config: { allowFileLink: true } },
       async (request, reply) => {
-        const file = await filesService.getFile(context(request), request.query.path);
+        const file = await filesService.getFile(
+          resolveContext(container, request),
+          request.query.path,
+        );
         return sendFile(reply, file, request.headers.range, 'attachment');
       },
     );
@@ -223,7 +261,10 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       '/view',
       { schema: linkableItemQuery, config: { allowFileLink: true } },
       async (request, reply) => {
-        const file = await filesService.getFile(context(request), request.query.path);
+        const file = await filesService.getFile(
+          resolveContext(container, request),
+          request.query.path,
+        );
         return sendFile(reply, file, request.headers.range, 'inline');
       },
     );
@@ -233,7 +274,10 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       '/thumbnail',
       { schema: thumbnailQuery },
       async (request, reply) => {
-        const file = await filesService.getFile(context(request), request.query.path);
+        const file = await filesService.getFile(
+          resolveContext(container, request),
+          request.query.path,
+        );
         const image = await container.thumbnailService.thumbnail(file, request.query.size);
         return reply
           .header('Content-Type', 'image/webp')
@@ -245,7 +289,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     // Link assinado para um ficheiro: usado onde não dá para enviar o cabeçalho Authorization
     // (ex.: <video> e downloads no browser). Válido 15 minutos e só para ESTE ficheiro.
     app.post<{ Querystring: SpaceQuery }>('/link', { schema: itemQuery }, async (request) => {
-      await filesService.getFile(context(request), request.query.path); // tem de existir
+      await filesService.getFile(resolveContext(container, request), request.query.path); // tem de existir
       const user = container.usersRepository.findById(currentUser(request).id)!;
       const access = issueFileToken(app, user, request.query.space, request.query.path);
       return { access, expiresIn: FILE_LINK_TTL };
@@ -257,47 +301,51 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       { schema: searchQuery },
       async (request) => {
         const { space, path: where, q } = request.query;
-        const result = await filesService.search(context(request), where, q);
+        const result = await filesService.search(resolveContext(container, request), where, q);
         return { space, path: where, query: q, ...result };
       },
     );
 
     // Mudar o nome de um ficheiro ou pasta
-    app.post<{ Querystring: { space: Space }; Body: { path: string; name: string } }>(
-      '/rename',
-      { schema: renameSchema },
-      async (request) => ({
-        item: await filesService.rename(context(request), request.body.path, request.body.name),
-      }),
-    );
+    app.post<{
+      Querystring: { space: Space; share?: number };
+      Body: { path: string; name: string };
+    }>('/rename', { schema: renameSchema }, async (request) => ({
+      item: await filesService.rename(
+        resolveContext(container, request, true),
+        request.body.path,
+        request.body.name,
+      ),
+    }));
 
     // Criar pasta
-    app.post<{ Querystring: { space: Space }; Body: { path: string; name: string } }>(
-      '/folders',
-      { schema: createFolderSchema },
-      async (request, reply) => {
-        const folder = await filesService.createFolder(
-          context(request),
-          request.body.path,
-          request.body.name,
-        );
-        return reply.status(201).send({ folder });
-      },
-    );
+    app.post<{
+      Querystring: { space: Space; share?: number };
+      Body: { path: string; name: string };
+    }>('/folders', { schema: createFolderSchema }, async (request, reply) => {
+      const folder = await filesService.createFolder(
+        resolveContext(container, request, true),
+        request.body.path,
+        request.body.name,
+      );
+      return reply.status(201).send({ folder });
+    });
 
     // Apagar ficheiro ou pasta: vai para o Lixo (pode ser restaurado durante 2 h).
     app.delete<{ Querystring: SpaceQuery }>('/', { schema: itemQuery }, async (request, reply) => {
-      await container.trashService.moveToTrash(context(request), [request.query.path]);
+      await container.trashService.moveToTrash(resolveContext(container, request, true), [
+        request.query.path,
+      ]);
       return reply.status(204).send();
     });
 
     // Copiar ou mover vários itens para outra pasta (do mesmo espaço ou do outro).
     for (const op of ['copy', 'move'] as const) {
-      app.post<{ Querystring: { space: Space }; Body: TransferBody }>(
+      app.post<{ Querystring: { space: Space; share?: number }; Body: TransferBody }>(
         `/${op}`,
         { schema: transferSchema },
         async (request) => {
-          const ctx = context(request);
+          const ctx = resolveContext(container, request, true);
           const { paths, to } = request.body;
           const allowance = await container.quotaService.allowance(to.space, ctx.userId);
           const items = await filesService.transfer(op, ctx, paths, to.space, to.path, {
@@ -310,12 +358,12 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     }
 
     // Apagar vários de uma vez (seleção na app): todos vão para o Lixo.
-    app.post<{ Querystring: { space: Space }; Body: { paths: string[] } }>(
+    app.post<{ Querystring: { space: Space; share?: number }; Body: { paths: string[] } }>(
       '/trash',
       { schema: trashManySchema },
       async (request) => {
         const trashed = await container.trashService.moveToTrash(
-          context(request),
+          resolveContext(container, request, true),
           request.body.paths,
         );
         return { trashed };

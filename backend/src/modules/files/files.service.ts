@@ -39,8 +39,13 @@ export interface UploadPart {
 
 /** Para onde vai cada pedido: quem é o utilizador e em que espaço está a trabalhar. */
 export interface SpaceContext {
+  /** Dono do espaço (numa pasta partilhada, o dono da pasta). */
   userId: number;
   space: Space;
+  /** Pasta partilhada: caminho da pasta no espaço do dono, que passa a ser a "raiz". */
+  root?: string;
+  /** Quem faz o pedido, se não for o dono (pasta partilhada). */
+  actorId?: number;
 }
 
 /** Limite de bytes de um envio (quota) e o erro a lançar quando é ultrapassado. */
@@ -93,7 +98,7 @@ export class FilesService {
   }
 
   async list(ctx: SpaceContext, relPath: string): Promise<{ path: string; entries: FileEntry[] }> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const dir = resolveInside(base, relPath);
 
     let dirents: fs.Dirent[];
@@ -134,7 +139,7 @@ export class FilesService {
     parts: AsyncIterable<UploadPart>,
     limit?: UploadLimit,
   ): Promise<FileEntry[]> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const dir = resolveInside(base, relPath);
     try {
       await fsp.mkdir(dir, { recursive: true });
@@ -180,7 +185,7 @@ export class FilesService {
 
   /** Informação de um ficheiro para o enviar ao cliente (download ou visualização). */
   async getFile(ctx: SpaceContext, relPath: string): Promise<FileToServe> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const absolutePath = resolveInside(base, relPath);
     const stat = await fsp.stat(absolutePath).catch((err: unknown) => {
       if (isMissing(err)) throw new AppError('FILE_NOT_FOUND');
@@ -209,7 +214,7 @@ export class FilesService {
     query: string,
     limit = SEARCH_LIMIT,
   ): Promise<{ entries: FileEntry[]; truncated: boolean }> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const start = resolveInside(base, relPath);
     const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
     if (terms.length === 0) return { entries: [], truncated: false };
@@ -243,7 +248,7 @@ export class FilesService {
    * Permite mudar só maiúsculas/minúsculas ("foto.JPG" -> "foto.jpg"), mesmo no Windows.
    */
   async rename(ctx: SpaceContext, relPath: string, rawName: string): Promise<FileEntry> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const source = resolveInside(base, relPath);
     if (source === base) throw new AppError('CANNOT_RENAME_ROOT');
     if (!fs.existsSync(source)) throw new AppError('FILE_NOT_FOUND');
@@ -260,7 +265,7 @@ export class FilesService {
   }
 
   async createFolder(ctx: SpaceContext, parentPath: string, rawName: string): Promise<FileEntry> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const parent = resolveInside(base, parentPath);
     const parentStat = await fsp.stat(parent).catch(() => null);
     if (!parentStat) throw new AppError('FILE_NOT_FOUND');
@@ -289,8 +294,10 @@ export class FilesService {
     toPath: string,
     limit?: UploadLimit,
   ): Promise<FileEntry[]> {
-    const srcBase = await this.layout.spaceRoot(from.space, from.userId);
-    const destBase = await this.layout.spaceRoot(toSpace, from.userId);
+    const srcBase = await this.layout.rootOf(from);
+    // Numa pasta partilhada só se copia/move lá dentro.
+    const destBase =
+      from.root !== undefined ? srcBase : await this.layout.spaceRoot(toSpace, from.userId);
     const destDir = resolveInside(destBase, toPath);
     const destStat = await fsp.stat(destDir).catch(() => null);
     if (!destStat) throw new AppError('FILE_NOT_FOUND', { details: { path: toPath } });
@@ -351,7 +358,7 @@ export class FilesService {
 
   /** Apaga um ficheiro ou uma pasta (com tudo o que tiver dentro). */
   async remove(ctx: SpaceContext, relPath: string): Promise<void> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const target = resolveInside(base, relPath);
     if (target === base) throw new AppError('CANNOT_DELETE_ROOT');
     if (!fs.existsSync(target)) throw new AppError('FILE_NOT_FOUND');
@@ -361,7 +368,7 @@ export class FilesService {
 
   /** Entrada de um ficheiro que já está dentro do espaço (ex.: envio acabado de concluir). */
   async describeEntry(ctx: SpaceContext, absolute: string): Promise<FileEntry> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
     const entry = await this.describe(base, absolute);
     if (!entry) throw new AppError('FILE_NOT_FOUND');
     return entry;

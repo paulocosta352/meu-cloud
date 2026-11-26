@@ -4,6 +4,8 @@ import path from 'node:path';
 import { AppError } from '../errors/app-error.ts';
 
 /** Os dois tipos de espaço que existem. */
+import { resolveInside } from './safe-path.ts';
+
 export const SPACES = ['personal', 'shared'] as const;
 export type Space = (typeof SPACES)[number];
 
@@ -71,6 +73,20 @@ export class StorageLayout {
   }
 
   /** Pasta-base de um espaço para um utilizador; cria-a se ainda não existir. */
+  /**
+   * Raiz de um contexto: a do espaço, ou uma pasta dentro dele quando o pedido vem de uma
+   * pasta partilhada com outra pessoa (`root` = caminho da pasta no espaço do dono).
+   */
+  async rootOf(ctx: { space: Space; userId: number; root?: string }): Promise<string> {
+    const base = await this.spaceRoot(ctx.space, ctx.userId);
+    if (ctx.root === undefined) return base;
+    const dir = resolveInside(base, ctx.root);
+    const stat = await fsp.stat(dir).catch(() => null);
+    // A pasta partilhada foi apagada ou mudou de nome.
+    if (!stat?.isDirectory()) throw new AppError('SHARE_NOT_FOUND');
+    return dir;
+  }
+
   async spaceRoot(space: Space, userId: number): Promise<string> {
     this.assertAvailable();
     const dir = space === 'shared' ? this.sharedDir : this.userDir(userId);

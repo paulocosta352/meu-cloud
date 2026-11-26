@@ -17,6 +17,7 @@ export const ERROR_CATALOG = {
   CANNOT_DELETE_ROOT: { status: 400, message: 'Não é possível apagar a raiz do espaço' },
   INVALID_DESTINATION: { status: 400, message: 'Destino inválido' },
   CANNOT_RENAME_ROOT: { status: 400, message: 'Não é possível mudar o nome da raiz do espaço' },
+  CANNOT_SHARE_WITH_SELF: { status: 400, message: 'Não podes partilhar uma pasta contigo próprio' },
   CANNOT_DELETE_SELF: { status: 400, message: 'Não é possível remover a própria conta' },
   RESET_CODE_INVALID: {
     status: 400,
@@ -38,6 +39,10 @@ export const ERROR_CATALOG = {
   INVITE_NOT_FOUND: { status: 404, message: 'Convite não encontrado' },
   UPLOAD_NOT_FOUND: { status: 404, message: 'Envio não encontrado (pode ter expirado)' },
   TRASH_ITEM_NOT_FOUND: { status: 404, message: 'Item não encontrado no Lixo' },
+  SHARE_NOT_FOUND: {
+    status: 404,
+    message: 'Pasta partilhada não encontrada (pode ter deixado de estar partilhada)',
+  },
   LINK_NOT_FOUND: { status: 404, message: 'Link não encontrado, expirado ou revogado' },
   ALREADY_EXISTS: { status: 409, message: 'Já existe um ficheiro ou pasta com esse nome' },
   UPLOAD_CONFLICT: { status: 409, message: 'Conflito no envio' },

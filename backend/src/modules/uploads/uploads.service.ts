@@ -113,8 +113,11 @@ export class UploadsService {
     if (size > this.maxFileBytes) {
       throw new AppError('FILE_TOO_LARGE', { details: { name, maxBytes: this.maxFileBytes } });
     }
+    // A pasta fica guardada relativa à raiz do ESPAÇO (numa pasta partilhada, a raiz do
+    // pedido é a própria pasta).
+    const root = await this.layout.rootOf(ctx);
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
-    const cleanFolder = cleanFolderPath(base, folder);
+    const cleanFolder = toRelative(base, resolveInside(root, cleanFolderPath(root, folder)));
 
     const allowance = await this.quotas.allowance(ctx.space, ctx.userId);
     if (size > allowance.bytes) throw quotaExceeded(allowance.limitedBy);
@@ -125,7 +128,8 @@ export class UploadsService {
 
     const upload: PendingUpload = {
       id: crypto.randomUUID(),
-      userId: ctx.userId,
+      userId: ctx.actorId ?? ctx.userId,
+      ownerId: ctx.userId,
       space: ctx.space,
       folder: cleanFolder,
       name,
@@ -227,14 +231,14 @@ export class UploadsService {
 
   /** Último byte chegou: move para a pasta de destino com um nome livre. */
   private async finish(upload: PendingUpload): Promise<FileEntry> {
-    const ctx: SpaceContext = { userId: upload.userId, space: upload.space };
-    const base = await this.layout.spaceRoot(upload.space, upload.userId);
+    const ctx: SpaceContext = { userId: upload.ownerId, space: upload.space };
+    const base = await this.layout.spaceRoot(upload.space, upload.ownerId);
     const dir = resolveInside(base, upload.folder);
     await fsp.mkdir(dir, { recursive: true });
     const finalPath = path.join(dir, uniqueName(dir, upload.name));
     await fsp.rename(this.tempFile(upload.id), finalPath);
     this.repo.delete(upload.id);
-    this.tracker?.add(upload.space === 'shared' ? 'shared' : upload.userId, upload.size);
+    this.tracker?.add(upload.space === 'shared' ? 'shared' : upload.ownerId, upload.size);
     return this.files.describeEntry(ctx, finalPath);
   }
 

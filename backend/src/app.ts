@@ -11,6 +11,7 @@ import { AppError } from './errors/app-error.ts';
 import { trashRoutes } from './modules/trash/trash.routes.ts';
 import { uploadsRoutes } from './modules/uploads/uploads.routes.ts';
 import { linksRoutes, publicRoutes } from './modules/links/links.routes.ts';
+import { sharesRoutes } from './modules/shares/shares.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -75,6 +76,7 @@ export async function buildApp(
   await app.register(trashRoutes(container, guards), { prefix: `${API_PREFIX}/trash` });
   await app.register(uploadsRoutes(container, guards), { prefix: `${API_PREFIX}/uploads` });
   await app.register(linksRoutes(container, guards), { prefix: `${API_PREFIX}/links` });
+  await app.register(sharesRoutes(container, guards), { prefix: `${API_PREFIX}/shares` });
   // Sem sessão: o que vê quem abre um link público.
   await app.register(publicRoutes(container), { prefix: `${API_PREFIX}/public` });
 

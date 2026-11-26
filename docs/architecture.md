@@ -60,6 +60,7 @@ backend/
 │   │   ├── uploads/         envios retomáveis em pedaços (ideia do protocolo tus)
 │   │   ├── trash/           Lixo por espaço: restaurar, apagar de vez, purga ao fim de 2 h
 │   │   ├── links/           links públicos (/links com sessão, /public sem sessão)
+│   │   ├── shares/          pastas partilhadas com pessoas da cloud (só ver / pode editar)
 │   │   ├── storage/         quotas (global e por utilizador) e definições do armazenamento
 │   │   └── system/          health check, estado do disco
 │   ├── cli/                 ferramenta de administração (linha de comandos)
@@ -88,6 +89,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Envios retomáveis em pedaços de 8 MB** (`/uploads`) | Uma ligação que cai não obriga a recomeçar: o tamanho do `.part` no disco diz quanto chegou. No fim, `rename` atómico para o destino. |
 | **Miniaturas geradas no servidor** (sharp; ffmpeg para vídeos) | A app recebe imagens pequenas em vez dos originais. Ficam em cache em disco (`system/thumbnails`). |
 | **Token dos links públicos = id + HMAC (não guardado na BD)** | Uma fuga da BD não abre os links, o dono pode copiá-los outra vez e revogar é apagar a linha. |
+| **Pasta partilhada = uma "raiz" no contexto do pedido** (`SpaceContext.root`) | Todas as rotas de ficheiros funcionam numa pasta partilhada sem código novo; os caminhos ficam relativos a ela e `resolveInside` impede sair. Quota e Lixo continuam a ser do dono. |
 | **Lixo com purga automática** (2 h) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 

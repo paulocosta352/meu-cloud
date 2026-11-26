@@ -4,7 +4,10 @@ import type { Space } from '../../storage/storage-layout.ts';
 /** Um envio retomável em curso. Quanto já chegou é o tamanho do ficheiro temporário. */
 export interface PendingUpload {
   id: string;
+  /** Quem enviou (só essa pessoa vê e continua o envio). */
   userId: number;
+  /** Dono do espaço onde o ficheiro fica (outra pessoa, numa pasta partilhada). */
+  ownerId: number;
   space: Space;
   /** Pasta de destino, relativa à raiz do espaço. */
   folder: string;
@@ -17,6 +20,7 @@ export interface PendingUpload {
 interface UploadRow {
   id: string;
   user_id: number;
+  owner_id: number | null;
   space: Space;
   folder: string;
   name: string;
@@ -29,6 +33,7 @@ function toUpload(row: UploadRow): PendingUpload {
   return {
     id: row.id,
     userId: row.user_id,
+    ownerId: row.owner_id ?? row.user_id,
     space: row.space,
     folder: row.folder,
     name: row.name,
@@ -49,12 +54,14 @@ export class UploadsRepository {
   insert(upload: PendingUpload): void {
     this.db
       .prepare(
-        `INSERT INTO uploads (id, user_id, space, folder, name, size, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO uploads
+           (id, user_id, owner_id, space, folder, name, size, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         upload.id,
         upload.userId,
+        upload.ownerId,
         upload.space,
         upload.folder,
         upload.name,

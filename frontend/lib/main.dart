@@ -16,6 +16,7 @@ import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 import 'features/links/links_repository.dart';
 import 'features/links/public_share_screen.dart';
+import 'features/shares/shares_repository.dart';
 import 'features/storage/storage_repository.dart';
 import 'features/trash/trash_repository.dart';
 
@@ -62,6 +63,7 @@ Future<void> main() async {
   final storage = StorageRepository(api);
   final trash = TrashRepository(api);
   final links = LinksRepository(api);
+  final shares = SharesRepository(api);
   // Backup automático de fotos: só no Android (na web não há galeria).
   PhotoBackup? backup;
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -82,6 +84,7 @@ Future<void> main() async {
       server: server,
       backup: backup,
       links: links,
+      shares: shares,
     ),
   );
 }
@@ -96,6 +99,7 @@ class MeuCloudApp extends StatefulWidget {
     this.server,
     this.backup,
     this.links,
+    this.shares,
   });
 
   final AuthRepository auth;
@@ -109,6 +113,7 @@ class MeuCloudApp extends StatefulWidget {
   /// `null` na web e nos testes.
   final PhotoBackup? backup;
   final LinksRepository? links;
+  final SharesRepository? shares;
 
   @override
   State<MeuCloudApp> createState() => _MeuCloudAppState();
@@ -170,6 +175,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         trash: widget.trash,
         backup: widget.backup,
         links: widget.links,
+        shares: widget.shares,
         user: _user!,
         onLogout: _logout,
       );

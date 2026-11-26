@@ -233,3 +233,28 @@ versão web da app em `/s/<token>`.
 - `path` nunca sai da pasta partilhada (`../` → `400 INVALID_PATH`). Os caminhos devolvidos são
   relativos a ela: quem abre o link não vê as pastas do dono.
 - O `access` do `/unlock` é um token de 1 h só para esse link; não serve como sessão da API.
+
+## Partilhar pastas com pessoas da cloud
+
+Uma pasta do espaço **pessoal** pode ser partilhada com outras pessoas do servidor, com
+permissão de "só ver" ou "pode editar".
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| POST | `/shares` | `{path, username, canEdit?: false}` | `201 {share}`. Se já estiver partilhada com essa pessoa, só muda a permissão |
+| GET | `/shares` | — | `{shares}` as que eu criei (com `path`) |
+| GET | `/shares/incoming` | — | `{shares}` as partilhadas comigo (sem `path`: não revela onde a pasta está) |
+| PUT | `/shares/:id` | `{canEdit}` | `{share}` (só o dono) |
+| DELETE | `/shares/:id` | — | `204`: o dono deixa de partilhar, ou quem recebeu sai da pasta |
+
+`share`: `{id, name, path?, owner, user, canEdit, createdAt}`.
+
+**Trabalhar na pasta:** as rotas de `/files` e `/uploads` aceitam `?share=<id>`. Os caminhos
+passam a ser relativos à pasta partilhada (`''` = a própria pasta) e `../` não sai dela.
+
+- "Só ver": listar, pesquisar, ver, descarregar e miniaturas. O resto → `403 FORBIDDEN`.
+- "Pode editar": também enviar, criar pastas, mudar o nome, apagar, copiar e mover (só dentro
+  da pasta partilhada).
+- O que se envia fica no espaço do dono e **conta para a quota do dono**. O que se apaga vai
+  para o **Lixo do dono**, que o pode restaurar.
+- Se a pasta for apagada ou mudar de nome, a partilha deixa de funcionar (`404 SHARE_NOT_FOUND`).

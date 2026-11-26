@@ -4,6 +4,7 @@ import type { Container } from '../../container.ts';
 import { AppError } from '../../errors/app-error.ts';
 import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
+import { resolveContext } from '../files/files.routes.ts';
 
 /** Tipo de conteúdo dos pedaços (o mesmo do protocolo tus). */
 const CHUNK_CONTENT_TYPE = 'application/offset+octet-stream';
@@ -12,7 +13,10 @@ const createSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: { type: 'string', enum: SPACES, default: 'personal' } },
+    properties: {
+      space: { type: 'string', enum: SPACES, default: 'personal' },
+      share: { type: 'integer', minimum: 1 },
+    },
   },
   body: {
     type: 'object',
@@ -53,20 +57,19 @@ export function uploadsRoutes(container: Container, guards: AuthGuards): Fastify
       done(null, payload);
     });
 
-    app.post<{ Querystring: { space: Space }; Body: { path: string; name: string; size: number } }>(
-      '/',
-      { schema: createSchema },
-      async (request, reply) => {
-        const { path, name, size } = request.body;
-        const status = await uploadsService.create(
-          { userId: currentUser(request).id, space: request.query.space },
-          path,
-          name,
-          size,
-        );
-        return reply.status(201).send(status);
-      },
-    );
+    app.post<{
+      Querystring: { space: Space; share?: number };
+      Body: { path: string; name: string; size: number };
+    }>('/', { schema: createSchema }, async (request, reply) => {
+      const { path, name, size } = request.body;
+      const status = await uploadsService.create(
+        resolveContext(container, request, true),
+        path,
+        name,
+        size,
+      );
+      return reply.status(201).send(status);
+    });
 
     app.get<IdRequest>('/:id', { schema: { params: idParams } }, async (request) =>
       uploadsService.status(currentUser(request).id, request.params.id),

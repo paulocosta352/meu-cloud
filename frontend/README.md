@@ -42,6 +42,8 @@ lib/
     │                         pedaços que retoma depois de falhas de rede)
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
+    ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o
+    │                         separador "Comigo" (FilesRepository.forShare junta ?share= aos pedidos)
     ├── storage/              ecrã Armazenamento e quotas (admin)
     └── trash/                Lixo: restaurar, apagar de vez, esvaziar
 test/

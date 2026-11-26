@@ -68,7 +68,10 @@ export class TrashService {
     relPaths: string[],
     now = new Date(),
   ): Promise<PublicTrashItem[]> {
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.rootOf(ctx);
+    // No Lixo, o sítio original fica relativo à raiz do ESPAÇO (numa pasta partilhada, a
+    // raiz do pedido é a pasta): assim o dono restaura-o para o sítio certo.
+    const spaceBase = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const targets = relPaths.map((rel) => {
       const target = resolveInside(base, rel);
       if (target === base) throw new AppError('CANNOT_DELETE_ROOT');
@@ -90,7 +93,7 @@ export class TrashService {
       const item = this.repo.insert({
         space: ctx.space,
         ownerId: ctx.space === 'personal' ? ctx.userId : null,
-        originalPath: toRelative(base, target),
+        originalPath: toRelative(spaceBase, target),
         name: path.basename(target),
         type: isDir ? 'folder' : 'file',
         size: usage.bytes,

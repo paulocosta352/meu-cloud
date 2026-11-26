@@ -17,6 +17,8 @@ import '../backup/photo_backup.dart';
 import '../links/links_repository.dart';
 import '../links/my_links_screen.dart';
 import '../links/share_link_dialog.dart';
+import '../shares/share_people_dialog.dart';
+import '../shares/shares_repository.dart';
 import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
 import '../trash/trash_repository.dart';
@@ -40,6 +42,7 @@ class FilesScreen extends StatefulWidget {
     this.browserFiles,
     this.backup,
     this.links,
+    this.shares,
   });
 
   final FilesRepository files;
@@ -62,12 +65,32 @@ class FilesScreen extends StatefulWidget {
   /// Links públicos. Se definido, mostra "Partilhar link" e "Os meus links".
   final LinksRepository? links;
 
+  /// Partilhar pastas com pessoas. Se definido, mostra o separador "Comigo" e
+  /// "Partilhar com pessoas" nas pastas do espaço pessoal.
+  final SharesRepository? shares;
+
   @override
   State<FilesScreen> createState() => _FilesScreenState();
 }
 
 class _FilesScreenState extends State<FilesScreen> {
   Space _space = Space.personal;
+
+  /// Separador "Comigo": pastas que outras pessoas partilharam comigo.
+  bool _incoming = false;
+  Future<List<FolderShare>>? _incomingShares;
+
+  /// Pasta partilhada aberta (e o repositório que trabalha dentro dela).
+  FolderShare? _share;
+  FilesRepository? _shareFiles;
+
+  FilesRepository get _files => _shareFiles ?? widget.files;
+
+  /// Numa pasta partilhada só para ver não se envia nem se cria nada.
+  bool get _readOnly => _incoming && !(_share?.canEdit ?? false);
+
+  /// No topo: nem dentro de uma pasta, nem dentro de uma pasta partilhada.
+  bool get _atTop => _path.isEmpty && _share == null;
   String _path = ''; // '' = raiz do espaço
   double? _uploadProgress; // null = nenhum envio a decorrer
   double? _downloadProgress; // null = nenhuma transferência a decorrer
@@ -145,14 +168,19 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _load() {
+    if (_incoming && _share == null) {
+      _incomingShares = widget.shares!.incoming()..ignore();
+      _entries = Future.value(const <FileEntry>[]);
+      return;
+    }
     if (_showingResults) {
-      _entries = widget.files.search(_space, _path, _query).then((r) {
+      _entries = _files.search(_space, _path, _query).then((r) {
         _truncated = r.truncated;
         return r.entries;
       });
     } else {
       _truncated = false;
-      _entries = widget.files.list(_space, _path);
+      _entries = _files.list(_space, _path);
     }
     // O erro é mostrado pelo FutureBuilder; isto só evita que, se o pedido falhar
     // antes do próximo desenho, o Flutter o trate como "erro não apanhado".
@@ -208,7 +236,7 @@ class _FilesScreenState extends State<FilesScreen> {
     if (clip == null) return;
     setState(() => _pasting = true);
     try {
-      await widget.files.transfer(
+      await _files.transfer(
         move: clip.move,
         from: clip.space,
         paths: clip.paths,
@@ -243,7 +271,7 @@ class _FilesScreenState extends State<FilesScreen> {
       return;
     }
     try {
-      await widget.files.rename(_space, entry.path, name.trim());
+      await _files.rename(_space, entry.path, name.trim());
       setState(_exitSelection);
       await _refresh();
     } on ApiException catch (e) {
@@ -264,8 +292,80 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   void _goUp() {
+    if (_path.isEmpty && _share != null) return _leaveShare();
     final i = _path.lastIndexOf('/');
     _open(i < 0 ? '' : _path.substring(0, i));
+  }
+
+  /// Separadores: 'personal', 'shared' ou 'incoming' ("Comigo").
+  void _selectTab(String tab) {
+    if (tab == 'incoming') {
+      setState(() {
+        _incoming = true;
+        _share = null;
+        _shareFiles = null;
+        _space = Space.personal;
+        _path = '';
+        _clipboard = null;
+        _exitSelection();
+        _load();
+      });
+      return;
+    }
+    // Copiar de uma pasta partilhada e colar nos meus espaços (ou o contrário) ainda não
+    // é possível: os caminhos são relativos a sítios diferentes.
+    if (_incoming) _clipboard = null;
+    _incoming = false;
+    _share = null;
+    _shareFiles = null;
+    _switchSpace(tab == 'shared' ? Space.shared : Space.personal);
+  }
+
+  void _enterShare(FolderShare share) => setState(() {
+    _share = share;
+    _shareFiles = widget.files.forShare(share.id);
+    _path = '';
+    _clipboard = null;
+    _exitSelection();
+    _load();
+  });
+
+  void _leaveShare() => setState(() {
+    _share = null;
+    _shareFiles = null;
+    _path = '';
+    _clipboard = null;
+    _exitSelection();
+    _load();
+  });
+
+  Future<void> _leaveIncomingShare(FolderShare share) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sair da pasta?'),
+        content: Text(
+          'Deixas de ver "${share.name}". ${share.owner} pode voltar a partilhá-la.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Sair'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await widget.shares!.remove(share.id);
+      setState(_load);
+    } on ApiException catch (e) {
+      _showError(e);
+    }
   }
 
   void _switchSpace(Space space) => setState(() {
@@ -288,11 +388,7 @@ class _FilesScreenState extends State<FilesScreen> {
     );
     if (name == null || name.trim().isEmpty) return;
     try {
-      await widget.files.createFolder(
-        space: _space,
-        path: _path,
-        name: name.trim(),
-      );
+      await _files.createFolder(space: _space, path: _path, name: name.trim());
       await _refresh();
     } on ApiException catch (e) {
       _showError(e);
@@ -378,7 +474,7 @@ class _FilesScreenState extends State<FilesScreen> {
     final failures = <UploadFailure>[];
     try {
       if (items.isNotEmpty) {
-        final report = await widget.files.uploadItems(
+        final report = await _files.uploadItems(
           space: _space,
           path: _path,
           items: items,
@@ -395,7 +491,7 @@ class _FilesScreenState extends State<FilesScreen> {
       for (final folder in emptyFolders) {
         final i = folder.lastIndexOf('/');
         try {
-          await widget.files.createFolder(
+          await _files.createFolder(
             space: _space,
             path: _joinPath(_path, i < 0 ? '' : folder.substring(0, i)),
             name: folder.substring(i + 1),
@@ -462,18 +558,18 @@ class _FilesScreenState extends State<FilesScreen> {
     // No browser o leitor não consegue enviar o token no cabeçalho: usa-se um link
     // assinado (só para este ficheiro, 15 min). No telemóvel usa-se o cabeçalho.
     Uri url;
-    var headers = widget.files.authHeaders;
+    var headers = _files.authHeaders;
     if (kIsWeb) {
       try {
-        final access = await widget.files.fileAccess(_space, entry.path);
-        url = widget.files.viewUrl(_space, entry.path, access: access);
+        final access = await _files.fileAccess(_space, entry.path);
+        url = _files.viewUrl(_space, entry.path, access: access);
         headers = const {};
       } on ApiException catch (e) {
         return _showError(e);
       }
       if (!mounted) return;
     } else {
-      url = widget.files.viewUrl(_space, entry.path);
+      url = _files.viewUrl(_space, entry.path);
     }
     final Widget? viewer = entry.isImage
         ? ImageViewerScreen(title: entry.name, url: url, headers: headers)
@@ -503,7 +599,16 @@ class _FilesScreenState extends State<FilesScreen> {
               title: Text('Apagar "${entry.name}"'),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
-            if (widget.links != null)
+            if (widget.shares != null &&
+                entry.isFolder &&
+                !_incoming &&
+                _space == Space.personal)
+              ListTile(
+                leading: const Icon(Icons.person_add),
+                title: const Text('Partilhar com pessoas'),
+                onTap: () => Navigator.pop(context, 'people'),
+              ),
+            if (widget.links != null && !_incoming)
               ListTile(
                 leading: const Icon(Icons.link),
                 title: const Text('Partilhar link'),
@@ -536,6 +641,13 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == 'download') await _download(entry);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
+    if (action == 'people' && mounted) {
+      await SharePeopleDialog.show(
+        context,
+        shares: widget.shares!,
+        folder: entry,
+      );
+    }
     if (action == 'link' && mounted) {
       await ShareLinkDialog.show(
         context,
@@ -564,9 +676,9 @@ class _FilesScreenState extends State<FilesScreen> {
     // No browser é o próprio browser que descarrega (sem limite de tamanho).
     if (kIsWeb) {
       try {
-        final access = await widget.files.fileAccess(_space, entry.path);
+        final access = await _files.fileAccess(_space, entry.path);
         startBrowserDownload(
-          widget.files.downloadUrl(_space, entry.path, access: access),
+          _files.downloadUrl(_space, entry.path, access: access),
           entry.name,
         );
       } on ApiException catch (e) {
@@ -587,7 +699,7 @@ class _FilesScreenState extends State<FilesScreen> {
       _transfer = TransferStats();
     });
     try {
-      await widget.files.download(
+      await _files.download(
         space: _space,
         path: entry.path,
         savePath: tempFile.path,
@@ -690,9 +802,9 @@ class _FilesScreenState extends State<FilesScreen> {
     if (confirmed != true) return;
     try {
       if (entries.length == 1) {
-        await widget.files.delete(_space, entries.single.path);
+        await _files.delete(_space, entries.single.path);
       } else {
-        await widget.files.trashMany(_space, [for (final e in entries) e.path]);
+        await _files.trashMany(_space, [for (final e in entries) e.path]);
       }
       setState(_exitSelection);
       await _refresh();
@@ -838,7 +950,7 @@ class _FilesScreenState extends State<FilesScreen> {
       IconButton(
         icon: const Icon(Icons.create_new_folder),
         tooltip: 'Nova pasta',
-        onPressed: _createFolder,
+        onPressed: _readOnly ? null : _createFolder,
       ),
       if (_browser != null && !narrow)
         IconButton(
@@ -956,7 +1068,7 @@ class _FilesScreenState extends State<FilesScreen> {
           thumbnail: FileThumbnail(
             entry: entries[i],
             space: _space,
-            files: widget.files,
+            files: _files,
             size: large ? 170 : 90,
             thumbnailSize: large ? 512 : 256,
           ),
@@ -1000,7 +1112,7 @@ class _FilesScreenState extends State<FilesScreen> {
           thumbnail: FileThumbnail(
             entry: e,
             space: _space,
-            files: widget.files,
+            files: _files,
             size: _view == ViewMode.list ? 24 : 40,
           ),
           selecting: _selecting,
@@ -1016,7 +1128,7 @@ class _FilesScreenState extends State<FilesScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       // Botão "voltar" do Android: sobe uma pasta em vez de fechar a app.
-      canPop: _path.isEmpty && !_selecting && !_searchOpen,
+      canPop: _atTop && !_selecting && !_searchOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (_selecting) {
@@ -1041,7 +1153,7 @@ class _FilesScreenState extends State<FilesScreen> {
                   tooltip: 'Fechar pesquisa',
                   onPressed: _closeSearch,
                 )
-              : _path.isEmpty
+              : _atTop
               ? null
               : IconButton(
                   icon: const Icon(Icons.arrow_back),
@@ -1068,7 +1180,7 @@ class _FilesScreenState extends State<FilesScreen> {
                   _selecting
                       ? '${_selected.length} selecionado(s)'
                       : _path.isEmpty
-                      ? 'Meu Cloud'
+                      ? (_share?.name ?? 'Meu Cloud')
                       : _path.split('/').last,
                 ),
           actions: _selecting
@@ -1097,21 +1209,31 @@ class _FilesScreenState extends State<FilesScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: SegmentedButton<Space>(
-                    segments: const [
-                      ButtonSegment(
-                        value: Space.personal,
+                  child: SegmentedButton<String>(
+                    segments: [
+                      const ButtonSegment(
+                        value: 'personal',
                         label: Text('Pessoal'),
                         icon: Icon(Icons.person),
                       ),
-                      ButtonSegment(
-                        value: Space.shared,
+                      const ButtonSegment(
+                        value: 'shared',
                         label: Text('Partilhado'),
                         icon: Icon(Icons.group),
                       ),
+                      if (widget.shares != null)
+                        const ButtonSegment(
+                          value: 'incoming',
+                          label: Text('Comigo'),
+                          icon: Icon(Icons.folder_shared),
+                        ),
                     ],
-                    selected: {_space},
-                    onSelectionChanged: (s) => _switchSpace(s.first),
+                    selected: {
+                      _incoming
+                          ? 'incoming'
+                          : (_space == Space.shared ? 'shared' : 'personal'),
+                    },
+                    onSelectionChanged: (s) => _selectTab(s.first),
                   ),
                 ),
                 if (_uploadProgress != null)
@@ -1141,21 +1263,30 @@ class _FilesScreenState extends State<FilesScreen> {
                 onPaste: _paste,
                 onCancel: () => setState(() => _clipboard = null),
               ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: _uploadProgress == null ? _upload : null,
-          icon: const Icon(Icons.upload),
-          label: const Text('Enviar'),
-        ),
+        floatingActionButton: _readOnly
+            ? null
+            : FloatingActionButton.extended(
+                onPressed: _uploadProgress == null ? _upload : null,
+                icon: const Icon(Icons.upload),
+                label: const Text('Enviar'),
+              ),
         body: Stack(
           children: [
-            Positioned.fill(child: _buildList(context)),
+            Positioned.fill(
+              child: _incoming && _share == null
+                  ? _buildIncoming()
+                  : _buildList(context),
+            ),
             if (_dragOver)
               Positioned.fill(
                 child: IgnorePointer(
                   child: _DropOverlay(
                     target: _path.isNotEmpty
                         ? _path.split('/').last
-                        : (_space == Space.shared ? 'Partilhado' : 'Pessoal'),
+                        : (_share?.name ??
+                              (_space == Space.shared
+                                  ? 'Partilhado'
+                                  : 'Pessoal')),
                   ),
                 ),
               ),
@@ -1164,6 +1295,52 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
   }
+
+  /// Separador "Comigo": as pastas que outras pessoas partilharam comigo.
+  Widget _buildIncoming() => FutureBuilder<List<FolderShare>>(
+    future: _incomingShares,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        final e = snapshot.error;
+        return Center(
+          child: Text(e is ApiException ? e.message : 'Erro ao carregar'),
+        );
+      }
+      final shares = snapshot.data;
+      if (shares == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (shares.isEmpty) {
+        return const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text(
+              'Ainda ninguém partilhou pastas contigo.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+      }
+      return ListView(
+        children: [
+          for (final share in shares)
+            ListTile(
+              leading: const Icon(Icons.folder_shared),
+              title: Text(share.name),
+              subtitle: Text(
+                'De ${share.owner} · ${share.canEdit ? 'pode editar' : 'só ver'}',
+              ),
+              onTap: () => _enterShare(share),
+              trailing: IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'Sair da pasta',
+                onPressed: () => _leaveIncomingShare(share),
+              ),
+            ),
+        ],
+      );
+    },
+  );
 
   Widget _buildList(BuildContext context) {
     return RefreshIndicator(

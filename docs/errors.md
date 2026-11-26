@@ -50,10 +50,11 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `INVALID_DESTINATION` | 400 | Copiar/mover para um destino impossível (ex.: uma pasta para dentro dela própria, ou a raiz) |
 | `CANNOT_RENAME_ROOT` | 400 | Tentativa de mudar o nome da raiz do espaço |
 | `CANNOT_DELETE_SELF` | 400 | Admin a tentar remover a própria conta |
+| `CANNOT_SHARE_WITH_SELF` | 400 | Partilhar uma pasta consigo próprio |
 | `UNAUTHENTICATED` | 401 | Sem token, token inválido/expirado, ou sessão terminada |
 | `INVALID_CREDENTIALS` | 401 | Login falhado (o mesmo erro para nome ou password errados) |
 | `INVALID_CURRENT_PASSWORD` | 401 | Password atual errada ao mudar de password |
-| `FORBIDDEN` | 403 | Rota só para administradores |
+| `FORBIDDEN` | 403 | Rota só para administradores, ou alterar uma pasta partilhada só para ver |
 | `LINK_PASSWORD_REQUIRED` | 401 | Link público com password, sem o acesso dado por `/unlock` (ou com ele expirado) |
 | `LINK_PASSWORD_WRONG` | 401 | Password errada ao abrir um link público |
 | `ROUTE_NOT_FOUND` | 404 | Rota inexistente |
@@ -62,6 +63,7 @@ O catálogo completo está em [error-catalog.ts](../backend/src/errors/error-cat
 | `INVITE_NOT_FOUND` | 404 | Convite inexistente |
 | `TRASH_ITEM_NOT_FOUND` | 404 | Item não existe no Lixo deste espaço (ou é de outro utilizador) |
 | `LINK_NOT_FOUND` | 404 | Link público inexistente, falsificado, expirado, revogado, ou o item já não está no sítio |
+| `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |

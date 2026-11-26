@@ -72,8 +72,12 @@ class ResumableUploader {
   ResumableUploader(
     this._api, {
     this.maxRetries = 8,
+    this.extraQuery = const {},
     Future<void> Function(Duration)? delay,
   }) : _delay = delay ?? Future<void>.delayed;
+
+  /// Parâmetros a juntar ao criar cada envio (ex.: `share` numa pasta partilhada).
+  final Map<String, dynamic> extraQuery;
 
   final ApiClient _api;
 
@@ -191,7 +195,7 @@ class ResumableUploader {
     if (id == null) {
       final created = await _api.post(
         '/uploads',
-        query: {'space': space.name},
+        query: {'space': space.name, ...extraQuery},
         data: {'path': folder, 'name': item.name, 'size': item.size},
       );
       id = created['id'] as String;

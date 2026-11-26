@@ -111,6 +111,23 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX share_links_owner ON share_links (owner_id);
   `,
+
+  // 7 — pastas partilhadas com outras pessoas da cloud
+  `
+  CREATE TABLE folder_shares (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    -- Pasta no espaço PESSOAL do dono.
+    path        TEXT    NOT NULL,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    can_edit    INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT    NOT NULL,
+    UNIQUE (owner_id, path, user_id)
+  );
+  CREATE INDEX folder_shares_user ON folder_shares (user_id);
+  -- Envio para a pasta de outra pessoa: o ficheiro fica no espaço do dono.
+  ALTER TABLE uploads ADD COLUMN owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

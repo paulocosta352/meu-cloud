@@ -45,6 +45,7 @@ dependencies:
   workmanager: ^0.10.10
   connectivity_plus: ^7.3.2
   path_provider: ^2.1.6
+  pdfrx: ^3.2.0
 
 dev_dependencies:
   flutter_test:

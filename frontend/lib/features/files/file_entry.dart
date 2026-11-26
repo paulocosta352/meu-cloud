@@ -34,6 +34,7 @@ class FileEntry {
 
   bool get isImage => mimeType?.startsWith('image/') ?? false;
   bool get isVideo => mimeType?.startsWith('video/') ?? false;
+  bool get isPdf => mimeType == 'application/pdf';
 
   /// O servidor consegue gerar uma miniatura (fotos e vídeos).
   bool get hasPreview => isImage || isVideo;

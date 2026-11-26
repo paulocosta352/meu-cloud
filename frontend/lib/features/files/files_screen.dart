@@ -27,9 +27,8 @@ import 'file_entry.dart';
 import 'file_sort.dart';
 import 'file_thumbnail.dart';
 import 'files_repository.dart';
-import 'image_viewer_screen.dart';
+import 'media_viewer_screen.dart';
 import 'resumable_uploader.dart';
-import 'video_viewer_screen.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -553,31 +552,37 @@ class _FilesScreenState extends State<FilesScreen> {
   /// Toque numa linha: abre a pasta, mostra a imagem ou reproduz o vídeo.
   Future<void> _openEntry(FileEntry entry) async {
     if (entry.isFolder) return _open(entry.path);
-    if (!entry.isImage && !entry.isVideo) return;
+    if (!MediaViewerScreen.canShow(entry)) return;
+    // Desliza entre as fotos, vídeos e PDFs da pasta, pela ordem em que aparecem.
+    final items = _visible.where(MediaViewerScreen.canShow).toList();
+    final index = items.indexWhere((e) => e.path == entry.path);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MediaViewerScreen(
+          entries: items,
+          initialIndex: index < 0 ? 0 : index,
+          resolve: _viewSource,
+          onDownload: _download,
+        ),
+      ),
+    );
+  }
 
-    // No browser o leitor não consegue enviar o token no cabeçalho: usa-se um link
-    // assinado (só para este ficheiro, 15 min). No telemóvel usa-se o cabeçalho.
-    Uri url;
-    var headers = _files.authHeaders;
-    if (kIsWeb) {
-      try {
-        final access = await _files.fileAccess(_space, entry.path);
-        url = _files.viewUrl(_space, entry.path, access: access);
-        headers = const {};
-      } on ApiException catch (e) {
-        return _showError(e);
-      }
-      if (!mounted) return;
-    } else {
-      url = _files.viewUrl(_space, entry.path);
+  /// Endereço para ver um ficheiro. No browser o leitor não consegue enviar o token no
+  /// cabeçalho: usa-se um link assinado (só para este ficheiro, 15 min). No telemóvel
+  /// usa-se o cabeçalho.
+  Future<ViewSource> _viewSource(FileEntry entry) async {
+    if (!kIsWeb) {
+      return (
+        url: _files.viewUrl(_space, entry.path),
+        headers: _files.authHeaders,
+      );
     }
-    final Widget? viewer = entry.isImage
-        ? ImageViewerScreen(title: entry.name, url: url, headers: headers)
-        : entry.isVideo
-        ? VideoViewerScreen(title: entry.name, url: url, headers: headers)
-        : null;
-    if (viewer == null) return;
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => viewer));
+    final access = await _files.fileAccess(_space, entry.path);
+    return (
+      url: _files.viewUrl(_space, entry.path, access: access),
+      headers: const <String, String>{},
+    );
   }
 
   /// Toque longo numa linha: menu de ações.

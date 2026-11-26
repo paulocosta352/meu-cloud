@@ -36,10 +36,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   com ela fechada, em segundo plano (WorkManager, ~30 em 30 min). Por defeito só em Wi-Fi.
   Se um envio ficar a meio (app fechada, rede em baixo), continua de onde parou. Fotos que já
   estejam no servidor com o mesmo nome e tamanho não são enviadas outra vez.
+- **Visualizador**: desliza entre as fotos, vídeos e PDFs da pasta, com zoom (dois dedos,
+  roda do rato ou duplo toque) e setas do teclado na web. PDFs abrem dentro da app.
 - **Download e visualização** com HTTP Range: vídeos com avanço rápido e downloads que
   retomam.
-
-**Armazenamento**
 - Ecrã **Armazenamento**: disco do servidor, espaço da cloud, o meu espaço e, para o admin,
   o espaço de cada utilizador.
 - **Quotas** da cloud inteira e de cada utilizador. São aplicadas enquanto o ficheiro chega,
@@ -191,7 +191,9 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Uploads retomáveis (em pedaços, com novas tentativas automáticas)
 - [x] Enviar pastas e arrastar-e-largar na web
 - [x] Backup automático das fotos do telemóvel (Android, em segundo plano)
+- [x] Visualizador: deslizar entre fotos, zoom e PDFs
 - [ ] Enviar pastas a partir do telemóvel (Android)
+- [ ] Descarregar pastas em ZIP; recentes e favoritos
 - [x] Links públicos (validade, password, revogar)
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor

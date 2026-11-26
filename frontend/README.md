@@ -38,7 +38,7 @@ lib/
     │                         agendamento com o WorkManager e o ecrã "Backup de fotos"
     ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
-    │                         visualizadores de imagem e vídeo; ResumableUploader (envio em
+    │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em
     │                         pedaços que retoma depois de falhas de rede)
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
@@ -101,6 +101,7 @@ paralelo (incluindo os testes no browser).
 | `flutter_secure_storage` | Guardar o token encriptado no telemóvel |
 | `file_picker` | Escolher ficheiros para enviar e "Guardar como" |
 | `video_player` | Leitor de vídeo |
+| `pdfrx` | PDFs dentro da app (Android e web; na web usa o PDFium em WebAssembly) |
 | `web` | APIs do browser (download, localStorage, seletor de pastas, arrastar-e-largar) na versão web |
 | `photo_manager` | Backup de fotos: álbuns e ficheiros originais da galeria do Android |
 | `workmanager` | Backup de fotos em segundo plano (WorkManager do Android) |

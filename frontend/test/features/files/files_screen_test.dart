@@ -8,7 +8,7 @@ import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/auth/auth_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
-import 'package:meu_cloud/features/files/image_viewer_screen.dart';
+import 'package:meu_cloud/features/files/media_viewer_screen.dart';
 import 'package:meu_cloud/features/files/video_viewer_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
@@ -513,16 +513,18 @@ void main() {
       await tester.tap(find.text('praia.jpg'));
       await tester.pumpAndSettle();
 
-      final viewer = tester.widget<ImageViewerScreen>(
-        find.byType(ImageViewerScreen),
+      final viewer = tester.widget<MediaViewerScreen>(
+        find.byType(MediaViewerScreen),
       );
-      expect(viewer.title, 'praia.jpg');
-      expect(viewer.url.path, '/api/v1/files/view');
-      expect(viewer.url.queryParameters, {
+      expect(viewer.entries.single.name, 'praia.jpg');
+      expect(find.text('praia.jpg'), findsOneWidget); // título
+      final source = await viewer.resolve(viewer.entries.single);
+      expect(source.url.path, '/api/v1/files/view');
+      expect(source.url.queryParameters, {
         'space': 'personal',
         'path': 'fotos/praia.jpg',
       });
-      expect(viewer.headers, {'Authorization': 'Bearer tok'});
+      expect(source.headers, {'Authorization': 'Bearer tok'});
       expect(gets(), hasLength(2));
     });
 
@@ -533,7 +535,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.byType(ImageViewerScreen), findsNothing);
+      expect(find.byType(MediaViewerScreen), findsNothing);
       expect(find.byType(FilesScreen), findsOneWidget);
     });
 
@@ -548,7 +550,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('v.mp4'));
       await tester.pumpAndSettle();
-      expect(find.byType(ImageViewerScreen), findsNothing);
+      await tester.tap(find.byTooltip('Ver vídeo'));
+      await tester.pumpAndSettle();
       final viewer = tester.widget<VideoViewerScreen>(
         find.byType(VideoViewerScreen),
       );
@@ -927,25 +930,26 @@ void main() {
       await pumpScreen(tester);
       await tester.tap(find.text('a.png'));
       await tester.pumpAndSettle();
-      final viewer = tester.widget<ImageViewerScreen>(
-        find.byType(ImageViewerScreen),
+      final viewer = tester.widget<MediaViewerScreen>(
+        find.byType(MediaViewerScreen),
       );
-      expect(viewer.url.queryParameters.containsKey('access'), isFalse);
-      expect(viewer.headers, {'Authorization': 'Bearer tok'});
+      final source = await viewer.resolve(viewer.entries.single);
+      expect(source.url.queryParameters.containsKey('access'), isFalse);
+      expect(source.headers, {'Authorization': 'Bearer tok'});
       expect(links(), isEmpty);
     });
 
-    testWidgets('tocar num ficheiro que não é imagem nem vídeo não abre nada', (
-      tester,
-    ) async {
-      tree['personal:'] = [_file('a.pdf', 10, 'application/pdf')];
-      await pumpScreen(tester);
-      await tester.tap(find.text('a.pdf'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ImageViewerScreen), findsNothing);
-      expect(find.byType(VideoViewerScreen), findsNothing);
-      expect(links(), isEmpty);
-    });
+    testWidgets(
+      'tocar num ficheiro que não se consegue mostrar não abre nada',
+      (tester) async {
+        tree['personal:'] = [_file('a.zip', 10, 'application/zip')];
+        await pumpScreen(tester);
+        await tester.tap(find.text('a.zip'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MediaViewerScreen), findsNothing);
+        expect(links(), isEmpty);
+      },
+    );
 
     testWidgets('descarregar não pede link assinado', (tester) async {
       tree['personal:'] = [_file('a.txt', 3)];

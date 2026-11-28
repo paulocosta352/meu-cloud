@@ -51,6 +51,7 @@ dependencies:
   intl: any
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
+  cryptography: ^2.9.0
 
 dev_dependencies:
   flutter_test:

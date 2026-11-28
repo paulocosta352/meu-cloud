@@ -43,6 +43,7 @@ export const ERROR_CATALOG = {
   TRASH_ITEM_NOT_FOUND: { status: 404 },
   VERSION_NOT_FOUND: { status: 404 },
   REQUEST_NOT_FOUND: { status: 404 },
+  VAULT_NOT_FOUND: { status: 404 },
   SHARE_NOT_FOUND: { status: 404 },
   LINK_NOT_FOUND: { status: 404 },
   SETUP_DONE: { status: 409 },

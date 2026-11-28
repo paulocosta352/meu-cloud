@@ -1326,5 +1326,39 @@
   "monthOct": "Outubro",
   "monthNov": "Novembro",
   "monthDec": "Dezembro",
-  "contentResultsTitle": "Dentro dos ficheiros"
+  "contentResultsTitle": "Dentro dos ficheiros",
+  "vaultTitle": "Cofre",
+  "vaultCreateExplain": "O cofre guarda ficheiros encriptados aqui na app, com uma password só para ele. O servidor recebe-os já baralhados: nem quem gere o servidor os consegue ler.",
+  "vaultNoRecovery": "Se esqueceres esta password, ninguém consegue abrir os ficheiros do cofre (nem o administrador).",
+  "vaultLockedExplain": "O cofre está fechado. Escreve a password do cofre para o abrir.",
+  "vaultPassword": "Password do cofre",
+  "vaultCreate": "Criar o cofre",
+  "vaultUnlock": "Abrir",
+  "vaultForgot": "Esqueci a password do cofre",
+  "vaultWrongPassword": "Password do cofre errada",
+  "vaultBrokenFile": "Este ficheiro do cofre está estragado ou foi alterado",
+  "vaultLock": "Fechar o cofre",
+  "vaultAdd": "Juntar ficheiros",
+  "vaultOpenExplain": "Fecha-se sozinho quando sais deste ecrã.",
+  "vaultEmpty": "O cofre está vazio.",
+  "vaultFileTooBig": "\"{name}\" tem mais de 100 MB (o máximo no cofre)",
+  "@vaultFileTooBig": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteTitle": "Apagar \"{name}\" do cofre?",
+  "@vaultDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDeleteText": "É apagado de vez (o cofre não usa o Lixo).",
+  "vaultDestroyTitle": "Apagar o cofre todo?",
+  "vaultDestroyText": "Sem a password não há forma de recuperar os ficheiros. Isto apaga o cofre e tudo o que tem, e podes criar um novo.",
+  "vaultDestroy": "Apagar o cofre"
 }

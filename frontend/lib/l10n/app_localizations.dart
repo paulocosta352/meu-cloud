@@ -2778,6 +2778,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dentro dos ficheiros'**
   String get contentResultsTitle;
+
+  /// No description provided for @vaultTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cofre'**
+  String get vaultTitle;
+
+  /// No description provided for @vaultCreateExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cofre guarda ficheiros encriptados aqui na app, com uma password só para ele. O servidor recebe-os já baralhados: nem quem gere o servidor os consegue ler.'**
+  String get vaultCreateExplain;
+
+  /// No description provided for @vaultNoRecovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se esqueceres esta password, ninguém consegue abrir os ficheiros do cofre (nem o administrador).'**
+  String get vaultNoRecovery;
+
+  /// No description provided for @vaultLockedExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cofre está fechado. Escreve a password do cofre para o abrir.'**
+  String get vaultLockedExplain;
+
+  /// No description provided for @vaultPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password do cofre'**
+  String get vaultPassword;
+
+  /// No description provided for @vaultCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar o cofre'**
+  String get vaultCreate;
+
+  /// No description provided for @vaultUnlock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir'**
+  String get vaultUnlock;
+
+  /// No description provided for @vaultForgot.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci a password do cofre'**
+  String get vaultForgot;
+
+  /// No description provided for @vaultWrongPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password do cofre errada'**
+  String get vaultWrongPassword;
+
+  /// No description provided for @vaultBrokenFile.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este ficheiro do cofre está estragado ou foi alterado'**
+  String get vaultBrokenFile;
+
+  /// No description provided for @vaultLock.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar o cofre'**
+  String get vaultLock;
+
+  /// No description provided for @vaultAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar ficheiros'**
+  String get vaultAdd;
+
+  /// No description provided for @vaultOpenExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fecha-se sozinho quando sais deste ecrã.'**
+  String get vaultOpenExplain;
+
+  /// No description provided for @vaultEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'O cofre está vazio.'**
+  String get vaultEmpty;
+
+  /// No description provided for @vaultFileTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" tem mais de 100 MB (o máximo no cofre)'**
+  String vaultFileTooBig(String name);
+
+  /// No description provided for @vaultDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar \"{name}\" do cofre?'**
+  String vaultDeleteTitle(String name);
+
+  /// No description provided for @vaultDeleteText.
+  ///
+  /// In pt, this message translates to:
+  /// **'É apagado de vez (o cofre não usa o Lixo).'**
+  String get vaultDeleteText;
+
+  /// No description provided for @vaultDestroyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar o cofre todo?'**
+  String get vaultDestroyTitle;
+
+  /// No description provided for @vaultDestroyText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem a password não há forma de recuperar os ficheiros. Isto apaga o cofre e tudo o que tem, e podes criar um novo.'**
+  String get vaultDestroyText;
+
+  /// No description provided for @vaultDestroy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar o cofre'**
+  String get vaultDestroy;
 }
 
 class _AppLocalizationsDelegate

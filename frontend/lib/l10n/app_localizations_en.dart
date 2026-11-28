@@ -1739,4 +1739,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contentResultsTitle => 'Inside files';
+
+  @override
+  String get vaultTitle => 'Vault';
+
+  @override
+  String get vaultCreateExplain =>
+      'The vault keeps files encrypted here in the app, with a password just for it. The server gets them already scrambled: not even whoever runs the server can read them.';
+
+  @override
+  String get vaultNoRecovery =>
+      'If you forget this password, nobody can open the vault files (not even the administrator).';
+
+  @override
+  String get vaultLockedExplain =>
+      'The vault is locked. Type the vault password to open it.';
+
+  @override
+  String get vaultPassword => 'Vault password';
+
+  @override
+  String get vaultCreate => 'Create the vault';
+
+  @override
+  String get vaultUnlock => 'Open';
+
+  @override
+  String get vaultForgot => 'I forgot the vault password';
+
+  @override
+  String get vaultWrongPassword => 'Wrong vault password';
+
+  @override
+  String get vaultBrokenFile => 'This vault file is damaged or was changed';
+
+  @override
+  String get vaultLock => 'Lock the vault';
+
+  @override
+  String get vaultAdd => 'Add files';
+
+  @override
+  String get vaultOpenExplain =>
+      'It locks by itself when you leave this screen.';
+
+  @override
+  String get vaultEmpty => 'The vault is empty.';
+
+  @override
+  String vaultFileTooBig(String name) {
+    return '\"$name\" is over 100 MB (the vault maximum)';
+  }
+
+  @override
+  String vaultDeleteTitle(String name) {
+    return 'Delete \"$name\" from the vault?';
+  }
+
+  @override
+  String get vaultDeleteText =>
+      'It is deleted for good (the vault doesn\'t use the Trash).';
+
+  @override
+  String get vaultDestroyTitle => 'Delete the whole vault?';
+
+  @override
+  String get vaultDestroyText =>
+      'Without the password there is no way to recover the files. This deletes the vault and everything in it, and you can create a new one.';
+
+  @override
+  String get vaultDestroy => 'Delete the vault';
 }

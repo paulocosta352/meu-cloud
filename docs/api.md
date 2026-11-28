@@ -165,6 +165,28 @@ são lidos; guardam-se no máximo 2 milhões de caracteres por ficheiro.
 
 Todas as palavras têm de aparecer; cada uma pode ser o início de uma palavra (`"relat"*`).
 
+## Cofre encriptado (`/vault`)
+
+Tudo é encriptado **na app** antes de ser enviado; o servidor guarda dados que não consegue
+ler. Os blocos ficam em `vaults/<id do utilizador>/`, fora dos espaços (não aparecem na lista,
+na pesquisa, nas fotos nem na análise). Apagar a conta apaga o cofre.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/vault` | — | `{vault: {meta, updatedAt} \| null}` |
+| PUT | `/vault` | `{meta}` (JSON opaco da app, até 64 KB) | `{vault}` |
+| DELETE | `/vault` | — | `204` (apaga o cofre todo) |
+| GET | `/vault/blobs` | — | `{blobs: [{id, size}]}` |
+| PUT | `/vault/blobs/:id` | `application/octet-stream` | `201 {id, size}` (em stream; até ~100 MB) |
+| GET | `/vault/blobs/:id` | — | o bloco, tal como foi enviado |
+| DELETE | `/vault/blobs/:id` | — | `204` |
+
+Formato (na app, `vault_crypto.dart`): `meta = {v, kdf: "pbkdf2-sha256", salt, iterations,
+wrappedKey}`; a chave do cofre (32 bytes aleatórios) vai em `wrappedKey`, encriptada com AES-GCM
+com a chave derivada da password. Cada ficheiro: `"MCV1"` + tamanho do bocado + bocados de 1 MB
+(nonce 12 + dados + etiqueta 16). A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
+também encriptado.
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

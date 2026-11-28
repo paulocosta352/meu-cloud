@@ -91,6 +91,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   dentro, com um excerto. Sem distinguir acentos ("ferias" encontra "férias"); a última palavra
   pode estar a meio ("relat" encontra "relatório"). Índice FTS5 do SQLite, atualizado por
   diferença ao abrir a pesquisa.
+- **Cofre encriptado** (menu → Cofre): ficheiros encriptados **na app** com uma password só
+  para o cofre (AES-256-GCM; a chave é protegida com PBKDF2-SHA256, 310 000 voltas). O servidor
+  só recebe dados baralhados e nunca vê a password nem a chave: nem quem gere o servidor os lê.
+  Os nomes também vão encriptados. Fecha-se ao sair do ecrã. Sem a password não há recuperação.
+  Até 100 MB por ficheiro.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -262,7 +267,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [ ] Saúde dos discos (SMART e ZFS) com alertas por email
 - [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
       com histórico (contra roubo, incêndio ou ransomware)
-- [ ] Cofre encriptado: pasta com password à parte que nem o servidor lê
+- [x] Cofre encriptado: pasta com password à parte que nem o servidor lê
 - [x] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
 - [ ] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e
       internet do servidor)

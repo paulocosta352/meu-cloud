@@ -1,3 +1,6 @@
+import 'dart:js_interop';
+import 'dart:typed_data';
+
 import 'package:web/web.dart' as web;
 
 /// Pede ao browser para descarregar [url] (um link assinado, que não precisa do token
@@ -10,4 +13,21 @@ void startBrowserDownload(Uri url, String fileName) {
   web.document.body!.append(anchor);
   anchor.click();
   anchor.remove();
+}
+
+/// Guarda [bytes] que já estão na app (ex.: um ficheiro do cofre desencriptado) com o
+/// download do browser.
+void saveBytesInBrowser(List<int> bytes, String fileName) {
+  final blob = web.Blob(
+    [Uint8List.fromList(bytes).toJS].toJS,
+    web.BlobPropertyBag(type: 'application/octet-stream'),
+  );
+  final url = web.URL.createObjectURL(blob);
+  final anchor = web.HTMLAnchorElement()
+    ..href = url
+    ..download = fileName;
+  web.document.body!.append(anchor);
+  anchor.click();
+  anchor.remove();
+  web.URL.revokeObjectURL(url);
 }

@@ -1628,4 +1628,73 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get contentResultsTitle => 'Dentro dos ficheiros';
+
+  @override
+  String get vaultTitle => 'Cofre';
+
+  @override
+  String get vaultCreateExplain =>
+      'O cofre guarda ficheiros encriptados aqui na app, com uma password só para ele. O servidor recebe-os já baralhados: nem quem gere o servidor os consegue ler.';
+
+  @override
+  String get vaultNoRecovery =>
+      'Se esqueceres esta password, ninguém consegue abrir os ficheiros do cofre (nem o administrador).';
+
+  @override
+  String get vaultLockedExplain =>
+      'O cofre está fechado. Escreve a password do cofre para o abrir.';
+
+  @override
+  String get vaultPassword => 'Password do cofre';
+
+  @override
+  String get vaultCreate => 'Criar o cofre';
+
+  @override
+  String get vaultUnlock => 'Abrir';
+
+  @override
+  String get vaultForgot => 'Esqueci a password do cofre';
+
+  @override
+  String get vaultWrongPassword => 'Password do cofre errada';
+
+  @override
+  String get vaultBrokenFile =>
+      'Este ficheiro do cofre está estragado ou foi alterado';
+
+  @override
+  String get vaultLock => 'Fechar o cofre';
+
+  @override
+  String get vaultAdd => 'Juntar ficheiros';
+
+  @override
+  String get vaultOpenExplain => 'Fecha-se sozinho quando sais deste ecrã.';
+
+  @override
+  String get vaultEmpty => 'O cofre está vazio.';
+
+  @override
+  String vaultFileTooBig(String name) {
+    return '\"$name\" tem mais de 100 MB (o máximo no cofre)';
+  }
+
+  @override
+  String vaultDeleteTitle(String name) {
+    return 'Apagar \"$name\" do cofre?';
+  }
+
+  @override
+  String get vaultDeleteText => 'É apagado de vez (o cofre não usa o Lixo).';
+
+  @override
+  String get vaultDestroyTitle => 'Apagar o cofre todo?';
+
+  @override
+  String get vaultDestroyText =>
+      'Sem a password não há forma de recuperar os ficheiros. Isto apaga o cofre e tudo o que tem, e podes criar um novo.';
+
+  @override
+  String get vaultDestroy => 'Apagar o cofre';
 }

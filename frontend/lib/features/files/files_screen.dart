@@ -16,6 +16,8 @@ import '../../core/platform/local_files.dart';
 import '../analysis/space_analysis_screen.dart';
 import '../photos/photos_screen.dart';
 import '../versions/versions_screen.dart';
+import '../vault/vault_repository.dart';
+import '../vault/vault_screen.dart';
 import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
@@ -62,6 +64,7 @@ class FilesScreen extends StatefulWidget {
     this.language,
     this.external,
     this.requests,
+    this.vault,
   });
 
   final FilesRepository files;
@@ -106,6 +109,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Pedidos de ficheiros. Se definido, mostra "Pedir ficheiros" e "Os meus pedidos".
   final FileRequestsRepository? requests;
+
+  /// Cofre encriptado. Se definido, mostra "Cofre".
+  final VaultRepository? vault;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1251,6 +1257,12 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    void openVault() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => VaultScreen(vault: widget.vault!),
+      ),
+    );
+
     void openAccount() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AccountScreen(
@@ -1369,6 +1381,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'account') openAccount();
             if (v == 'analysis') openAnalysis();
             if (v == 'photos') openPhotos();
+            if (v == 'vault') openVault();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -1399,6 +1412,11 @@ class _FilesScreenState extends State<FilesScreen> {
               PopupMenuItem(
                 value: 'backup',
                 child: Text(context.l10n.backupTitle),
+              ),
+            if (widget.vault != null)
+              PopupMenuItem(
+                value: 'vault',
+                child: Text(context.l10n.vaultTitle),
               ),
             if (canPhotos)
               PopupMenuItem(
@@ -1453,6 +1471,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.backup),
             tooltip: context.l10n.backupTitle,
             onPressed: openBackup,
+          ),
+        if (widget.vault != null)
+          IconButton(
+            icon: const Icon(Icons.enhanced_encryption),
+            tooltip: context.l10n.vaultTitle,
+            onPressed: openVault,
           ),
         if (canPhotos)
           IconButton(

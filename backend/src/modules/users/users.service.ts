@@ -1,3 +1,4 @@
+import path from 'node:path';
 import fsp from 'node:fs/promises';
 import { AppError, type FieldIssue } from '../../errors/app-error.ts';
 import {
@@ -117,6 +118,10 @@ export class UsersService {
     }
     this.users.delete(userId);
     await fsp.rm(this.layout.userDir(userId), { recursive: true, force: true });
+    await fsp.rm(path.join(this.layout.root, 'vaults', String(userId)), {
+      recursive: true,
+      force: true,
+    });
   }
 
   async delete(actorId: number, targetId: number, deleteFiles: boolean): Promise<void> {

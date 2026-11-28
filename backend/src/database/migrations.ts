@@ -227,6 +227,15 @@ const MIGRATIONS: string[] = [
     tokenize = 'unicode61 remove_diacritics 2'
   );
   `,
+
+  // 14 — cofre encriptado: os dados da chave (opacos, encriptados pela app)
+  `
+  CREATE TABLE vaults (
+    user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    meta        TEXT    NOT NULL,
+    updated_at  TEXT    NOT NULL
+  );
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

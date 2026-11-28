@@ -19,6 +19,7 @@ import { analysisRoutes } from './modules/analysis/analysis.routes.ts';
 import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { contentRoutes } from './modules/content/content.routes.ts';
+import { vaultRoutes } from './modules/vault/vault.routes.ts';
 import { fileRequestsRoutes, publicRequestsRoutes } from './modules/requests/requests.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
@@ -102,6 +103,7 @@ export async function buildApp(
   await app.register(versionsRoutes(container, guards), { prefix: `${API_PREFIX}/versions` });
   await app.register(photosRoutes(container, guards), { prefix: `${API_PREFIX}/photos` });
   await app.register(contentRoutes(container, guards), { prefix: `${API_PREFIX}/content` });
+  await app.register(vaultRoutes(container, guards), { prefix: `${API_PREFIX}/vault` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });

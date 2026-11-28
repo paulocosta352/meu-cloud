@@ -80,6 +80,18 @@ class ApiClient {
   }) =>
       _send(() => _dio.delete(path, queryParameters: query, options: _options));
 
+  /// Envia bytes em bruto (`application/octet-stream`), ex.: um bloco do cofre.
+  Future<Map<String, dynamic>> putBytes(String path, Uint8List bytes) => _send(
+    () => _dio.put(
+      path,
+      data: Stream.value(bytes),
+      options: _options.copyWith(
+        contentType: 'application/octet-stream',
+        headers: {..._options.headers!, 'Content-Length': '${bytes.length}'},
+      ),
+    ),
+  );
+
   Future<Map<String, dynamic>> put(String path, {Object? data}) =>
       _send(() => _dio.put(path, data: data, options: _options));
 

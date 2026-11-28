@@ -1,3 +1,4 @@
+import { VaultService } from './modules/vault/vault.service.ts';
 import { ContentSearchService } from './modules/content/content.service.ts';
 import { PhotosService } from './modules/photos/photos.service.ts';
 import { FileRequestsService } from './modules/requests/requests.service.ts';
@@ -66,6 +67,7 @@ export interface Container {
   fileRequestsService: FileRequestsService;
   photosService: PhotosService;
   contentSearchService: ContentSearchService;
+  vaultService: VaultService;
   close(): void;
 }
 
@@ -152,6 +154,8 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     versionsService: versions,
     photosService: new PhotosService(db, layout),
     contentSearchService: new ContentSearchService(db, layout),
+    // Cada ficheiro do cofre é encriptado na memória da app: 100 MB no máximo.
+    vaultService: new VaultService(db, layout, 100 * 1024 * 1024 + 64 * 1024),
     fileRequestsService: new FileRequestsService({
       db,
       layout,

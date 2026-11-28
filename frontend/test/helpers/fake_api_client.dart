@@ -78,6 +78,10 @@ class FakeApiClient implements ApiClient {
       );
 
   @override
+  Future<Map<String, dynamic>> putBytes(String path, Uint8List bytes) =>
+      _record(RecordedRequest('PUT', path, data: bytes));
+
+  @override
   Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) {
     final r = RecordedRequest('GET_BYTES', path, query: query);
     bytesRequests.add(r);

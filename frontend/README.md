@@ -55,6 +55,7 @@ lib/
     ├── setup/                assistente inicial (código do servidor → disco → administrador)
     ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o
     │                         separador "Comigo" (FilesRepository.forShare junta ?share= aos pedidos)
+    ├── vault/                cofre encriptado na app (vault_crypto.dart: PBKDF2 + AES-256-GCM aos bocados)
     ├── versions/             "Versões" de um ficheiro: ver e restaurar as anteriores
     ├── storage/              ecrã Armazenamento e quotas (admin)
     └── trash/                Lixo: restaurar, apagar de vez, esvaziar

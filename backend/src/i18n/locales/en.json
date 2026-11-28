@@ -76,5 +76,6 @@
   "error.externalInsideCloud": "Choose a folder outside the cloud (not inside the storage, nor one that contains it)",
   "error.VERSION_NOT_FOUND": "Version not found (it may have expired)",
   "error.VERSIONS_UNAVAILABLE": "Disk folders don't keep versions",
-  "error.REQUEST_NOT_FOUND": "File request not found, expired or turned off"
+  "error.REQUEST_NOT_FOUND": "File request not found, expired or turned off",
+  "error.VAULT_NOT_FOUND": "You haven't created the vault yet"
 }

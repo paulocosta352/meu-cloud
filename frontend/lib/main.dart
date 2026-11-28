@@ -18,6 +18,7 @@ import 'features/files/files_screen.dart';
 import 'features/links/links_repository.dart';
 import 'features/links/public_share_screen.dart';
 import 'features/requests/requests_repository.dart';
+import 'features/vault/vault_repository.dart';
 import 'features/requests/requests_screens.dart';
 import 'features/setup/setup_repository.dart';
 import 'features/setup/setup_screen.dart';
@@ -190,6 +191,9 @@ class MeuCloudApp extends StatefulWidget {
 }
 
 class _MeuCloudAppState extends State<MeuCloudApp> {
+  /// O cofre (a chave só existe na memória enquanto está aberto).
+  late final _vault = VaultRepository(widget.api);
+
   /// Sem [MeuCloudApp.language] (testes): sempre a língua do dispositivo.
   final _deviceLanguage = ValueNotifier<String?>(null);
   User? _user;
@@ -256,6 +260,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
   }
 
   Future<void> _logout() async {
+    _vault.lock();
     await widget.backup?.stop();
     await widget.auth.logout();
     setState(() => _user = null);
@@ -302,6 +307,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         language: widget.language,
         external: ExternalRepository(widget.api),
         requests: FileRequestsRepository(widget.api),
+        vault: _vault,
       );
     }
 

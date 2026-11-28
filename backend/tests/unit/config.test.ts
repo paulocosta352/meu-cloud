@@ -34,6 +34,26 @@ describe('loadConfig', () => {
     expect(config.databaseFile).toBe(path.resolve('./outra.db'));
   });
 
+  describe('TRASH_RETENTION_HOURS', () => {
+    it('por defeito o Lixo guarda 2 horas', () => {
+      expect(loadConfig(minimal).trashRetentionHours).toBe(2);
+    });
+
+    it('lê o valor definido', () => {
+      expect(loadConfig({ ...minimal, TRASH_RETENTION_HOURS: '720' }).trashRetentionHours).toBe(
+        720,
+      );
+    });
+
+    it('valor vazio usa o defeito', () => {
+      expect(loadConfig({ ...minimal, TRASH_RETENTION_HOURS: ' ' }).trashRetentionHours).toBe(2);
+    });
+
+    it.each(['0', '-3', '1.5', 'muito'])('"%s" é recusado', (value) => {
+      expect(() => loadConfig({ ...minimal, TRASH_RETENTION_HOURS: value })).toThrow(ConfigError);
+    });
+  });
+
   it('webDir por defeito aponta para ../frontend/build/web', () => {
     expect(loadConfig(minimal).webDir).toBe(path.resolve('../frontend/build/web'));
   });

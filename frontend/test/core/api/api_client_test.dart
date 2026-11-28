@@ -375,4 +375,52 @@ void main() {
       expect(u.query, contains('a%26b.jpg'));
     });
   });
+
+  group('língua das mensagens (Accept-Language)', () {
+    test('não envia o cabeçalho enquanto a língua não for definida', () async {
+      respondJson(200, {});
+      await client.get('/x');
+      expect(lastRequest.headers.value('accept-language'), isNull);
+    });
+
+    test('envia o código da língua definida em todos os pedidos', () async {
+      respondJson(200, {});
+      client.language = 'en';
+      await client.get('/x');
+      expect(lastRequest.headers.value('accept-language'), 'en');
+      await client.post('/y', data: {'a': 1});
+      expect(lastRequest.headers.value('accept-language'), 'en');
+    });
+
+    test('mudar de língua em execução aplica-se ao pedido seguinte', () async {
+      respondJson(200, {});
+      client.language = 'en';
+      await client.get('/x');
+      client.language = 'pt';
+      await client.get('/x');
+      expect(lastRequest.headers.value('accept-language'), 'pt');
+    });
+
+    test('a mensagem de erro do servidor chega tal como veio', () async {
+      client.language = 'en';
+      respondJson(401, {
+        'error': {
+          'code': 'INVALID_CURRENT_PASSWORD',
+          'message': 'Your current password is wrong',
+        },
+      });
+      await expectLater(
+        client.post('/auth/delete-account', data: {'currentPassword': 'x'}),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'INVALID_CURRENT_PASSWORD')
+              .having(
+                (e) => e.message,
+                'message',
+                'Your current password is wrong',
+              ),
+        ),
+      );
+    });
+  });
 }

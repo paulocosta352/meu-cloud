@@ -210,6 +210,23 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX photo_index_taken ON photo_index (space, owner_id, taken_at);
   `,
+
+  // 13 — pesquisa dentro dos ficheiros (texto de PDFs, Word e texto, num índice FTS5)
+  `
+  CREATE TABLE content_files (
+    space     TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    owner_id  INTEGER NOT NULL,
+    path      TEXT    NOT NULL,
+    size      INTEGER NOT NULL,
+    mtime     TEXT    NOT NULL,
+    PRIMARY KEY (space, owner_id, path)
+  );
+  -- Acentos ignorados: "ferias" encontra "férias".
+  CREATE VIRTUAL TABLE content_fts USING fts5(
+    space UNINDEXED, owner_id UNINDEXED, path UNINDEXED, body,
+    tokenize = 'unicode61 remove_diacritics 2'
+  );
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

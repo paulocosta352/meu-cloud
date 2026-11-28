@@ -1736,4 +1736,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get monthDec => 'December';
+
+  @override
+  String get contentResultsTitle => 'Inside files';
 }

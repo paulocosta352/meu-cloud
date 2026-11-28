@@ -86,6 +86,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   fotos e vídeos por mês, pela data em que foram tirados (EXIF da câmara), e um **mapa** com as
   que têm local (GPS). Tocar numa abre o visualizador. O índice fica na BD e só se volta a ler
   o que mudou. Os quadrados do mapa vêm do OpenStreetMap (só ficam a saber a zona que se vê).
+- **Pesquisa dentro dos ficheiros**: a pesquisa mostra também uma secção "Dentro dos
+  ficheiros" com os PDF, documentos Word (.docx) e ficheiros de texto que têm as palavras lá
+  dentro, com um excerto. Sem distinguir acentos ("ferias" encontra "férias"); a última palavra
+  pode estar a meio ("relat" encontra "relatório"). Índice FTS5 do SQLite, atualizado por
+  diferença ao abrir a pesquisa.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -258,7 +263,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
       com histórico (contra roubo, incêndio ou ransomware)
 - [ ] Cofre encriptado: pasta com password à parte que nem o servidor lê
-- [ ] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
+- [x] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
 - [ ] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e
       internet do servidor)
 - [x] Apagar a própria conta

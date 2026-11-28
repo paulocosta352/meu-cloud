@@ -2772,6 +2772,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Dezembro'**
   String get monthDec;
+
+  /// No description provided for @contentResultsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dentro dos ficheiros'**
+  String get contentResultsTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../analysis/analysis_models.dart';
 import '../photos/photo_models.dart';
+import 'content_results.dart';
 import '../versions/versions_screen.dart';
 import 'file_entry.dart';
 import 'resumable_uploader.dart';
@@ -273,6 +274,27 @@ class FilesRepository {
     return [
       for (final p in data['places'] as List)
         PhotoItem.fromJson(p as Map<String, dynamic>),
+    ];
+  }
+
+  /// Atualiza o índice da pesquisa dentro dos ficheiros (só lê o que mudou).
+  Future<void> scanContent(Space space) async {
+    await _api.post('/content/scan', query: {'space': space.name});
+  }
+
+  /// Ficheiros (PDF, Word, texto) que têm [q] lá dentro, em [path] e subpastas.
+  Future<List<ContentHit>> searchContent(
+    Space space,
+    String q,
+    String path,
+  ) async {
+    final data = await _api.get(
+      '/content/search',
+      query: {'space': space.name, 'q': q, 'path': path},
+    );
+    return [
+      for (final h in data['results'] as List)
+        ContentHit.fromJson(h as Map<String, dynamic>),
     ];
   }
 

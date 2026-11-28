@@ -150,6 +150,21 @@ ficheiro). Vídeos e fotos sem EXIF ficam com a data do ficheiro.
 | GET | `/photos/months` | `{months: [{year, month, count}]}` |
 | GET | `/photos/places` | `{places: [...]}` (só as que têm local; no máximo 10 000) |
 
+## Pesquisa dentro dos ficheiros (`/content`)
+
+Só no espaço pessoal ou no partilhado (`?space=`). O texto de PDF (`unpdf`), Word `.docx`
+(`mammoth`) e ficheiros de texto (txt, md, csv, log, json, xml, html) vai para um índice
+**FTS5** do SQLite com `remove_diacritics` (acentos ignorados). Ficheiros com mais de 50 MB não
+são lidos; guardam-se no máximo 2 milhões de caracteres por ficheiro.
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/content/scan` | `202` com o estado. Atualiza o índice (só lê o que mudou; o que desapareceu sai) |
+| GET | `/content/status` | `{state, scannedFiles, indexed, error}` |
+| GET | `/content/search?q=&path=` | `{results: [{path, name, snippet}]}` (até 50, os melhores primeiro; palavras encontradas entre `«` e `»`) |
+
+Todas as palavras têm de aparecer; cada uma pode ser o início de uma palavra (`"relat"*`).
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

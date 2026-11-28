@@ -34,6 +34,7 @@ import '../storage/storage_repository.dart';
 import '../storage/storage_screen.dart';
 import '../trash/trash_repository.dart';
 import '../trash/trash_screen.dart';
+import 'content_results.dart';
 import 'file_entry.dart';
 import 'file_sort.dart';
 import 'file_thumbnail.dart';
@@ -223,6 +224,10 @@ class _FilesScreenState extends State<FilesScreen> {
   String get _query => _searchText.text.trim();
   bool get _showingResults => _searchOpen && _query.isNotEmpty;
 
+  /// Pesquisa dentro dos ficheiros (só no espaço pessoal ou partilhado da própria pessoa).
+  bool get _canSearchContent => !_incoming && _share == null;
+  Future<List<ContentHit>>? _contentHits;
+
   @override
   void dispose() {
     _stopDrops?.call();
@@ -231,9 +236,22 @@ class _FilesScreenState extends State<FilesScreen> {
     super.dispose();
   }
 
-  void _openSearch() => setState(() {
-    _searchOpen = true;
-    _exitSelection();
+  void _openSearch() {
+    setState(() {
+      _searchOpen = true;
+      _exitSelection();
+    });
+    // Põe o índice do texto dos documentos em dia enquanto se escreve (só lê o que mudou).
+    if (_canSearchContent) _files.scanContent(_space).ignore();
+  }
+
+  /// Resultado "Dentro dos ficheiros": abre a pasta onde está.
+  void _openContentHit(ContentHit hit) => setState(() {
+    _searchDebounce?.cancel();
+    _searchOpen = false;
+    _searchText.clear();
+    _path = hit.folder;
+    _load();
   });
 
   void _closeSearch() => setState(() {
@@ -284,6 +302,9 @@ class _FilesScreenState extends State<FilesScreen> {
       _entries = Future.value(const <FileEntry>[]);
       return;
     }
+    _contentHits = _showingResults && _canSearchContent
+        ? (_files.searchContent(_space, _query, _path)..ignore())
+        : null;
     if (_showingResults) {
       _entries = _files.search(_space, _path, _query).then((r) {
         _truncated = r.truncated;
@@ -1498,9 +1519,18 @@ class _FilesScreenState extends State<FilesScreen> {
     // Nos resultados da pesquisa mostra-se onde está cada item (sem colunas).
     final searching = _showingResults;
     final table = _view == ViewMode.details && wide && !searching;
+    final hits = searching ? _contentHits : null;
     return ListView.builder(
-      itemCount: entries.length + (table ? 1 : 0) + (_truncated ? 1 : 0),
+      itemCount:
+          entries.length +
+          (table ? 1 : 0) +
+          (_truncated ? 1 : 0) +
+          (hits != null ? 1 : 0),
       itemBuilder: (context, i) {
+        if (hits != null &&
+            i == entries.length + (table ? 1 : 0) + (_truncated ? 1 : 0)) {
+          return ContentResults(hits: hits, onOpen: _openContentHit);
+        }
         if (_truncated && i == entries.length + (table ? 1 : 0)) {
           return Padding(
             padding: EdgeInsets.all(16),
@@ -1785,6 +1815,19 @@ class _FilesScreenState extends State<FilesScreen> {
             return _Message(e is ApiException ? e.message : '$e');
           }
           final entries = snapshot.data!;
+          final hits = _contentHits;
+          if (entries.isEmpty && hits != null) {
+            // Nada pelo nome, mas pode haver pelo texto lá dentro.
+            return ListView(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(context.l10n.noResults(_query)),
+                ),
+                ContentResults(hits: hits, onOpen: _openContentHit),
+              ],
+            );
+          }
           if (entries.isEmpty) {
             return _Message(
               _showingResults

@@ -103,6 +103,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Versões só quando se substitui (escolha do utilizador ao enviar)** | Até aqui a cloud nunca substituía ("nome (1)"); agora quem envia escolhe, e o anterior vai para `system/versions` (mesmo disco: `rename`, instantâneo). Limite por número e por idade para não encher o disco. |
 | **Pedidos de ficheiros só para enviar** (token HMAC como os links; envio pelo mesmo `upload` com quota) | Quem envia nunca recebe nada sobre a pasta (só os nomes que mandou); o dono controla validade, password e desativa quando quiser. |
 | **Índice de fotos na BD, atualizado por diferença** (tamanho + data de cada ficheiro) | A cronologia e o mapa respondem sem ler os ficheiros; reabrir as Fotos só lê o EXIF do que é novo. O `exifr` recebe os primeiros 256 KB já lidos, porque a leitura de ficheiros dele não funciona no Node 26. |
+| **Pesquisa no conteúdo com FTS5 do SQLite** (`unicode61 remove_diacritics`) | Já vem com o SQLite que o Node traz: sem motor de pesquisa à parte. Ignora acentos como a pesquisa por nome; o índice atualiza-se por diferença (tamanho + data). |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

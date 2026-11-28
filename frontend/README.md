@@ -42,7 +42,7 @@ lib/
     │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),
     │                         estado em ficheiros partilhados com o segundo plano (com trinco),
     │                         agendamento com o WorkManager e o ecrã "Backup de fotos"
-    ├── files/                lista estilo Explorador: vistas, ordenação, miniaturas, seleção,
+    ├── files/                lista estilo Explorador (e a pesquisa, também dentro dos ficheiros): vistas, ordenação, miniaturas, seleção,
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em
     │                         pedaços que retoma depois de falhas de rede)

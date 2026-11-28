@@ -444,5 +444,6 @@
   "monthSep": "September",
   "monthOct": "October",
   "monthNov": "November",
-  "monthDec": "December"
+  "monthDec": "December",
+  "contentResultsTitle": "Inside files"
 }

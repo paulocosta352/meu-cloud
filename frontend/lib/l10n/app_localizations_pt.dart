@@ -1625,4 +1625,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get monthDec => 'Dezembro';
+
+  @override
+  String get contentResultsTitle => 'Dentro dos ficheiros';
 }

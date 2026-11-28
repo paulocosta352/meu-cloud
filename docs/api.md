@@ -68,6 +68,24 @@ responde `{status: "setup"}`.
 `state`: `idle`, `copying`, `verifying`, `done` ou `failed`. Durante `copying`/`verifying`, os
 pedidos que alteram dados respondem `STORAGE_READ_ONLY` (503).
 
+## Pastas dos discos (admin, `/admin/external`)
+
+Pastas que já existiam nos discos do servidor, juntadas à cloud **sem as copiar**. Quem tem
+acesso usa as rotas normais de ficheiros e envios com `?external=<id>` (como `?share=` nas
+partilhas). Não contam para as quotas; apagar lá é definitivo (`POST /files/trash` devolve
+`trashed: []`).
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/admin/external` | — | `{folders: [{id, name, path, everyone, available, access: [{userId, username, canEdit}]}]}` |
+| GET | `/admin/external/browse?path=` | — | sem `path`: `{disks}`; com `path`: `{path, folders: [{name, path}]}` |
+| POST | `/admin/external` | `{name, path, everyone?}` | `201 {folder}`. `everyone`: `none` (defeito), `view` ou `edit` |
+| PUT | `/admin/external/:id` | `{name?, everyone?}` | `{folder}` |
+| DELETE | `/admin/external/:id` | — | `204` (os ficheiros no disco ficam) |
+| PUT | `/admin/external/:id/access/:userId` | `{canEdit: true\|false\|null}` | `{folder}` (`null` retira o acesso) |
+
+`GET /shares/incoming` devolve também `disks: [{id, name, canEdit, available}]`.
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

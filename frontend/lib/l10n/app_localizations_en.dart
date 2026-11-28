@@ -1042,6 +1042,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String folderWillBeDeleted(String name) {
+    return 'The folder \"$name\" will be permanently deleted.';
+  }
+
+  @override
+  String itemWillBeDeleted(String name) {
+    return '\"$name\" will be permanently deleted.';
+  }
+
+  @override
+  String itemsWillBeDeleted(int count) {
+    return '$count items will be permanently deleted.';
+  }
+
+  @override
   String folderHasItems(String name, int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1298,4 +1313,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String migrationFixedByEnv(String path) {
     return 'The cloud is in $path, set in STORAGE_DIR (.env file or Docker). To move it, change it there, or remove STORAGE_DIR to manage it here.';
   }
+
+  @override
+  String diskFolderSubtitle(String access) {
+    return 'Server disk · $access';
+  }
+
+  @override
+  String get deleteOnDiskForever =>
+      'This folder is on a server disk: deleting is permanent, it doesn\'t go to the Trash.';
+
+  @override
+  String itemDeletedForever(String name) {
+    return '\"$name\" was deleted for good';
+  }
+
+  @override
+  String itemsDeletedForever(int count) {
+    return '$count items deleted for good';
+  }
+
+  @override
+  String get externalTitle => 'Disk folders';
+
+  @override
+  String get externalAdd => 'Add folder';
+
+  @override
+  String get externalAddConfirm => 'Add';
+
+  @override
+  String get externalExplain =>
+      'Folders that already exist on the server disks (for example, old photos). They stay where they are: the cloud never copies or deletes them. Choose who sees them; they show up in the \"Shared with me\" tab.';
+
+  @override
+  String get externalEmpty => 'You haven\'t added any folders yet.';
+
+  @override
+  String get externalUnavailable => 'This folder\'s disk isn\'t connected.';
+
+  @override
+  String get externalNobody => 'Nobody has access yet';
+
+  @override
+  String externalPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people have access',
+      one: '1 person has access',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get externalPickDisk => 'Choose the disk';
+
+  @override
+  String get externalUseThisFolder => 'Use this folder';
+
+  @override
+  String get externalNoSubfolders => 'There are no subfolders here.';
+
+  @override
+  String get externalName => 'Name in the cloud';
+
+  @override
+  String get externalEveryone => 'Everyone';
+
+  @override
+  String get externalEveryoneNone => 'Only people I choose';
+
+  @override
+  String get externalEveryoneView => 'Everyone can view';
+
+  @override
+  String get externalEveryoneEdit => 'Everyone can edit';
+
+  @override
+  String get externalFilesStay => 'Files aren\'t moved or copied.';
+
+  @override
+  String get externalPerPerson => 'Person by person';
+
+  @override
+  String get externalNoAccess => 'No access';
+
+  @override
+  String get externalRemove => 'Remove from the cloud';
+
+  @override
+  String get externalRemoveTitle => 'Remove the folder from the cloud?';
+
+  @override
+  String externalRemoveText(String path) {
+    return 'It will no longer show in the cloud. The files in $path stay as they are.';
+  }
+
+  @override
+  String get externalEditNote =>
+      'People who can edit upload, create folders and rename in this disk folder. Deleting there is permanent (it doesn\'t go to the Trash).';
 }

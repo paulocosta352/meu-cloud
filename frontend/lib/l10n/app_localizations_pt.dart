@@ -979,6 +979,21 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String folderWillBeDeleted(String name) {
+    return 'A pasta \"$name\" vai ser apagada de vez.';
+  }
+
+  @override
+  String itemWillBeDeleted(String name) {
+    return '\"$name\" vai ser apagado de vez.';
+  }
+
+  @override
+  String itemsWillBeDeleted(int count) {
+    return '$count itens vão ser apagados de vez.';
+  }
+
+  @override
   String folderHasItems(String name, int count) {
     return 'A pasta \"$name\" tem $count item(s) dentro. Tudo o que tem dentro também vai para o Lixo.';
   }
@@ -1210,4 +1225,99 @@ class AppLocalizationsPt extends AppLocalizations {
   String migrationFixedByEnv(String path) {
     return 'A cloud está em $path, definida no STORAGE_DIR (ficheiro .env ou Docker). Para mudar de disco, muda-a lá ou tira o STORAGE_DIR para a gerires aqui.';
   }
+
+  @override
+  String diskFolderSubtitle(String access) {
+    return 'Disco do servidor · $access';
+  }
+
+  @override
+  String get deleteOnDiskForever =>
+      'Esta pasta está num disco do servidor: apagar é definitivo, não vai para o Lixo.';
+
+  @override
+  String itemDeletedForever(String name) {
+    return '\"$name\" foi apagado de vez';
+  }
+
+  @override
+  String itemsDeletedForever(int count) {
+    return '$count itens apagados de vez';
+  }
+
+  @override
+  String get externalTitle => 'Pastas dos discos';
+
+  @override
+  String get externalAdd => 'Juntar pasta';
+
+  @override
+  String get externalAddConfirm => 'Juntar';
+
+  @override
+  String get externalExplain =>
+      'Pastas que já existem nos discos do servidor (por exemplo, fotos antigas). Ficam onde estão: a cloud não as copia nem apaga. Escolhe quem as vê; aparecem no separador \"Comigo\".';
+
+  @override
+  String get externalEmpty => 'Ainda não juntaste nenhuma pasta.';
+
+  @override
+  String get externalUnavailable => 'O disco desta pasta não está ligado.';
+
+  @override
+  String get externalNobody => 'Ainda ninguém tem acesso';
+
+  @override
+  String externalPeople(int count) {
+    return '$count pessoa(s) com acesso';
+  }
+
+  @override
+  String get externalPickDisk => 'Escolhe o disco';
+
+  @override
+  String get externalUseThisFolder => 'Usar esta pasta';
+
+  @override
+  String get externalNoSubfolders => 'Não há subpastas aqui.';
+
+  @override
+  String get externalName => 'Nome na cloud';
+
+  @override
+  String get externalEveryone => 'Todas as pessoas';
+
+  @override
+  String get externalEveryoneNone => 'Só quem eu escolher';
+
+  @override
+  String get externalEveryoneView => 'Todos podem ver';
+
+  @override
+  String get externalEveryoneEdit => 'Todos podem editar';
+
+  @override
+  String get externalFilesStay =>
+      'Os ficheiros não saem do sítio nem são copiados.';
+
+  @override
+  String get externalPerPerson => 'Pessoa a pessoa';
+
+  @override
+  String get externalNoAccess => 'Sem acesso';
+
+  @override
+  String get externalRemove => 'Tirar da cloud';
+
+  @override
+  String get externalRemoveTitle => 'Tirar a pasta da cloud?';
+
+  @override
+  String externalRemoveText(String path) {
+    return 'Deixa de aparecer na cloud. Os ficheiros em $path ficam como estão.';
+  }
+
+  @override
+  String get externalEditNote =>
+      'Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo).';
 }

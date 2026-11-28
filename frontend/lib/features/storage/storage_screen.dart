@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
+import '../external/external_folders_screen.dart';
+import '../external/external_repository.dart';
 import 'migration_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
@@ -13,10 +15,18 @@ const _gb = 1024 * 1024 * 1024;
 /// Onde estão os ficheiros, quanto espaço está ocupado e as quotas.
 /// O admin pode definir a quota da cloud e a de cada utilizador.
 class StorageScreen extends StatefulWidget {
-  const StorageScreen({super.key, required this.storage, this.isAdmin = false});
+  const StorageScreen({
+    super.key,
+    required this.storage,
+    this.isAdmin = false,
+    this.external,
+  });
 
   final StorageRepository storage;
   final bool isAdmin;
+
+  /// Pastas dos discos (admin). Se definido, mostra o botão.
+  final ExternalRepository? external;
 
   @override
   State<StorageScreen> createState() => _StorageScreenState();
@@ -110,6 +120,17 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.external != null)
+            IconButton(
+              icon: const Icon(Icons.storage),
+              tooltip: context.l10n.externalTitle,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ExternalFoldersScreen(repository: widget.external!),
+                ),
+              ),
+            ),
           if (widget.isAdmin)
             IconButton(
               icon: const Icon(Icons.drive_file_move_outline),

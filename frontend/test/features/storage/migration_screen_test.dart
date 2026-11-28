@@ -301,9 +301,7 @@ void main() {
       expect(find.text('Mudar para este disco'), findsOneWidget);
     });
 
-    testWidgets('um erro ao cancelar não rebenta o ecrã', (
-      tester,
-    ) async {
+    testWidgets('um erro ao cancelar não rebenta o ecrã', (tester) async {
       await pumpScreen(tester);
       await confirmStart(tester);
       final previous = api.responder;

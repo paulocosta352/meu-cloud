@@ -20,6 +20,7 @@ import 'features/links/public_share_screen.dart';
 import 'features/setup/setup_repository.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/shares/shares_repository.dart';
+import 'features/external/external_repository.dart';
 import 'features/favorites/favorites_repository.dart';
 import 'features/storage/storage_repository.dart';
 import 'features/trash/trash_repository.dart';
@@ -277,6 +278,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLogout: _logout,
         onDeleteAccount: _deleteAccount,
         language: widget.language,
+        external: ExternalRepository(widget.api),
       );
     }
 

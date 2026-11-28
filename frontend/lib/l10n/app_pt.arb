@@ -730,6 +730,30 @@
       }
     }
   },
+  "folderWillBeDeleted": "A pasta \"{name}\" vai ser apagada de vez.",
+  "@folderWillBeDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemWillBeDeleted": "\"{name}\" vai ser apagado de vez.",
+  "@itemWillBeDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsWillBeDeleted": "{count} itens vão ser apagados de vez.",
+  "@itemsWillBeDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "folderHasItems": "A pasta \"{name}\" tem {count} item(s) dentro. Tudo o que tem dentro também vai para o Lixo.",
   "@folderHasItems": {
     "placeholders": {
@@ -985,5 +1009,67 @@
         "type": "String"
       }
     }
-  }
+  },
+  "diskFolderSubtitle": "Disco do servidor · {access}",
+  "@diskFolderSubtitle": {
+    "placeholders": {
+      "access": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteOnDiskForever": "Esta pasta está num disco do servidor: apagar é definitivo, não vai para o Lixo.",
+  "itemDeletedForever": "\"{name}\" foi apagado de vez",
+  "@itemDeletedForever": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsDeletedForever": "{count} itens apagados de vez",
+  "@itemsDeletedForever": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "externalTitle": "Pastas dos discos",
+  "externalAdd": "Juntar pasta",
+  "externalAddConfirm": "Juntar",
+  "externalExplain": "Pastas que já existem nos discos do servidor (por exemplo, fotos antigas). Ficam onde estão: a cloud não as copia nem apaga. Escolhe quem as vê; aparecem no separador \"Comigo\".",
+  "externalEmpty": "Ainda não juntaste nenhuma pasta.",
+  "externalUnavailable": "O disco desta pasta não está ligado.",
+  "externalNobody": "Ainda ninguém tem acesso",
+  "externalPeople": "{count} pessoa(s) com acesso",
+  "@externalPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "externalPickDisk": "Escolhe o disco",
+  "externalUseThisFolder": "Usar esta pasta",
+  "externalNoSubfolders": "Não há subpastas aqui.",
+  "externalName": "Nome na cloud",
+  "externalEveryone": "Todas as pessoas",
+  "externalEveryoneNone": "Só quem eu escolher",
+  "externalEveryoneView": "Todos podem ver",
+  "externalEveryoneEdit": "Todos podem editar",
+  "externalFilesStay": "Os ficheiros não saem do sítio nem são copiados.",
+  "externalPerPerson": "Pessoa a pessoa",
+  "externalNoAccess": "Sem acesso",
+  "externalRemove": "Tirar da cloud",
+  "externalRemoveTitle": "Tirar a pasta da cloud?",
+  "externalRemoveText": "Deixa de aparecer na cloud. Os ficheiros em {path} ficam como estão.",
+  "@externalRemoveText": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "externalEditNote": "Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo)."
 }

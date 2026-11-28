@@ -46,6 +46,11 @@ export interface SpaceContext {
   root?: string;
   /** Quem faz o pedido, se não for o dono (pasta partilhada). */
   actorId?: number;
+  /**
+   * Pasta de um disco do servidor juntada à cloud pelo admin: a raiz é esta pasta (absoluta),
+   * fora do armazenamento. Não conta para as quotas e apagar lá é definitivo.
+   */
+  external?: { id: number; base: string };
 }
 
 /** Limite de bytes de um envio (quota) e o erro a lançar quando é ultrapassado. */
@@ -187,7 +192,7 @@ export class FilesService {
         await fsp.rename(temp, finalPath);
         const entry = (await this.describe(base, finalPath))!;
         saved.push(entry);
-        this.tracker?.add(this.usageKey(ctx), entry.size ?? 0);
+        if (!ctx.external) this.tracker?.add(this.usageKey(ctx), entry.size ?? 0);
       } catch (err) {
         await fsp.rm(temp, { force: true });
         throw err;
@@ -310,9 +315,11 @@ export class FilesService {
     limit?: UploadLimit,
   ): Promise<FileEntry[]> {
     const srcBase = await this.layout.rootOf(from);
-    // Numa pasta partilhada só se copia/move lá dentro.
+    // Numa pasta partilhada (ou de um disco) só se copia/move lá dentro.
     const destBase =
-      from.root !== undefined ? srcBase : await this.layout.spaceRoot(toSpace, from.userId);
+      from.root !== undefined || from.external
+        ? srcBase
+        : await this.layout.spaceRoot(toSpace, from.userId);
     const destDir = resolveInside(destBase, toPath);
     const destStat = await fsp.stat(destDir).catch(() => null);
     if (!destStat) throw new AppError('FILE_NOT_FOUND', { details: { path: toPath } });

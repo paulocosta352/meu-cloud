@@ -77,14 +77,35 @@ export class StorageLayout {
    * Raiz de um contexto: a do espaço, ou uma pasta dentro dele quando o pedido vem de uma
    * pasta partilhada com outra pessoa (`root` = caminho da pasta no espaço do dono).
    */
-  async rootOf(ctx: { space: Space; userId: number; root?: string }): Promise<string> {
-    const base = await this.spaceRoot(ctx.space, ctx.userId);
+  async rootOf(ctx: {
+    space: Space;
+    userId: number;
+    root?: string;
+    external?: { base: string };
+  }): Promise<string> {
+    const base = await this.baseOf(ctx);
     if (ctx.root === undefined) return base;
     const dir = resolveInside(base, ctx.root);
     const stat = await fsp.stat(dir).catch(() => null);
     // A pasta partilhada foi apagada ou mudou de nome.
     if (!stat?.isDirectory()) throw new AppError('SHARE_NOT_FOUND');
     return dir;
+  }
+
+  /**
+   * Base onde os caminhos de um pedido são relativos: a pasta do disco (pastas juntadas pelo
+   * admin) ou a raiz do espaço.
+   */
+  async baseOf(ctx: {
+    space: Space;
+    userId: number;
+    external?: { base: string };
+  }): Promise<string> {
+    if (!ctx.external) return this.spaceRoot(ctx.space, ctx.userId);
+    const stat = await fsp.stat(ctx.external.base).catch(() => null);
+    // O disco dessa pasta foi desligado (ou a pasta mudou de sítio).
+    if (!stat?.isDirectory()) throw new AppError('EXTERNAL_UNAVAILABLE');
+    return ctx.external.base;
   }
 
   async spaceRoot(space: Space, userId: number): Promise<string> {

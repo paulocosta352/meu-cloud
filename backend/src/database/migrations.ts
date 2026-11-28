@@ -139,6 +139,27 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (user_id, space, path)
   );
   `,
+
+  // 9 — pastas que já existem nos discos, juntadas à cloud pelo admin (sem as copiar)
+  `
+  CREATE TABLE external_folders (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT    NOT NULL,
+    -- Caminho absoluto no servidor (fora do armazenamento).
+    path        TEXT    NOT NULL UNIQUE,
+    -- Além das pessoas escolhidas: ninguém, todos só a ver, ou todos a editar.
+    everyone    TEXT    NOT NULL DEFAULT 'none' CHECK (everyone IN ('none', 'view', 'edit')),
+    created_at  TEXT    NOT NULL
+  );
+  CREATE TABLE external_access (
+    folder_id   INTEGER NOT NULL REFERENCES external_folders(id) ON DELETE CASCADE,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    can_edit    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (folder_id, user_id)
+  );
+  -- Envio para uma dessas pastas: termina lá, fora do armazenamento.
+  ALTER TABLE uploads ADD COLUMN external_id INTEGER REFERENCES external_folders(id) ON DELETE CASCADE;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

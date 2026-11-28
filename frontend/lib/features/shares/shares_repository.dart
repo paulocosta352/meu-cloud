@@ -9,7 +9,18 @@ class FolderShare {
     required this.user,
     required this.canEdit,
     this.path,
+    this.isDisk = false,
   });
+
+  /// Pasta de um disco do servidor que o admin partilhou (`disks` em /shares/incoming).
+  factory FolderShare.disk(Map<String, dynamic> json) => FolderShare(
+    id: json['id'] as int,
+    name: json['name'] as String,
+    owner: '',
+    user: '',
+    canEdit: json['canEdit'] as bool,
+    isDisk: true,
+  );
 
   final int id;
 
@@ -21,6 +32,10 @@ class FolderShare {
   final String owner;
   final String user;
   final bool canEdit;
+
+  /// Pasta de um disco do servidor (não é de uma pessoa): `?external=` nos pedidos, apagar
+  /// é definitivo e não se pode "sair" dela.
+  final bool isDisk;
 
   factory FolderShare.fromJson(Map<String, dynamic> json) => FolderShare(
     id: json['id'] as int,
@@ -53,8 +68,16 @@ class SharesRepository {
   /// As partilhas que eu criei.
   Future<List<FolderShare>> outgoing() => _list('/shares');
 
-  /// As pastas que outras pessoas partilharam comigo.
-  Future<List<FolderShare>> incoming() => _list('/shares/incoming');
+  /// As pastas que outras pessoas partilharam comigo e as dos discos do servidor.
+  Future<List<FolderShare>> incoming() async {
+    final data = await _api.get('/shares/incoming');
+    return [
+      for (final s in data['shares'] as List)
+        FolderShare.fromJson(s as Map<String, dynamic>),
+      for (final d in (data['disks'] as List?) ?? const [])
+        FolderShare.disk(d as Map<String, dynamic>),
+    ];
+  }
 
   Future<List<FolderShare>> _list(String path) async {
     final data = await _api.get(path);

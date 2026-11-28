@@ -16,6 +16,7 @@ const createSchema = {
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
       share: { type: 'integer', minimum: 1 },
+      external: { type: 'integer', minimum: 1 },
     },
   },
   body: {
@@ -58,7 +59,7 @@ export function uploadsRoutes(container: Container, guards: AuthGuards): Fastify
     });
 
     app.post<{
-      Querystring: { space: Space; share?: number };
+      Querystring: { space: Space; share?: number; external?: number };
       Body: { path: string; name: string; size: number };
     }>('/', { schema: createSchema }, async (request, reply) => {
       const { path, name, size } = request.body;

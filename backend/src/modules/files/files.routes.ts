@@ -10,13 +10,14 @@ import {
 import { ZipArchive } from 'archiver';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from './files.service.ts';
-import { quotaExceeded } from '../storage/quota.service.ts';
+import { allowanceFor, quotaExceeded } from '../storage/quota.service.ts';
 import { THUMBNAIL_SIZES, type ThumbnailSize } from './thumbnail.service.ts';
 import { contentDisposition, sendFile } from './send-file.ts';
 
 interface SpaceQuery {
   space: Space;
   share?: number;
+  external?: number;
   path: string;
 }
 
@@ -31,6 +32,7 @@ const thumbnailQuery = {
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
       share: { type: 'integer', minimum: 1 },
+      external: { type: 'integer', minimum: 1 },
       path: { type: 'string', minLength: 1, maxLength: 1024 },
       size: { type: 'integer', enum: THUMBNAIL_SIZES, default: 256 },
     },
@@ -49,6 +51,7 @@ const transferSchema = {
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
       share: { type: 'integer', minimum: 1 },
+      external: { type: 'integer', minimum: 1 },
     },
   },
   body: {
@@ -82,6 +85,7 @@ const trashManySchema = {
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
       share: { type: 'integer', minimum: 1 },
+      external: { type: 'integer', minimum: 1 },
     },
   },
   body: {
@@ -109,7 +113,12 @@ const folderQuery = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty, share: shareProperty, path: pathProperty },
+    properties: {
+      space: spaceProperty,
+      share: shareProperty,
+      external: shareProperty,
+      path: pathProperty,
+    },
   },
 } as const;
 
@@ -122,6 +131,7 @@ const itemQuery = {
     properties: {
       space: spaceProperty,
       share: shareProperty,
+      external: shareProperty,
       path: { type: 'string', minLength: 1, maxLength: 1024 },
     },
   },
@@ -136,6 +146,7 @@ const linkableItemQuery = {
     properties: {
       space: spaceProperty,
       share: shareProperty,
+      external: shareProperty,
       path: { type: 'string', minLength: 1, maxLength: 1024 },
       access: { type: 'string', minLength: 1, maxLength: 2048 },
     },
@@ -150,6 +161,7 @@ const searchQuery = {
     properties: {
       space: { type: 'string', enum: SPACES, default: 'personal' },
       share: { type: 'integer', minimum: 1 },
+      external: { type: 'integer', minimum: 1 },
       path: { type: 'string', maxLength: 1024, default: '' },
       q: { type: 'string', minLength: 1, maxLength: 200 },
     },
@@ -160,7 +172,7 @@ const renameSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty, share: shareProperty },
+    properties: { space: spaceProperty, share: shareProperty, external: shareProperty },
   },
   body: {
     type: 'object',
@@ -177,7 +189,7 @@ const createFolderSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty, share: shareProperty },
+    properties: { space: spaceProperty, share: shareProperty, external: shareProperty },
   },
   body: {
     type: 'object',
@@ -202,6 +214,7 @@ const zipQuery = {
     properties: {
       space: spaceProperty,
       share: shareProperty,
+      external: shareProperty,
       paths: zipPaths,
       access: { type: 'string', maxLength: 4000 },
     },
@@ -212,7 +225,7 @@ const zipLinkSchema = {
   querystring: {
     type: 'object',
     additionalProperties: false,
-    properties: { space: spaceProperty, share: shareProperty },
+    properties: { space: spaceProperty, share: shareProperty, external: shareProperty },
   },
   body: {
     type: 'object',
@@ -223,7 +236,7 @@ const zipLinkSchema = {
 } as const;
 
 export function context(
-  request: FastifyRequest<{ Querystring: { space: Space; share?: number } }>,
+  request: FastifyRequest<{ Querystring: { space: Space; share?: number; external?: number } }>,
 ): SpaceContext {
   return { userId: currentUser(request).id, space: request.query.space };
 }
@@ -234,10 +247,13 @@ export function context(
  */
 export function resolveContext(
   container: Container,
-  request: FastifyRequest<{ Querystring: { space: Space; share?: number } }>,
+  request: FastifyRequest<{ Querystring: { space: Space; share?: number; external?: number } }>,
   write = false,
 ): SpaceContext {
-  const share = request.query.share;
+  const { share, external } = request.query;
+  if (external !== undefined) {
+    return container.externalFoldersService.contextFor(currentUser(request).id, external, write);
+  }
   if (share === undefined) return context(request);
   return container.sharesService.contextFor(currentUser(request).id, share, write);
 }
@@ -264,7 +280,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       { schema: folderQuery },
       async (request, reply) => {
         const ctx = resolveContext(container, request, true);
-        const allowance = await container.quotaService.allowance(ctx.space, ctx.userId);
+        const allowance = await allowanceFor(container.quotaService, ctx);
         const error = () => quotaExceeded(allowance.limitedBy);
         // Se o tamanho anunciado já não cabe, recusa logo (sem esperar pelo envio todo).
         // A folga cobre os cabeçalhos do multipart; o limite exato é aplicado durante o envio.
@@ -335,7 +351,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     // Descarregar vários ficheiros/pastas num ZIP, gerado em stream: os bytes vão saindo
     // à medida que os ficheiros são lidos (sem ficheiros temporários, sem limite de 4 GB
     // — ZIP64). Sem compressão: fotos e vídeos já vêm comprimidos.
-    app.get<{ Querystring: { space: Space; share?: number; paths: string[] } }>(
+    app.get<{ Querystring: { space: Space; share?: number; external?: number; paths: string[] } }>(
       '/zip',
       { schema: zipQuery, config: { allowFileLink: true } },
       async (request, reply) => {
@@ -360,31 +376,31 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
     );
 
     // Link assinado para um ZIP (na web, o browser descarrega sem o cabeçalho Authorization).
-    app.post<{ Querystring: { space: Space; share?: number }; Body: { paths: string[] } }>(
-      '/zip-link',
-      { schema: zipLinkSchema },
-      async (request) => {
-        const ctx = resolveContext(container, request);
-        await filesService.zipItems(ctx, request.body.paths); // tem de existir tudo
-        const user = container.usersRepository.findById(currentUser(request).id)!;
-        const access = issueZipToken(app, user, {
-          space: request.query.space,
-          share: request.query.share,
-          paths: request.body.paths,
-        });
-        return { access, expiresIn: FILE_LINK_TTL };
-      },
-    );
+    app.post<{
+      Querystring: { space: Space; share?: number; external?: number };
+      Body: { paths: string[] };
+    }>('/zip-link', { schema: zipLinkSchema }, async (request) => {
+      const ctx = resolveContext(container, request);
+      await filesService.zipItems(ctx, request.body.paths); // tem de existir tudo
+      const user = container.usersRepository.findById(currentUser(request).id)!;
+      const access = issueZipToken(app, user, {
+        space: request.query.space,
+        share: request.query.share,
+        external: request.query.external,
+        paths: request.body.paths,
+      });
+      return { access, expiresIn: FILE_LINK_TTL };
+    });
 
     // Os ficheiros mudados ou enviados há menos tempo, em todo o espaço.
-    app.get<{ Querystring: { space: Space; share?: number } }>(
+    app.get<{ Querystring: { space: Space; share?: number; external?: number } }>(
       '/recent',
       {
         schema: {
           querystring: {
             type: 'object',
             additionalProperties: false,
-            properties: { space: spaceProperty, share: shareProperty },
+            properties: { space: spaceProperty, share: shareProperty, external: shareProperty },
           },
         },
       },
@@ -406,7 +422,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
 
     // Mudar o nome de um ficheiro ou pasta
     app.post<{
-      Querystring: { space: Space; share?: number };
+      Querystring: { space: Space; share?: number; external?: number };
       Body: { path: string; name: string };
     }>('/rename', { schema: renameSchema }, async (request) => ({
       item: await filesService.rename(
@@ -418,7 +434,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
 
     // Criar pasta
     app.post<{
-      Querystring: { space: Space; share?: number };
+      Querystring: { space: Space; share?: number; external?: number };
       Body: { path: string; name: string };
     }>('/folders', { schema: createFolderSchema }, async (request, reply) => {
       const folder = await filesService.createFolder(
@@ -439,33 +455,31 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
 
     // Copiar ou mover vários itens para outra pasta (do mesmo espaço ou do outro).
     for (const op of ['copy', 'move'] as const) {
-      app.post<{ Querystring: { space: Space; share?: number }; Body: TransferBody }>(
-        `/${op}`,
-        { schema: transferSchema },
-        async (request) => {
-          const ctx = resolveContext(container, request, true);
-          const { paths, to } = request.body;
-          const allowance = await container.quotaService.allowance(to.space, ctx.userId);
-          const items = await filesService.transfer(op, ctx, paths, to.space, to.path, {
-            bytes: allowance.bytes,
-            error: () => quotaExceeded(allowance.limitedBy),
-          });
-          return { items };
-        },
-      );
+      app.post<{
+        Querystring: { space: Space; share?: number; external?: number };
+        Body: TransferBody;
+      }>(`/${op}`, { schema: transferSchema }, async (request) => {
+        const ctx = resolveContext(container, request, true);
+        const { paths, to } = request.body;
+        const allowance = await allowanceFor(container.quotaService, { ...ctx, space: to.space });
+        const items = await filesService.transfer(op, ctx, paths, to.space, to.path, {
+          bytes: allowance.bytes,
+          error: () => quotaExceeded(allowance.limitedBy),
+        });
+        return { items };
+      });
     }
 
     // Apagar vários de uma vez (seleção na app): todos vão para o Lixo.
-    app.post<{ Querystring: { space: Space; share?: number }; Body: { paths: string[] } }>(
-      '/trash',
-      { schema: trashManySchema },
-      async (request) => {
-        const trashed = await container.trashService.moveToTrash(
-          resolveContext(container, request, true),
-          request.body.paths,
-        );
-        return { trashed };
-      },
-    );
+    app.post<{
+      Querystring: { space: Space; share?: number; external?: number };
+      Body: { paths: string[] };
+    }>('/trash', { schema: trashManySchema }, async (request) => {
+      const trashed = await container.trashService.moveToTrash(
+        resolveContext(container, request, true),
+        request.body.paths,
+      );
+      return { trashed };
+    });
   };
 }

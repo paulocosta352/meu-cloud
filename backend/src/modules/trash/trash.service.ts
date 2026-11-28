@@ -73,6 +73,7 @@ export class TrashService {
     relPaths: string[],
     now = new Date(),
   ): Promise<PublicTrashItem[]> {
+    if (ctx.external) return this.deleteOnDisk(ctx, relPaths);
     const base = await this.layout.rootOf(ctx);
     // No Lixo, o sítio original fica relativo à raiz do ESPAÇO (numa pasta partilhada, a
     // raiz do pedido é a pasta): assim o dono restaura-o para o sítio certo.
@@ -152,6 +153,22 @@ export class TrashService {
   async deletePermanently(ctx: SpaceContext, ids: number[]): Promise<void> {
     const items = ids.map((id) => this.get(ctx, id));
     for (const item of items) await this.purge(item);
+  }
+
+  /**
+   * Pastas de discos juntadas pelo admin: o Lixo fica no disco da cloud e mover para lá seria
+   * copiar (outro disco). Por isso apagar lá é definitivo; a app avisa antes.
+   */
+  private async deleteOnDisk(ctx: SpaceContext, relPaths: string[]): Promise<PublicTrashItem[]> {
+    const base = await this.layout.rootOf(ctx);
+    const targets = relPaths.map((rel) => {
+      const target = resolveInside(base, rel);
+      if (target === base) throw new AppError('CANNOT_DELETE_ROOT');
+      if (!fs.existsSync(target)) throw new AppError('FILE_NOT_FOUND', { details: { path: rel } });
+      return target;
+    });
+    for (const target of targets) await fsp.rm(target, { recursive: true, force: true });
+    return [];
   }
 
   /** Esvazia o Lixo do espaço. */

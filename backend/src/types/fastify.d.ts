@@ -22,6 +22,8 @@ export interface TokenPayload {
   /** ZIP (scope "zip"): os caminhos pedidos e a pasta partilhada, se houver. */
   paths?: string[];
   share?: number;
+  /** Pasta de um disco juntada pelo admin (scope "zip"). */
+  external?: number;
 }
 
 declare module '@fastify/jwt' {

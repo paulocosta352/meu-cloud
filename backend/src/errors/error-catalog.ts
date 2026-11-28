@@ -61,6 +61,7 @@ export const ERROR_CATALOG = {
   // 5xx — problemas do servidor
   INTERNAL_ERROR: { status: 500 },
   STORAGE_READ_ONLY: { status: 503 },
+  EXTERNAL_UNAVAILABLE: { status: 503 },
   STORAGE_UNAVAILABLE: { status: 503 },
 } as const satisfies Record<string, { status: number }>;
 

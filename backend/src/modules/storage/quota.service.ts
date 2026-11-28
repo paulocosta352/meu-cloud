@@ -66,6 +66,15 @@ export class QuotaService {
   }
 }
 
+/** Quanto cabe num pedido: nas pastas de discos juntadas pelo admin não há quota. */
+export async function allowanceFor(
+  quotas: QuotaService,
+  ctx: { space: Space; userId: number; external?: unknown },
+): Promise<Allowance> {
+  if (ctx.external) return { bytes: Infinity, limitedBy: null };
+  return quotas.allowance(ctx.space, ctx.userId);
+}
+
 /** Erro QUOTA_EXCEEDED com uma mensagem que diz qual o limite atingido. */
 export function quotaExceeded(limitedBy: Allowance['limitedBy']): AppError {
   return new AppError('QUOTA_EXCEEDED', {

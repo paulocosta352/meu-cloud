@@ -9,7 +9,7 @@ import type { StorageLayout } from '../../storage/storage-layout.ts';
 import type { UsageTracker } from '../../storage/usage-tracker.ts';
 import type { FileEntry, FilesService, SpaceContext } from '../files/files.service.ts';
 import type { QuotaService } from '../storage/quota.service.ts';
-import { quotaExceeded } from '../storage/quota.service.ts';
+import { allowanceFor, quotaExceeded } from '../storage/quota.service.ts';
 import type { PendingUpload, UploadsRepository } from './uploads.repository.ts';
 
 /**
@@ -79,6 +79,7 @@ export class UploadsService {
   private readonly quotas: QuotaService;
   private readonly tracker: UsageTracker | undefined;
   private readonly maxFileBytes: number;
+  private readonly externalBase: ((id: number) => string) | undefined;
   /** Ids com um pedaço a ser escrito neste momento (evita dois PATCH em simultâneo). */
   private readonly busy = new Set<string>();
 
@@ -89,7 +90,10 @@ export class UploadsService {
     quotas: QuotaService;
     tracker?: UsageTracker;
     maxFileBytes: number;
+    /** Onde está a pasta de um disco (para terminar um envio para lá). */
+    externalBase?: (id: number) => string;
   }) {
+    this.externalBase = deps.externalBase;
     this.layout = deps.layout;
     this.repo = deps.repo;
     this.files = deps.files;
@@ -116,10 +120,10 @@ export class UploadsService {
     // A pasta fica guardada relativa à raiz do ESPAÇO (numa pasta partilhada, a raiz do
     // pedido é a própria pasta).
     const root = await this.layout.rootOf(ctx);
-    const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
+    const base = await this.layout.baseOf(ctx);
     const cleanFolder = toRelative(base, resolveInside(root, cleanFolderPath(root, folder)));
 
-    const allowance = await this.quotas.allowance(ctx.space, ctx.userId);
+    const allowance = await allowanceFor(this.quotas, ctx);
     if (size > allowance.bytes) throw quotaExceeded(allowance.limitedBy);
 
     // A pasta de destino (e as subpastas de um "enviar pasta") é criada já: um conflito
@@ -131,6 +135,7 @@ export class UploadsService {
       userId: ctx.actorId ?? ctx.userId,
       ownerId: ctx.userId,
       space: ctx.space,
+      externalId: ctx.external?.id ?? null,
       folder: cleanFolder,
       name,
       size,
@@ -231,14 +236,20 @@ export class UploadsService {
 
   /** Último byte chegou: move para a pasta de destino com um nome livre. */
   private async finish(upload: PendingUpload): Promise<FileEntry> {
-    const ctx: SpaceContext = { userId: upload.ownerId, space: upload.space };
-    const base = await this.layout.spaceRoot(upload.space, upload.ownerId);
+    const external =
+      upload.externalId != null && this.externalBase
+        ? { id: upload.externalId, base: this.externalBase(upload.externalId) }
+        : undefined;
+    const ctx: SpaceContext = { userId: upload.ownerId, space: upload.space, external };
+    const base = await this.layout.baseOf(ctx);
     const dir = resolveInside(base, upload.folder);
     await fsp.mkdir(dir, { recursive: true });
     const finalPath = path.join(dir, uniqueName(dir, upload.name));
-    await fsp.rename(this.tempFile(upload.id), finalPath);
+    await moveFile(this.tempFile(upload.id), finalPath);
     this.repo.delete(upload.id);
-    this.tracker?.add(upload.space === 'shared' ? 'shared' : upload.ownerId, upload.size);
+    if (!external) {
+      this.tracker?.add(upload.space === 'shared' ? 'shared' : upload.ownerId, upload.size);
+    }
     return this.files.describeEntry(ctx, finalPath);
   }
 
@@ -268,5 +279,19 @@ export class UploadsService {
       offset,
       chunkSize: UPLOAD_CHUNK_BYTES,
     };
+  }
+}
+
+/**
+ * Muda o ficheiro de sítio. Para outro disco (pastas de discos juntadas pelo admin) o
+ * `rename` não funciona (EXDEV): copia e apaga o original.
+ */
+async function moveFile(from: string, to: string): Promise<void> {
+  try {
+    await fsp.rename(from, to);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err;
+    await fsp.copyFile(from, to);
+    await fsp.rm(from, { force: true });
   }
 }

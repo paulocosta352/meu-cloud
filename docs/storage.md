@@ -45,6 +45,23 @@ Na primeira vez, sem `STORAGE_DIR`, o servidor arranca em **modo de configuraç�
    reinstalar o servidor não perde nada.
 4. Cria a conta de administrador e entra logo.
 
+## Pastas que já existem nos discos
+
+Os discos podem já ter dados (fotos antigas, documentos). O assistente nunca os apaga: cria só
+a pasta `MeuCloud`. Para os pôr na cloud **sem os copiar**, o admin usa **Armazenamento →
+Pastas dos discos**: escolhe o disco e a pasta, dá-lhe um nome e decide quem a vê (todos a ver,
+todos a editar, ou pessoa a pessoa). A pasta aparece no separador **Comigo** de quem tem acesso.
+
+- Os pedidos usam `?external=<id>`; a raiz é a própria pasta e `resolveInside` impede sair dela.
+  Não se pode juntar uma pasta da cloud (nem uma que a contenha).
+- Não conta para as quotas (é outro disco). Os envios retomáveis acabam lá: como o `.part`
+  está no disco da cloud, o `rename` passa a cópia + apagar quando os discos são diferentes
+  (`EXDEV`).
+- **Apagar lá é definitivo**: o Lixo vive no disco da cloud. A app avisa antes, e por defeito o
+  admin partilha só para ver.
+- Tirar a pasta da cloud só apaga o registo; os ficheiros ficam no disco. Se o disco estiver
+  desligado, a pasta aparece como indisponível (`EXTERNAL_UNAVAILABLE`).
+
 ## Mudar de disco
 
 Em **Armazenamento → Mudar de disco** (só admin). O servidor:

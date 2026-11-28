@@ -71,5 +71,7 @@
   "error.MIGRATION_NOT_RUNNING": "No disk change is in progress",
   "error.STORAGE_READ_ONLY": "The cloud is moving to another disk: for now you can only view and download",
   "error.storageFixedByEnv": "The disk is set in STORAGE_DIR (.env file or Docker): change it there",
-  "error.storageSameOrInside": "Choose a folder outside the current storage (not inside it, nor one that contains it)"
+  "error.storageSameOrInside": "Choose a folder outside the current storage (not inside it, nor one that contains it)",
+  "error.EXTERNAL_UNAVAILABLE": "This folder's disk isn't connected (or the folder moved)",
+  "error.externalInsideCloud": "Choose a folder outside the cloud (not inside the storage, nor one that contains it)"
 }

@@ -65,6 +65,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 - **Mudar de disco** (admin, em Armazenamento): o servidor copia tudo para o disco novo,
   confirma ficheiro a ficheiro que nada falta e só depois passa a usá-lo, sem desligar. O disco
   antigo fica intacto. Enquanto copia, a cloud fica só de leitura.
+- **Pastas que já existem nos discos** (admin, em Armazenamento → Pastas dos discos): juntar
+  à cloud, por exemplo, `D:\Fotos antigas` sem copiar nem mexer nos ficheiros. O admin escolhe
+  quem as vê (todos, ou pessoa a pessoa) e se podem editar; aparecem no separador **Comigo**.
+  Apagar dentro delas é definitivo (o Lixo fica no disco da cloud), por isso a app avisa.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -225,7 +229,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
 - [x] Assistente inicial: código na janela do servidor, escolher o disco, criar o administrador
 - [x] Mudar de disco: copiar tudo para o disco novo, verificar e manter o antigo intacto
-- [ ] Pastas que já existem nos discos: juntá-las à cloud sem as apagar nem copiar, e o admin
+- [x] Pastas que já existem nos discos: juntá-las à cloud sem as apagar nem copiar, e o admin
       escolhe com quem as partilha
 - [ ] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
       ficheiros grandes e antigos

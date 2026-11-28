@@ -21,6 +21,7 @@ export interface AuthGuards {
 interface FileQuery {
   space?: string;
   share?: string;
+  external?: string;
   path?: string;
   paths?: string | string[];
   access?: string;
@@ -32,6 +33,7 @@ function sameZip(payload: TokenPayload, query: FileQuery, space: string): boolea
   return (
     payload.space === space &&
     String(payload.share ?? '') === (query.share ?? '') &&
+    String(payload.external ?? '') === (query.external ?? '') &&
     JSON.stringify(payload.paths) === JSON.stringify(paths)
   );
 }
@@ -97,7 +99,7 @@ export function issueToken(app: FastifyInstance, user: User): string {
 export function issueZipToken(
   app: FastifyInstance,
   user: AuthUser & { tokenVersion: number },
-  zip: { space: string; share?: number; paths: string[] },
+  zip: { space: string; share?: number; external?: number; paths: string[] },
 ): string {
   return app.jwt.sign(
     { sub: String(user.id), ver: user.tokenVersion, scope: 'zip', ...zip },

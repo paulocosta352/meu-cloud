@@ -93,6 +93,7 @@ e registá-lo em `i18n.ts`.
 | `RATE_LIMITED` | 429 | Demasiadas tentativas; `details.retryAfterSeconds` |
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |
 | `STORAGE_READ_ONLY` | 503 | A cloud está a mudar de disco: só ver e descarregar |
+| `EXTERNAL_UNAVAILABLE` | 503 | O disco de uma pasta juntada pelo admin não está ligado (ou a pasta mudou de sítio) |
 | `STORAGE_UNAVAILABLE` | 503 | Disco do armazenamento não montado/desligado |
 
 ## Sugestão de tratamento na app

@@ -71,5 +71,7 @@
   "error.MIGRATION_NOT_RUNNING": "Não há nenhuma mudança de disco a decorrer",
   "error.STORAGE_READ_ONLY": "A cloud está a mudar de disco: por agora só dá para ver e descarregar",
   "error.storageFixedByEnv": "O disco está definido no STORAGE_DIR (ficheiro .env ou Docker): muda-o lá",
-  "error.storageSameOrInside": "Escolhe uma pasta fora do armazenamento atual (nem dentro dele, nem uma que o contenha)"
+  "error.storageSameOrInside": "Escolhe uma pasta fora do armazenamento atual (nem dentro dele, nem uma que o contenha)",
+  "error.EXTERNAL_UNAVAILABLE": "O disco desta pasta não está ligado (ou a pasta mudou de sítio)",
+  "error.externalInsideCloud": "Escolhe uma pasta fora da cloud (nem dentro do armazenamento, nem uma que o contenha)"
 }

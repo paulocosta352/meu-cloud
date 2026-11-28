@@ -9,6 +9,8 @@ export interface PendingUpload {
   /** Dono do espaço onde o ficheiro fica (outra pessoa, numa pasta partilhada). */
   ownerId: number;
   space: Space;
+  /** Pasta de um disco juntada pelo admin (o ficheiro termina lá). */
+  externalId?: number | null;
   /** Pasta de destino, relativa à raiz do espaço. */
   folder: string;
   name: string;
@@ -21,6 +23,7 @@ interface UploadRow {
   id: string;
   user_id: number;
   owner_id: number | null;
+  external_id: number | null;
   space: Space;
   folder: string;
   name: string;
@@ -34,6 +37,7 @@ function toUpload(row: UploadRow): PendingUpload {
     id: row.id,
     userId: row.user_id,
     ownerId: row.owner_id ?? row.user_id,
+    externalId: row.external_id,
     space: row.space,
     folder: row.folder,
     name: row.name,
@@ -55,8 +59,8 @@ export class UploadsRepository {
     this.db
       .prepare(
         `INSERT INTO uploads
-           (id, user_id, owner_id, space, folder, name, size, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (id, user_id, owner_id, space, folder, name, size, created_at, updated_at, external_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         upload.id,
@@ -68,6 +72,7 @@ export class UploadsRepository {
         upload.size,
         upload.createdAt,
         upload.updatedAt,
+        upload.externalId ?? null,
       );
   }
 

@@ -17,6 +17,7 @@ import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
+import '../external/external_repository.dart';
 import '../favorites/favorites_repository.dart';
 import '../favorites/quick_access_screen.dart';
 import '../links/links_repository.dart';
@@ -53,6 +54,7 @@ class FilesScreen extends StatefulWidget {
     this.favorites,
     this.onDeleteAccount,
     this.language,
+    this.external,
   });
 
   final FilesRepository files;
@@ -91,6 +93,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Língua escolhida (para o seletor em "A minha conta").
   final LanguageSettings? language;
+
+  /// Pastas dos discos (admin), no ecrã Armazenamento.
+  final ExternalRepository? external;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -421,7 +426,7 @@ class _FilesScreenState extends State<FilesScreen> {
 
   void _enterShare(FolderShare share) => setState(() {
     _share = share;
-    _shareFiles = widget.files.forShare(share.id);
+    _shareFiles = widget.files.forShare(share.id, disk: share.isDisk);
     _path = '';
     _clipboard = null;
     _exitSelection();
@@ -932,14 +937,21 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _delete(List<FileEntry> entries) async {
     if (entries.isEmpty) return;
     final nonEmpty = entries.where((e) => e.isNonEmptyFolder).toList();
+    final forever = _share?.isDisk ?? false;
     final String what;
     if (entries.length == 1) {
       final e = entries.single;
       what = e.isFolder
-          ? context.l10n.folderGoesToTrash(e.name)
-          : context.l10n.itemGoesToTrash(e.name);
+          ? (forever
+                ? context.l10n.folderWillBeDeleted(e.name)
+                : context.l10n.folderGoesToTrash(e.name))
+          : (forever
+                ? context.l10n.itemWillBeDeleted(e.name)
+                : context.l10n.itemGoesToTrash(e.name));
     } else {
-      what = context.l10n.itemsGoToTrash(entries.length);
+      what = forever
+          ? context.l10n.itemsWillBeDeleted(entries.length)
+          : context.l10n.itemsGoToTrash(entries.length);
     }
     final warning = nonEmpty.isEmpty
         ? null
@@ -979,7 +991,11 @@ class _FilesScreenState extends State<FilesScreen> {
               ),
             ],
             const SizedBox(height: 12),
-            Text(context.l10n.deleteGoesToTrash),
+            Text(
+              _share?.isDisk ?? false
+                  ? context.l10n.deleteOnDiskForever
+                  : context.l10n.deleteGoesToTrash,
+            ),
           ],
         ),
         actions: [
@@ -1007,11 +1023,15 @@ class _FilesScreenState extends State<FilesScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            entries.length == 1
+            _share?.isDisk ?? false
+                ? (entries.length == 1
+                      ? context.l10n.itemDeletedForever(entries.single.name)
+                      : context.l10n.itemsDeletedForever(entries.length))
+                : entries.length == 1
                 ? context.l10n.itemWentToTrash(entries.single.name)
                 : context.l10n.itemsWentToTrash(entries.length),
           ),
-          action: widget.trash == null
+          action: widget.trash == null || (_share?.isDisk ?? false)
               ? null
               : SnackBarAction(
                   label: context.l10n.viewTrash,
@@ -1092,6 +1112,7 @@ class _FilesScreenState extends State<FilesScreen> {
         builder: (_) => StorageScreen(
           storage: widget.storage!,
           isAdmin: widget.user.isAdmin,
+          external: widget.external,
         ),
       ),
     );
@@ -1564,22 +1585,31 @@ class _FilesScreenState extends State<FilesScreen> {
         children: [
           for (final share in shares)
             ListTile(
-              leading: const Icon(Icons.folder_shared),
+              leading: Icon(share.isDisk ? Icons.storage : Icons.folder_shared),
               title: Text(share.name),
               subtitle: Text(
-                context.l10n.sharedBy(
-                  share.owner,
-                  share.canEdit
-                      ? context.l10n.accessCanEdit
-                      : context.l10n.accessViewOnly,
-                ),
+                share.isDisk
+                    ? context.l10n.diskFolderSubtitle(
+                        share.canEdit
+                            ? context.l10n.accessCanEdit
+                            : context.l10n.accessViewOnly,
+                      )
+                    : context.l10n.sharedBy(
+                        share.owner,
+                        share.canEdit
+                            ? context.l10n.accessCanEdit
+                            : context.l10n.accessViewOnly,
+                      ),
               ),
               onTap: () => _enterShare(share),
-              trailing: IconButton(
-                icon: const Icon(Icons.logout),
-                tooltip: context.l10n.leaveFolder,
-                onPressed: () => _leaveIncomingShare(share),
-              ),
+              // Das pastas dos discos não se "sai": é o admin que dá e tira o acesso.
+              trailing: share.isDisk
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.logout),
+                      tooltip: context.l10n.leaveFolder,
+                      onPressed: () => _leaveIncomingShare(share),
+                    ),
             ),
         ],
       );

@@ -1730,6 +1730,24 @@ abstract class AppLocalizations {
   /// **'{count} itens vão para o Lixo.'**
   String itemsGoToTrash(int count);
 
+  /// No description provided for @folderWillBeDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pasta \"{name}\" vai ser apagada de vez.'**
+  String folderWillBeDeleted(String name);
+
+  /// No description provided for @itemWillBeDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" vai ser apagado de vez.'**
+  String itemWillBeDeleted(String name);
+
+  /// No description provided for @itemsWillBeDeleted.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens vão ser apagados de vez.'**
+  String itemsWillBeDeleted(int count);
+
   /// No description provided for @folderHasItems.
   ///
   /// In pt, this message translates to:
@@ -2082,6 +2100,168 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A cloud está em {path}, definida no STORAGE_DIR (ficheiro .env ou Docker). Para mudar de disco, muda-a lá ou tira o STORAGE_DIR para a gerires aqui.'**
   String migrationFixedByEnv(String path);
+
+  /// No description provided for @diskFolderSubtitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disco do servidor · {access}'**
+  String diskFolderSubtitle(String access);
+
+  /// No description provided for @deleteOnDiskForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta pasta está num disco do servidor: apagar é definitivo, não vai para o Lixo.'**
+  String get deleteOnDiskForever;
+
+  /// No description provided for @itemDeletedForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" foi apagado de vez'**
+  String itemDeletedForever(String name);
+
+  /// No description provided for @itemsDeletedForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} itens apagados de vez'**
+  String itemsDeletedForever(int count);
+
+  /// No description provided for @externalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pastas dos discos'**
+  String get externalTitle;
+
+  /// No description provided for @externalAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar pasta'**
+  String get externalAdd;
+
+  /// No description provided for @externalAddConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Juntar'**
+  String get externalAddConfirm;
+
+  /// No description provided for @externalExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pastas que já existem nos discos do servidor (por exemplo, fotos antigas). Ficam onde estão: a cloud não as copia nem apaga. Escolhe quem as vê; aparecem no separador \"Comigo\".'**
+  String get externalExplain;
+
+  /// No description provided for @externalEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não juntaste nenhuma pasta.'**
+  String get externalEmpty;
+
+  /// No description provided for @externalUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'O disco desta pasta não está ligado.'**
+  String get externalUnavailable;
+
+  /// No description provided for @externalNobody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda ninguém tem acesso'**
+  String get externalNobody;
+
+  /// No description provided for @externalPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} pessoa(s) com acesso'**
+  String externalPeople(int count);
+
+  /// No description provided for @externalPickDisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe o disco'**
+  String get externalPickDisk;
+
+  /// No description provided for @externalUseThisFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar esta pasta'**
+  String get externalUseThisFolder;
+
+  /// No description provided for @externalNoSubfolders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há subpastas aqui.'**
+  String get externalNoSubfolders;
+
+  /// No description provided for @externalName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome na cloud'**
+  String get externalName;
+
+  /// No description provided for @externalEveryone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todas as pessoas'**
+  String get externalEveryone;
+
+  /// No description provided for @externalEveryoneNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só quem eu escolher'**
+  String get externalEveryoneNone;
+
+  /// No description provided for @externalEveryoneView.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos podem ver'**
+  String get externalEveryoneView;
+
+  /// No description provided for @externalEveryoneEdit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos podem editar'**
+  String get externalEveryoneEdit;
+
+  /// No description provided for @externalFilesStay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ficheiros não saem do sítio nem são copiados.'**
+  String get externalFilesStay;
+
+  /// No description provided for @externalPerPerson.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoa a pessoa'**
+  String get externalPerPerson;
+
+  /// No description provided for @externalNoAccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem acesso'**
+  String get externalNoAccess;
+
+  /// No description provided for @externalRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar da cloud'**
+  String get externalRemove;
+
+  /// No description provided for @externalRemoveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tirar a pasta da cloud?'**
+  String get externalRemoveTitle;
+
+  /// No description provided for @externalRemoveText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deixa de aparecer na cloud. Os ficheiros em {path} ficam como estão.'**
+  String externalRemoveText(String path);
+
+  /// No description provided for @externalEditNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo).'**
+  String get externalEditNote;
 }
 
 class _AppLocalizationsDelegate

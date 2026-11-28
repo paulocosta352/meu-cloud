@@ -55,6 +55,8 @@ export function sharesRoutes(container: Container, guards: AuthGuards): FastifyP
     // As que partilharam comigo.
     app.get('/incoming', async (request) => ({
       shares: sharesService.listIncoming(currentUser(request).id),
+      // Pastas dos discos do servidor que o admin partilhou comigo.
+      disks: container.externalFoldersService.listForUser(currentUser(request).id),
     }));
 
     app.put<{ Params: { id: number }; Body: { canEdit: boolean } }>(

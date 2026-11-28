@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/auth/auth_repository.dart';
+import 'package:meu_cloud/features/external/external_folders_screen.dart';
+import 'package:meu_cloud/features/external/external_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
 import 'package:meu_cloud/features/storage/storage_repository.dart';
@@ -220,6 +222,51 @@ void main() {
       await tester.tap(find.byTooltip('Armazenamento'));
       await tester.pumpAndSettle();
       expect(find.text('Disco do servidor'), findsOneWidget);
+    });
+  });
+
+  group('botão "Pastas dos discos"', () {
+    Future<void> pumpWith(
+      WidgetTester tester, {
+      required bool isAdmin,
+      bool withExternal = true,
+    }) async {
+      api.responder = (r) async => r.path == '/admin/external'
+          ? {'folders': <dynamic>[]}
+          : storageJson(admin: isAdmin);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StorageScreen(
+            storage: StorageRepository(api),
+            isAdmin: isAdmin,
+            external: withExternal ? ExternalRepository(api) : null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('admin com external: aparece e abre o ecrã das pastas', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: true);
+      expect(find.byTooltip('Pastas dos discos'), findsOneWidget);
+      await tester.tap(find.byTooltip('Pastas dos discos'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExternalFoldersScreen), findsOneWidget);
+      expect(api.requests.last.path, '/admin/external');
+    });
+
+    testWidgets('utilizador normal: não aparece, mesmo com external', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: false);
+      expect(find.byTooltip('Pastas dos discos'), findsNothing);
+    });
+
+    testWidgets('admin sem external: não aparece', (tester) async {
+      await pumpWith(tester, isAdmin: true, withExternal: false);
+      expect(find.byTooltip('Pastas dos discos'), findsNothing);
     });
   });
 }

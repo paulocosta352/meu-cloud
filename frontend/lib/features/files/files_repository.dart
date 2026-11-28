@@ -9,20 +9,27 @@ import 'resumable_uploader.dart';
 
 /// Operações sobre ficheiros e pastas num espaço.
 class FilesRepository {
-  FilesRepository(this._api, {this.shareId});
+  FilesRepository(this._api, {this.shareId, this.externalId});
 
   final ApiClient _api;
 
   /// Pasta partilhada por outra pessoa (`?share=`): os caminhos são relativos a ela.
   final int? shareId;
 
+  /// Pasta de um disco do servidor juntada pelo admin (`?external=`).
+  final int? externalId;
+
   /// O mesmo repositório, mas a trabalhar dentro da pasta partilhada [id].
-  FilesRepository forShare(int id) =>
-      FilesRepository(_api, shareId: id)..uploader = uploader;
+  FilesRepository forShare(int id, {bool disk = false}) => FilesRepository(
+    _api,
+    shareId: disk ? null : id,
+    externalId: disk ? id : null,
+  )..uploader = uploader;
 
   Map<String, dynamic> _scope(Space space) => {
     'space': space.name,
     'share': ?shareId?.toString(),
+    'external': ?externalId?.toString(),
   };
 
   /// Conteúdo de uma pasta ('' = raiz do espaço).

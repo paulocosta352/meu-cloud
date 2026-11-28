@@ -81,6 +81,8 @@ e registá-lo em `i18n.ts`.
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
 | `LAST_ADMIN` | 409 | O único admin a tentar apagar a própria conta |
 | `SETUP_DONE` | 409 | Passo do assistente inicial que já não se aplica (o disco ou o admin já existem) |
+| `MIGRATION_RUNNING` | 409 | Já há uma mudança de disco a decorrer |
+| `MIGRATION_NOT_RUNNING` | 409 | Cancelar sem nenhuma mudança a decorrer |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |
@@ -90,6 +92,7 @@ e registá-lo em `i18n.ts`.
 | `RANGE_NOT_SATISFIABLE` | 416 | `Range` fora do tamanho do ficheiro |
 | `RATE_LIMITED` | 429 | Demasiadas tentativas; `details.retryAfterSeconds` |
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |
+| `STORAGE_READ_ONLY` | 503 | A cloud está a mudar de disco: só ver e descarregar |
 | `STORAGE_UNAVAILABLE` | 503 | Disco do armazenamento não montado/desligado |
 
 ## Sugestão de tratamento na app

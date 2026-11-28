@@ -109,21 +109,37 @@ async function main(): Promise<void> {
   if (!container || container.usersRepository.count() === 0) {
     container = await runSetup(env, settings, jwtSecret, container);
   }
-  const { config } = container;
-  const app = await buildApp(container, { logger: loggerOptions(config.logLevel, config.logFile) });
+  let running = await startApp(container);
+
+  // Depois de mudar de disco: fecha tudo e volta a abrir a partir do disco novo, sem
+  // desligar o processo (a app só nota uma pausa de um instante).
+  const reopen = async (): Promise<void> => {
+    await running.app.close();
+    running.container.close();
+    const next = openContainer(loadConfig(env, { ...settings.read(), jwtSecret }));
+    running = await startApp(next);
+    next.migrationService.onSwitch = reopen;
+  };
+  container.migrationService.onSwitch = reopen;
 
   // Desligar com elegância (Ctrl+C ou systemd stop): termina pedidos e fecha a BD.
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, async () => {
-      app.log.info(`Recebido ${signal}, a desligar...`);
-      await app.close();
-      container.close();
+      running.app.log.info(`Recebido ${signal}, a desligar...`);
+      await running.app.close();
+      running.container.close();
       process.exit(0);
     });
   }
+}
 
+/** Constrói a app completa e põe-na a escutar. */
+async function startApp(container: Container) {
+  const { config } = container;
+  const app = await buildApp(container, { logger: loggerOptions(config.logLevel, config.logFile) });
   await app.listen({ port: config.port, host: config.host });
   app.log.info(`Armazenamento: ${config.storageDir}`);
+  return { app, container };
 }
 
 main().catch((err: unknown) => {

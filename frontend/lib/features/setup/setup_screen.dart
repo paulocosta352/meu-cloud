@@ -243,7 +243,7 @@ class _SetupScreenState extends State<SetupScreen> {
         }),
         child: Column(
           children: [
-            for (final d in disks) _DiskTile(disk: d),
+            for (final d in disks) DiskTile(disk: d),
             RadioListTile<Object>(
               value: 'other',
               title: Text(l.setupOtherFolder),
@@ -327,8 +327,9 @@ class _SetupScreenState extends State<SetupScreen> {
   ];
 }
 
-class _DiskTile extends StatelessWidget {
-  const _DiskTile({required this.disk});
+/// Um disco numa lista para escolher (assistente inicial e "Mudar de disco").
+class DiskTile extends StatelessWidget {
+  const DiskTile({super.key, required this.disk});
 
   final SetupDisk disk;
 

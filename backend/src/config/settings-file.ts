@@ -8,6 +8,9 @@ export interface SavedSettings {
   storageDir?: string;
   /** Segredo dos tokens, gerado na primeira vez que o servidor arranca. */
   jwtSecret?: string;
+  /** Depois de mudar de disco: onde ficou a cópia antiga (intacta) e quando se mudou. */
+  previousStorageDir?: string | null;
+  migratedAt?: string | null;
 }
 
 /**

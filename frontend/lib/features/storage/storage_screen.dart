@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
+import 'migration_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
 import '../../l10n/l10n.dart';
@@ -109,6 +110,19 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin)
+            IconButton(
+              icon: const Icon(Icons.drive_file_move_outline),
+              tooltip: context.l10n.migrationOpen,
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MigrationScreen(storage: widget.storage),
+                  ),
+                );
+                if (mounted) await _load(refresh: true);
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: context.l10n.refresh,

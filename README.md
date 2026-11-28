@@ -62,6 +62,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros por língua (`app_pt.arb`, `app_en.arb` na app; `pt.json`, `en.json` no servidor) e o
   código usa só a chave de cada frase, por isso acrescentar uma língua é juntar um ficheiro.
   O servidor responde aos erros na língua pedida (`Accept-Language`).
+- **Mudar de disco** (admin, em Armazenamento): o servidor copia tudo para o disco novo,
+  confirma ficheiro a ficheiro que nada falta e só depois passa a usá-lo, sem desligar. O disco
+  antigo fica intacto. Enquanto copia, a cloud fica só de leitura.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -220,7 +223,22 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Recentes e favoritos
 - [x] Links públicos (validade, password, revogar)
 - [x] Partilhar pastas com outras pessoas da cloud (só ver / pode editar)
-- [ ] Escolher o disco de armazenamento (assistente inicial) e monitorizar a rede do servidor
+- [x] Assistente inicial: código na janela do servidor, escolher o disco, criar o administrador
+- [x] Mudar de disco: copiar tudo para o disco novo, verificar e manter o antigo intacto
+- [ ] Pastas que já existem nos discos: juntá-las à cloud sem as apagar nem copiar, e o admin
+      escolhe com quem as partilha
+- [ ] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
+      ficheiros grandes e antigos
+- [ ] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
+- [ ] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
+- [ ] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
+- [ ] Saúde dos discos (SMART e ZFS) com alertas por email
+- [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
+      com histórico (contra roubo, incêndio ou ransomware)
+- [ ] Cofre encriptado: pasta com password à parte que nem o servidor lê
+- [ ] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
+- [ ] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e
+      internet do servidor)
 - [x] Apagar a própria conta
 - [x] Inglês/Português (língua do dispositivo por defeito)
 - [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa

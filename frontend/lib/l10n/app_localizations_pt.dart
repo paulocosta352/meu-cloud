@@ -1150,4 +1150,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupFinish => 'Criar conta e entrar';
+
+  @override
+  String get migrationTitle => 'Mudar de disco';
+
+  @override
+  String get migrationOpen => 'Mudar de disco';
+
+  @override
+  String migrationCurrent(String path) {
+    return 'A cloud está em $path';
+  }
+
+  @override
+  String get migrationExplain =>
+      'Escolhe o disco novo. O servidor copia tudo, confirma que nada falta e só depois passa a usá-lo. O disco antigo fica intacto: apagas a cópia antiga quando quiseres.';
+
+  @override
+  String get migrationStart => 'Mudar para este disco';
+
+  @override
+  String get migrationConfirmTitle => 'Mudar a cloud de disco?';
+
+  @override
+  String migrationConfirmText(String path) {
+    return 'Vou copiar tudo para $path. Enquanto copia, a cloud fica só de leitura (dá para ver e descarregar, mas não para enviar ou mudar nada).';
+  }
+
+  @override
+  String get migrationCopying => 'A copiar…';
+
+  @override
+  String get migrationVerifying => 'A confirmar que nada falta…';
+
+  @override
+  String migrationProgress(
+    String copied,
+    String total,
+    int files,
+    int totalFiles,
+  ) {
+    return '$copied de $total · $files de $totalFiles ficheiros';
+  }
+
+  @override
+  String get migrationReadOnlyNote => 'Até acabar, a cloud está só de leitura.';
+
+  @override
+  String migrationFailed(String error) {
+    return 'A mudança falhou e a cloud ficou no disco antigo: $error';
+  }
+
+  @override
+  String migrationDone(String path, String old) {
+    return 'Feito: a cloud está agora em $path. A cópia antiga ficou em $old; apaga-a quando quiseres.';
+  }
+
+  @override
+  String migrationFixedByEnv(String path) {
+    return 'A cloud está em $path, definida no STORAGE_DIR (ficheiro .env ou Docker). Para mudar de disco, muda-a lá ou tira o STORAGE_DIR para a gerires aqui.';
+  }
 }

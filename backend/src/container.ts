@@ -1,3 +1,5 @@
+import { SettingsFile } from './config/settings-file.ts';
+import { MigrationService } from './modules/storage/migration.service.ts';
 import type { AppConfig } from './config/config.ts';
 import { openDatabase, type Database } from './database/database.ts';
 import { LogMailer, SmtpMailer, type Mailer } from './lib/mailer.ts';
@@ -51,6 +53,7 @@ export interface Container {
   linksService: LinksService;
   sharesService: SharesService;
   favoritesService: FavoritesService;
+  migrationService: MigrationService;
   close(): void;
 }
 
@@ -125,6 +128,13 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       layout,
     }),
     favoritesService: new FavoritesService(db, filesService),
+    migrationService: new MigrationService({
+      layout,
+      db,
+      databaseFile: config.databaseFile,
+      settings: new SettingsFile(config.configDir),
+      storageFixedByEnv: config.storageFromEnv,
+    }),
     close: () => db.close(),
   };
 }

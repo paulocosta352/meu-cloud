@@ -55,6 +55,19 @@ Depois, `GET /setup/status` responde `{setup: false}` e as outras rotas deixam d
 Limite de 10 pedidos por minuto em cada rota com código. Durante o assistente, `GET /health`
 responde `{status: "setup"}`.
 
+## Mudar de disco (admin, `/admin/storage`)
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/admin/storage/disks` | — | `{current, fixedByEnv, disks: [...]}` (como em `/setup/disks`) |
+| GET | `/admin/storage/migration` | — | `{state, from, to, totalBytes, copiedBytes, totalFiles, copiedFiles, current, error, previous}` |
+| POST | `/admin/storage/migration` | `{path}` | `202` com o estado; `MIGRATION_RUNNING`, `STORAGE_PATH_INVALID` |
+| DELETE | `/admin/storage/migration` | — | `204` (cancela e apaga a cópia incompleta) |
+| POST | `/admin/storage/migration/dismiss` | — | `204` (esquece o resultado; a cópia antiga não é apagada) |
+
+`state`: `idle`, `copying`, `verifying`, `done` ou `failed`. Durante `copying`/`verifying`, os
+pedidos que alteram dados respondem `STORAGE_READ_ONLY` (503).
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

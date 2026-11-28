@@ -40,6 +40,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     port: 0,
     host: '127.0.0.1',
     storageDir,
+    storageFromEnv: false,
     configDir: path.join(storageDir, '..', `${path.basename(storageDir)}-config`),
     databaseFile: ':memory:',
     jwtSecret: 'segredo-de-teste-com-pelo-menos-32-caracteres',

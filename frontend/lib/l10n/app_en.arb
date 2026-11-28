@@ -315,5 +315,19 @@
   "setupUsernameRule": "At least 3 characters",
   "setupEmailOptional": "Email (optional)",
   "setupEmailHelp": "To reset your password if you forget it.",
-  "setupFinish": "Create account and sign in"
+  "setupFinish": "Create account and sign in",
+  "migrationTitle": "Move to another disk",
+  "migrationOpen": "Move to another disk",
+  "migrationCurrent": "The cloud is in {path}",
+  "migrationExplain": "Pick the new disk. The server copies everything, checks nothing is missing and only then starts using it. The old disk stays untouched: delete the old copy whenever you like.",
+  "migrationStart": "Move to this disk",
+  "migrationConfirmTitle": "Move the cloud to another disk?",
+  "migrationConfirmText": "I'll copy everything to {path}. While copying, the cloud is read-only (you can view and download, but not upload or change anything).",
+  "migrationCopying": "Copying…",
+  "migrationVerifying": "Checking nothing is missing…",
+  "migrationProgress": "{copied} of {total} · {files} of {totalFiles} files",
+  "migrationReadOnlyNote": "Until it finishes, the cloud is read-only.",
+  "migrationFailed": "The move failed and the cloud stayed on the old disk: {error}",
+  "migrationDone": "Done: the cloud is now in {path}. The old copy is still in {old}; delete it whenever you like.",
+  "migrationFixedByEnv": "The cloud is in {path}, set in STORAGE_DIR (.env file or Docker). To move it, change it there, or remove STORAGE_DIR to manage it here."
 }

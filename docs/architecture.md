@@ -97,6 +97,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Lixo com purga automática** (`TRASH_RETENTION_HOURS`, 2 h por defeito) | Apagar por engano tem volta, sem o Lixo ocupar espaço para sempre. |
 | **Frases em ficheiros por língua, código só com chaves** (app: `.arb` + gen-l10n; servidor: JSON) | Juntar uma língua é juntar um ficheiro; testes garantem que todas têm as mesmas chaves e parâmetros. A app segue a língua do dispositivo e envia-a ao servidor (`Accept-Language`). |
 | **Assistente inicial protegido por código na janela do servidor** | Instalar sem editar ficheiros; só quem tem acesso ao servidor o configura. A escolha do disco fica em `config/settings.json`, fora do armazenamento; `STORAGE_DIR` no ambiente ganha (Docker). |
+| **Mudar de disco = copiar, verificar e só depois trocar** (BD com `VACUUM INTO`, cloud só de leitura durante a cópia) | O disco antigo nunca muda: se algo falhar, nada se perdeu; se correr bem, fica uma cópia para voltar atrás. A troca reabre a app no mesmo processo. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

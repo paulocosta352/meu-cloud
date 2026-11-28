@@ -917,5 +917,73 @@
   "setupUsernameRule": "Pelo menos 3 caracteres",
   "setupEmailOptional": "Email (opcional)",
   "setupEmailHelp": "Para recuperares a password se a esqueceres.",
-  "setupFinish": "Criar conta e entrar"
+  "setupFinish": "Criar conta e entrar",
+  "migrationTitle": "Mudar de disco",
+  "migrationOpen": "Mudar de disco",
+  "migrationCurrent": "A cloud está em {path}",
+  "@migrationCurrent": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "migrationExplain": "Escolhe o disco novo. O servidor copia tudo, confirma que nada falta e só depois passa a usá-lo. O disco antigo fica intacto: apagas a cópia antiga quando quiseres.",
+  "migrationStart": "Mudar para este disco",
+  "migrationConfirmTitle": "Mudar a cloud de disco?",
+  "migrationConfirmText": "Vou copiar tudo para {path}. Enquanto copia, a cloud fica só de leitura (dá para ver e descarregar, mas não para enviar ou mudar nada).",
+  "@migrationConfirmText": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "migrationCopying": "A copiar…",
+  "migrationVerifying": "A confirmar que nada falta…",
+  "migrationProgress": "{copied} de {total} · {files} de {totalFiles} ficheiros",
+  "@migrationProgress": {
+    "placeholders": {
+      "copied": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "files": {
+        "type": "int"
+      },
+      "totalFiles": {
+        "type": "int"
+      }
+    }
+  },
+  "migrationReadOnlyNote": "Até acabar, a cloud está só de leitura.",
+  "migrationFailed": "A mudança falhou e a cloud ficou no disco antigo: {error}",
+  "@migrationFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "migrationDone": "Feito: a cloud está agora em {path}. A cópia antiga ficou em {old}; apaga-a quando quiseres.",
+  "@migrationDone": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      }
+    }
+  },
+  "migrationFixedByEnv": "A cloud está em {path}, definida no STORAGE_DIR (ficheiro .env ou Docker). Para mudar de disco, muda-a lá ou tira o STORAGE_DIR para a gerires aqui.",
+  "@migrationFixedByEnv": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  }
 }

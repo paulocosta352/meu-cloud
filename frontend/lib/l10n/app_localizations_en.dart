@@ -1237,4 +1237,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupFinish => 'Create account and sign in';
+
+  @override
+  String get migrationTitle => 'Move to another disk';
+
+  @override
+  String get migrationOpen => 'Move to another disk';
+
+  @override
+  String migrationCurrent(String path) {
+    return 'The cloud is in $path';
+  }
+
+  @override
+  String get migrationExplain =>
+      'Pick the new disk. The server copies everything, checks nothing is missing and only then starts using it. The old disk stays untouched: delete the old copy whenever you like.';
+
+  @override
+  String get migrationStart => 'Move to this disk';
+
+  @override
+  String get migrationConfirmTitle => 'Move the cloud to another disk?';
+
+  @override
+  String migrationConfirmText(String path) {
+    return 'I\'ll copy everything to $path. While copying, the cloud is read-only (you can view and download, but not upload or change anything).';
+  }
+
+  @override
+  String get migrationCopying => 'Copying…';
+
+  @override
+  String get migrationVerifying => 'Checking nothing is missing…';
+
+  @override
+  String migrationProgress(
+    String copied,
+    String total,
+    int files,
+    int totalFiles,
+  ) {
+    return '$copied of $total · $files of $totalFiles files';
+  }
+
+  @override
+  String get migrationReadOnlyNote =>
+      'Until it finishes, the cloud is read-only.';
+
+  @override
+  String migrationFailed(String error) {
+    return 'The move failed and the cloud stayed on the old disk: $error';
+  }
+
+  @override
+  String migrationDone(String path, String old) {
+    return 'Done: the cloud is now in $path. The old copy is still in $old; delete it whenever you like.';
+  }
+
+  @override
+  String migrationFixedByEnv(String path) {
+    return 'The cloud is in $path, set in STORAGE_DIR (.env file or Docker). To move it, change it there, or remove STORAGE_DIR to manage it here.';
+  }
 }

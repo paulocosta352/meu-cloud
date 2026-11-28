@@ -43,6 +43,8 @@ export const ERROR_CATALOG = {
   SHARE_NOT_FOUND: { status: 404 },
   LINK_NOT_FOUND: { status: 404 },
   SETUP_DONE: { status: 409 },
+  MIGRATION_RUNNING: { status: 409 },
+  MIGRATION_NOT_RUNNING: { status: 409 },
   ALREADY_EXISTS: { status: 409 },
   UPLOAD_CONFLICT: { status: 409 },
   USERNAME_TAKEN: { status: 409 },
@@ -58,6 +60,7 @@ export const ERROR_CATALOG = {
 
   // 5xx — problemas do servidor
   INTERNAL_ERROR: { status: 500 },
+  STORAGE_READ_ONLY: { status: 503 },
   STORAGE_UNAVAILABLE: { status: 503 },
 } as const satisfies Record<string, { status: number }>;
 

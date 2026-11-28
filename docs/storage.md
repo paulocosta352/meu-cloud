@@ -45,6 +45,24 @@ Na primeira vez, sem `STORAGE_DIR`, o servidor arranca em **modo de configuraç�
    reinstalar o servidor não perde nada.
 4. Cria a conta de administrador e entra logo.
 
+## Mudar de disco
+
+Em **Armazenamento → Mudar de disco** (só admin). O servidor:
+
+1. Põe a cloud **só de leitura**: ver e descarregar continua; enviar, apagar e mudar o nome
+   respondem `STORAGE_READ_ONLY` até ao fim. A limpeza do Lixo e dos envios abandonados
+   também pára, para nada mudar a meio.
+2. Faz a lista de todos os ficheiros e **copia-os**, mantendo as datas. A base de dados é
+   copiada com `VACUUM INTO`: uma cópia consistente mesmo com ela aberta.
+3. **Verifica** que cada ficheiro existe no disco novo com o mesmo tamanho.
+4. Só então escreve o marcador no disco novo, guarda a escolha em `settings.json` e reabre
+   tudo a partir dele, **sem desligar o processo** (a app nota uma pausa de um instante).
+
+O disco antigo **nunca é alterado**: se algo falhar, a cloud continua lá; se correr bem, a
+cópia antiga fica para voltar atrás e o admin apaga-a quando quiser. Cancelar a meio apaga só a
+cópia incompleta. Com `STORAGE_DIR` no ambiente (`.env`, Docker), quem manda é o ambiente e a app
+explica que é preciso mudá-lo lá.
+
 A escolha fica em `CONFIG_DIR/settings.json` (por defeito `backend/config/`), **fora** do
 armazenamento: é esse ficheiro que diz onde ele está. `STORAGE_DIR` no ambiente tem sempre
 prioridade (Docker, systemd).

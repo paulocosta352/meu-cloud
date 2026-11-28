@@ -126,6 +126,12 @@ describe('SetupService', () => {
       await env.setup.chooseStorage(dir);
       expect(env.setup.container?.config.storageDir).toBe(path.resolve(dir));
     });
+
+    it('a pasta escolhida no assistente não fica marcada como vinda do ambiente', async () => {
+      env.env.STORAGE_DIR = env.newDir('do-env');
+      await env.setup.chooseStorage(env.newDir('escolhida'));
+      expect(env.setup.container?.config.storageFromEnv).toBe(false);
+    });
   });
 
   describe('createAdmin', () => {

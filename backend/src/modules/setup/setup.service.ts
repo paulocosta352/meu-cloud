@@ -105,7 +105,7 @@ export class SetupService {
     const saved = this.deps.settings.save({ storageDir: root });
     // STORAGE_DIR no ambiente ganharia ao que se escolheu: aqui manda a escolha.
     const config = loadConfig(
-      { ...this.deps.env, STORAGE_DIR: root },
+      { ...this.deps.env, STORAGE_DIR: undefined },
       { ...saved, jwtSecret: this.deps.saved.jwtSecret },
     );
     this.current = this.deps.createContainer(config);

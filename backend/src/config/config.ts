@@ -9,6 +9,8 @@ export interface AppConfig {
   storageDir: string;
   /** Pasta das definições que o servidor gere sozinho (settings.json). */
   configDir: string;
+  /** STORAGE_DIR veio do ambiente (.env, Docker): mudar de disco tem de ser feito lá. */
+  storageFromEnv: boolean;
   /** Ficheiro SQLite, ou ':memory:' (testes). */
   databaseFile: string;
   jwtSecret: string;
@@ -124,6 +126,7 @@ export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): A
     host: env.HOST?.trim() || '0.0.0.0',
     storageDir,
     configDir: configDirOf(env),
+    storageFromEnv: Boolean(env.STORAGE_DIR?.trim()),
     databaseFile: env.DATABASE_FILE?.trim()
       ? path.resolve(env.DATABASE_FILE.trim())
       : path.join(storageDir, 'system', 'meu-cloud.db'),

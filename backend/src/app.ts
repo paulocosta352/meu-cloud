@@ -13,6 +13,7 @@ import { uploadsRoutes } from './modules/uploads/uploads.routes.ts';
 import { linksRoutes, publicRoutes } from './modules/links/links.routes.ts';
 import { sharesRoutes } from './modules/shares/shares.routes.ts';
 import { favoritesRoutes } from './modules/favorites/favorites.routes.ts';
+import { migrationRoutes } from './modules/storage/migration.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -69,6 +70,17 @@ export async function buildApp(
 
   const guards = createAuthGuards(app, container.authService);
 
+  // A mudar de disco: só leitura. Ver e descarregar continua; o resto espera pelo fim
+  // (assim nada muda no disco antigo a meio da cópia). O login também continua.
+  const MIGRATION_URL = `${API_PREFIX}/admin/storage/migration`;
+  app.addHook('onRequest', async (request) => {
+    if (!container.migrationService.readOnly) return;
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return;
+    const url = request.url.split('?')[0] ?? '';
+    if (url.startsWith(MIGRATION_URL) || url === `${API_PREFIX}/auth/login`) return;
+    throw new AppError('STORAGE_READ_ONLY');
+  });
+
   await app.register(systemRoutes(container, guards), { prefix: API_PREFIX });
   await app.register(authRoutes(container, guards), { prefix: `${API_PREFIX}/auth` });
   await app.register(invitesRoutes(container, guards), { prefix: `${API_PREFIX}/invites` });
@@ -79,6 +91,9 @@ export async function buildApp(
   await app.register(linksRoutes(container, guards), { prefix: `${API_PREFIX}/links` });
   await app.register(sharesRoutes(container, guards), { prefix: `${API_PREFIX}/shares` });
   await app.register(favoritesRoutes(container, guards), { prefix: `${API_PREFIX}/favorites` });
+  await app.register(migrationRoutes(container, guards), {
+    prefix: `${API_PREFIX}/admin/storage`,
+  });
   // A app pergunta isto ao arrancar: com o servidor já configurado, não há assistente.
   app.get(`${API_PREFIX}/setup/status`, async () => ({ setup: false }));
   // Sem sessão: o que vê quem abre um link público.
@@ -86,6 +101,8 @@ export async function buildApp(
 
   // A cada minuto: Lixo com mais de 2 h e envios abandonados.
   const purgeTimer = setInterval(() => {
+    // Durante a mudança de disco não se apaga nada (a cópia tem de ficar igual).
+    if (container.migrationService.readOnly) return;
     container.trashService
       .purgeExpired()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar o Lixo'));

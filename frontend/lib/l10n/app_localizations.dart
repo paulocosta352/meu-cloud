@@ -1993,6 +1993,95 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Criar conta e entrar'**
   String get setupFinish;
+
+  /// No description provided for @migrationTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar de disco'**
+  String get migrationTitle;
+
+  /// No description provided for @migrationOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar de disco'**
+  String get migrationOpen;
+
+  /// No description provided for @migrationCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cloud está em {path}'**
+  String migrationCurrent(String path);
+
+  /// No description provided for @migrationExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe o disco novo. O servidor copia tudo, confirma que nada falta e só depois passa a usá-lo. O disco antigo fica intacto: apagas a cópia antiga quando quiseres.'**
+  String get migrationExplain;
+
+  /// No description provided for @migrationStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar para este disco'**
+  String get migrationStart;
+
+  /// No description provided for @migrationConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar a cloud de disco?'**
+  String get migrationConfirmTitle;
+
+  /// No description provided for @migrationConfirmText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vou copiar tudo para {path}. Enquanto copia, a cloud fica só de leitura (dá para ver e descarregar, mas não para enviar ou mudar nada).'**
+  String migrationConfirmText(String path);
+
+  /// No description provided for @migrationCopying.
+  ///
+  /// In pt, this message translates to:
+  /// **'A copiar…'**
+  String get migrationCopying;
+
+  /// No description provided for @migrationVerifying.
+  ///
+  /// In pt, this message translates to:
+  /// **'A confirmar que nada falta…'**
+  String get migrationVerifying;
+
+  /// No description provided for @migrationProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{copied} de {total} · {files} de {totalFiles} ficheiros'**
+  String migrationProgress(
+    String copied,
+    String total,
+    int files,
+    int totalFiles,
+  );
+
+  /// No description provided for @migrationReadOnlyNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Até acabar, a cloud está só de leitura.'**
+  String get migrationReadOnlyNote;
+
+  /// No description provided for @migrationFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A mudança falhou e a cloud ficou no disco antigo: {error}'**
+  String migrationFailed(String error);
+
+  /// No description provided for @migrationDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feito: a cloud está agora em {path}. A cópia antiga ficou em {old}; apaga-a quando quiseres.'**
+  String migrationDone(String path, String old);
+
+  /// No description provided for @migrationFixedByEnv.
+  ///
+  /// In pt, this message translates to:
+  /// **'A cloud está em {path}, definida no STORAGE_DIR (ficheiro .env ou Docker). Para mudar de disco, muda-a lá ou tira o STORAGE_DIR para a gerires aqui.'**
+  String migrationFixedByEnv(String path);
 }
 
 class _AppLocalizationsDelegate

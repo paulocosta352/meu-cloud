@@ -66,5 +66,10 @@
   "error.STORAGE_PATH_INVALID": "That folder can't be used",
   "error.storagePathRelative": "Enter the full path of the folder (e.g. D:\\MeuCloud or /mnt/data/MeuCloud)",
   "error.storageNotEmpty": "The folder already has other files. Choose an empty or new folder.",
-  "error.storageNotWritable": "The server can't write to that folder (no permission or read-only disk)"
+  "error.storageNotWritable": "The server can't write to that folder (no permission or read-only disk)",
+  "error.MIGRATION_RUNNING": "A disk change is already in progress",
+  "error.MIGRATION_NOT_RUNNING": "No disk change is in progress",
+  "error.STORAGE_READ_ONLY": "The cloud is moving to another disk: for now you can only view and download",
+  "error.storageFixedByEnv": "The disk is set in STORAGE_DIR (.env file or Docker): change it there",
+  "error.storageSameOrInside": "Choose a folder outside the current storage (not inside it, nor one that contains it)"
 }

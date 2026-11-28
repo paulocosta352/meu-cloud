@@ -39,6 +39,22 @@ partilhado). No upload, se o `Content-Length` já ultrapassar o que cabe, o pedi
 logo; caso contrário, o limite exato é aplicado enquanto os dados chegam (o ficheiro parcial é
 apagado). Erro: `QUOTA_EXCEEDED`.
 
+## Assistente inicial (`/setup`)
+
+Só existe enquanto o servidor está por configurar (sem disco escolhido ou sem administrador).
+Depois, `GET /setup/status` responde `{setup: false}` e as outras rotas deixam de existir.
+
+| Método | Rota | Código | Corpo | Resposta |
+| --- | --- | --- | --- | --- |
+| GET | `/setup/status` | — | — | `{setup, needsStorage, needsAdmin}` |
+| POST | `/setup/verify` | no corpo | `{code}` | `204` ou `SETUP_CODE_INVALID` |
+| GET | `/setup/disks` | `X-Setup-Code` | — | `{disks: [{mount, suggestedPath, totalBytes, freeBytes, isSystem, isNetwork, recommended}]}` |
+| POST | `/setup/storage` | `X-Setup-Code` | `{path}` | `{path, existing, needsAdmin}`; `STORAGE_PATH_INVALID` (relativa, com outros ficheiros, sem permissão) |
+| POST | `/setup/admin` | `X-Setup-Code` | `{username, password, email?}` | `201 {token, user}` |
+
+Limite de 10 pedidos por minuto em cada rota com código. Durante o assistente, `GET /health`
+responde `{status: "setup"}`.
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

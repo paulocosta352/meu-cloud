@@ -26,6 +26,29 @@ redundância resolvem isto há décadas, de forma testada:
 
 A aplicação só vê uma pasta (`STORAGE_DIR`) e não precisa de saber quantos discos há.
 
+## Escolher o disco: assistente inicial
+
+Na primeira vez, sem `STORAGE_DIR`, o servidor arranca em **modo de configuração**:
+
+1. Mostra na sua janela um código de uso único (8 caracteres sem letras que se confundem,
+   ex.: `K7QP-2M9X`). Sem ele, nenhum passo do assistente funciona (limite de 10 tentativas
+   por minuto). Quem não tem acesso ao servidor não o vê, por isso não o consegue configurar
+   nem tornar-se administrador, mesmo chegando à página primeiro. Não há exceção para pedidos
+   do próprio PC: atrás de um proxy ou em Docker, todos parecem vir de lá.
+2. Lista os discos (`storage/disks.ts`, sem programas externos): letras de disco no Windows,
+   `/proc/mounts` no Linux (ext4, XFS, Btrfs, **ZFS**, NTFS, exFAT e pastas de rede NFS/SMB) e
+   `/Volumes` no macOS, com o espaço livre de cada. Recomenda o maior disco local que não é o do
+   sistema e avisa se se escolher o do sistema ou um de rede. Também aceita uma pasta escrita
+   à mão.
+3. Cria `<disco>/MeuCloud` (tem de estar vazia ou não existir; o servidor testa se consegue
+   escrever). Se já lá estiver uma cloud (o marcador `.meu-cloud-storage`), **reutiliza-a**:
+   reinstalar o servidor não perde nada.
+4. Cria a conta de administrador e entra logo.
+
+A escolha fica em `CONFIG_DIR/settings.json` (por defeito `backend/config/`), **fora** do
+armazenamento: é esse ficheiro que diz onde ele está. `STORAGE_DIR` no ambiente tem sempre
+prioridade (Docker, systemd).
+
 ## Opções (decidir na Fase 4, conforme os discos)
 
 | Discos | Recomendação | Notas |

@@ -31,3 +31,6 @@ Thumbs.db
 
 # Definições pessoais do Claude Code
 .claude/settings.local.json
+
+# Definições que o servidor gere sozinho (disco escolhido, segredo dos tokens)
+backend/config/

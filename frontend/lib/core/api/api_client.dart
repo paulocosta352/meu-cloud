@@ -47,10 +47,18 @@ class ApiClient {
   Options get _options =>
       Options(headers: {if (_token != null) 'Authorization': 'Bearer $_token'});
 
+  /// [_options] com cabeçalhos extra (ex.: o código do assistente inicial).
+  Options _with(Map<String, String>? headers) => headers == null
+      ? _options
+      : Options(headers: {..._options.headers!, ...headers});
+
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? query,
-  }) => _send(() => _dio.get(path, queryParameters: query, options: _options));
+    Map<String, String>? headers,
+  }) => _send(
+    () => _dio.get(path, queryParameters: query, options: _with(headers)),
+  );
 
   /// Resposta binária (ex.: miniaturas).
   Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) async {
@@ -79,9 +87,14 @@ class ApiClient {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
+    Map<String, String>? headers,
   }) => _send(
-    () =>
-        _dio.post(path, data: data, queryParameters: query, options: _options),
+    () => _dio.post(
+      path,
+      data: data,
+      queryParameters: query,
+      options: _with(headers),
+    ),
   );
 
   /// Executa o pedido e trata a resposta e os erros sempre da mesma forma.

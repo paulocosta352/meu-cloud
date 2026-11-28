@@ -863,5 +863,59 @@
         "type": "String"
       }
     }
-  }
+  },
+  "setupTitle": "Configurar o Meu Cloud",
+  "setupStep": "Passo {current} de {total}",
+  "@setupStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setupWelcome": "Bem-vindo!",
+  "setupCodeExplain": "Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.",
+  "setupCode": "Código do servidor",
+  "setupContinue": "Continuar",
+  "setupWhereTitle": "Onde guardo os ficheiros?",
+  "setupWhereExplain": "Escolhe o disco. Já deixei marcado o que me parece melhor: o maior disco que não é o do sistema.",
+  "setupOtherFolder": "Outra pasta",
+  "setupOtherFolderHelp": "Para quem quer escolher a pasta exata.",
+  "setupFolderPath": "Pasta",
+  "setupFolderPathHint": "ex.: D:\\MeuCloud ou /mnt/dados/MeuCloud",
+  "setupPathRequired": "Escreve a pasta onde guardar os ficheiros",
+  "setupSystemDiskWarning": "Este é o disco do sistema. Funciona, mas se ele avariar perdes o sistema e os ficheiros ao mesmo tempo. Se tiveres outro disco, é melhor usá-lo.",
+  "setupNetworkDiskWarning": "Este disco está na rede. Funciona, mas a cloud fica parada sempre que a rede ou esse aparelho falharem.",
+  "setupWillCreate": "Os ficheiros vão ficar em {path}",
+  "@setupWillCreate": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "setupUseThis": "Usar este disco",
+  "setupRecommended": "Recomendado",
+  "setupSystemDisk": "Sistema",
+  "setupNetworkDisk": "Rede",
+  "setupDiskFree": "{free} livres de {total}",
+  "@setupDiskFree": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "setupAdminTitle": "A tua conta",
+  "setupAdminExplain": "Vais ser o administrador: crias convites para a família e geres o armazenamento.",
+  "setupUsernameRule": "Pelo menos 3 caracteres",
+  "setupEmailOptional": "Email (opcional)",
+  "setupEmailHelp": "Para recuperares a password se a esqueceres.",
+  "setupFinish": "Criar conta e entrar"
 }

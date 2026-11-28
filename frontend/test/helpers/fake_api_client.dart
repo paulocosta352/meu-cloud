@@ -8,12 +8,19 @@ import 'package:meu_cloud/core/api/api_exception.dart';
 
 /// Pedido registado pelo [FakeApiClient].
 class RecordedRequest {
-  RecordedRequest(this.method, this.path, {this.query, this.data});
+  RecordedRequest(
+    this.method,
+    this.path, {
+    this.query,
+    this.data,
+    this.headers,
+  });
 
   final String method;
   final String path;
   final Map<String, dynamic>? query;
   final Object? data;
+  final Map<String, String>? headers;
 }
 
 /// ApiClient falso: regista os pedidos e devolve respostas preparadas.
@@ -53,7 +60,8 @@ class FakeApiClient implements ApiClient {
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? query,
-  }) => _record(RecordedRequest('GET', path, query: query));
+    Map<String, String>? headers,
+  }) => _record(RecordedRequest('GET', path, query: query, headers: headers));
 
   @override
   Future<Map<String, dynamic>> delete(
@@ -88,7 +96,10 @@ class FakeApiClient implements ApiClient {
     String path, {
     Object? data,
     Map<String, dynamic>? query,
-  }) => _record(RecordedRequest('POST', path, query: query, data: data));
+    Map<String, String>? headers,
+  }) => _record(
+    RecordedRequest('POST', path, query: query, data: data, headers: headers),
+  );
 
   @override
   Future<Map<String, dynamic>> upload(

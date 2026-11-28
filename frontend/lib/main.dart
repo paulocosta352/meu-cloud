@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api_client.dart';
+import 'core/api/api_exception.dart';
 import 'core/api/server_settings.dart';
 import 'core/platform/browser_download.dart';
 import 'features/auth/auth_repository.dart';
@@ -16,6 +17,8 @@ import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 import 'features/links/links_repository.dart';
 import 'features/links/public_share_screen.dart';
+import 'features/setup/setup_repository.dart';
+import 'features/setup/setup_screen.dart';
 import 'features/shares/shares_repository.dart';
 import 'features/favorites/favorites_repository.dart';
 import 'features/storage/storage_repository.dart';
@@ -106,6 +109,7 @@ Future<void> main() async {
   runApp(
     MeuCloudApp(
       api: api,
+      setup: SetupRepository(api),
       language: language,
       auth: auth,
       files: files,
@@ -125,6 +129,7 @@ class MeuCloudApp extends StatefulWidget {
     super.key,
     required this.api,
     required this.auth,
+    this.setup,
     this.language,
     required this.files,
     this.storage,
@@ -138,6 +143,9 @@ class MeuCloudApp extends StatefulWidget {
 
   final ApiClient api;
   final AuthRepository auth;
+
+  /// Assistente inicial (servidor ainda por configurar). `null` nos testes.
+  final SetupRepository? setup;
   final FilesRepository files;
 
   /// Língua escolhida em "A minha conta" (null nos testes: a do dispositivo).
@@ -163,11 +171,27 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
   final _deviceLanguage = ValueNotifier<String?>(null);
   User? _user;
   bool _restoring = true;
+
+  /// O servidor ainda não está configurado: mostra o assistente.
+  SetupStatus? _setup;
   AppLifecycleListener? _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    _start();
+    // Ao voltar à app, o backup faz uma passagem (as fotos novas vão logo).
+    if (widget.backup != null) {
+      _lifecycle = AppLifecycleListener(onResume: widget.backup!.resumed);
+    }
+  }
+
+  /// Primeiro: o servidor já está configurado? Depois: há uma sessão guardada?
+  Future<void> _start() async {
+    if (await _checkSetup()) {
+      setState(() => _restoring = false);
+      return;
+    }
     widget.auth.restoreSession().then((user) {
       setState(() {
         _user = user;
@@ -175,10 +199,26 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       });
       if (user != null) widget.backup?.start(user);
     });
-    // Ao voltar à app, o backup faz uma passagem (as fotos novas vão logo).
-    if (widget.backup != null) {
-      _lifecycle = AppLifecycleListener(onResume: widget.backup!.resumed);
+  }
+
+  /// Pergunta ao servidor se precisa do assistente; se sim, mostra-o. Sem rede ou com um
+  /// servidor antigo, segue para o login como sempre.
+  Future<bool> _checkSetup() async {
+    final setup = widget.setup;
+    if (setup == null) return false;
+    try {
+      final status = await setup.status();
+      if (status == null) return false;
+      if (mounted) setState(() => _setup = status);
+      return true;
+    } on ApiException {
+      return false;
     }
+  }
+
+  void _setupDone(User? user) {
+    setState(() => _setup = null);
+    if (user != null) _loggedIn(user);
   }
 
   @override
@@ -209,12 +249,20 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     final Widget screen;
     if (_restoring) {
       screen = const Scaffold(body: Center(child: CircularProgressIndicator()));
+    } else if (_setup != null) {
+      screen = SetupScreen(
+        setup: widget.setup!,
+        auth: widget.auth,
+        status: _setup!,
+        onDone: _setupDone,
+      );
     } else if (_user == null) {
       screen = LoginScreen(
         auth: widget.auth,
         server: widget.server,
         language: widget.language,
         onLoggedIn: _loggedIn,
+        onServerReady: _checkSetup,
       );
     } else {
       screen = FilesScreen(

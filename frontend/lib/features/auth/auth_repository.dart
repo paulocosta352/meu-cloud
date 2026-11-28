@@ -98,6 +98,9 @@ class AuthRepository {
     await _tokens.clear();
   }
 
+  /// Fica com a sessão que o assistente inicial devolveu (`{token, user}`).
+  Future<User> startSession(Map<String, dynamic> data) => _startSession(data);
+
   Future<User> _startSession(Map<String, dynamic> data) async {
     final token = data['token'] as String;
     _api.token = token;

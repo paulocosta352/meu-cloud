@@ -79,6 +79,8 @@ export async function buildApp(
   await app.register(linksRoutes(container, guards), { prefix: `${API_PREFIX}/links` });
   await app.register(sharesRoutes(container, guards), { prefix: `${API_PREFIX}/shares` });
   await app.register(favoritesRoutes(container, guards), { prefix: `${API_PREFIX}/favorites` });
+  // A app pergunta isto ao arrancar: com o servidor já configurado, não há assistente.
+  app.get(`${API_PREFIX}/setup/status`, async () => ({ setup: false }));
   // Sem sessão: o que vê quem abre um link público.
   await app.register(publicRoutes(container), { prefix: `${API_PREFIX}/public` });
 

@@ -15,7 +15,12 @@ class LoginScreen extends StatefulWidget {
     required this.onLoggedIn,
     this.server,
     this.language,
+    this.onServerReady,
   });
+
+  /// Chamado depois de ligar ao servidor (telemóvel). Devolve `true` se o servidor ainda
+  /// não está configurado e a app abriu o assistente (o login não continua).
+  final Future<bool> Function()? onServerReady;
 
   final AuthRepository auth;
 
@@ -46,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (server == null) return true;
     try {
       await server.connect(ServerSettings.normalize(_server.text)!);
+      if (await widget.onServerReady?.call() ?? false) return false;
       return true;
     } on ApiException {
       setState(() => _error = context.l10n.loginServerError);

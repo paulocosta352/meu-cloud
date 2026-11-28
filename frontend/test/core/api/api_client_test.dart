@@ -74,6 +74,40 @@ void main() {
     expect(jsonDecode(lastBody), {'username': 'u'});
   });
 
+  test('GET envia os cabeçalhos extra', () async {
+    respondJson(200, {});
+    await client.get('/setup/disks', headers: {'x-setup-code': 'ABCD-2345'});
+    expect(lastRequest.headers.value('x-setup-code'), 'ABCD-2345');
+  });
+
+  test('POST envia os cabeçalhos extra', () async {
+    respondJson(200, {});
+    await client.post(
+      '/setup/storage',
+      data: {'path': '/x'},
+      headers: {'x-setup-code': 'ABCD-2345'},
+    );
+    expect(lastRequest.headers.value('x-setup-code'), 'ABCD-2345');
+    expect(jsonDecode(lastBody), {'path': '/x'});
+  });
+
+  test(
+    'cabeçalhos extra juntam-se ao Authorization, sem o substituir',
+    () async {
+      respondJson(200, {});
+      client.token = 'abc';
+      await client.get('/x', headers: {'x-setup-code': 'K'});
+      expect(lastRequest.headers.value('authorization'), 'Bearer abc');
+      expect(lastRequest.headers.value('x-setup-code'), 'K');
+    },
+  );
+
+  test('sem cabeçalhos extra não envia x-setup-code', () async {
+    respondJson(200, {});
+    await client.get('/x');
+    expect(lastRequest.headers.value('x-setup-code'), isNull);
+  });
+
   test('resposta 204 sem corpo devolve mapa vazio', () async {
     handler = (res) => res.statusCode = 204;
     final data = await client.delete('/files', query: {'path': 'a'});

@@ -1,46 +1,116 @@
 import type { FastifyServerOptions } from 'fastify';
 import { buildApp } from './app.ts';
-import { ConfigError, loadConfig, type AppConfig } from './config/config.ts';
-import { createContainer } from './container.ts';
+import {
+  ConfigError,
+  configDirOf,
+  loadConfig,
+  serverBasics,
+  StorageNotConfiguredError,
+  type AppConfig,
+} from './config/config.ts';
+import { SettingsFile } from './config/settings-file.ts';
+import { createContainer, type Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
+import { SetupService } from './modules/setup/setup.service.ts';
+import { buildSetupApp } from './setup-app.ts';
 
 /** Logs em JSON no terminal e, se LOG_FILE estiver definido, também num ficheiro. */
-function loggerOptions(config: AppConfig): FastifyServerOptions['logger'] {
-  if (!config.logFile) return { level: config.logLevel };
+function loggerOptions(level: string, logFile?: string): FastifyServerOptions['logger'] {
+  if (!logFile) return { level };
   return {
-    level: config.logLevel,
+    level,
     transport: {
       targets: [
-        { target: 'pino/file', level: config.logLevel, options: { destination: 1 } },
-        {
-          target: 'pino/file',
-          level: config.logLevel,
-          options: { destination: config.logFile, mkdir: true },
-        },
+        { target: 'pino/file', level, options: { destination: 1 } },
+        { target: 'pino/file', level, options: { destination: logFile, mkdir: true } },
       ],
     },
   };
 }
 
-async function main(): Promise<void> {
-  const config = loadConfig();
-
-  let container;
+/** Abre o armazenamento; se o disco não estiver lá, explica e sai. */
+function openContainer(config: AppConfig): Container {
   try {
-    container = createContainer(config);
+    return createContainer(config);
   } catch (err) {
     if (err instanceof AppError && err.code === 'STORAGE_UNAVAILABLE') {
       console.error(
         `\nArmazenamento indisponível em ${config.storageDir}\n` +
-          'Se é a primeira vez, prepara-o com:  npm run cli -- init-storage\n' +
-          'Se já estava preparado, o disco pode não estar montado (ver docs/storage.md).\n',
+          'O disco pode não estar ligado ou montado (ver docs/storage.md).\n' +
+          'Liga-o e arranca o servidor outra vez.\n',
       );
       process.exit(1);
     }
     throw err;
   }
+}
 
-  const app = await buildApp(container, { logger: loggerOptions(config) });
+/** Mostra o código do assistente na janela do servidor, bem visível. */
+function printSetupCode(code: string, port: number): void {
+  const lines = [
+    'MEU CLOUD — CONFIGURAÇÃO INICIAL',
+    '',
+    `Abre no browser:  http://<este-computador>:${port}`,
+    `Código:           ${code}`,
+  ];
+  const width = Math.max(...lines.map((l) => l.length)) + 4;
+  const bar = '═'.repeat(width);
+  console.log(`\n╔${bar}╗`);
+  for (const l of lines) console.log(`║  ${l.padEnd(width - 2)}║`);
+  console.log(`╚${bar}╝\n`);
+}
+
+/**
+ * Assistente inicial: corre até se escolher o armazenamento e criar o administrador.
+ * Devolve o contentor pronto para a app completa.
+ */
+async function runSetup(
+  env: NodeJS.ProcessEnv,
+  settings: SettingsFile,
+  jwtSecret: string,
+  container: Container | undefined,
+): Promise<Container> {
+  const basics = serverBasics(env);
+  const setup = new SetupService({
+    env,
+    settings,
+    saved: { jwtSecret },
+    container,
+    createContainer: openContainer,
+  });
+  let finish!: () => void;
+  const finished = new Promise<void>((resolve) => (finish = resolve));
+  const app = await buildSetupApp(setup, {
+    jwtSecret,
+    webDir: basics.webDir,
+    onDone: () => finish(),
+    logger: loggerOptions(basics.logLevel),
+  });
+  await app.listen({ port: basics.port, host: basics.host });
+  printSetupCode(setup.code, basics.port);
+  await finished;
+  await app.close();
+  return setup.container!;
+}
+
+async function main(): Promise<void> {
+  const env = process.env;
+  const settings = new SettingsFile(configDirOf(env));
+  // Sem JWT_SECRET no ambiente, o servidor gera um e guarda-o (não é preciso .env).
+  const jwtSecret = env.JWT_SECRET?.trim() || settings.ensureJwtSecret();
+
+  let container: Container | undefined;
+  try {
+    container = openContainer(loadConfig(env, { ...settings.read(), jwtSecret }));
+  } catch (err) {
+    if (!(err instanceof StorageNotConfiguredError)) throw err;
+  }
+  // Primeira vez (sem disco escolhido ou sem administrador): o assistente no browser.
+  if (!container || container.usersRepository.count() === 0) {
+    container = await runSetup(env, settings, jwtSecret, container);
+  }
+  const { config } = container;
+  const app = await buildApp(container, { logger: loggerOptions(config.logLevel, config.logFile) });
 
   // Desligar com elegância (Ctrl+C ou systemd stop): termina pedidos e fecha a BD.
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
@@ -54,9 +124,6 @@ async function main(): Promise<void> {
 
   await app.listen({ port: config.port, host: config.host });
   app.log.info(`Armazenamento: ${config.storageDir}`);
-  if (container.usersRepository.count() === 0) {
-    app.log.warn('Ainda não há utilizadores. Cria o admin: npm run cli -- create-admin <nome>');
-  }
 }
 
 main().catch((err: unknown) => {

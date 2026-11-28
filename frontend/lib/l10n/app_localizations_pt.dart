@@ -1058,4 +1058,96 @@ class AppLocalizationsPt extends AppLocalizations {
   String inFolder(String folder, String size) {
     return 'Em $folder · $size';
   }
+
+  @override
+  String get setupTitle => 'Configurar o Meu Cloud';
+
+  @override
+  String setupStep(int current, int total) {
+    return 'Passo $current de $total';
+  }
+
+  @override
+  String get setupWelcome => 'Bem-vindo!';
+
+  @override
+  String get setupCodeExplain =>
+      'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.';
+
+  @override
+  String get setupCode => 'Código do servidor';
+
+  @override
+  String get setupContinue => 'Continuar';
+
+  @override
+  String get setupWhereTitle => 'Onde guardo os ficheiros?';
+
+  @override
+  String get setupWhereExplain =>
+      'Escolhe o disco. Já deixei marcado o que me parece melhor: o maior disco que não é o do sistema.';
+
+  @override
+  String get setupOtherFolder => 'Outra pasta';
+
+  @override
+  String get setupOtherFolderHelp => 'Para quem quer escolher a pasta exata.';
+
+  @override
+  String get setupFolderPath => 'Pasta';
+
+  @override
+  String get setupFolderPathHint => 'ex.: D:\\MeuCloud ou /mnt/dados/MeuCloud';
+
+  @override
+  String get setupPathRequired => 'Escreve a pasta onde guardar os ficheiros';
+
+  @override
+  String get setupSystemDiskWarning =>
+      'Este é o disco do sistema. Funciona, mas se ele avariar perdes o sistema e os ficheiros ao mesmo tempo. Se tiveres outro disco, é melhor usá-lo.';
+
+  @override
+  String get setupNetworkDiskWarning =>
+      'Este disco está na rede. Funciona, mas a cloud fica parada sempre que a rede ou esse aparelho falharem.';
+
+  @override
+  String setupWillCreate(String path) {
+    return 'Os ficheiros vão ficar em $path';
+  }
+
+  @override
+  String get setupUseThis => 'Usar este disco';
+
+  @override
+  String get setupRecommended => 'Recomendado';
+
+  @override
+  String get setupSystemDisk => 'Sistema';
+
+  @override
+  String get setupNetworkDisk => 'Rede';
+
+  @override
+  String setupDiskFree(String free, String total) {
+    return '$free livres de $total';
+  }
+
+  @override
+  String get setupAdminTitle => 'A tua conta';
+
+  @override
+  String get setupAdminExplain =>
+      'Vais ser o administrador: crias convites para a família e geres o armazenamento.';
+
+  @override
+  String get setupUsernameRule => 'Pelo menos 3 caracteres';
+
+  @override
+  String get setupEmailOptional => 'Email (opcional)';
+
+  @override
+  String get setupEmailHelp => 'Para recuperares a password se a esqueceres.';
+
+  @override
+  String get setupFinish => 'Criar conta e entrar';
 }

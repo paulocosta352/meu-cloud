@@ -1,4 +1,5 @@
 import path from 'node:path';
+import type { SavedSettings } from './settings-file.ts';
 
 /** Configuração da aplicação, já validada e com os tipos certos. */
 export interface AppConfig {
@@ -6,6 +7,8 @@ export interface AppConfig {
   host: string;
   /** Pasta raiz do armazenamento (em produção: o volume redundante do DAS). */
   storageDir: string;
+  /** Pasta das definições que o servidor gere sozinho (settings.json). */
+  configDir: string;
   /** Ficheiro SQLite, ou ':memory:' (testes). */
   databaseFile: string;
   jwtSecret: string;
@@ -46,13 +49,32 @@ export class ConfigError extends Error {
   override name = 'ConfigError';
 }
 
-type Env = Record<string, string | undefined>;
-
-function required(env: Env, key: string): string {
-  const value = env[key]?.trim();
-  if (!value) throw new ConfigError(`Falta a variável ${key} (ver .env.example)`);
-  return value;
+/** Ainda não se escolheu onde guardar os ficheiros: o servidor arranca no assistente. */
+export class StorageNotConfiguredError extends ConfigError {
+  override name = 'StorageNotConfiguredError';
 }
+
+/** Porta, interface e site: o que o assistente inicial precisa antes de haver armazenamento. */
+export function serverBasics(env: Env = process.env): {
+  port: number;
+  host: string;
+  webDir: string;
+  logLevel: string;
+} {
+  return {
+    port: integer(env, 'PORT', 3000, 1),
+    host: env.HOST?.trim() || '0.0.0.0',
+    webDir: path.resolve(env.WEB_DIR?.trim() || '../frontend/build/web'),
+    logLevel: env.LOG_LEVEL?.trim() || 'info',
+  };
+}
+
+/** Pasta das definições do servidor (CONFIG_DIR; por defeito ./config). */
+export function configDirOf(env: Env = process.env): string {
+  return path.resolve(env.CONFIG_DIR?.trim() || 'config');
+}
+
+type Env = Record<string, string | undefined>;
 
 function integer(env: Env, key: string, fallback: number, min = 0): number {
   const raw = env[key]?.trim();
@@ -74,11 +96,21 @@ function boolean(env: Env, key: string, fallback: boolean): boolean {
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'];
 
-/** Lê e valida a configuração a partir das variáveis de ambiente. */
-export function loadConfig(env: Env = process.env): AppConfig {
-  const storageDir = path.resolve(required(env, 'STORAGE_DIR'));
+/**
+ * Lê e valida a configuração a partir das variáveis de ambiente e, para o que não estiver lá,
+ * das definições guardadas pelo servidor ([saved]: pasta do armazenamento, segredo).
+ */
+export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): AppConfig {
+  const storageRaw = env.STORAGE_DIR?.trim() || saved.storageDir;
+  if (!storageRaw) {
+    throw new StorageNotConfiguredError(
+      'Falta escolher o armazenamento (assistente inicial ou STORAGE_DIR)',
+    );
+  }
+  const storageDir = path.resolve(storageRaw);
 
-  const jwtSecret = required(env, 'JWT_SECRET');
+  const jwtSecret = env.JWT_SECRET?.trim() || saved.jwtSecret;
+  if (!jwtSecret) throw new ConfigError('Falta a variável JWT_SECRET (ver .env.example)');
   if (jwtSecret.length < 32)
     throw new ConfigError('JWT_SECRET tem de ter pelo menos 32 caracteres');
 
@@ -91,6 +123,7 @@ export function loadConfig(env: Env = process.env): AppConfig {
     port: integer(env, 'PORT', 3000, 1),
     host: env.HOST?.trim() || '0.0.0.0',
     storageDir,
+    configDir: configDirOf(env),
     databaseFile: env.DATABASE_FILE?.trim()
       ? path.resolve(env.DATABASE_FILE.trim())
       : path.join(storageDir, 'system', 'meu-cloud.db'),

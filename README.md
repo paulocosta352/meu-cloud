@@ -116,11 +116,19 @@ miniaturas de vídeos (sem ele, os vídeos aparecem com um ícone).
 ```bash
 cd backend
 npm install
-cp .env.example .env              # e editar: JWT_SECRET, STORAGE_DIR (e FFMPEG_PATH, se preciso)
-npm run cli -- init-storage       # prepara a pasta de armazenamento
-npm run cli -- create-admin paulo # cria o primeiro administrador
 npm run dev                       # arranca em http://localhost:3000
 ```
+
+Na primeira vez **não é preciso configurar nada**: o servidor arranca no **assistente
+inicial** e mostra na sua janela um código de uso único (ex.: `K7QP-2M9X`). Abre o endereço
+do servidor no browser (ou na app), escreve o código, escolhe o disco (o mais indicado já
+vem marcado) e cria a conta de administrador. O servidor guarda a escolha e um segredo gerado
+para os tokens em `backend/config/settings.json` (fora do git) e passa logo à app completa.
+
+Quem preferir configurar à mão continua a poder usar um `.env` (`cp .env.example .env`):
+`STORAGE_DIR` e `JWT_SECRET` no ambiente têm prioridade, e com o disco já definido o assistente
+só pede o administrador (ou nem aparece, se já houver contas). O CLI também continua:
+`npm run cli -- init-storage` e `npm run cli -- create-admin <nome>`.
 
 Convidar alguém: `npm run cli -- invite` gera um código, e a pessoa regista-se com ele.
 

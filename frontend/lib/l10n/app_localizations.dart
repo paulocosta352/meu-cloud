@@ -1831,6 +1831,168 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Em {folder} · {size}'**
   String inFolder(String folder, String size);
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Configurar o Meu Cloud'**
+  String get setupTitle;
+
+  /// No description provided for @setupStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {current} de {total}'**
+  String setupStep(int current, int total);
+
+  /// No description provided for @setupWelcome.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo!'**
+  String get setupWelcome;
+
+  /// No description provided for @setupCodeExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.'**
+  String get setupCodeExplain;
+
+  /// No description provided for @setupCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do servidor'**
+  String get setupCode;
+
+  /// No description provided for @setupContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar'**
+  String get setupContinue;
+
+  /// No description provided for @setupWhereTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde guardo os ficheiros?'**
+  String get setupWhereTitle;
+
+  /// No description provided for @setupWhereExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe o disco. Já deixei marcado o que me parece melhor: o maior disco que não é o do sistema.'**
+  String get setupWhereExplain;
+
+  /// No description provided for @setupOtherFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outra pasta'**
+  String get setupOtherFolder;
+
+  /// No description provided for @setupOtherFolderHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quem quer escolher a pasta exata.'**
+  String get setupOtherFolderHelp;
+
+  /// No description provided for @setupFolderPath.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta'**
+  String get setupFolderPath;
+
+  /// No description provided for @setupFolderPathHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'ex.: D:\\MeuCloud ou /mnt/dados/MeuCloud'**
+  String get setupFolderPathHint;
+
+  /// No description provided for @setupPathRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve a pasta onde guardar os ficheiros'**
+  String get setupPathRequired;
+
+  /// No description provided for @setupSystemDiskWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este é o disco do sistema. Funciona, mas se ele avariar perdes o sistema e os ficheiros ao mesmo tempo. Se tiveres outro disco, é melhor usá-lo.'**
+  String get setupSystemDiskWarning;
+
+  /// No description provided for @setupNetworkDiskWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este disco está na rede. Funciona, mas a cloud fica parada sempre que a rede ou esse aparelho falharem.'**
+  String get setupNetworkDiskWarning;
+
+  /// No description provided for @setupWillCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ficheiros vão ficar em {path}'**
+  String setupWillCreate(String path);
+
+  /// No description provided for @setupUseThis.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar este disco'**
+  String get setupUseThis;
+
+  /// No description provided for @setupRecommended.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recomendado'**
+  String get setupRecommended;
+
+  /// No description provided for @setupSystemDisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema'**
+  String get setupSystemDisk;
+
+  /// No description provided for @setupNetworkDisk.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rede'**
+  String get setupNetworkDisk;
+
+  /// No description provided for @setupDiskFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'{free} livres de {total}'**
+  String setupDiskFree(String free, String total);
+
+  /// No description provided for @setupAdminTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A tua conta'**
+  String get setupAdminTitle;
+
+  /// No description provided for @setupAdminExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vais ser o administrador: crias convites para a família e geres o armazenamento.'**
+  String get setupAdminExplain;
+
+  /// No description provided for @setupUsernameRule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo menos 3 caracteres'**
+  String get setupUsernameRule;
+
+  /// No description provided for @setupEmailOptional.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email (opcional)'**
+  String get setupEmailOptional;
+
+  /// No description provided for @setupEmailHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para recuperares a password se a esqueceres.'**
+  String get setupEmailHelp;
+
+  /// No description provided for @setupFinish.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta e entrar'**
+  String get setupFinish;
 }
 
 class _AppLocalizationsDelegate

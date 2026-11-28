@@ -60,5 +60,11 @@
   "validation.email": "Invalid email",
   "validation.username": "Between 3 and 32 characters: lowercase letters, numbers, - and _",
   "validation.password": "Between {min} and {max} characters",
-  "auth.resetCodeSent": "If the account exists and has an email, a recovery code was sent."
+  "auth.resetCodeSent": "If the account exists and has an email, a recovery code was sent.",
+  "error.SETUP_CODE_INVALID": "Wrong setup code. It is shown in the server window.",
+  "error.SETUP_DONE": "The server is already set up",
+  "error.STORAGE_PATH_INVALID": "That folder can't be used",
+  "error.storagePathRelative": "Enter the full path of the folder (e.g. D:\\MeuCloud or /mnt/data/MeuCloud)",
+  "error.storageNotEmpty": "The folder already has other files. Choose an empty or new folder.",
+  "error.storageNotWritable": "The server can't write to that folder (no permission or read-only disk)"
 }

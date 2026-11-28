@@ -1145,4 +1145,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String inFolder(String folder, String size) {
     return 'In $folder · $size';
   }
+
+  @override
+  String get setupTitle => 'Set up Meu Cloud';
+
+  @override
+  String setupStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get setupWelcome => 'Welcome!';
+
+  @override
+  String get setupCodeExplain =>
+      'This server isn\'t set up yet. To prove you\'re the one in charge of it, type the code shown in the server window.';
+
+  @override
+  String get setupCode => 'Server code';
+
+  @override
+  String get setupContinue => 'Continue';
+
+  @override
+  String get setupWhereTitle => 'Where should files be kept?';
+
+  @override
+  String get setupWhereExplain =>
+      'Pick the disk. I\'ve already selected the one that looks best: the largest disk that isn\'t the system disk.';
+
+  @override
+  String get setupOtherFolder => 'Another folder';
+
+  @override
+  String get setupOtherFolderHelp => 'For choosing the exact folder.';
+
+  @override
+  String get setupFolderPath => 'Folder';
+
+  @override
+  String get setupFolderPathHint => 'e.g. D:\\MeuCloud or /mnt/data/MeuCloud';
+
+  @override
+  String get setupPathRequired => 'Type the folder where files should be kept';
+
+  @override
+  String get setupSystemDiskWarning =>
+      'This is the system disk. It works, but if it fails you lose the system and the files at the same time. If you have another disk, it is better to use it.';
+
+  @override
+  String get setupNetworkDiskWarning =>
+      'This disk is on the network. It works, but the cloud stops whenever the network or that device fails.';
+
+  @override
+  String setupWillCreate(String path) {
+    return 'Files will be kept in $path';
+  }
+
+  @override
+  String get setupUseThis => 'Use this disk';
+
+  @override
+  String get setupRecommended => 'Recommended';
+
+  @override
+  String get setupSystemDisk => 'System';
+
+  @override
+  String get setupNetworkDisk => 'Network';
+
+  @override
+  String setupDiskFree(String free, String total) {
+    return '$free free of $total';
+  }
+
+  @override
+  String get setupAdminTitle => 'Your account';
+
+  @override
+  String get setupAdminExplain =>
+      'You\'ll be the administrator: you create invites for your family and manage the storage.';
+
+  @override
+  String get setupUsernameRule => 'At least 3 characters';
+
+  @override
+  String get setupEmailOptional => 'Email (optional)';
+
+  @override
+  String get setupEmailHelp => 'To reset your password if you forget it.';
+
+  @override
+  String get setupFinish => 'Create account and sign in';
 }

@@ -60,5 +60,11 @@
   "validation.email": "Email inválido",
   "validation.username": "Entre 3 e 32 caracteres: letras minúsculas, números, - e _",
   "validation.password": "Entre {min} e {max} caracteres",
-  "auth.resetCodeSent": "Se a conta existir e tiver email, foi enviado um código de recuperação."
+  "auth.resetCodeSent": "Se a conta existir e tiver email, foi enviado um código de recuperação.",
+  "error.SETUP_CODE_INVALID": "Código de configuração errado. Está na janela do servidor.",
+  "error.SETUP_DONE": "O servidor já está configurado",
+  "error.STORAGE_PATH_INVALID": "Não é possível usar essa pasta",
+  "error.storagePathRelative": "Indica o caminho completo da pasta (ex.: D:\\MeuCloud ou /mnt/dados/MeuCloud)",
+  "error.storageNotEmpty": "A pasta já tem outros ficheiros. Escolhe uma pasta vazia ou nova.",
+  "error.storageNotWritable": "O servidor não consegue escrever nessa pasta (sem permissão ou disco só de leitura)"
 }

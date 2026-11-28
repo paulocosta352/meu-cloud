@@ -21,9 +21,11 @@ export const ERROR_CATALOG = {
   CANNOT_SHARE_WITH_SELF: { status: 400 },
   LAST_ADMIN: { status: 409 },
   CANNOT_DELETE_SELF: { status: 400 },
+  STORAGE_PATH_INVALID: { status: 400 },
   RESET_CODE_INVALID: { status: 400 },
 
   // 401 / 403 — autenticação e permissões
+  SETUP_CODE_INVALID: { status: 401 },
   UNAUTHENTICATED: { status: 401 },
   INVALID_CREDENTIALS: { status: 401 },
   INVALID_CURRENT_PASSWORD: { status: 401 },
@@ -40,6 +42,7 @@ export const ERROR_CATALOG = {
   TRASH_ITEM_NOT_FOUND: { status: 404 },
   SHARE_NOT_FOUND: { status: 404 },
   LINK_NOT_FOUND: { status: 404 },
+  SETUP_DONE: { status: 409 },
   ALREADY_EXISTS: { status: 409 },
   UPLOAD_CONFLICT: { status: 409 },
   USERNAME_TAKEN: { status: 409 },

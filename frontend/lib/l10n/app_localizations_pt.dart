@@ -1697,4 +1697,62 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultDestroy => 'Apagar o cofre';
+
+  @override
+  String get networkTitle => 'Rede';
+
+  @override
+  String get networkTraffic => 'Tráfego do servidor (tempo real)';
+
+  @override
+  String get networkUnavailable =>
+      'Não é possível medir o tráfego neste servidor.';
+
+  @override
+  String get networkWarmingUp => 'A começar a medir…';
+
+  @override
+  String networkReceiving(String speed) {
+    return 'A receber $speed';
+  }
+
+  @override
+  String networkSending(String speed) {
+    return 'A enviar $speed';
+  }
+
+  @override
+  String get networkAppTest => 'Velocidade entre esta app e o servidor';
+
+  @override
+  String get networkAppTestExplain =>
+      'Descarrega e envia 10 MB de teste. É a velocidade que conta para os teus envios e downloads (pela Tailscale ou pela rede de casa).';
+
+  @override
+  String get networkInternetTest => 'Internet do servidor';
+
+  @override
+  String get networkInternetTestExplain =>
+      'O servidor mede a ligação dele à internet nos servidores de teste da Cloudflare (envia só dados de teste).';
+
+  @override
+  String get networkRunTest => 'Testar';
+
+  @override
+  String get networkTesting => 'A testar…';
+
+  @override
+  String networkDownload(String mbps) {
+    return 'Descarga $mbps Mbps';
+  }
+
+  @override
+  String networkUpload(String mbps) {
+    return 'Envio $mbps Mbps';
+  }
+
+  @override
+  String networkLatency(int ms) {
+    return 'Latência $ms ms';
+  }
 }

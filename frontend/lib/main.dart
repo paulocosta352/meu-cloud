@@ -19,6 +19,7 @@ import 'features/links/links_repository.dart';
 import 'features/links/public_share_screen.dart';
 import 'features/requests/requests_repository.dart';
 import 'features/vault/vault_repository.dart';
+import 'features/network/network_repository.dart';
 import 'features/requests/requests_screens.dart';
 import 'features/setup/setup_repository.dart';
 import 'features/setup/setup_screen.dart';
@@ -308,6 +309,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         external: ExternalRepository(widget.api),
         requests: FileRequestsRepository(widget.api),
         vault: _vault,
+        network: NetworkRepository(widget.api),
       );
     }
 

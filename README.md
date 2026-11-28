@@ -96,6 +96,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   só recebe dados baralhados e nunca vê a password nem a chave: nem quem gere o servidor os lê.
   Os nomes também vão encriptados. Fecha-se ao sair do ecrã. Sem a password não há recuperação.
   Até 100 MB por ficheiro.
+- **Rede do servidor** (admin, em Armazenamento → Rede): tráfego em tempo real (a receber e a
+  enviar, atualizado a cada segundo, gráfico dos últimos 60 s), teste de velocidade **entre a app
+  e o servidor** (10 MB em cada sentido) e da **internet do servidor** (latência, descarga e
+  envio nos servidores de teste da Cloudflare).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -269,7 +273,7 @@ scripts/check.sh --all    # backend + frontend completos
       com histórico (contra roubo, incêndio ou ransomware)
 - [x] Cofre encriptado: pasta com password à parte que nem o servidor lê
 - [x] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
-- [ ] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e
+- [x] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e
       internet do servidor)
 - [x] Apagar a própria conta
 - [x] Inglês/Português (língua do dispositivo por defeito)

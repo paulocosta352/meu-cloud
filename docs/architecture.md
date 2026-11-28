@@ -105,6 +105,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Índice de fotos na BD, atualizado por diferença** (tamanho + data de cada ficheiro) | A cronologia e o mapa respondem sem ler os ficheiros; reabrir as Fotos só lê o EXIF do que é novo. O `exifr` recebe os primeiros 256 KB já lidos, porque a leitura de ficheiros dele não funciona no Node 26. |
 | **Pesquisa no conteúdo com FTS5 do SQLite** (`unicode61 remove_diacritics`) | Já vem com o SQLite que o Node traz: sem motor de pesquisa à parte. Ignora acentos como a pesquisa por nome; o índice atualiza-se por diferença (tamanho + data). |
 | **Cofre com encriptação na app (ponta a ponta)** | "Nem o servidor lê" só é verdade se a chave nunca lá chegar: a app deriva a chave da password (PBKDF2) e encripta conteúdo e nomes (AES-GCM aos bocados). O servidor guarda blocos opacos. Contrapartida: sem a password não há recuperação, e cada ficheiro é encriptado em memória (máx. 100 MB). |
+| **Tráfego pelos contadores do sistema, só enquanto alguém vê** | Mede a máquina toda sem programas instalados (`/proc/net/dev`, `netstat`); parar ao fim de 30 s sem pedidos evita correr `netstat` a cada segundo para sempre. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

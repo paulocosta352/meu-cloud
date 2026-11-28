@@ -98,6 +98,7 @@ e registá-lo em `i18n.ts`.
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |
 | `STORAGE_READ_ONLY` | 503 | A cloud está a mudar de disco: só ver e descarregar |
 | `EXTERNAL_UNAVAILABLE` | 503 | O disco de uma pasta juntada pelo admin não está ligado (ou a pasta mudou de sítio) |
+| `INTERNET_TEST_FAILED` | 502 | O servidor não chegou ao serviço de teste da internet |
 | `STORAGE_UNAVAILABLE` | 503 | Disco do armazenamento não montado/desligado |
 
 ## Sugestão de tratamento na app

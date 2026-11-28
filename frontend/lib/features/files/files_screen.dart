@@ -23,6 +23,7 @@ import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
 import '../external/external_repository.dart';
+import '../network/network_repository.dart';
 import '../favorites/favorites_repository.dart';
 import '../favorites/quick_access_screen.dart';
 import '../links/links_repository.dart';
@@ -65,6 +66,7 @@ class FilesScreen extends StatefulWidget {
     this.external,
     this.requests,
     this.vault,
+    this.network,
   });
 
   final FilesRepository files;
@@ -112,6 +114,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Cofre encriptado. Se definido, mostra "Cofre".
   final VaultRepository? vault;
+
+  /// Rede do servidor (admin), no ecrã Armazenamento.
+  final NetworkRepository? network;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1230,6 +1235,7 @@ class _FilesScreenState extends State<FilesScreen> {
           storage: widget.storage!,
           isAdmin: widget.user.isAdmin,
           external: widget.external,
+          network: widget.network,
         ),
       ),
     );

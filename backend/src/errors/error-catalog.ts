@@ -64,6 +64,7 @@ export const ERROR_CATALOG = {
 
   // 5xx — problemas do servidor
   INTERNAL_ERROR: { status: 500 },
+  INTERNET_TEST_FAILED: { status: 502 },
   STORAGE_READ_ONLY: { status: 503 },
   EXTERNAL_UNAVAILABLE: { status: 503 },
   STORAGE_UNAVAILABLE: { status: 503 },

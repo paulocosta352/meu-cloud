@@ -77,5 +77,6 @@
   "error.VERSION_NOT_FOUND": "Versão não encontrada (pode ter expirado)",
   "error.VERSIONS_UNAVAILABLE": "As pastas dos discos não guardam versões",
   "error.REQUEST_NOT_FOUND": "Pedido de ficheiros não encontrado, expirado ou desativado",
-  "error.VAULT_NOT_FOUND": "Ainda não criaste o cofre"
+  "error.VAULT_NOT_FOUND": "Ainda não criaste o cofre",
+  "error.INTERNET_TEST_FAILED": "O servidor não conseguiu chegar ao serviço de teste da internet (sem internet?)"
 }

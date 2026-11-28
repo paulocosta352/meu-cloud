@@ -187,6 +187,20 @@ com a chave derivada da password. Cada ficheiro: `"MCV1"` + tamanho do bocado + 
 (nonce 12 + dados + etiqueta 16). A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Rede (`/network`)
+
+| Método | Rota | Acesso | Resposta |
+| --- | --- | --- | --- |
+| GET | `/network/speedtest/download?bytes=` | sessão | `bytes` de teste (zeros, em stream; até 200 MB). A app mede o tempo |
+| PUT | `/network/speedtest/upload` | sessão | corpo `application/octet-stream`; `{bytes, serverMs}` (não é guardado) |
+| GET | `/network/traffic` | admin | `{available, samples: [{at, rxPerSecond, txPerSecond}]}` (últimos 60 s) |
+| POST | `/network/internet-test` | admin | `{latencyMs, downloadMbps, uploadMbps, server, testedAt}`; `INTERNET_TEST_FAILED` |
+
+O tráfego vem dos contadores do sistema (todas as placas, sem a interna): `/proc/net/dev` no
+Linux, `netstat -e` no Windows e `netstat -ib` no macOS. Só se mede enquanto alguém pergunta (30 s
+sem pedidos desliga). O teste de internet usa `speed.cloudflare.com` (latência = o melhor de 5
+pedidos vazios; 25 MB a descarregar e 10 MB a enviar) e está limitado a 3 por minuto.
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

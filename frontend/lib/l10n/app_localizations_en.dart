@@ -1809,4 +1809,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultDestroy => 'Delete the vault';
+
+  @override
+  String get networkTitle => 'Network';
+
+  @override
+  String get networkTraffic => 'Server traffic (live)';
+
+  @override
+  String get networkUnavailable => 'Traffic can\'t be measured on this server.';
+
+  @override
+  String get networkWarmingUp => 'Starting to measure…';
+
+  @override
+  String networkReceiving(String speed) {
+    return 'Receiving $speed';
+  }
+
+  @override
+  String networkSending(String speed) {
+    return 'Sending $speed';
+  }
+
+  @override
+  String get networkAppTest => 'Speed between this app and the server';
+
+  @override
+  String get networkAppTestExplain =>
+      'Downloads and uploads 10 MB of test data. This is the speed that matters for your uploads and downloads (over Tailscale or the home network).';
+
+  @override
+  String get networkInternetTest => 'Server\'s internet';
+
+  @override
+  String get networkInternetTestExplain =>
+      'The server measures its own internet connection on Cloudflare\'s test servers (it only sends test data).';
+
+  @override
+  String get networkRunTest => 'Test';
+
+  @override
+  String get networkTesting => 'Testing…';
+
+  @override
+  String networkDownload(String mbps) {
+    return 'Download $mbps Mbps';
+  }
+
+  @override
+  String networkUpload(String mbps) {
+    return 'Upload $mbps Mbps';
+  }
+
+  @override
+  String networkLatency(int ms) {
+    return 'Latency $ms ms';
+  }
 }

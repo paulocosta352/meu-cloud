@@ -1360,5 +1360,55 @@
   "vaultDeleteText": "É apagado de vez (o cofre não usa o Lixo).",
   "vaultDestroyTitle": "Apagar o cofre todo?",
   "vaultDestroyText": "Sem a password não há forma de recuperar os ficheiros. Isto apaga o cofre e tudo o que tem, e podes criar um novo.",
-  "vaultDestroy": "Apagar o cofre"
+  "vaultDestroy": "Apagar o cofre",
+  "networkTitle": "Rede",
+  "networkTraffic": "Tráfego do servidor (tempo real)",
+  "networkUnavailable": "Não é possível medir o tráfego neste servidor.",
+  "networkWarmingUp": "A começar a medir…",
+  "networkReceiving": "A receber {speed}",
+  "@networkReceiving": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "networkSending": "A enviar {speed}",
+  "@networkSending": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "networkAppTest": "Velocidade entre esta app e o servidor",
+  "networkAppTestExplain": "Descarrega e envia 10 MB de teste. É a velocidade que conta para os teus envios e downloads (pela Tailscale ou pela rede de casa).",
+  "networkInternetTest": "Internet do servidor",
+  "networkInternetTestExplain": "O servidor mede a ligação dele à internet nos servidores de teste da Cloudflare (envia só dados de teste).",
+  "networkRunTest": "Testar",
+  "networkTesting": "A testar…",
+  "networkDownload": "Descarga {mbps} Mbps",
+  "@networkDownload": {
+    "placeholders": {
+      "mbps": {
+        "type": "String"
+      }
+    }
+  },
+  "networkUpload": "Envio {mbps} Mbps",
+  "@networkUpload": {
+    "placeholders": {
+      "mbps": {
+        "type": "String"
+      }
+    }
+  },
+  "networkLatency": "Latência {ms} ms",
+  "@networkLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -465,5 +465,20 @@
   "vaultDeleteText": "It is deleted for good (the vault doesn't use the Trash).",
   "vaultDestroyTitle": "Delete the whole vault?",
   "vaultDestroyText": "Without the password there is no way to recover the files. This deletes the vault and everything in it, and you can create a new one.",
-  "vaultDestroy": "Delete the vault"
+  "vaultDestroy": "Delete the vault",
+  "networkTitle": "Network",
+  "networkTraffic": "Server traffic (live)",
+  "networkUnavailable": "Traffic can't be measured on this server.",
+  "networkWarmingUp": "Starting to measure…",
+  "networkReceiving": "Receiving {speed}",
+  "networkSending": "Sending {speed}",
+  "networkAppTest": "Speed between this app and the server",
+  "networkAppTestExplain": "Downloads and uploads 10 MB of test data. This is the speed that matters for your uploads and downloads (over Tailscale or the home network).",
+  "networkInternetTest": "Server's internet",
+  "networkInternetTestExplain": "The server measures its own internet connection on Cloudflare's test servers (it only sends test data).",
+  "networkRunTest": "Test",
+  "networkTesting": "Testing…",
+  "networkDownload": "Download {mbps} Mbps",
+  "networkUpload": "Upload {mbps} Mbps",
+  "networkLatency": "Latency {ms} ms"
 }

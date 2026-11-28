@@ -50,6 +50,7 @@ lib/
     ├── favorites/            favoritos (estrela) e o ecrã "Recentes e favoritos"
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
+    ├── network/              "Rede" (admin): tráfego em tempo real e testes de velocidade
     ├── photos/               "Fotos": cronologia por mês e mapa (flutter_map + OpenStreetMap)
     ├── requests/             pedidos de ficheiros: criar, "Os meus pedidos" e a página pública /r/<token>
     ├── setup/                assistente inicial (código do servidor → disco → administrador)

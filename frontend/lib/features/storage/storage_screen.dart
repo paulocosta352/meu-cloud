@@ -5,6 +5,8 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../external/external_folders_screen.dart';
 import '../external/external_repository.dart';
+import '../network/network_repository.dart';
+import '../network/network_screen.dart';
 import 'migration_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
@@ -20,9 +22,13 @@ class StorageScreen extends StatefulWidget {
     required this.storage,
     this.isAdmin = false,
     this.external,
+    this.network,
   });
 
   final StorageRepository storage;
+
+  /// Rede do servidor (admin). Se definido, mostra o botão.
+  final NetworkRepository? network;
   final bool isAdmin;
 
   /// Pastas dos discos (admin). Se definido, mostra o botão.
@@ -120,6 +126,16 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.network != null)
+            IconButton(
+              icon: const Icon(Icons.network_check),
+              tooltip: context.l10n.networkTitle,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NetworkScreen(network: widget.network!),
+                ),
+              ),
+            ),
           if (widget.isAdmin && widget.external != null)
             IconButton(
               icon: const Icon(Icons.storage),

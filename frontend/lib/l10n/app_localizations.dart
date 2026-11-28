@@ -2898,6 +2898,96 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apagar o cofre'**
   String get vaultDestroy;
+
+  /// No description provided for @networkTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rede'**
+  String get networkTitle;
+
+  /// No description provided for @networkTraffic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tráfego do servidor (tempo real)'**
+  String get networkTraffic;
+
+  /// No description provided for @networkUnavailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não é possível medir o tráfego neste servidor.'**
+  String get networkUnavailable;
+
+  /// No description provided for @networkWarmingUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'A começar a medir…'**
+  String get networkWarmingUp;
+
+  /// No description provided for @networkReceiving.
+  ///
+  /// In pt, this message translates to:
+  /// **'A receber {speed}'**
+  String networkReceiving(String speed);
+
+  /// No description provided for @networkSending.
+  ///
+  /// In pt, this message translates to:
+  /// **'A enviar {speed}'**
+  String networkSending(String speed);
+
+  /// No description provided for @networkAppTest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Velocidade entre esta app e o servidor'**
+  String get networkAppTest;
+
+  /// No description provided for @networkAppTestExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarrega e envia 10 MB de teste. É a velocidade que conta para os teus envios e downloads (pela Tailscale ou pela rede de casa).'**
+  String get networkAppTestExplain;
+
+  /// No description provided for @networkInternetTest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Internet do servidor'**
+  String get networkInternetTest;
+
+  /// No description provided for @networkInternetTestExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor mede a ligação dele à internet nos servidores de teste da Cloudflare (envia só dados de teste).'**
+  String get networkInternetTestExplain;
+
+  /// No description provided for @networkRunTest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Testar'**
+  String get networkRunTest;
+
+  /// No description provided for @networkTesting.
+  ///
+  /// In pt, this message translates to:
+  /// **'A testar…'**
+  String get networkTesting;
+
+  /// No description provided for @networkDownload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarga {mbps} Mbps'**
+  String networkDownload(String mbps);
+
+  /// No description provided for @networkUpload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Envio {mbps} Mbps'**
+  String networkUpload(String mbps);
+
+  /// No description provided for @networkLatency.
+  ///
+  /// In pt, this message translates to:
+  /// **'Latência {ms} ms'**
+  String networkLatency(int ms);
 }
 
 class _AppLocalizationsDelegate

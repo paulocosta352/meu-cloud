@@ -1413,4 +1413,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get externalEditNote =>
       'People who can edit upload, create folders and rename in this disk folder. Deleting there is permanent (it doesn\'t go to the Trash).';
+
+  @override
+  String get analysisTitle => 'Space analysis';
+
+  @override
+  String get analysisOpen => 'Space analysis';
+
+  @override
+  String get analysisAgain => 'Analyse again';
+
+  @override
+  String get analysisSummary => 'Summary';
+
+  @override
+  String get analysisLargest => 'Largest';
+
+  @override
+  String get analysisOldest => 'Oldest';
+
+  @override
+  String get analysisDuplicates => 'Duplicates';
+
+  @override
+  String get analysisScanning => 'Looking at the files…';
+
+  @override
+  String get analysisHashing => 'Looking for identical files…';
+
+  @override
+  String analysisScanned(int count) {
+    return '$count files checked';
+  }
+
+  @override
+  String analysisFailed(String error) {
+    return 'The analysis failed: $error';
+  }
+
+  @override
+  String analysisTotal(String size, int count) {
+    return '$size in $count files';
+  }
+
+  @override
+  String analysisDuplicateSaving(String size) {
+    return 'You can free $size by deleting repeated copies.';
+  }
+
+  @override
+  String get analysisByKind => 'By type';
+
+  @override
+  String get analysisFolders => 'What takes the most space';
+
+  @override
+  String analysisFoldersIn(String folder) {
+    return 'What takes the most space in $folder';
+  }
+
+  @override
+  String get analysisNoSubfolders => 'There are no subfolders here.';
+
+  @override
+  String get analysisNoFiles => 'There are no files.';
+
+  @override
+  String get analysisNoDuplicates => 'There are no repeated files. 🎉';
+
+  @override
+  String analysisDuplicatesExplain(int groups, String size) {
+    return '$groups files have identical copies (by content, not by name). Deleting the copies frees $size.';
+  }
+
+  @override
+  String analysisKeepOldestAll(int count) {
+    return 'Keep only the oldest of each ($count copies to delete)';
+  }
+
+  @override
+  String get analysisKeepOldest => 'Keep the oldest';
+
+  @override
+  String analysisGroupTitle(int count, String size) {
+    return '$count copies of $size';
+  }
+
+  @override
+  String analysisGroupSaving(String size) {
+    return 'Frees $size';
+  }
+
+  @override
+  String analysisOriginal(String date) {
+    return 'oldest · $date';
+  }
+
+  @override
+  String analysisDeleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count files?',
+      one: 'Delete 1 file?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get kindImages => 'Photos and images';
+
+  @override
+  String get kindVideos => 'Videos';
+
+  @override
+  String get kindAudio => 'Music and audio';
+
+  @override
+  String get kindDocuments => 'Documents';
+
+  @override
+  String get kindArchives => 'Archives (ZIP, ISO...)';
+
+  @override
+  String get kindOther => 'Other';
 }

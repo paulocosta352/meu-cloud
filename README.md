@@ -69,6 +69,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   à cloud, por exemplo, `D:\Fotos antigas` sem copiar nem mexer nos ficheiros. O admin escolhe
   quem as vê (todos, ou pessoa a pessoa) e se podem editar; aparecem no separador **Comigo**.
   Apagar dentro delas é definitivo (o Lixo fica no disco da cloud), por isso a app avisa.
+- **Análise de espaço e duplicados** (menu → Análise de espaço, no sítio onde se está:
+  pessoal, partilhado, uma pasta partilhada ou uma pasta de disco): o que ocupa mais (pasta a
+  pasta), o espaço por tipo, os maiores e os mais antigos, e os **ficheiros repetidos pelo
+  conteúdo**, com "manter o mais antigo e apagar as cópias" (vão para o Lixo).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -231,7 +235,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Mudar de disco: copiar tudo para o disco novo, verificar e manter o antigo intacto
 - [x] Pastas que já existem nos discos: juntá-las à cloud sem as apagar nem copiar, e o admin
       escolhe com quem as partilha
-- [ ] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
+- [x] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
       ficheiros grandes e antigos
 - [ ] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
 - [ ] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta

@@ -36,6 +36,7 @@ lib/
 │                             `strings` para código sem ecrã, língua do dispositivo por defeito),
 │                             escolha guardada e seletor; app_localizations*.dart são gerados
 └── features/
+    ├── analysis/             "Análise de espaço": por tipo, pastas, maiores, antigos e duplicados
     ├── auth/                 login, recuperar password, sessão (token guardado), "A minha conta" (apagar conta)
     ├── backup/               backup automático de fotos (Android): galeria (photo_manager),
     │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),

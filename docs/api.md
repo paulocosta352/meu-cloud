@@ -86,6 +86,22 @@ partilhas). Não contam para as quotas; apagar lá é definitivo (`POST /files/t
 
 `GET /shares/incoming` devolve também `disks: [{id, name, canEdit, available}]`.
 
+## Análise de espaço (`/analysis`)
+
+Aceita os mesmos `space`, `share` e `external` das rotas de ficheiros. Corre em segundo plano;
+para apagar duplicados usa-se o `POST /files/trash` normal.
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/analysis` | `202` com o estado (começa ou recomeça) |
+| GET | `/analysis` | `{state, scannedFiles, hashedBytes, bytesToHash, error, result}` |
+| GET | `/analysis/folders?path=` | `{folders: [{path, bytes, files}]}` (subpastas, da maior para a menor) |
+
+`state`: `idle`, `scanning`, `hashing`, `done` ou `failed`. `result`: `{totalBytes, totalFiles,
+byKind: {image, video, audio, document, archive, other: {bytes, files}}, largest, oldest,
+duplicates: [{size, wastedBytes, files: [{path, size, modifiedAt}]}], duplicateBytes, finishedAt}`
+(os ficheiros de cada grupo vêm do mais antigo para o mais recente).
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

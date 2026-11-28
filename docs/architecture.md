@@ -99,6 +99,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Assistente inicial protegido por código na janela do servidor** | Instalar sem editar ficheiros; só quem tem acesso ao servidor o configura. A escolha do disco fica em `config/settings.json`, fora do armazenamento; `STORAGE_DIR` no ambiente ganha (Docker). |
 | **Mudar de disco = copiar, verificar e só depois trocar** (BD com `VACUUM INTO`, cloud só de leitura durante a cópia) | O disco antigo nunca muda: se algo falhar, nada se perdeu; se correr bem, fica uma cópia para voltar atrás. A troca reabre a app no mesmo processo. |
 | **Pastas dos discos como "partilhas" com uma raiz absoluta** (`SpaceContext.external`, `?external=`) | Os dados que já estavam nos discos entram na cloud sem cópias; todas as rotas de ficheiros funcionam lá sem código novo. Apagar é definitivo porque o Lixo vive no disco da cloud. |
+| **Duplicados em três passagens: tamanho → primeiros 64 KB → SHA-256** | Só se lê por inteiro o que pode mesmo ser igual: numa cloud com fotos e vídeos, quase todos os ficheiros ficam pelo tamanho. Pelo conteúdo, não pelo nome. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

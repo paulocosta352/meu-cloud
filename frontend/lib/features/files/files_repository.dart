@@ -4,6 +4,7 @@ import 'package:cross_file/cross_file.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../analysis/analysis_models.dart';
 import 'file_entry.dart';
 import 'resumable_uploader.dart';
 
@@ -186,6 +187,33 @@ class FilesRepository {
       query: _scope(space),
       data: {'paths': paths},
     );
+  }
+
+  /// Estado (e resultado) da análise de espaço deste espaço.
+  Future<AnalysisStatus> analysis(Space space) async => AnalysisStatus.fromJson(
+    await _api.get('/analysis', query: _scope(space)),
+  );
+
+  /// Começa (ou recomeça) a análise de espaço.
+  Future<AnalysisStatus> startAnalysis(Space space) async =>
+      AnalysisStatus.fromJson(
+        await _api.post('/analysis', query: _scope(space)),
+      );
+
+  /// Subpastas de [path] com o espaço de cada uma (da última análise).
+  Future<List<FolderUsage>> analysisFolders(Space space, String path) async {
+    final data = await _api.get(
+      '/analysis/folders',
+      query: {..._scope(space), 'path': path},
+    );
+    return [
+      for (final f in data['folders'] as List)
+        FolderUsage(
+          (f as Map)['path'] as String,
+          (f['bytes'] as num).toInt(),
+          (f['files'] as num).toInt(),
+        ),
+    ];
   }
 
   Future<void> delete(Space space, String path) =>

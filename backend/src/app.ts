@@ -15,6 +15,7 @@ import { sharesRoutes } from './modules/shares/shares.routes.ts';
 import { favoritesRoutes } from './modules/favorites/favorites.routes.ts';
 import { migrationRoutes } from './modules/storage/migration.routes.ts';
 import { externalRoutes } from './modules/external/external.routes.ts';
+import { analysisRoutes } from './modules/analysis/analysis.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -93,6 +94,7 @@ export async function buildApp(
   await app.register(sharesRoutes(container, guards), { prefix: `${API_PREFIX}/shares` });
   await app.register(favoritesRoutes(container, guards), { prefix: `${API_PREFIX}/favorites` });
   await app.register(externalRoutes(container, guards), { prefix: `${API_PREFIX}/admin/external` });
+  await app.register(analysisRoutes(container, guards), { prefix: `${API_PREFIX}/analysis` });
   await app.register(migrationRoutes(container, guards), {
     prefix: `${API_PREFIX}/admin/storage`,
   });

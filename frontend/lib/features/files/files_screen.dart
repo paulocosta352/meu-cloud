@@ -13,6 +13,7 @@ import '../../core/platform/android_folders.dart';
 import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
+import '../analysis/space_analysis_screen.dart';
 import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
@@ -1117,6 +1118,21 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    // Análise do sítio onde se está (espaço, pasta partilhada ou pasta de disco).
+    final canAnalyse = !(_incoming && _share == null);
+    void openAnalysis() => Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => SpaceAnalysisScreen(
+              files: _files,
+              space: _space,
+              permanentDelete: _share?.isDisk ?? false,
+              readOnly: _readOnly,
+            ),
+          ),
+        )
+        .then((_) => _refresh());
+
     void openAccount() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AccountScreen(
@@ -1226,6 +1242,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'backup') openBackup();
             if (v == 'links') openLinks();
             if (v == 'account') openAccount();
+            if (v == 'analysis') openAnalysis();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -1251,6 +1268,11 @@ class _FilesScreenState extends State<FilesScreen> {
               PopupMenuItem(
                 value: 'backup',
                 child: Text(context.l10n.backupTitle),
+              ),
+            if (canAnalyse)
+              PopupMenuItem(
+                value: 'analysis',
+                child: Text(context.l10n.analysisOpen),
               ),
             if (widget.onDeleteAccount != null)
               PopupMenuItem(
@@ -1289,6 +1311,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.backup),
             tooltip: context.l10n.backupTitle,
             onPressed: openBackup,
+          ),
+        if (canAnalyse)
+          IconButton(
+            icon: const Icon(Icons.donut_small),
+            tooltip: context.l10n.analysisOpen,
+            onPressed: openAnalysis,
           ),
         if (widget.onDeleteAccount != null)
           IconButton(

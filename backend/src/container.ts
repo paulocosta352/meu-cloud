@@ -1,3 +1,4 @@
+import { AnalysisService } from './modules/analysis/analysis.service.ts';
 import { ExternalFoldersService } from './modules/external/external.service.ts';
 import { SettingsFile } from './config/settings-file.ts';
 import { MigrationService } from './modules/storage/migration.service.ts';
@@ -56,6 +57,7 @@ export interface Container {
   favoritesService: FavoritesService;
   migrationService: MigrationService;
   externalFoldersService: ExternalFoldersService;
+  analysisService: AnalysisService;
   close(): void;
 }
 
@@ -133,6 +135,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     }),
     favoritesService: new FavoritesService(db, filesService),
     externalFoldersService: externals,
+    analysisService: new AnalysisService(layout),
     migrationService: new MigrationService({
       layout,
       db,

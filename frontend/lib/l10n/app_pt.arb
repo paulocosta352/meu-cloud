@@ -1071,5 +1071,123 @@
       }
     }
   },
-  "externalEditNote": "Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo)."
+  "externalEditNote": "Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo).",
+  "analysisTitle": "Análise de espaço",
+  "analysisOpen": "Análise de espaço",
+  "analysisAgain": "Analisar outra vez",
+  "analysisSummary": "Resumo",
+  "analysisLargest": "Maiores",
+  "analysisOldest": "Mais antigos",
+  "analysisDuplicates": "Duplicados",
+  "analysisScanning": "A ver os ficheiros…",
+  "analysisHashing": "A procurar ficheiros iguais…",
+  "analysisScanned": "{count} ficheiros vistos",
+  "@analysisScanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisFailed": "A análise falhou: {error}",
+  "@analysisFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisTotal": "{size} em {count} ficheiros",
+  "@analysisTotal": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisDuplicateSaving": "Podes libertar {size} apagando cópias repetidas.",
+  "@analysisDuplicateSaving": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisByKind": "Por tipo",
+  "analysisFolders": "O que ocupa mais",
+  "analysisFoldersIn": "O que ocupa mais em {folder}",
+  "@analysisFoldersIn": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisNoSubfolders": "Não há subpastas aqui.",
+  "analysisNoFiles": "Não há ficheiros.",
+  "analysisNoDuplicates": "Não há ficheiros repetidos. 🎉",
+  "analysisDuplicatesExplain": "{groups} ficheiros têm cópias iguais (pelo conteúdo, não pelo nome). Apagar as cópias liberta {size}.",
+  "@analysisDuplicatesExplain": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisKeepOldestAll": "Manter só o mais antigo de cada ({count} cópias a apagar)",
+  "@analysisKeepOldestAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analysisKeepOldest": "Manter o mais antigo",
+  "analysisGroupTitle": "{count} cópias de {size}",
+  "@analysisGroupTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisGroupSaving": "Libertas {size}",
+  "@analysisGroupSaving": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisOriginal": "mais antigo · {date}",
+  "@analysisOriginal": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisDeleteTitle": "Apagar {count} ficheiro(s)?",
+  "@analysisDeleteTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kindImages": "Fotos e imagens",
+  "kindVideos": "Vídeos",
+  "kindAudio": "Música e áudio",
+  "kindDocuments": "Documentos",
+  "kindArchives": "Arquivos (ZIP, ISO...)",
+  "kindOther": "Outros"
 }

@@ -1320,4 +1320,122 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get externalEditNote =>
       'Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo).';
+
+  @override
+  String get analysisTitle => 'Análise de espaço';
+
+  @override
+  String get analysisOpen => 'Análise de espaço';
+
+  @override
+  String get analysisAgain => 'Analisar outra vez';
+
+  @override
+  String get analysisSummary => 'Resumo';
+
+  @override
+  String get analysisLargest => 'Maiores';
+
+  @override
+  String get analysisOldest => 'Mais antigos';
+
+  @override
+  String get analysisDuplicates => 'Duplicados';
+
+  @override
+  String get analysisScanning => 'A ver os ficheiros…';
+
+  @override
+  String get analysisHashing => 'A procurar ficheiros iguais…';
+
+  @override
+  String analysisScanned(int count) {
+    return '$count ficheiros vistos';
+  }
+
+  @override
+  String analysisFailed(String error) {
+    return 'A análise falhou: $error';
+  }
+
+  @override
+  String analysisTotal(String size, int count) {
+    return '$size em $count ficheiros';
+  }
+
+  @override
+  String analysisDuplicateSaving(String size) {
+    return 'Podes libertar $size apagando cópias repetidas.';
+  }
+
+  @override
+  String get analysisByKind => 'Por tipo';
+
+  @override
+  String get analysisFolders => 'O que ocupa mais';
+
+  @override
+  String analysisFoldersIn(String folder) {
+    return 'O que ocupa mais em $folder';
+  }
+
+  @override
+  String get analysisNoSubfolders => 'Não há subpastas aqui.';
+
+  @override
+  String get analysisNoFiles => 'Não há ficheiros.';
+
+  @override
+  String get analysisNoDuplicates => 'Não há ficheiros repetidos. 🎉';
+
+  @override
+  String analysisDuplicatesExplain(int groups, String size) {
+    return '$groups ficheiros têm cópias iguais (pelo conteúdo, não pelo nome). Apagar as cópias liberta $size.';
+  }
+
+  @override
+  String analysisKeepOldestAll(int count) {
+    return 'Manter só o mais antigo de cada ($count cópias a apagar)';
+  }
+
+  @override
+  String get analysisKeepOldest => 'Manter o mais antigo';
+
+  @override
+  String analysisGroupTitle(int count, String size) {
+    return '$count cópias de $size';
+  }
+
+  @override
+  String analysisGroupSaving(String size) {
+    return 'Libertas $size';
+  }
+
+  @override
+  String analysisOriginal(String date) {
+    return 'mais antigo · $date';
+  }
+
+  @override
+  String analysisDeleteTitle(int count) {
+    return 'Apagar $count ficheiro(s)?';
+  }
+
+  @override
+  String get kindImages => 'Fotos e imagens';
+
+  @override
+  String get kindVideos => 'Vídeos';
+
+  @override
+  String get kindAudio => 'Música e áudio';
+
+  @override
+  String get kindDocuments => 'Documentos';
+
+  @override
+  String get kindArchives => 'Arquivos (ZIP, ISO...)';
+
+  @override
+  String get kindOther => 'Outros';
 }

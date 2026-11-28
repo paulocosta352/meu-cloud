@@ -2262,6 +2262,198 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Quem pode editar envia, cria pastas e muda nomes nesta pasta do disco. Apagar lá é definitivo (não vai para o Lixo).'**
   String get externalEditNote;
+
+  /// No description provided for @analysisTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise de espaço'**
+  String get analysisTitle;
+
+  /// No description provided for @analysisOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Análise de espaço'**
+  String get analysisOpen;
+
+  /// No description provided for @analysisAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Analisar outra vez'**
+  String get analysisAgain;
+
+  /// No description provided for @analysisSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resumo'**
+  String get analysisSummary;
+
+  /// No description provided for @analysisLargest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maiores'**
+  String get analysisLargest;
+
+  /// No description provided for @analysisOldest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais antigos'**
+  String get analysisOldest;
+
+  /// No description provided for @analysisDuplicates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Duplicados'**
+  String get analysisDuplicates;
+
+  /// No description provided for @analysisScanning.
+  ///
+  /// In pt, this message translates to:
+  /// **'A ver os ficheiros…'**
+  String get analysisScanning;
+
+  /// No description provided for @analysisHashing.
+  ///
+  /// In pt, this message translates to:
+  /// **'A procurar ficheiros iguais…'**
+  String get analysisHashing;
+
+  /// No description provided for @analysisScanned.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ficheiros vistos'**
+  String analysisScanned(int count);
+
+  /// No description provided for @analysisFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A análise falhou: {error}'**
+  String analysisFailed(String error);
+
+  /// No description provided for @analysisTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'{size} em {count} ficheiros'**
+  String analysisTotal(String size, int count);
+
+  /// No description provided for @analysisDuplicateSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Podes libertar {size} apagando cópias repetidas.'**
+  String analysisDuplicateSaving(String size);
+
+  /// No description provided for @analysisByKind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por tipo'**
+  String get analysisByKind;
+
+  /// No description provided for @analysisFolders.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que ocupa mais'**
+  String get analysisFolders;
+
+  /// No description provided for @analysisFoldersIn.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que ocupa mais em {folder}'**
+  String analysisFoldersIn(String folder);
+
+  /// No description provided for @analysisNoSubfolders.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há subpastas aqui.'**
+  String get analysisNoSubfolders;
+
+  /// No description provided for @analysisNoFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há ficheiros.'**
+  String get analysisNoFiles;
+
+  /// No description provided for @analysisNoDuplicates.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há ficheiros repetidos. 🎉'**
+  String get analysisNoDuplicates;
+
+  /// No description provided for @analysisDuplicatesExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'{groups} ficheiros têm cópias iguais (pelo conteúdo, não pelo nome). Apagar as cópias liberta {size}.'**
+  String analysisDuplicatesExplain(int groups, String size);
+
+  /// No description provided for @analysisKeepOldestAll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter só o mais antigo de cada ({count} cópias a apagar)'**
+  String analysisKeepOldestAll(int count);
+
+  /// No description provided for @analysisKeepOldest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter o mais antigo'**
+  String get analysisKeepOldest;
+
+  /// No description provided for @analysisGroupTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} cópias de {size}'**
+  String analysisGroupTitle(int count, String size);
+
+  /// No description provided for @analysisGroupSaving.
+  ///
+  /// In pt, this message translates to:
+  /// **'Libertas {size}'**
+  String analysisGroupSaving(String size);
+
+  /// No description provided for @analysisOriginal.
+  ///
+  /// In pt, this message translates to:
+  /// **'mais antigo · {date}'**
+  String analysisOriginal(String date);
+
+  /// No description provided for @analysisDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar {count} ficheiro(s)?'**
+  String analysisDeleteTitle(int count);
+
+  /// No description provided for @kindImages.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos e imagens'**
+  String get kindImages;
+
+  /// No description provided for @kindVideos.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vídeos'**
+  String get kindVideos;
+
+  /// No description provided for @kindAudio.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música e áudio'**
+  String get kindAudio;
+
+  /// No description provided for @kindDocuments.
+  ///
+  /// In pt, this message translates to:
+  /// **'Documentos'**
+  String get kindDocuments;
+
+  /// No description provided for @kindArchives.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arquivos (ZIP, ISO...)'**
+  String get kindArchives;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outros'**
+  String get kindOther;
 }
 
 class _AppLocalizationsDelegate

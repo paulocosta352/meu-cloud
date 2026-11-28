@@ -1596,4 +1596,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get replaceKeepBoth => 'Keep both';
+
+  @override
+  String get requestMenu => 'Request files';
+
+  @override
+  String requestCreateTitle(String folder) {
+    return 'Request files for \"$folder\"';
+  }
+
+  @override
+  String get requestExplain =>
+      'Create a link so other people (even without an account) can send you files into this folder. They can\'t see what\'s already there.';
+
+  @override
+  String get requestTitleLabel => 'Title (e.g. Wedding photos)';
+
+  @override
+  String get requestTitleRequired => 'Type a title';
+
+  @override
+  String get requestCreate => 'Create link';
+
+  @override
+  String get requestCreatedNote =>
+      'Send this link to whoever will send you the files. You can turn the link off in \"My requests\".';
+
+  @override
+  String get myRequestsTitle => 'My requests';
+
+  @override
+  String get myRequestsEmpty =>
+      'You haven\'t requested files yet. In the menu of a folder, use \"Request files\".';
+
+  @override
+  String get requestRevoke => 'Turn off';
+
+  @override
+  String get requestRevokeTitle => 'Turn off the request?';
+
+  @override
+  String requestRevokeText(String title) {
+    return 'The link for \"$title\" stops working. Files already received stay.';
+  }
+
+  @override
+  String get requestRevoked => 'Request turned off';
+
+  @override
+  String get requestNeedsPassword => 'This request is password protected.';
+
+  @override
+  String requestFrom(String owner) {
+    return 'Requested by $owner';
+  }
+
+  @override
+  String get requestPublicExplain =>
+      'Choose the files to send. You can\'t see what other people have already sent.';
+
+  @override
+  String get requestYourName => 'Your name (optional)';
+
+  @override
+  String get requestChooseFiles => 'Choose files and send';
+
+  @override
+  String requestReceived(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files received. Thank you!',
+      one: '1 file received. Thank you!',
+    );
+    return '$_temp0';
+  }
 }

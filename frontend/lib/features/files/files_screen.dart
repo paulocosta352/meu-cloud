@@ -23,6 +23,8 @@ import '../external/external_repository.dart';
 import '../favorites/favorites_repository.dart';
 import '../favorites/quick_access_screen.dart';
 import '../links/links_repository.dart';
+import '../requests/requests_repository.dart';
+import '../requests/requests_screens.dart';
 import '../links/my_links_screen.dart';
 import '../links/share_link_dialog.dart';
 import '../shares/share_people_dialog.dart';
@@ -57,6 +59,7 @@ class FilesScreen extends StatefulWidget {
     this.onDeleteAccount,
     this.language,
     this.external,
+    this.requests,
   });
 
   final FilesRepository files;
@@ -98,6 +101,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Pastas dos discos (admin), no ecrã Armazenamento.
   final ExternalRepository? external;
+
+  /// Pedidos de ficheiros. Se definido, mostra "Pedir ficheiros" e "Os meus pedidos".
+  final FileRequestsRepository? requests;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -797,6 +803,12 @@ class _FilesScreenState extends State<FilesScreen> {
                   title: Text(context.l10n.shareWithPeople),
                   onTap: () => Navigator.pop(context, 'people'),
                 ),
+              if (widget.requests != null && !_incoming && entry.isFolder)
+                ListTile(
+                  leading: const Icon(Icons.move_to_inbox),
+                  title: Text(context.l10n.requestMenu),
+                  onTap: () => Navigator.pop(context, 'request'),
+                ),
               if (widget.links != null && !_incoming)
                 ListTile(
                   leading: const Icon(Icons.link),
@@ -838,6 +850,17 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == 'zip') await _downloadZip([entry]);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
+    if (action == 'request' && mounted) {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => CreateRequestDialog(
+          requests: widget.requests!,
+          space: _space,
+          path: entry.path,
+          folderName: entry.name,
+        ),
+      );
+    }
     if (action == 'versions' && mounted) {
       final changed = await Navigator.of(context).push<bool>(
         MaterialPageRoute(
@@ -1208,6 +1231,12 @@ class _FilesScreenState extends State<FilesScreen> {
       ),
     );
 
+    void openRequests() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MyRequestsScreen(requests: widget.requests!),
+      ),
+    );
+
     void openLinks() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => MyLinksScreen(links: widget.links!),
@@ -1306,6 +1335,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'storage') openStorage();
             if (v == 'backup') openBackup();
             if (v == 'links') openLinks();
+            if (v == 'requests') openRequests();
             if (v == 'account') openAccount();
             if (v == 'analysis') openAnalysis();
             if (v == 'logout') widget.onLogout();
@@ -1323,6 +1353,11 @@ class _FilesScreenState extends State<FilesScreen> {
               PopupMenuItem(
                 value: 'storage',
                 child: Text(context.l10n.storageTitle),
+              ),
+            if (widget.requests != null)
+              PopupMenuItem(
+                value: 'requests',
+                child: Text(context.l10n.myRequestsTitle),
               ),
             if (widget.links != null)
               PopupMenuItem(
@@ -1364,6 +1399,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.pie_chart),
             tooltip: context.l10n.storageTitle,
             onPressed: openStorage,
+          ),
+        if (widget.requests != null)
+          IconButton(
+            icon: const Icon(Icons.move_to_inbox),
+            tooltip: context.l10n.myRequestsTitle,
+            onPressed: openRequests,
           ),
         if (widget.links != null)
           IconButton(

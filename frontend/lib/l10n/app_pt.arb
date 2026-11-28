@@ -1241,5 +1241,52 @@
     }
   },
   "replaceReplace": "Substituir (guarda a versão anterior)",
-  "replaceKeepBoth": "Manter os dois"
+  "replaceKeepBoth": "Manter os dois",
+  "requestMenu": "Pedir ficheiros",
+  "requestCreateTitle": "Pedir ficheiros para \"{folder}\"",
+  "@requestCreateTitle": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "requestExplain": "Cria um link para outras pessoas (mesmo sem conta) te enviarem ficheiros para esta pasta. Não veem o que já lá está.",
+  "requestTitleLabel": "Título (ex.: Fotos do casamento)",
+  "requestTitleRequired": "Escreve um título",
+  "requestCreate": "Criar link",
+  "requestCreatedNote": "Envia este link a quem te vai mandar os ficheiros. Desativas o link em \"Os meus pedidos\".",
+  "myRequestsTitle": "Os meus pedidos",
+  "myRequestsEmpty": "Ainda não pediste ficheiros. No menu de uma pasta, usa \"Pedir ficheiros\".",
+  "requestRevoke": "Desativar",
+  "requestRevokeTitle": "Desativar o pedido?",
+  "requestRevokeText": "O link de \"{title}\" deixa de funcionar. Os ficheiros já recebidos ficam.",
+  "@requestRevokeText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "requestRevoked": "Pedido desativado",
+  "requestNeedsPassword": "Este pedido está protegido por password.",
+  "requestFrom": "Pedido por {owner}",
+  "@requestFrom": {
+    "placeholders": {
+      "owner": {
+        "type": "String"
+      }
+    }
+  },
+  "requestPublicExplain": "Escolhe os ficheiros a enviar. Não vês o que outras pessoas já enviaram.",
+  "requestYourName": "O teu nome (opcional)",
+  "requestChooseFiles": "Escolher ficheiros e enviar",
+  "requestReceived": "{count} ficheiro(s) recebido(s). Obrigado!",
+  "@requestReceived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

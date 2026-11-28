@@ -50,6 +50,7 @@ lib/
     ├── favorites/            favoritos (estrela) e o ecrã "Recentes e favoritos"
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
+    ├── requests/             pedidos de ficheiros: criar, "Os meus pedidos" e a página pública /r/<token>
     ├── setup/                assistente inicial (código do servidor → disco → administrador)
     ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o
     │                         separador "Comigo" (FilesRepository.forShare junta ?share= aos pedidos)

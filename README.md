@@ -78,6 +78,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   **Versões** mostra as anteriores e restaura qualquer uma (a atual também fica guardada).
   Guarda as últimas 10 de cada ficheiro durante 30 dias (`VERSIONS_KEEP`, `VERSIONS_DAYS`); não
   contam para as quotas.
+- **Pedidos de ficheiros**: no menu de uma pasta, "Pedir ficheiros" cria um link (validade e
+  password opcionais) para alguém **sem conta** te enviar ficheiros para essa pasta, numa página
+  web própria, sem ver o que lá está. Com o nome de quem envia, cada pessoa fica na sua
+  subpasta. Contam para a tua quota. "Os meus pedidos" para copiar ou desativar.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -244,7 +248,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
       ficheiros grandes e antigos
 - [x] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
-- [ ] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
+- [x] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
 - [ ] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
 - [ ] Saúde dos discos (SMART e ZFS) com alertas por email
 - [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,

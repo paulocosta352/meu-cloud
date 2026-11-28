@@ -17,6 +17,8 @@ import 'features/files/files_repository.dart';
 import 'features/files/files_screen.dart';
 import 'features/links/links_repository.dart';
 import 'features/links/public_share_screen.dart';
+import 'features/requests/requests_repository.dart';
+import 'features/requests/requests_screens.dart';
 import 'features/setup/setup_repository.dart';
 import 'features/setup/setup_screen.dart';
 import 'features/shares/shares_repository.dart';
@@ -67,6 +69,26 @@ Future<void> main() async {
   final shared = kIsWeb
       ? RegExp(r'^/s/([\w.-]+)$').firstMatch(Uri.base.path)
       : null;
+  // Pedido de ficheiros (web): /r/<token> abre a página para enviar, sem login.
+  final requested = kIsWeb
+      ? RegExp(r'^/r/([\w.-]+)$').firstMatch(Uri.base.path)
+      : null;
+  if (requested != null) {
+    runApp(
+      MaterialApp(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        localizationsDelegates: _localizationsDelegates,
+        supportedLocales: _supportedLocales,
+        localeListResolutionCallback: (device, _) =>
+            _applyLocale(api, null, device),
+        home: PublicRequestScreen(
+          client: PublicRequestClient(api, requested.group(1)!),
+        ),
+      ),
+    );
+    return;
+  }
   if (shared != null) {
     runApp(
       MaterialApp(
@@ -279,6 +301,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onDeleteAccount: _deleteAccount,
         language: widget.language,
         external: ExternalRepository(widget.api),
+        requests: FileRequestsRepository(widget.api),
       );
     }
 

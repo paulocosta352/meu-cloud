@@ -101,6 +101,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Pastas dos discos como "partilhas" com uma raiz absoluta** (`SpaceContext.external`, `?external=`) | Os dados que já estavam nos discos entram na cloud sem cópias; todas as rotas de ficheiros funcionam lá sem código novo. Apagar é definitivo porque o Lixo vive no disco da cloud. |
 | **Duplicados em três passagens: tamanho → primeiros 64 KB → SHA-256** | Só se lê por inteiro o que pode mesmo ser igual: numa cloud com fotos e vídeos, quase todos os ficheiros ficam pelo tamanho. Pelo conteúdo, não pelo nome. |
 | **Versões só quando se substitui (escolha do utilizador ao enviar)** | Até aqui a cloud nunca substituía ("nome (1)"); agora quem envia escolhe, e o anterior vai para `system/versions` (mesmo disco: `rename`, instantâneo). Limite por número e por idade para não encher o disco. |
+| **Pedidos de ficheiros só para enviar** (token HMAC como os links; envio pelo mesmo `upload` com quota) | Quem envia nunca recebe nada sobre a pasta (só os nomes que mandou); o dono controla validade, password e desativa quando quiser. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

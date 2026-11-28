@@ -2538,6 +2538,120 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Manter os dois'**
   String get replaceKeepBoth;
+
+  /// No description provided for @requestMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir ficheiros'**
+  String get requestMenu;
+
+  /// No description provided for @requestCreateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedir ficheiros para \"{folder}\"'**
+  String requestCreateTitle(String folder);
+
+  /// No description provided for @requestExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cria um link para outras pessoas (mesmo sem conta) te enviarem ficheiros para esta pasta. Não veem o que já lá está.'**
+  String get requestExplain;
+
+  /// No description provided for @requestTitleLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Título (ex.: Fotos do casamento)'**
+  String get requestTitleLabel;
+
+  /// No description provided for @requestTitleRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve um título'**
+  String get requestTitleRequired;
+
+  /// No description provided for @requestCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar link'**
+  String get requestCreate;
+
+  /// No description provided for @requestCreatedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Envia este link a quem te vai mandar os ficheiros. Desativas o link em \"Os meus pedidos\".'**
+  String get requestCreatedNote;
+
+  /// No description provided for @myRequestsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os meus pedidos'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não pediste ficheiros. No menu de uma pasta, usa \"Pedir ficheiros\".'**
+  String get myRequestsEmpty;
+
+  /// No description provided for @requestRevoke.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar'**
+  String get requestRevoke;
+
+  /// No description provided for @requestRevokeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desativar o pedido?'**
+  String get requestRevokeTitle;
+
+  /// No description provided for @requestRevokeText.
+  ///
+  /// In pt, this message translates to:
+  /// **'O link de \"{title}\" deixa de funcionar. Os ficheiros já recebidos ficam.'**
+  String requestRevokeText(String title);
+
+  /// No description provided for @requestRevoked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido desativado'**
+  String get requestRevoked;
+
+  /// No description provided for @requestNeedsPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este pedido está protegido por password.'**
+  String get requestNeedsPassword;
+
+  /// No description provided for @requestFrom.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pedido por {owner}'**
+  String requestFrom(String owner);
+
+  /// No description provided for @requestPublicExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe os ficheiros a enviar. Não vês o que outras pessoas já enviaram.'**
+  String get requestPublicExplain;
+
+  /// No description provided for @requestYourName.
+  ///
+  /// In pt, this message translates to:
+  /// **'O teu nome (opcional)'**
+  String get requestYourName;
+
+  /// No description provided for @requestChooseFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher ficheiros e enviar'**
+  String get requestChooseFiles;
+
+  /// No description provided for @requestReceived.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ficheiro(s) recebido(s). Obrigado!'**
+  String requestReceived(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -118,6 +118,24 @@ Guarda as últimas `VERSIONS_KEEP` (10) de cada ficheiro durante `VERSIONS_DAYS`
 `system/versions/<id>`; não contam para as quotas. As versões ficam presas ao caminho: mudar o
 nome ou mover o ficheiro deixa as antigas para trás (saem pelo prazo).
 
+## Pedidos de ficheiros (`/file-requests` e `/public/requests`)
+
+Um link para alguém **sem conta** enviar ficheiros para uma pasta do teu espaço, sem ver o que
+lá está. Token `<id>.<HMAC>` (não guardado na BD), como nos links públicos. A página web é
+`/r/<token>`.
+
+| Método | Rota | Acesso | Corpo | Resposta |
+| --- | --- | --- | --- | --- |
+| POST | `/file-requests?space=` | sessão | `{path, title, expiresInDays: 1\|7\|30\|null, password?}` | `201 {request: {id, token, space, path, title, hasPassword, createdAt, expiresAt}}` |
+| GET | `/file-requests` | sessão | — | `{requests: [...]}` |
+| DELETE | `/file-requests/:id` | sessão | — | `204` (o link deixa de funcionar; os ficheiros ficam) |
+| GET | `/public/requests/:token?access=` | público | — | `{title, owner, needsPassword, expiresAt}` |
+| POST | `/public/requests/:token/unlock` | público | `{password}` | `{access}` (1 h) |
+| POST | `/public/requests/:token/upload?from=&access=` | público | `multipart/form-data` | `201 {received: [nomes]}` |
+
+Com `from`, os ficheiros ficam numa subpasta com esse nome. Contam para a quota do dono;
+`unlock` e `upload` têm limite de pedidos por minuto (`AUTH_RATE_LIMIT_PER_MINUTE`).
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

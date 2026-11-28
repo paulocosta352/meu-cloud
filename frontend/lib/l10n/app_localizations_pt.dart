@@ -1491,4 +1491,73 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get replaceKeepBoth => 'Manter os dois';
+
+  @override
+  String get requestMenu => 'Pedir ficheiros';
+
+  @override
+  String requestCreateTitle(String folder) {
+    return 'Pedir ficheiros para \"$folder\"';
+  }
+
+  @override
+  String get requestExplain =>
+      'Cria um link para outras pessoas (mesmo sem conta) te enviarem ficheiros para esta pasta. Não veem o que já lá está.';
+
+  @override
+  String get requestTitleLabel => 'Título (ex.: Fotos do casamento)';
+
+  @override
+  String get requestTitleRequired => 'Escreve um título';
+
+  @override
+  String get requestCreate => 'Criar link';
+
+  @override
+  String get requestCreatedNote =>
+      'Envia este link a quem te vai mandar os ficheiros. Desativas o link em \"Os meus pedidos\".';
+
+  @override
+  String get myRequestsTitle => 'Os meus pedidos';
+
+  @override
+  String get myRequestsEmpty =>
+      'Ainda não pediste ficheiros. No menu de uma pasta, usa \"Pedir ficheiros\".';
+
+  @override
+  String get requestRevoke => 'Desativar';
+
+  @override
+  String get requestRevokeTitle => 'Desativar o pedido?';
+
+  @override
+  String requestRevokeText(String title) {
+    return 'O link de \"$title\" deixa de funcionar. Os ficheiros já recebidos ficam.';
+  }
+
+  @override
+  String get requestRevoked => 'Pedido desativado';
+
+  @override
+  String get requestNeedsPassword => 'Este pedido está protegido por password.';
+
+  @override
+  String requestFrom(String owner) {
+    return 'Pedido por $owner';
+  }
+
+  @override
+  String get requestPublicExplain =>
+      'Escolhe os ficheiros a enviar. Não vês o que outras pessoas já enviaram.';
+
+  @override
+  String get requestYourName => 'O teu nome (opcional)';
+
+  @override
+  String get requestChooseFiles => 'Escolher ficheiros e enviar';
+
+  @override
+  String requestReceived(int count) {
+    return '$count ficheiro(s) recebido(s). Obrigado!';
+  }
 }

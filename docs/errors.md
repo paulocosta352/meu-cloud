@@ -85,6 +85,7 @@ e registá-lo em `i18n.ts`.
 | `MIGRATION_RUNNING` | 409 | Já há uma mudança de disco a decorrer |
 | `MIGRATION_NOT_RUNNING` | 409 | Cancelar sem nenhuma mudança a decorrer |
 | `VERSION_NOT_FOUND` | 404 | Versão inexistente ou já apagada pelo prazo |
+| `REQUEST_NOT_FOUND` | 404 | Pedido de ficheiros inexistente, expirado ou desativado (token errado também) |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |

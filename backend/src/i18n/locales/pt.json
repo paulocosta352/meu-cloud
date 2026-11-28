@@ -75,5 +75,6 @@
   "error.EXTERNAL_UNAVAILABLE": "O disco desta pasta não está ligado (ou a pasta mudou de sítio)",
   "error.externalInsideCloud": "Escolhe uma pasta fora da cloud (nem dentro do armazenamento, nem uma que o contenha)",
   "error.VERSION_NOT_FOUND": "Versão não encontrada (pode ter expirado)",
-  "error.VERSIONS_UNAVAILABLE": "As pastas dos discos não guardam versões"
+  "error.VERSIONS_UNAVAILABLE": "As pastas dos discos não guardam versões",
+  "error.REQUEST_NOT_FOUND": "Pedido de ficheiros não encontrado, expirado ou desativado"
 }

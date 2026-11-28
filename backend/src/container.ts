@@ -1,3 +1,4 @@
+import { FileRequestsService } from './modules/requests/requests.service.ts';
 import { VersionsService } from './modules/versions/versions.service.ts';
 import { AnalysisService } from './modules/analysis/analysis.service.ts';
 import { ExternalFoldersService } from './modules/external/external.service.ts';
@@ -60,6 +61,7 @@ export interface Container {
   externalFoldersService: ExternalFoldersService;
   analysisService: AnalysisService;
   versionsService: VersionsService;
+  fileRequestsService: FileRequestsService;
   close(): void;
 }
 
@@ -144,6 +146,12 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     externalFoldersService: externals,
     analysisService: new AnalysisService(layout),
     versionsService: versions,
+    fileRequestsService: new FileRequestsService({
+      db,
+      layout,
+      hasher,
+      secret: config.jwtSecret,
+    }),
     migrationService: new MigrationService({
       layout,
       db,

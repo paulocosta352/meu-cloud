@@ -177,6 +177,21 @@ const MIGRATIONS: string[] = [
   -- Envio com "Substituir": o ficheiro com o mesmo nome passa a versão.
   ALTER TABLE uploads ADD COLUMN replace_existing INTEGER NOT NULL DEFAULT 0;
   `,
+
+  // 11 — pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
+  `
+  CREATE TABLE file_requests (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    space         TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    path          TEXT    NOT NULL,
+    title         TEXT    NOT NULL,
+    password_hash TEXT,
+    created_at    TEXT    NOT NULL,
+    expires_at    TEXT
+  );
+  CREATE INDEX file_requests_owner ON file_requests (owner_id);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

@@ -61,6 +61,7 @@ e registá-lo em `i18n.ts`.
 | `INVALID_DESTINATION` | 400 | Copiar/mover para um destino impossível (ex.: uma pasta para dentro dela própria, ou a raiz) |
 | `CANNOT_RENAME_ROOT` | 400 | Tentativa de mudar o nome da raiz do espaço |
 | `STORAGE_PATH_INVALID` | 400 | Pasta do assistente impossível: caminho relativo, com outros ficheiros, ou sem permissão de escrita |
+| `VERSIONS_UNAVAILABLE` | 400 | Pedir versões numa pasta de disco (lá não se guardam) |
 | `CANNOT_DELETE_SELF` | 400 | Admin a tentar remover a própria conta |
 | `CANNOT_SHARE_WITH_SELF` | 400 | Partilhar uma pasta consigo próprio |
 | `UNAUTHENTICATED` | 401 | Sem token, token inválido/expirado, ou sessão terminada |
@@ -83,6 +84,7 @@ e registá-lo em `i18n.ts`.
 | `SETUP_DONE` | 409 | Passo do assistente inicial que já não se aplica (o disco ou o admin já existem) |
 | `MIGRATION_RUNNING` | 409 | Já há uma mudança de disco a decorrer |
 | `MIGRATION_NOT_RUNNING` | 409 | Cancelar sem nenhuma mudança a decorrer |
+| `VERSION_NOT_FOUND` | 404 | Versão inexistente ou já apagada pelo prazo |
 | `ALREADY_EXISTS` | 409 | Já existe uma pasta com esse nome |
 | `USERNAME_TAKEN` | 409 | Nome de utilizador já usado |
 | `FILE_TOO_LARGE` | 413 | Ficheiro acima de `MAX_FILE_SIZE_MB` |

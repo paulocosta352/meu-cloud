@@ -370,4 +370,89 @@ void main() {
       expect(FilesRepository.zipName([e('a'), e('b')]), 'meu-cloud.zip');
     });
   });
+
+  group('versões', () {
+    Map<String, dynamic> versionJson(int id, int size) => {
+      'id': id,
+      'size': size,
+      'modifiedAt': '2026-01-01T10:00:00.000Z',
+      'createdAt': '2026-01-02T10:00:00.000Z',
+    };
+
+    test('versions: GET /versions com space e path', () async {
+      api.responder = (_) async => {'versions': <dynamic>[]};
+      await repo.versions(Space.personal, 'docs/a.txt');
+      final r = api.requests.single;
+      expect(r.method, 'GET');
+      expect(r.path, '/versions');
+      expect(r.query, {'space': 'personal', 'path': 'docs/a.txt'});
+    });
+
+    test('versions: converte a resposta e mantém a ordem', () async {
+      api.responder = (_) async => {
+        'versions': [versionJson(9, 100), versionJson(4, 50)],
+      };
+      final list = await repo.versions(Space.personal, 'a.txt');
+      expect(list.map((v) => v.id), [9, 4]);
+      expect(list.first.size, 100);
+      expect(list.first.createdAt, DateTime.utc(2026, 1, 2, 10));
+      expect(list.first.modifiedAt, DateTime.utc(2026, 1, 1, 10));
+    });
+
+    test('versions: sem versões devolve lista vazia', () async {
+      api.responder = (_) async => {'versions': <dynamic>[]};
+      expect(await repo.versions(Space.personal, 'a.txt'), isEmpty);
+    });
+
+    test('versions: numa pasta partilhada manda ?share=', () async {
+      api.responder = (_) async => {'versions': <dynamic>[]};
+      await repo.forShare(5).versions(Space.personal, 'a.txt');
+      expect(api.requests.single.query, {
+        'space': 'personal',
+        'share': '5',
+        'path': 'a.txt',
+      });
+    });
+
+    test('versions: propaga ApiException', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'VERSIONS_UNAVAILABLE',
+        message: 'Sem versões',
+        statusCode: 400,
+      );
+      expect(
+        repo.versions(Space.personal, 'a.txt'),
+        throwsA(isA<ApiException>()),
+      );
+    });
+
+    test(
+      'restoreVersion: POST /versions/restore com path e id no corpo',
+      () async {
+        await repo.restoreVersion(Space.personal, 'docs/a.txt', 9);
+        final r = api.requests.single;
+        expect(r.method, 'POST');
+        expect(r.path, '/versions/restore');
+        expect(r.query, {'space': 'personal'});
+        expect(r.data, {'path': 'docs/a.txt', 'id': 9});
+      },
+    );
+
+    test('restoreVersion: numa pasta partilhada manda ?share=', () async {
+      await repo.forShare(5).restoreVersion(Space.personal, 'a.txt', 1);
+      expect(api.requests.single.query, {'space': 'personal', 'share': '5'});
+    });
+
+    test('restoreVersion: propaga ApiException (ex.: só ver)', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'FORBIDDEN',
+        message: 'Sem permissão',
+        statusCode: 403,
+      );
+      expect(
+        repo.restoreVersion(Space.personal, 'a.txt', 1),
+        throwsA(isA<ApiException>()),
+      );
+    });
+  });
 }

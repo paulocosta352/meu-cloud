@@ -22,6 +22,7 @@ export const ERROR_CATALOG = {
   LAST_ADMIN: { status: 409 },
   CANNOT_DELETE_SELF: { status: 400 },
   STORAGE_PATH_INVALID: { status: 400 },
+  VERSIONS_UNAVAILABLE: { status: 400 },
   RESET_CODE_INVALID: { status: 400 },
 
   // 401 / 403 — autenticação e permissões
@@ -40,6 +41,7 @@ export const ERROR_CATALOG = {
   INVITE_NOT_FOUND: { status: 404 },
   UPLOAD_NOT_FOUND: { status: 404 },
   TRASH_ITEM_NOT_FOUND: { status: 404 },
+  VERSION_NOT_FOUND: { status: 404 },
   SHARE_NOT_FOUND: { status: 404 },
   LINK_NOT_FOUND: { status: 404 },
   SETUP_DONE: { status: 409 },

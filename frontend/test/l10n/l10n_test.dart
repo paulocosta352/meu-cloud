@@ -36,6 +36,21 @@ void main() {
     });
 
     for (final lang in languages) {
+      test('$lang não tem nomes de frases repetidos', () {
+        // No JSON, um nome repetido "ganha" ao anterior sem dar erro: uma frase perdia-se.
+        final text = File('lib/l10n/app_$lang.arb').readAsStringSync();
+        final names = RegExp(
+          // Só as frases (nível de cima: 2 espaços), não o que está dentro dos "@nome".
+          r'^  "([^"@][^"]*)"\s*:',
+          multiLine: true,
+        ).allMatches(text).map((m) => m[1]!).toList();
+        final repeated = {
+          for (final n in names)
+            if (names.where((x) => x == n).length > 1) n,
+        };
+        expect(repeated, isEmpty);
+      });
+
       test('$lang tem exatamente as mesmas frases que o português', () {
         expect(_keys(_arb(lang)), _keys(pt));
       });

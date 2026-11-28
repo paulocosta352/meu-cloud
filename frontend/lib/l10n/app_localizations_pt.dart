@@ -1438,4 +1438,57 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get kindOther => 'Outros';
+
+  @override
+  String get versionsMenu => 'Versões';
+
+  @override
+  String versionsTitle(String name) {
+    return 'Versões de \"$name\"';
+  }
+
+  @override
+  String get versionsExplain =>
+      'Quando substituis um ficheiro, a versão anterior fica guardada aqui (as últimas 10, durante 30 dias).';
+
+  @override
+  String get versionsEmpty => 'Ainda não há versões anteriores.';
+
+  @override
+  String versionsReplacedOn(String date) {
+    return 'Substituído a $date';
+  }
+
+  @override
+  String versionsFileDate(String date) {
+    return 'ficheiro de $date';
+  }
+
+  @override
+  String get versionsRestore => 'Restaurar';
+
+  @override
+  String get versionsRestoreTitle => 'Restaurar esta versão?';
+
+  @override
+  String versionsRestoreText(String name) {
+    return '\"$name\" volta a esta versão. O que está agora também fica guardado como versão.';
+  }
+
+  @override
+  String get versionsRestored => 'Versão restaurada';
+
+  @override
+  String get replaceTitle => 'Já existem ficheiros com estes nomes';
+
+  @override
+  String replaceText(int count, String names) {
+    return '$count ficheiro(s) já existe(m) aqui: $names';
+  }
+
+  @override
+  String get replaceReplace => 'Substituir (guarda a versão anterior)';
+
+  @override
+  String get replaceKeepBoth => 'Manter os dois';
 }

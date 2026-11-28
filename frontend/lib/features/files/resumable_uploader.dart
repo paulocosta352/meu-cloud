@@ -16,6 +16,7 @@ class UploadItem {
     required this.size,
     required this.openRead,
     this.folder = '',
+    this.replace = false,
   });
 
   /// Ficheiro escolhido no telemóvel (ou com o seletor normal).
@@ -41,6 +42,18 @@ class UploadItem {
 
   /// Lê os bytes de [start] a [end] (só esse pedaço).
   final Stream<List<int>> Function(int start, int end) openRead;
+
+  /// Já existe um ficheiro com este nome: substituí-lo (o anterior fica como versão) em vez
+  /// de ficar "nome (1)".
+  final bool replace;
+
+  UploadItem replacing() => UploadItem(
+    name: name,
+    size: size,
+    openRead: openRead,
+    folder: folder,
+    replace: true,
+  );
 
   String get relativePath => folder.isEmpty ? name : '$folder/$name';
 }
@@ -196,7 +209,12 @@ class ResumableUploader {
       final created = await _api.post(
         '/uploads',
         query: {'space': space.name, ...extraQuery},
-        data: {'path': folder, 'name': item.name, 'size': item.size},
+        data: {
+          'path': folder,
+          'name': item.name,
+          'size': item.size,
+          if (item.replace) 'replace': true,
+        },
       );
       id = created['id'] as String;
       chunk = (created['chunkSize'] as int?) ?? _defaultChunk;

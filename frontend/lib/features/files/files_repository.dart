@@ -5,6 +5,7 @@ import 'package:cross_file/cross_file.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../analysis/analysis_models.dart';
+import '../versions/versions_screen.dart';
 import 'file_entry.dart';
 import 'resumable_uploader.dart';
 
@@ -214,6 +215,27 @@ class FilesRepository {
           (f['files'] as num).toInt(),
         ),
     ];
+  }
+
+  /// Versões anteriores de um ficheiro (da mais recente para a mais antiga).
+  Future<List<FileVersion>> versions(Space space, String path) async {
+    final data = await _api.get(
+      '/versions',
+      query: {..._scope(space), 'path': path},
+    );
+    return [
+      for (final v in data['versions'] as List)
+        FileVersion.fromJson(v as Map<String, dynamic>),
+    ];
+  }
+
+  /// Volta à versão [id] (o atual também fica guardado como versão).
+  Future<void> restoreVersion(Space space, String path, int id) async {
+    await _api.post(
+      '/versions/restore',
+      query: _scope(space),
+      data: {'path': path, 'id': id},
+    );
   }
 
   Future<void> delete(Space space, String path) =>

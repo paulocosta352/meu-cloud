@@ -26,6 +26,7 @@ const createSchema = {
     properties: {
       path: { type: 'string', maxLength: 1024, default: '' },
       name: { type: 'string', minLength: 1, maxLength: 255 },
+      replace: { type: 'boolean', default: false },
       size: { type: 'integer', minimum: 0 },
     },
   },
@@ -60,14 +61,16 @@ export function uploadsRoutes(container: Container, guards: AuthGuards): Fastify
 
     app.post<{
       Querystring: { space: Space; share?: number; external?: number };
-      Body: { path: string; name: string; size: number };
+      Body: { path: string; name: string; size: number; replace: boolean };
     }>('/', { schema: createSchema }, async (request, reply) => {
-      const { path, name, size } = request.body;
+      const { path, name, size, replace } = request.body;
       const status = await uploadsService.create(
         resolveContext(container, request, true),
         path,
         name,
         size,
+        new Date(),
+        replace,
       );
       return reply.status(201).send(status);
     });

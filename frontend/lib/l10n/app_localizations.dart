@@ -2454,6 +2454,90 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Outros'**
   String get kindOther;
+
+  /// No description provided for @versionsMenu.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versões'**
+  String get versionsMenu;
+
+  /// No description provided for @versionsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versões de \"{name}\"'**
+  String versionsTitle(String name);
+
+  /// No description provided for @versionsExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quando substituis um ficheiro, a versão anterior fica guardada aqui (as últimas 10, durante 30 dias).'**
+  String get versionsExplain;
+
+  /// No description provided for @versionsEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há versões anteriores.'**
+  String get versionsEmpty;
+
+  /// No description provided for @versionsReplacedOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituído a {date}'**
+  String versionsReplacedOn(String date);
+
+  /// No description provided for @versionsFileDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'ficheiro de {date}'**
+  String versionsFileDate(String date);
+
+  /// No description provided for @versionsRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar'**
+  String get versionsRestore;
+
+  /// No description provided for @versionsRestoreTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar esta versão?'**
+  String get versionsRestoreTitle;
+
+  /// No description provided for @versionsRestoreText.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" volta a esta versão. O que está agora também fica guardado como versão.'**
+  String versionsRestoreText(String name);
+
+  /// No description provided for @versionsRestored.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão restaurada'**
+  String get versionsRestored;
+
+  /// No description provided for @replaceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já existem ficheiros com estes nomes'**
+  String get replaceTitle;
+
+  /// No description provided for @replaceText.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} ficheiro(s) já existe(m) aqui: {names}'**
+  String replaceText(int count, String names);
+
+  /// No description provided for @replaceReplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Substituir (guarda a versão anterior)'**
+  String get replaceReplace;
+
+  /// No description provided for @replaceKeepBoth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Manter os dois'**
+  String get replaceKeepBoth;
 }
 
 class _AppLocalizationsDelegate

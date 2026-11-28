@@ -1537,4 +1537,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kindOther => 'Other';
+
+  @override
+  String get versionsMenu => 'Versions';
+
+  @override
+  String versionsTitle(String name) {
+    return 'Versions of \"$name\"';
+  }
+
+  @override
+  String get versionsExplain =>
+      'When you replace a file, the previous version is kept here (the last 10, for 30 days).';
+
+  @override
+  String get versionsEmpty => 'There are no previous versions yet.';
+
+  @override
+  String versionsReplacedOn(String date) {
+    return 'Replaced on $date';
+  }
+
+  @override
+  String versionsFileDate(String date) {
+    return 'file from $date';
+  }
+
+  @override
+  String get versionsRestore => 'Restore';
+
+  @override
+  String get versionsRestoreTitle => 'Restore this version?';
+
+  @override
+  String versionsRestoreText(String name) {
+    return '\"$name\" goes back to this version. What is there now is also kept as a version.';
+  }
+
+  @override
+  String get versionsRestored => 'Version restored';
+
+  @override
+  String get replaceTitle => 'Files with these names already exist';
+
+  @override
+  String replaceText(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files already exist here: $names',
+      one: '1 file already exists here: $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get replaceReplace => 'Replace (keeps the previous version)';
+
+  @override
+  String get replaceKeepBoth => 'Keep both';
 }

@@ -391,5 +391,19 @@
   "kindAudio": "Music and audio",
   "kindDocuments": "Documents",
   "kindArchives": "Archives (ZIP, ISO...)",
-  "kindOther": "Other"
+  "kindOther": "Other",
+  "versionsMenu": "Versions",
+  "versionsTitle": "Versions of \"{name}\"",
+  "versionsExplain": "When you replace a file, the previous version is kept here (the last 10, for 30 days).",
+  "versionsEmpty": "There are no previous versions yet.",
+  "versionsReplacedOn": "Replaced on {date}",
+  "versionsFileDate": "file from {date}",
+  "versionsRestore": "Restore",
+  "versionsRestoreTitle": "Restore this version?",
+  "versionsRestoreText": "\"{name}\" goes back to this version. What is there now is also kept as a version.",
+  "versionsRestored": "Version restored",
+  "replaceTitle": "Files with these names already exist",
+  "replaceText": "{count, plural, =1{1 file already exists here: {names}} other{{count} files already exist here: {names}}}",
+  "replaceReplace": "Replace (keeps the previous version)",
+  "replaceKeepBoth": "Keep both"
 }

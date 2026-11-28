@@ -53,6 +53,7 @@ lib/
     ├── setup/                assistente inicial (código do servidor → disco → administrador)
     ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o
     │                         separador "Comigo" (FilesRepository.forShare junta ?share= aos pedidos)
+    ├── versions/             "Versões" de um ficheiro: ver e restaurar as anteriores
     ├── storage/              ecrã Armazenamento e quotas (admin)
     └── trash/                Lixo: restaurar, apagar de vez, esvaziar
 test/

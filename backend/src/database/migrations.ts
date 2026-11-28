@@ -160,6 +160,23 @@ const MIGRATIONS: string[] = [
   -- Envio para uma dessas pastas: termina lá, fora do armazenamento.
   ALTER TABLE uploads ADD COLUMN external_id INTEGER REFERENCES external_folders(id) ON DELETE CASCADE;
   `,
+
+  // 10 — versões anteriores de ficheiros substituídos (o conteúdo fica em system/versions/<id>)
+  `
+  CREATE TABLE file_versions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    space       TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    owner_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+    -- Caminho do ficheiro no espaço (relativo à raiz do espaço do dono).
+    path        TEXT    NOT NULL,
+    size        INTEGER NOT NULL,
+    modified_at TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL
+  );
+  CREATE INDEX file_versions_path ON file_versions (space, owner_id, path);
+  -- Envio com "Substituir": o ficheiro com o mesmo nome passa a versão.
+  ALTER TABLE uploads ADD COLUMN replace_existing INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

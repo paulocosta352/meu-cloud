@@ -25,6 +25,9 @@ export interface AppConfig {
   bcryptRounds: number;
   /** Horas que um item fica no Lixo antes de ser apagado de vez. */
   trashRetentionHours: number;
+  /** Versões guardadas de cada ficheiro (as mais recentes) e durante quantos dias. */
+  versionsKeep: number;
+  versionsDays: number;
   /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
   smtp: SmtpConfig | undefined;
   /** Pasta com a interface web compilada (Flutter Web). Se não existir, o site não é servido. */
@@ -140,6 +143,8 @@ export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): A
     webDir: path.resolve(env.WEB_DIR?.trim() || '../frontend/build/web'),
     bcryptRounds: integer(env, 'BCRYPT_ROUNDS', 12, 4),
     trashRetentionHours: integer(env, 'TRASH_RETENTION_HOURS', 2, 1),
+    versionsKeep: integer(env, 'VERSIONS_KEEP', 10, 0),
+    versionsDays: integer(env, 'VERSIONS_DAYS', 30, 1),
     smtp: env.SMTP_HOST?.trim()
       ? {
           host: env.SMTP_HOST.trim(),

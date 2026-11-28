@@ -450,6 +450,57 @@ void main() {
       expect(api.requests.where((r) => r.method == 'DELETE'), isEmpty);
     });
   });
+
+  group('replace (substituir ficheiros)', () {
+    UploadItem item({bool replace = false}) {
+      final base = UploadItem.fromLocalFile(memFile('v.txt', 'abc'));
+      return replace ? base.replacing() : base;
+    }
+
+    test('UploadItem.replacing() mantém tudo e liga o replace', () {
+      final original = UploadItem(
+        name: 'a.txt',
+        size: 5,
+        openRead: _noBytes,
+        folder: 'docs',
+      );
+      expect(original.replace, isFalse);
+      final replaced = original.replacing();
+      expect(replaced.replace, isTrue);
+      expect(replaced.name, 'a.txt');
+      expect(replaced.size, 5);
+      expect(replaced.folder, 'docs');
+      expect(replaced.relativePath, 'docs/a.txt');
+      expect(replaced.openRead, same(original.openRead));
+      // O original não muda.
+      expect(original.replace, isFalse);
+    });
+
+    test('o POST /uploads leva replace:true quando pedido', () async {
+      _FakeUploadServer(api);
+      await uploader().uploadFile(
+        space: Space.personal,
+        folder: 'docs',
+        item: item(replace: true),
+      );
+      expect(api.requests.first.data, {
+        'path': 'docs',
+        'name': 'v.txt',
+        'size': 3,
+        'replace': true,
+      });
+    });
+
+    test('sem pedir, o POST /uploads não leva o campo replace', () async {
+      _FakeUploadServer(api);
+      await uploader().uploadFile(
+        space: Space.personal,
+        folder: 'docs',
+        item: item(),
+      );
+      expect((api.requests.first.data! as Map).containsKey('replace'), isFalse);
+    });
+  });
 }
 
 Stream<List<int>> _noBytes(int start, int end) => const Stream.empty();

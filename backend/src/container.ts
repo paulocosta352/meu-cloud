@@ -1,3 +1,4 @@
+import { VersionsService } from './modules/versions/versions.service.ts';
 import { AnalysisService } from './modules/analysis/analysis.service.ts';
 import { ExternalFoldersService } from './modules/external/external.service.ts';
 import { SettingsFile } from './config/settings-file.ts';
@@ -58,6 +59,7 @@ export interface Container {
   migrationService: MigrationService;
   externalFoldersService: ExternalFoldersService;
   analysisService: AnalysisService;
+  versionsService: VersionsService;
   close(): void;
 }
 
@@ -73,6 +75,10 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
   const invitesRepository = new InvitesRepository(db);
   const usageTracker = new UsageTracker(layout);
   const externals = new ExternalFoldersService(db, layout);
+  const versions = new VersionsService(db, layout, {
+    keep: config.versionsKeep,
+    days: config.versionsDays,
+  });
   const filesService = new FilesService(layout, usageTracker);
   const quotaService = new QuotaService(usersRepository, new SettingsRepository(db), usageTracker);
   // Sem SMTP configurado, os emails vão para os logs (útil em desenvolvimento).
@@ -119,6 +125,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
       tracker: usageTracker,
       maxFileBytes: config.maxFileSizeBytes,
       externalBase: (id) => externals.baseOf(id),
+      versions,
     }),
     linksService: new LinksService({
       repo: new LinksRepository(db),
@@ -136,6 +143,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     favoritesService: new FavoritesService(db, filesService),
     externalFoldersService: externals,
     analysisService: new AnalysisService(layout),
+    versionsService: versions,
     migrationService: new MigrationService({
       layout,
       db,

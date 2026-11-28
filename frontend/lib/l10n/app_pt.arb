@@ -1189,5 +1189,57 @@
   "kindAudio": "Música e áudio",
   "kindDocuments": "Documentos",
   "kindArchives": "Arquivos (ZIP, ISO...)",
-  "kindOther": "Outros"
+  "kindOther": "Outros",
+  "versionsMenu": "Versões",
+  "versionsTitle": "Versões de \"{name}\"",
+  "@versionsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsExplain": "Quando substituis um ficheiro, a versão anterior fica guardada aqui (as últimas 10, durante 30 dias).",
+  "versionsEmpty": "Ainda não há versões anteriores.",
+  "versionsReplacedOn": "Substituído a {date}",
+  "@versionsReplacedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsFileDate": "ficheiro de {date}",
+  "@versionsFileDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsRestore": "Restaurar",
+  "versionsRestoreTitle": "Restaurar esta versão?",
+  "versionsRestoreText": "\"{name}\" volta a esta versão. O que está agora também fica guardado como versão.",
+  "@versionsRestoreText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "versionsRestored": "Versão restaurada",
+  "replaceTitle": "Já existem ficheiros com estes nomes",
+  "replaceText": "{count} ficheiro(s) já existe(m) aqui: {names}",
+  "@replaceText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "replaceReplace": "Substituir (guarda a versão anterior)",
+  "replaceKeepBoth": "Manter os dois"
 }

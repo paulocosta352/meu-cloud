@@ -51,6 +51,8 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     logFile: undefined,
     requireStorageMarker: true,
     trashRetentionHours: 2,
+    versionsKeep: 10,
+    versionsDays: 30,
     bcryptRounds: 4, // rápido nos testes; em produção é 12
     smtp: undefined,
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',

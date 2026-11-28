@@ -14,6 +14,7 @@ import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
 import '../analysis/space_analysis_screen.dart';
+import '../versions/versions_screen.dart';
 import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
@@ -579,6 +580,51 @@ class _FilesScreenState extends State<FilesScreen> {
       _showError(context.l10n.uploadBusy);
       return;
     }
+    // Ficheiros com um nome que já existe aqui: substituir (fica a versão anterior) ou
+    // manter os dois ("nome (1)"). Nas pastas dos discos não há versões.
+    if (!(_share?.isDisk ?? false)) {
+      final existing = {
+        for (final e in _visible)
+          if (!e.isFolder) e.name,
+      };
+      final clashes = items
+          .where((i) => i.folder.isEmpty && existing.contains(i.name))
+          .toList();
+      if (clashes.isNotEmpty) {
+        final choice = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(context.l10n.replaceTitle),
+            content: Text(
+              context.l10n.replaceText(
+                clashes.length,
+                clashes.map((c) => c.name).take(5).join(', '),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(context.l10n.cancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'keep'),
+                child: Text(context.l10n.replaceKeepBoth),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, 'replace'),
+                child: Text(context.l10n.replaceReplace),
+              ),
+            ],
+          ),
+        );
+        if (choice == null || !mounted) return;
+        if (choice == 'replace') {
+          items = [
+            for (final i in items) clashes.contains(i) ? i.replacing() : i,
+          ];
+        }
+      }
+    }
     setState(() {
       _uploadProgress = 0;
       _transfer = TransferStats();
@@ -757,6 +803,12 @@ class _FilesScreenState extends State<FilesScreen> {
                   title: Text(context.l10n.shareLink),
                   onTap: () => Navigator.pop(context, 'link'),
                 ),
+              if (!entry.isFolder && !(_share?.isDisk ?? false))
+                ListTile(
+                  leading: const Icon(Icons.history),
+                  title: Text(context.l10n.versionsMenu),
+                  onTap: () => Navigator.pop(context, 'versions'),
+                ),
               ListTile(
                 leading: const Icon(Icons.drive_file_rename_outline),
                 title: Text(context.l10n.rename),
@@ -786,6 +838,19 @@ class _FilesScreenState extends State<FilesScreen> {
     if (action == 'zip') await _downloadZip([entry]);
     if (action == 'delete') await _delete([entry]);
     if (action == 'rename') await _rename(entry);
+    if (action == 'versions' && mounted) {
+      final changed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => VersionsScreen(
+            files: _files,
+            space: _space,
+            entry: entry,
+            readOnly: _readOnly,
+          ),
+        ),
+      );
+      if (changed ?? false) await _refresh();
+    }
     if (action == 'favorite') await _toggleFavorite(entry);
     if (action == 'people' && mounted) {
       await SharePeopleDialog.show(

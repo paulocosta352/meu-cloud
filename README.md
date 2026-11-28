@@ -73,6 +73,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   pessoal, partilhado, uma pasta partilhada ou uma pasta de disco): o que ocupa mais (pasta a
   pasta), o espaço por tipo, os maiores e os mais antigos, e os **ficheiros repetidos pelo
   conteúdo**, com "manter o mais antigo e apagar as cópias" (vão para o Lixo).
+- **Versões de ficheiros**: ao enviar um ficheiro com um nome que já existe, a app pergunta
+  "Substituir (guarda a versão anterior)" ou "Manter os dois". No menu de cada ficheiro,
+  **Versões** mostra as anteriores e restaura qualquer uma (a atual também fica guardada).
+  Guarda as últimas 10 de cada ficheiro durante 30 dias (`VERSIONS_KEEP`, `VERSIONS_DAYS`); não
+  contam para as quotas.
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -211,6 +216,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
+- [Disco de jogos no servidor (iSCSI)](docs/games-disk.md)
 
 ## Roteiro
 
@@ -237,7 +243,7 @@ scripts/check.sh --all    # backend + frontend completos
       escolhe com quem as partilha
 - [x] Ficheiros duplicados e análise de espaço: cópias iguais (pelo conteúdo), o que ocupa mais,
       ficheiros grandes e antigos
-- [ ] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
+- [x] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
 - [ ] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
 - [ ] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
 - [ ] Saúde dos discos (SMART e ZFS) com alertas por email
@@ -250,4 +256,6 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Apagar a própria conta
 - [x] Inglês/Português (língua do dispositivo por defeito)
 - [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa
+- [ ] Opcional: disco de jogos no servidor por iSCSI (os jogos correm no teu PC; ver
+      [docs/games-disk.md](docs/games-disk.md))
 - [ ] iOS (Codemagic) e publicação nas lojas

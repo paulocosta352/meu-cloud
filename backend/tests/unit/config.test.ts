@@ -54,6 +54,38 @@ describe('loadConfig', () => {
     });
   });
 
+  describe('VERSIONS_KEEP e VERSIONS_DAYS', () => {
+    it('os defeitos são 10 versões durante 30 dias', () => {
+      const config = loadConfig(minimal);
+      expect(config.versionsKeep).toBe(10);
+      expect(config.versionsDays).toBe(30);
+    });
+
+    it('lê os valores definidos', () => {
+      const config = loadConfig({ ...minimal, VERSIONS_KEEP: '3', VERSIONS_DAYS: '90' });
+      expect(config.versionsKeep).toBe(3);
+      expect(config.versionsDays).toBe(90);
+    });
+
+    it('VERSIONS_KEEP=0 é válido (desliga as versões)', () => {
+      expect(loadConfig({ ...minimal, VERSIONS_KEEP: '0' }).versionsKeep).toBe(0);
+    });
+
+    it('valores vazios usam os defeitos', () => {
+      const config = loadConfig({ ...minimal, VERSIONS_KEEP: ' ', VERSIONS_DAYS: ' ' });
+      expect(config.versionsKeep).toBe(10);
+      expect(config.versionsDays).toBe(30);
+    });
+
+    it.each(['-1', '1.5', 'muitas'])('VERSIONS_KEEP "%s" é recusado', (value) => {
+      expect(() => loadConfig({ ...minimal, VERSIONS_KEEP: value })).toThrow(ConfigError);
+    });
+
+    it.each(['0', '-3', '1.5', 'muitos'])('VERSIONS_DAYS "%s" é recusado', (value) => {
+      expect(() => loadConfig({ ...minimal, VERSIONS_DAYS: value })).toThrow(ConfigError);
+    });
+  });
+
   it('webDir por defeito aponta para ../frontend/build/web', () => {
     expect(loadConfig(minimal).webDir).toBe(path.resolve('../frontend/build/web'));
   });

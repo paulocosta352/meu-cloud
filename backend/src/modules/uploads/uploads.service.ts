@@ -10,6 +10,7 @@ import type { UsageTracker } from '../../storage/usage-tracker.ts';
 import type { FileEntry, FilesService, SpaceContext } from '../files/files.service.ts';
 import type { QuotaService } from '../storage/quota.service.ts';
 import { allowanceFor, quotaExceeded } from '../storage/quota.service.ts';
+import type { VersionsService } from '../versions/versions.service.ts';
 import type { PendingUpload, UploadsRepository } from './uploads.repository.ts';
 
 /**
@@ -80,6 +81,7 @@ export class UploadsService {
   private readonly tracker: UsageTracker | undefined;
   private readonly maxFileBytes: number;
   private readonly externalBase: ((id: number) => string) | undefined;
+  private readonly versions: VersionsService | undefined;
   /** Ids com um pedaço a ser escrito neste momento (evita dois PATCH em simultâneo). */
   private readonly busy = new Set<string>();
 
@@ -92,7 +94,10 @@ export class UploadsService {
     maxFileBytes: number;
     /** Onde está a pasta de um disco (para terminar um envio para lá). */
     externalBase?: (id: number) => string;
+    /** Guarda o ficheiro substituído como versão ("Substituir"). */
+    versions?: VersionsService;
   }) {
+    this.versions = deps.versions;
     this.externalBase = deps.externalBase;
     this.layout = deps.layout;
     this.repo = deps.repo;
@@ -112,6 +117,7 @@ export class UploadsService {
     rawName: string,
     size: number,
     now = new Date(),
+    replace = false,
   ): Promise<UploadStatus> {
     const name = sanitizeName(rawName);
     if (size > this.maxFileBytes) {
@@ -136,6 +142,8 @@ export class UploadsService {
       ownerId: ctx.userId,
       space: ctx.space,
       externalId: ctx.external?.id ?? null,
+      // Nas pastas de discos não há versões: aí fica sempre "nome (1)".
+      replace: replace && !ctx.external,
       folder: cleanFolder,
       name,
       size,
@@ -244,7 +252,11 @@ export class UploadsService {
     const base = await this.layout.baseOf(ctx);
     const dir = resolveInside(base, upload.folder);
     await fsp.mkdir(dir, { recursive: true });
-    const finalPath = path.join(dir, uniqueName(dir, upload.name));
+    // "Substituir": o ficheiro com o mesmo nome passa a versão anterior e o novo fica no lugar.
+    const target = path.join(dir, upload.name);
+    const replaced =
+      upload.replace && this.versions ? await this.versions.saveCurrent(ctx, target) : false;
+    const finalPath = replaced ? target : path.join(dir, uniqueName(dir, upload.name));
     await moveFile(this.tempFile(upload.id), finalPath);
     this.repo.delete(upload.id);
     if (!external) {

@@ -102,6 +102,22 @@ byKind: {image, video, audio, document, archive, other: {bytes, files}}, largest
 duplicates: [{size, wastedBytes, files: [{path, size, modifiedAt}]}], duplicateBytes, finishedAt}`
 (os ficheiros de cada grupo vêm do mais antigo para o mais recente).
 
+## Versões de ficheiros (`/versions`)
+
+Aceita `space` e `share` como as rotas de ficheiros (nas pastas de discos não há versões:
+`VERSIONS_UNAVAILABLE`). Um ficheiro passa a ter versões quando é substituído: envio retomável
+com `replace: true` no `POST /uploads`, ou ao restaurar uma versão.
+
+| Método | Rota | Corpo | Resposta |
+| --- | --- | --- | --- |
+| GET | `/versions?path=` | — | `{versions: [{id, size, modifiedAt, createdAt}]}` (mais recentes primeiro) |
+| GET | `/versions/download?path=&id=` | — | o conteúdo dessa versão (com `Range`) |
+| POST | `/versions/restore` | `{path, id}` | `204`. O atual passa a versão e a escolhida fica no lugar |
+
+Guarda as últimas `VERSIONS_KEEP` (10) de cada ficheiro durante `VERSIONS_DAYS` (30) dias, em
+`system/versions/<id>`; não contam para as quotas. As versões ficam presas ao caminho: mudar o
+nome ou mover o ficheiro deixa as antigas para trás (saem pelo prazo).
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

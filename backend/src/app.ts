@@ -16,6 +16,7 @@ import { favoritesRoutes } from './modules/favorites/favorites.routes.ts';
 import { migrationRoutes } from './modules/storage/migration.routes.ts';
 import { externalRoutes } from './modules/external/external.routes.ts';
 import { analysisRoutes } from './modules/analysis/analysis.routes.ts';
+import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
 import { authRoutes } from './modules/auth/auth.routes.ts';
@@ -95,6 +96,7 @@ export async function buildApp(
   await app.register(favoritesRoutes(container, guards), { prefix: `${API_PREFIX}/favorites` });
   await app.register(externalRoutes(container, guards), { prefix: `${API_PREFIX}/admin/external` });
   await app.register(analysisRoutes(container, guards), { prefix: `${API_PREFIX}/analysis` });
+  await app.register(versionsRoutes(container, guards), { prefix: `${API_PREFIX}/versions` });
   await app.register(migrationRoutes(container, guards), {
     prefix: `${API_PREFIX}/admin/storage`,
   });
@@ -114,6 +116,10 @@ export async function buildApp(
     container.uploadsService
       .purgeStale()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar envios abandonados'));
+    // Versões de ficheiros mais antigas do que o prazo.
+    container.versionsService
+      .purgeExpired()
+      .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar versões antigas'));
     // Links públicos expirados.
     try {
       container.linksService.purgeExpired();

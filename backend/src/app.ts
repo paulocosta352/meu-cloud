@@ -17,6 +17,7 @@ import { migrationRoutes } from './modules/storage/migration.routes.ts';
 import { externalRoutes } from './modules/external/external.routes.ts';
 import { analysisRoutes } from './modules/analysis/analysis.routes.ts';
 import { versionsRoutes } from './modules/versions/versions.routes.ts';
+import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { fileRequestsRoutes, publicRequestsRoutes } from './modules/requests/requests.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
 import { createAuthGuards } from './http/auth-guards.ts';
@@ -98,6 +99,7 @@ export async function buildApp(
   await app.register(externalRoutes(container, guards), { prefix: `${API_PREFIX}/admin/external` });
   await app.register(analysisRoutes(container, guards), { prefix: `${API_PREFIX}/analysis` });
   await app.register(versionsRoutes(container, guards), { prefix: `${API_PREFIX}/versions` });
+  await app.register(photosRoutes(container, guards), { prefix: `${API_PREFIX}/photos` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });

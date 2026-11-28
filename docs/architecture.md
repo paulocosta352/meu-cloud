@@ -102,6 +102,7 @@ Dentro de `modules/`, cada módulo segue sempre o mesmo padrão:
 | **Duplicados em três passagens: tamanho → primeiros 64 KB → SHA-256** | Só se lê por inteiro o que pode mesmo ser igual: numa cloud com fotos e vídeos, quase todos os ficheiros ficam pelo tamanho. Pelo conteúdo, não pelo nome. |
 | **Versões só quando se substitui (escolha do utilizador ao enviar)** | Até aqui a cloud nunca substituía ("nome (1)"); agora quem envia escolhe, e o anterior vai para `system/versions` (mesmo disco: `rename`, instantâneo). Limite por número e por idade para não encher o disco. |
 | **Pedidos de ficheiros só para enviar** (token HMAC como os links; envio pelo mesmo `upload` com quota) | Quem envia nunca recebe nada sobre a pasta (só os nomes que mandou); o dono controla validade, password e desativa quando quiser. |
+| **Índice de fotos na BD, atualizado por diferença** (tamanho + data de cada ficheiro) | A cronologia e o mapa respondem sem ler os ficheiros; reabrir as Fotos só lê o EXIF do que é novo. O `exifr` recebe os primeiros 256 KB já lidos, porque a leitura de ficheiros dele não funciona no Node 26. |
 | **Backup de fotos no cliente** (Android, WorkManager) | O servidor não precisa de saber nada de fotos: o telemóvel usa os mesmos envios retomáveis. Ver [frontend/README.md](../frontend/README.md). |
 
 ## Segurança

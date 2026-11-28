@@ -1288,5 +1288,42 @@
         "type": "int"
       }
     }
-  }
+  },
+  "photosTitle": "Fotos",
+  "photosTimeline": "Cronologia",
+  "photosMap": "Mapa",
+  "photosScanning": "A procurar fotos novas… ({count} vistas)",
+  "@photosScanning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "photosScanningEmpty": "A procurar fotos…",
+  "photosEmpty": "Ainda não há fotos nem vídeos neste espaço.",
+  "photosNoPlaces": "Nenhuma foto tem local. Só as fotos tiradas com a localização ligada na câmara aparecem no mapa.",
+  "photosMonth": "{month} de {year}",
+  "@photosMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "monthJan": "Janeiro",
+  "monthFeb": "Fevereiro",
+  "monthMar": "Março",
+  "monthApr": "Abril",
+  "monthMay": "Maio",
+  "monthJun": "Junho",
+  "monthJul": "Julho",
+  "monthAug": "Agosto",
+  "monthSep": "Setembro",
+  "monthOct": "Outubro",
+  "monthNov": "Novembro",
+  "monthDec": "Dezembro"
 }

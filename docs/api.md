@@ -136,6 +136,20 @@ lá está. Token `<id>.<HMAC>` (não guardado na BD), como nos links públicos. 
 Com `from`, os ficheiros ficam numa subpasta com esse nome. Contam para a quota do dono;
 `unlock` e `upload` têm limite de pedidos por minuto (`AUTH_RATE_LIMIT_PER_MINUTE`).
 
+## Fotos: cronologia e mapa (`/photos`)
+
+Só no espaço pessoal ou no partilhado (`?space=`). Um índice na BD guarda, para cada foto e
+vídeo, a data em que foi tirada e o local, lidos do EXIF (`exifr`, só os primeiros 256 KB do
+ficheiro). Vídeos e fotos sem EXIF ficam com a data do ficheiro.
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| POST | `/photos/scan` | `202` com o estado. Atualiza o índice (só lê o que mudou; o que desapareceu sai) |
+| GET | `/photos/status` | `{state, scannedFiles, indexed, error, finishedAt}` |
+| GET | `/photos?year=&month=&limit=&offset=` | `{items: [{path, kind, mimeType, takenAt, lat, lon}], total}` (mais recentes primeiro) |
+| GET | `/photos/months` | `{months: [{year, month, count}]}` |
+| GET | `/photos/places` | `{places: [...]}` (só as que têm local; no máximo 10 000) |
+
 ## Autenticação
 
 | Método | Rota | Acesso | Corpo | Resposta |

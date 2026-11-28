@@ -82,6 +82,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   password opcionais) para alguém **sem conta** te enviar ficheiros para essa pasta, numa página
   web própria, sem ver o que lá está. Com o nome de quem envia, cada pessoa fica na sua
   subpasta. Contam para a tua quota. "Os meus pedidos" para copiar ou desativar.
+- **Fotos: cronologia e mapa** (menu → Fotos, no espaço pessoal ou no partilhado): todas as
+  fotos e vídeos por mês, pela data em que foram tirados (EXIF da câmara), e um **mapa** com as
+  que têm local (GPS). Tocar numa abre o visualizador. O índice fica na BD e só se volta a ler
+  o que mudou. Os quadrados do mapa vêm do OpenStreetMap (só ficam a saber a zona que se vê).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -249,7 +253,7 @@ scripts/check.sh --all    # backend + frontend completos
       ficheiros grandes e antigos
 - [x] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
 - [x] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
-- [ ] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
+- [x] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
 - [ ] Saúde dos discos (SMART e ZFS) com alertas por email
 - [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
       com histórico (contra roubo, incêndio ou ransomware)

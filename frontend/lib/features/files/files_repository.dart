@@ -5,6 +5,7 @@ import 'package:cross_file/cross_file.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../analysis/analysis_models.dart';
+import '../photos/photo_models.dart';
 import '../versions/versions_screen.dart';
 import 'file_entry.dart';
 import 'resumable_uploader.dart';
@@ -236,6 +237,43 @@ class FilesRepository {
       query: _scope(space),
       data: {'path': path, 'id': id},
     );
+  }
+
+  /// Fotos: atualiza o índice (só o que mudou) e diz como vai.
+  Future<PhotosStatus> scanPhotos(Space space) async => PhotosStatus.fromJson(
+    await _api.post('/photos/scan', query: {'space': space.name}),
+  );
+
+  Future<PhotosStatus> photosStatus(Space space) async => PhotosStatus.fromJson(
+    await _api.get('/photos/status', query: {'space': space.name}),
+  );
+
+  /// Fotos da mais recente para a mais antiga, aos bocados ([offset], [limit]).
+  Future<({List<PhotoItem> items, int total})> photos(
+    Space space, {
+    int offset = 0,
+    int limit = 200,
+  }) async {
+    final data = await _api.get(
+      '/photos',
+      query: {'space': space.name, 'offset': '$offset', 'limit': '$limit'},
+    );
+    return (
+      items: [
+        for (final p in data['items'] as List)
+          PhotoItem.fromJson(p as Map<String, dynamic>),
+      ],
+      total: (data['total'] as num).toInt(),
+    );
+  }
+
+  /// Fotos com local (para o mapa).
+  Future<List<PhotoItem>> photoPlaces(Space space) async {
+    final data = await _api.get('/photos/places', query: {'space': space.name});
+    return [
+      for (final p in data['places'] as List)
+        PhotoItem.fromJson(p as Map<String, dynamic>),
+    ];
   }
 
   Future<void> delete(Space space, String path) =>

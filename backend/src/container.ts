@@ -1,3 +1,4 @@
+import { PhotosService } from './modules/photos/photos.service.ts';
 import { FileRequestsService } from './modules/requests/requests.service.ts';
 import { VersionsService } from './modules/versions/versions.service.ts';
 import { AnalysisService } from './modules/analysis/analysis.service.ts';
@@ -62,6 +63,7 @@ export interface Container {
   analysisService: AnalysisService;
   versionsService: VersionsService;
   fileRequestsService: FileRequestsService;
+  photosService: PhotosService;
   close(): void;
 }
 
@@ -146,6 +148,7 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     externalFoldersService: externals,
     analysisService: new AnalysisService(layout),
     versionsService: versions,
+    photosService: new PhotosService(db, layout),
     fileRequestsService: new FileRequestsService({
       db,
       layout,

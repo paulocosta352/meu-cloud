@@ -2652,6 +2652,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{count} ficheiro(s) recebido(s). Obrigado!'**
   String requestReceived(int count);
+
+  /// No description provided for @photosTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fotos'**
+  String get photosTitle;
+
+  /// No description provided for @photosTimeline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cronologia'**
+  String get photosTimeline;
+
+  /// No description provided for @photosMap.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mapa'**
+  String get photosMap;
+
+  /// No description provided for @photosScanning.
+  ///
+  /// In pt, this message translates to:
+  /// **'A procurar fotos novas… ({count} vistas)'**
+  String photosScanning(int count);
+
+  /// No description provided for @photosScanningEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'A procurar fotos…'**
+  String get photosScanningEmpty;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há fotos nem vídeos neste espaço.'**
+  String get photosEmpty;
+
+  /// No description provided for @photosNoPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma foto tem local. Só as fotos tiradas com a localização ligada na câmara aparecem no mapa.'**
+  String get photosNoPlaces;
+
+  /// No description provided for @photosMonth.
+  ///
+  /// In pt, this message translates to:
+  /// **'{month} de {year}'**
+  String photosMonth(String month, int year);
+
+  /// No description provided for @monthJan.
+  ///
+  /// In pt, this message translates to:
+  /// **'Janeiro'**
+  String get monthJan;
+
+  /// No description provided for @monthFeb.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fevereiro'**
+  String get monthFeb;
+
+  /// No description provided for @monthMar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Março'**
+  String get monthMar;
+
+  /// No description provided for @monthApr.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abril'**
+  String get monthApr;
+
+  /// No description provided for @monthMay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Maio'**
+  String get monthMay;
+
+  /// No description provided for @monthJun.
+  ///
+  /// In pt, this message translates to:
+  /// **'Junho'**
+  String get monthJun;
+
+  /// No description provided for @monthJul.
+  ///
+  /// In pt, this message translates to:
+  /// **'Julho'**
+  String get monthJul;
+
+  /// No description provided for @monthAug.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agosto'**
+  String get monthAug;
+
+  /// No description provided for @monthSep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Setembro'**
+  String get monthSep;
+
+  /// No description provided for @monthOct.
+  ///
+  /// In pt, this message translates to:
+  /// **'Outubro'**
+  String get monthOct;
+
+  /// No description provided for @monthNov.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novembro'**
+  String get monthNov;
+
+  /// No description provided for @monthDec.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dezembro'**
+  String get monthDec;
 }
 
 class _AppLocalizationsDelegate

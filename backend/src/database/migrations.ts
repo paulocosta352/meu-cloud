@@ -192,6 +192,24 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX file_requests_owner ON file_requests (owner_id);
   `,
+
+  // 12 — índice das fotos (data em que foram tiradas e GPS, lidos do EXIF)
+  `
+  CREATE TABLE photo_index (
+    space     TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
+    -- Dono do espaço pessoal; 0 no espaço partilhado.
+    owner_id  INTEGER NOT NULL,
+    path      TEXT    NOT NULL,
+    kind      TEXT    NOT NULL CHECK (kind IN ('image', 'video')),
+    size      INTEGER NOT NULL,
+    mtime     TEXT    NOT NULL,
+    taken_at  TEXT    NOT NULL,
+    lat       REAL,
+    lon       REAL,
+    PRIMARY KEY (space, owner_id, path)
+  );
+  CREATE INDEX photo_index_taken ON photo_index (space, owner_id, taken_at);
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

@@ -1560,4 +1560,69 @@ class AppLocalizationsPt extends AppLocalizations {
   String requestReceived(int count) {
     return '$count ficheiro(s) recebido(s). Obrigado!';
   }
+
+  @override
+  String get photosTitle => 'Fotos';
+
+  @override
+  String get photosTimeline => 'Cronologia';
+
+  @override
+  String get photosMap => 'Mapa';
+
+  @override
+  String photosScanning(int count) {
+    return 'A procurar fotos novas… ($count vistas)';
+  }
+
+  @override
+  String get photosScanningEmpty => 'A procurar fotos…';
+
+  @override
+  String get photosEmpty => 'Ainda não há fotos nem vídeos neste espaço.';
+
+  @override
+  String get photosNoPlaces =>
+      'Nenhuma foto tem local. Só as fotos tiradas com a localização ligada na câmara aparecem no mapa.';
+
+  @override
+  String photosMonth(String month, int year) {
+    return '$month de $year';
+  }
+
+  @override
+  String get monthJan => 'Janeiro';
+
+  @override
+  String get monthFeb => 'Fevereiro';
+
+  @override
+  String get monthMar => 'Março';
+
+  @override
+  String get monthApr => 'Abril';
+
+  @override
+  String get monthMay => 'Maio';
+
+  @override
+  String get monthJun => 'Junho';
+
+  @override
+  String get monthJul => 'Julho';
+
+  @override
+  String get monthAug => 'Agosto';
+
+  @override
+  String get monthSep => 'Setembro';
+
+  @override
+  String get monthOct => 'Outubro';
+
+  @override
+  String get monthNov => 'Novembro';
+
+  @override
+  String get monthDec => 'Dezembro';
 }

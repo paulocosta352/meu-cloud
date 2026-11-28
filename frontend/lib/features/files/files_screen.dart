@@ -14,6 +14,7 @@ import '../../core/platform/browser_download.dart';
 import '../../core/platform/browser_files.dart';
 import '../../core/platform/local_files.dart';
 import '../analysis/space_analysis_screen.dart';
+import '../photos/photos_screen.dart';
 import '../versions/versions_screen.dart';
 import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
@@ -1221,6 +1222,14 @@ class _FilesScreenState extends State<FilesScreen> {
         )
         .then((_) => _refresh());
 
+    // Fotos do espaço pessoal ou do partilhado (não de pastas partilhadas nem de discos).
+    final canPhotos = !_incoming;
+    void openPhotos() => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PhotosScreen(files: widget.files, space: _space),
+      ),
+    );
+
     void openAccount() => Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AccountScreen(
@@ -1338,6 +1347,7 @@ class _FilesScreenState extends State<FilesScreen> {
             if (v == 'requests') openRequests();
             if (v == 'account') openAccount();
             if (v == 'analysis') openAnalysis();
+            if (v == 'photos') openPhotos();
             if (v == 'logout') widget.onLogout();
           },
           itemBuilder: (_) => [
@@ -1368,6 +1378,11 @@ class _FilesScreenState extends State<FilesScreen> {
               PopupMenuItem(
                 value: 'backup',
                 child: Text(context.l10n.backupTitle),
+              ),
+            if (canPhotos)
+              PopupMenuItem(
+                value: 'photos',
+                child: Text(context.l10n.photosTitle),
               ),
             if (canAnalyse)
               PopupMenuItem(
@@ -1417,6 +1432,12 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.backup),
             tooltip: context.l10n.backupTitle,
             onPressed: openBackup,
+          ),
+        if (canPhotos)
+          IconButton(
+            icon: const Icon(Icons.photo_library),
+            tooltip: context.l10n.photosTitle,
+            onPressed: openPhotos,
           ),
         if (canAnalyse)
           IconButton(

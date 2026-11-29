@@ -11,6 +11,44 @@ projeto são escritos e corridos de uma vez nessa altura.
 > instalado, arrancado, atualizado e desinstalado no GitHub Actions a cada versão. À mão fica o
 > que uma máquina de CI não mostra: janelas, reinício do computador, outra máquina na rede.
 
+## 0. A tua lista de tarefas (por ordem)
+
+O que só tu podes fazer: correr coisas no GitHub, preparar máquinas, criar contas e decidir
+compras. Cada linha aponta para a secção com os passos.
+
+**Já**
+- [ ] GitHub → Actions → **Release → Run workflow** (Release #2) e ver se os 5 instaladores ficam
+      verdes com os testes automáticos novos; se algum falhar, mandar o erro (secção 1)
+- [ ] VM Ubuntu: ligar a rede em **"Placa em ponte"** (VirtualBox → Definições → Rede)
+- [ ] VM Ubuntu: `sudo apt install zfsutils-linux smartmontools targetcli-fb`
+- [ ] VM Ubuntu: juntar **3 discos virtuais de 8 GB** (VM desligada → Definições →
+      Armazenamento → SATA) e fazer a secção 2 (conjunto, desligar um disco, **Trocar**)
+- [ ] VM Ubuntu como servidor + o teu PC: secção 3 (disco de jogos)
+- [ ] Tirar um **snapshot** da VM antes de cada teste que apaga discos
+
+**Esta semana**
+- [ ] Criar uma **VM Windows 11** (ISO da Microsoft, sem chave) e fazer a parte Windows da
+      secção 1 (o `.exe`)
+- [ ] Tailscale: login.tailscale.com → DNS → ativar **MagicDNS** e **HTTPS Certificates**;
+      depois na app ligar a Tailscale (secção 5)
+- [ ] Criar conta grátis na **Backblaze B2** (10 GB) e testar o backup para a nuvem (secção 4)
+- [ ] Testar o backup para **SFTP** usando a VM Ubuntu (`sudo apt install openssh-server`)
+- [ ] Cofre: criar um cofre novo, **guardar a chave de recuperação**, fechar e recuperar com
+      ela (secção 4b)
+- [ ] Pesquisa e emails em inglês (secção 5b)
+
+**Quando houver tempo**
+- [ ] S8: backup de fotos, "Enviar pasta", links, cofre (secção 6)
+- [ ] Comprar um **domínio** (~10 €/ano), registo A para o IP de casa, reencaminhar as portas
+      **80 e 443** no router e testar o HTTPS público (secção 5)
+- [ ] Configurar o **SMTP** (docs/email.md) para os alertas e a recuperação de password chegarem
+      por email
+
+**Decisões de dinheiro (antes de vender)**
+- [ ] Conta **Apple Developer** (99 $/ano): assinar o `.pkg` do macOS e publicar a app iOS
+- [ ] Certificado de assinatura do **Windows** (tira o aviso do SmartScreen)
+- [ ] Um Mac com macOS 13.5+ (ou confiar nos testes automáticos do GitHub para o `.pkg`)
+
 ## Onde se testa
 
 | Sítio | O que é | Para quê |
@@ -92,6 +130,13 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 - [ ] SFTP (ex.: a VM Ubuntu com `openssh-server`): juntar, backup, a chave fica fixada
 - [ ] Restaurar um ficheiro apagado pela app; um ficheiro diferente fica ao lado "(restaurado …)"
 - [ ] Servidor perdido: `node src/cli/cli.ts backup-restore destino.json /srv/restauro` numa máquina nova e arrancar com esse armazenamento
+
+## 4b. Cofre (chave de recuperação)
+- [ ] Criar um cofre: aparece a chave de recuperação e a janela só fecha depois de marcar "Guardei"
+- [ ] Fechar o cofre → "Esqueci-me da password: usar a chave de recuperação" → chave + password nova → abre com os ficheiros
+- [ ] Menu ⋮ → "Mudar a password": a antiga deixa de servir, a nova serve
+- [ ] Menu ⋮ → "Nova chave de recuperação": a anterior deixa de servir
+- [ ] Um cofre criado antes desta versão: menu ⋮ → "Criar chave de recuperação"
 
 ## 5. Rede e acesso
 

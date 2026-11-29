@@ -15,6 +15,8 @@ class VaultMetaData {
     required this.salt,
     required this.iterations,
     required this.wrappedKey,
+    this.recoverySalt,
+    this.recoveryWrappedKey,
   });
 
   /// Sal do PBKDF2 (aleatório, por cofre).
@@ -24,18 +26,48 @@ class VaultMetaData {
   /// A chave do cofre, encriptada com a chave que vem da password (AES-GCM).
   final List<int> wrappedKey;
 
+  /// A MESMA chave do cofre, encriptada com a chave de recuperação (para quem esquece a
+  /// password). `null` = cofre sem chave de recuperação (criado antes de ela existir).
+  final List<int>? recoverySalt;
+  final List<int>? recoveryWrappedKey;
+
+  bool get hasRecovery => recoveryWrappedKey != null;
+
+  VaultMetaData copyWith({
+    List<int>? salt,
+    int? iterations,
+    List<int>? wrappedKey,
+    List<int>? recoverySalt,
+    List<int>? recoveryWrappedKey,
+  }) => VaultMetaData(
+    salt: salt ?? this.salt,
+    iterations: iterations ?? this.iterations,
+    wrappedKey: wrappedKey ?? this.wrappedKey,
+    recoverySalt: recoverySalt ?? this.recoverySalt,
+    recoveryWrappedKey: recoveryWrappedKey ?? this.recoveryWrappedKey,
+  );
+
   Map<String, dynamic> toJson() => {
     'v': 1,
     'kdf': 'pbkdf2-sha256',
     'salt': base64Encode(salt),
     'iterations': iterations,
     'wrappedKey': base64Encode(wrappedKey),
+    if (recoverySalt != null) 'recoverySalt': base64Encode(recoverySalt!),
+    if (recoveryWrappedKey != null)
+      'recoveryWrappedKey': base64Encode(recoveryWrappedKey!),
   };
 
   factory VaultMetaData.fromJson(Map<String, dynamic> j) => VaultMetaData(
     salt: base64Decode(j['salt'] as String),
     iterations: (j['iterations'] as num).toInt(),
     wrappedKey: base64Decode(j['wrappedKey'] as String),
+    recoverySalt: j['recoverySalt'] == null
+        ? null
+        : base64Decode(j['recoverySalt'] as String),
+    recoveryWrappedKey: j['recoveryWrappedKey'] == null
+        ? null
+        : base64Decode(j['recoveryWrappedKey'] as String),
   );
 }
 
@@ -123,6 +155,124 @@ class VaultCrypto {
     } on SecretBoxAuthenticationError {
       throw const WrongVaultPassword();
     }
+  }
+
+  // ------------------------------------------------------------ chave de recuperação
+
+  /// Letras e números da chave de recuperação, sem os que se confundem (0/O, 1/I): 32 símbolos.
+  static const _recoveryAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+  /// 20 bytes aleatórios (160 bits) → 32 caracteres em grupos de 4: "K7QM-4XZP-…".
+  static String formatRecovery(List<int> bytes) {
+    final out = StringBuffer();
+    var buffer = 0;
+    var bits = 0;
+    var count = 0;
+    for (final b in bytes) {
+      buffer = ((buffer << 8) | b) & 0xffff;
+      bits += 8;
+      while (bits >= 5) {
+        bits -= 5;
+        if (count > 0 && count % 4 == 0) out.write('-');
+        out.write(_recoveryAlphabet[(buffer >> bits) & 31]);
+        count++;
+      }
+    }
+    return out.toString();
+  }
+
+  /// O contrário de [formatRecovery]; aceita minúsculas, espaços e hífenes. `null` = inválida.
+  static List<int>? parseRecovery(String text) {
+    final clean = text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    if (clean.length != 32) return null;
+    final out = <int>[];
+    var buffer = 0;
+    var bits = 0;
+    for (final ch in clean.split('')) {
+      final v = _recoveryAlphabet.indexOf(ch);
+      if (v < 0) return null;
+      buffer = ((buffer << 5) | v) & 0xffff;
+      bits += 5;
+      if (bits >= 8) {
+        bits -= 8;
+        out.add((buffer >> bits) & 0xff);
+      }
+    }
+    return out;
+  }
+
+  /// A chave de recuperação já tem 160 bits aleatórios: não precisa de um KDF lento, só HKDF.
+  Future<SecretKey> _recoveryWrapping(List<int> recovery, List<int> salt) =>
+      Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
+        secretKey: SecretKey(recovery),
+        nonce: salt,
+        info: utf8.encode('meu-cloud vault recovery'),
+      );
+
+  /// Junta (ou troca) a chave de recuperação: protege a MESMA [key] com uma chave nova.
+  /// Devolve o meta atualizado e a chave para o utilizador guardar (só aparece agora).
+  Future<(VaultMetaData, String)> addRecovery(
+    VaultMetaData meta,
+    SecretKey key,
+  ) async {
+    final recovery = _randomBytes(20);
+    final salt = _randomBytes(16);
+    final box = await _aes.encrypt(
+      await key.extractBytes(),
+      secretKey: await _recoveryWrapping(recovery, salt),
+      nonce: _randomBytes(12),
+    );
+    return (
+      meta.copyWith(
+        recoverySalt: salt,
+        recoveryWrappedKey: box.concatenation(),
+      ),
+      formatRecovery(recovery),
+    );
+  }
+
+  /// Abre o cofre com a chave de recuperação. Lança [WrongVaultPassword] se não servir.
+  Future<SecretKey> unlockWithRecovery(String text, VaultMetaData meta) async {
+    final recovery = parseRecovery(text);
+    final salt = meta.recoverySalt;
+    final wrapped = meta.recoveryWrappedKey;
+    if (recovery == null || salt == null || wrapped == null) {
+      throw const WrongVaultPassword();
+    }
+    try {
+      final box = SecretBox.fromConcatenation(
+        wrapped,
+        nonceLength: 12,
+        macLength: 16,
+      );
+      return SecretKey(
+        await _aes.decrypt(
+          box,
+          secretKey: await _recoveryWrapping(recovery, salt),
+        ),
+      );
+    } on SecretBoxAuthenticationError {
+      throw const WrongVaultPassword();
+    }
+  }
+
+  /// Protege a [key] com uma password nova (sal novo). A chave de recuperação continua a servir.
+  Future<VaultMetaData> changePassword(
+    VaultMetaData meta,
+    SecretKey key,
+    String newPassword,
+  ) async {
+    final salt = _randomBytes(16);
+    final box = await _aes.encrypt(
+      await key.extractBytes(),
+      secretKey: await _passwordKey(newPassword, salt, iterations),
+      nonce: _randomBytes(12),
+    );
+    return meta.copyWith(
+      salt: salt,
+      iterations: iterations,
+      wrappedKey: box.concatenation(),
+    );
   }
 
   /// Encripta [data] com a chave do cofre (formato "MCV2").

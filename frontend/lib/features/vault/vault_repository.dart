@@ -63,18 +63,59 @@ class VaultRepository {
     return VaultMetaData.fromJson(vault['meta'] as Map<String, dynamic>);
   }
 
-  /// Cria o cofre com a [password] (e fica aberto, vazio).
-  Future<void> create(String password) async {
-    final (meta, key) = await crypto.create(password);
+  /// Os dados do cofre aberto (para mudar a password ou a chave de recuperação).
+  VaultMetaData? _meta;
+
+  /// O cofre aberto tem chave de recuperação.
+  bool get hasRecovery => _meta?.hasRecovery ?? false;
+
+  /// Cria o cofre com a [password] (e fica aberto, vazio). Devolve a chave de recuperação,
+  /// para o utilizador guardar: só aparece agora.
+  Future<String> create(String password) async {
+    final (base, key) = await crypto.create(password);
+    final (meta, recovery) = await crypto.addRecovery(base, key);
     await _api.put('/vault', data: {'meta': meta.toJson()});
     _key = key;
+    _meta = meta;
     _items = [];
     await _saveIndex();
+    return recovery;
+  }
+
+  /// Cria (ou troca) a chave de recuperação do cofre aberto. A anterior deixa de servir.
+  Future<String> newRecoveryKey() async {
+    final (meta, recovery) = await crypto.addRecovery(_meta!, _openKey);
+    await _api.put('/vault', data: {'meta': meta.toJson()});
+    _meta = meta;
+    return recovery;
+  }
+
+  /// Muda a password do cofre aberto (os ficheiros não mudam: só a proteção da chave).
+  Future<void> changePassword(String newPassword) async {
+    final meta = await crypto.changePassword(_meta!, _openKey, newPassword);
+    await _api.put('/vault', data: {'meta': meta.toJson()});
+    _meta = meta;
+  }
+
+  /// Esqueci-me da password: abre com a chave de recuperação e define uma password nova.
+  /// Lança [WrongVaultPassword] se a chave de recuperação não servir.
+  Future<void> recover(
+    String recoveryKey,
+    String newPassword,
+    VaultMetaData meta,
+  ) async {
+    final key = await crypto.unlockWithRecovery(recoveryKey, meta);
+    final updated = await crypto.changePassword(meta, key, newPassword);
+    await _api.put('/vault', data: {'meta': updated.toJson()});
+    await _open(key, updated);
   }
 
   /// Abre o cofre. Lança [WrongVaultPassword] se a password não for a certa.
   Future<void> unlock(String password, VaultMetaData meta) async {
-    final key = await crypto.unlock(password, meta);
+    await _open(await crypto.unlock(password, meta), meta);
+  }
+
+  Future<void> _open(SecretKey key, VaultMetaData meta) async {
     final blobs = await _api.get('/vault/blobs');
     final hasIndex = (blobs['blobs'] as List).any(
       (b) => (b as Map)['id'] == _indexBlob,
@@ -88,12 +129,14 @@ class VaultRepository {
       ];
     }
     _key = key;
+    _meta = meta;
     _items = items;
   }
 
   /// Fecha o cofre: a chave sai da memória.
   void lock() {
     _key = null;
+    _meta = null;
     _items = const [];
   }
 

@@ -1638,7 +1638,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultNoRecovery =>
-      'Se esqueceres esta password, ninguém consegue abrir os ficheiros do cofre (nem o administrador).';
+      'Ao criar o cofre vais receber uma chave de recuperação. Guarda-a bem: sem a password e sem essa chave, ninguém consegue abrir os ficheiros, nem o servidor.';
 
   @override
   String get vaultLockedExplain =>
@@ -2607,4 +2607,60 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get serverSettingsNetworkHelp =>
       'Tráfego em tempo real e testes de velocidade';
+
+  @override
+  String get vaultRecoveryTitle => 'Chave de recuperação';
+
+  @override
+  String get vaultRecoveryExplain =>
+      'Se te esqueceres da password do cofre, esta chave abre-o. Guarda-a fora deste computador (num gestor de passwords ou em papel). É a única vez que aparece: nem o servidor a conhece.';
+
+  @override
+  String get vaultRecoverySaved => 'Guardei a chave de recuperação';
+
+  @override
+  String get vaultRecoveryCopy => 'Copiar';
+
+  @override
+  String get vaultRecoveryNew => 'Nova chave de recuperação';
+
+  @override
+  String get vaultRecoveryNewConfirm =>
+      'A chave de recuperação anterior deixa de servir. Continuar?';
+
+  @override
+  String get vaultRecoveryMissing =>
+      'Este cofre ainda não tem chave de recuperação: se te esqueceres da password, perdes tudo.';
+
+  @override
+  String get vaultRecoveryCreate => 'Criar chave de recuperação';
+
+  @override
+  String get vaultUseRecovery =>
+      'Esqueci-me da password: usar a chave de recuperação';
+
+  @override
+  String get vaultRecoverTitle => 'Recuperar o cofre';
+
+  @override
+  String get vaultRecoveryField => 'Chave de recuperação';
+
+  @override
+  String get vaultNewPassword => 'Password nova do cofre';
+
+  @override
+  String get vaultRecoverAction => 'Recuperar';
+
+  @override
+  String get vaultWrongRecovery =>
+      'Essa chave de recuperação não abre este cofre.';
+
+  @override
+  String get vaultChangePassword => 'Mudar a password';
+
+  @override
+  String get vaultPasswordChanged => 'Password do cofre mudada.';
+
+  @override
+  String get vaultDestroyInstead => 'Não tenho a chave: apagar o cofre';
 }

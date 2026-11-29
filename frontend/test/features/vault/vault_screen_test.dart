@@ -203,7 +203,7 @@ void main() {
         await pumpScreen(tester);
         expect(find.text('Abrir'), findsOneWidget);
         expect(find.byType(TextField), findsOneWidget);
-        expect(find.text('Esqueci a password do cofre'), findsOneWidget);
+        expect(find.text('Não tenho a chave: apagar o cofre'), findsOneWidget);
         expect(find.textContaining('ninguém consegue abrir'), findsNothing);
       },
     );
@@ -379,7 +379,7 @@ void main() {
     ) async {
       await seed(tester, files: {'a.txt': 'x'});
       await pumpScreen(tester);
-      await tester.tap(find.text('Esqueci a password do cofre'));
+      await tester.tap(find.text('Não tenho a chave: apagar o cofre'));
       await tester.pumpAndSettle();
       expect(find.text('Apagar o cofre todo?'), findsOneWidget);
       await tapAndWork(
@@ -394,7 +394,7 @@ void main() {
     testWidgets('cancelar não apaga nada', (tester) async {
       await seed(tester, files: {'a.txt': 'x'});
       await pumpScreen(tester);
-      await tester.tap(find.text('Esqueci a password do cofre'));
+      await tester.tap(find.text('Não tenho a chave: apagar o cofre'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();

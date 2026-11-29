@@ -2794,7 +2794,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultNoRecovery.
   ///
   /// In pt, this message translates to:
-  /// **'Se esqueceres esta password, ninguém consegue abrir os ficheiros do cofre (nem o administrador).'**
+  /// **'Ao criar o cofre vais receber uma chave de recuperação. Guarda-a bem: sem a password e sem essa chave, ninguém consegue abrir os ficheiros, nem o servidor.'**
   String get vaultNoRecovery;
 
   /// No description provided for @vaultLockedExplain.
@@ -4342,6 +4342,108 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tráfego em tempo real e testes de velocidade'**
   String get serverSettingsNetworkHelp;
+
+  /// No description provided for @vaultRecoveryTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chave de recuperação'**
+  String get vaultRecoveryTitle;
+
+  /// No description provided for @vaultRecoveryExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se te esqueceres da password do cofre, esta chave abre-o. Guarda-a fora deste computador (num gestor de passwords ou em papel). É a única vez que aparece: nem o servidor a conhece.'**
+  String get vaultRecoveryExplain;
+
+  /// No description provided for @vaultRecoverySaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardei a chave de recuperação'**
+  String get vaultRecoverySaved;
+
+  /// No description provided for @vaultRecoveryCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar'**
+  String get vaultRecoveryCopy;
+
+  /// No description provided for @vaultRecoveryNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova chave de recuperação'**
+  String get vaultRecoveryNew;
+
+  /// No description provided for @vaultRecoveryNewConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'A chave de recuperação anterior deixa de servir. Continuar?'**
+  String get vaultRecoveryNewConfirm;
+
+  /// No description provided for @vaultRecoveryMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este cofre ainda não tem chave de recuperação: se te esqueceres da password, perdes tudo.'**
+  String get vaultRecoveryMissing;
+
+  /// No description provided for @vaultRecoveryCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar chave de recuperação'**
+  String get vaultRecoveryCreate;
+
+  /// No description provided for @vaultUseRecovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esqueci-me da password: usar a chave de recuperação'**
+  String get vaultUseRecovery;
+
+  /// No description provided for @vaultRecoverTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuperar o cofre'**
+  String get vaultRecoverTitle;
+
+  /// No description provided for @vaultRecoveryField.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chave de recuperação'**
+  String get vaultRecoveryField;
+
+  /// No description provided for @vaultNewPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password nova do cofre'**
+  String get vaultNewPassword;
+
+  /// No description provided for @vaultRecoverAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuperar'**
+  String get vaultRecoverAction;
+
+  /// No description provided for @vaultWrongRecovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Essa chave de recuperação não abre este cofre.'**
+  String get vaultWrongRecovery;
+
+  /// No description provided for @vaultChangePassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar a password'**
+  String get vaultChangePassword;
+
+  /// No description provided for @vaultPasswordChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password do cofre mudada.'**
+  String get vaultPasswordChanged;
+
+  /// No description provided for @vaultDestroyInstead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não tenho a chave: apagar o cofre'**
+  String get vaultDestroyInstead;
 }
 
 class _AppLocalizationsDelegate

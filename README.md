@@ -94,8 +94,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 - **Cofre encriptado** (menu → Cofre): ficheiros encriptados **na app** com uma password só
   para o cofre (AES-256-GCM; a chave é protegida com PBKDF2-SHA256, 310 000 voltas). O servidor
   só recebe dados baralhados e nunca vê a password nem a chave: nem quem gere o servidor os lê.
-  Os nomes também vão encriptados. Fecha-se ao sair do ecrã. Sem a password não há recuperação.
-  Até 100 MB por ficheiro.
+  Os nomes também vão encriptados. Fecha-se ao sair do ecrã. Ao criar o cofre a app dá uma
+  **chave de recuperação** (32 caracteres, só aparece uma vez) que o abre se te esqueceres da
+  password; com o cofre aberto pode-se **mudar a password** ou gerar uma chave nova (cofres antigos
+  também). Até 100 MB por ficheiro.
 - **Rede do servidor** (admin, em Armazenamento → Rede): tráfego em tempo real (a receber e a
   enviar, atualizado a cada segundo, gráfico dos últimos 60 s), teste de velocidade **entre a app
   e o servidor** (10 MB em cada sentido) e da **internet do servidor** (latência, descarga e

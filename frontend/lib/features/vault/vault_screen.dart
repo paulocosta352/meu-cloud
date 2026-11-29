@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
@@ -102,12 +103,63 @@ class _VaultScreenState extends State<VaultScreen> {
       setState(() => _error = l.forgotMismatch);
       return;
     }
+    String? recovery;
     await _run(() async {
-      await widget.vault.create(_password.text);
+      recovery = await widget.vault.create(_password.text);
       _password.clear();
       _confirm.clear();
       if (mounted) setState(() => _stage = _Stage.open);
     });
+    if (recovery != null && mounted) await _showRecovery(recovery!);
+  }
+
+  /// Mostra a chave de recuperação (só aparece uma vez) e só fecha depois de confirmar.
+  Future<void> _showRecovery(String recovery) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => _RecoveryKeyDialog(recovery: recovery),
+  );
+
+  Future<void> _newRecovery({required bool replacing}) async {
+    final l = context.l10n;
+    if (replacing) {
+      final ok = await _confirmDialog(
+        l.vaultRecoveryNew,
+        l.vaultRecoveryNewConfirm,
+        l.vaultRecoveryNew,
+      );
+      if (!ok) return;
+    }
+    String? recovery;
+    await _run(() async {
+      recovery = await widget.vault.newRecoveryKey();
+      if (mounted) setState(() {});
+    });
+    if (recovery != null && mounted) await _showRecovery(recovery!);
+  }
+
+  Future<void> _changePassword() async {
+    final l = context.l10n;
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => const _NewPasswordDialog(),
+    );
+    if (password == null || !mounted) return;
+    await _run(() async {
+      await widget.vault.changePassword(password);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.vaultPasswordChanged)));
+      }
+    });
+  }
+
+  Future<void> _recover() async {
+    final done = await showDialog<bool>(
+      context: context,
+      builder: (_) => _RecoverDialog(vault: widget.vault, meta: _meta!),
+    );
+    if (done == true && mounted) setState(() => _stage = _Stage.open);
   }
 
   Future<void> _unlock() => _run(() async {
@@ -198,12 +250,32 @@ class _VaultScreenState extends State<VaultScreen> {
       appBar: AppBar(
         title: Text(l.vaultTitle),
         actions: [
-          if (_stage == _Stage.open)
+          if (_stage == _Stage.open) ...[
+            PopupMenuButton<String>(
+              onSelected: (v) => v == 'password'
+                  ? _changePassword()
+                  : _newRecovery(replacing: widget.vault.hasRecovery),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'password',
+                  child: Text(l.vaultChangePassword),
+                ),
+                PopupMenuItem(
+                  value: 'recovery',
+                  child: Text(
+                    widget.vault.hasRecovery
+                        ? l.vaultRecoveryNew
+                        : l.vaultRecoveryCreate,
+                  ),
+                ),
+              ],
+            ),
             IconButton(
               icon: const Icon(Icons.lock),
               tooltip: l.vaultLock,
               onPressed: _lock,
             ),
+          ],
         ],
       ),
       floatingActionButton: _stage == _Stage.open
@@ -293,10 +365,20 @@ class _VaultScreenState extends State<VaultScreen> {
             ),
             if (!creating) ...[
               const SizedBox(height: 8),
-              TextButton(
-                onPressed: _busy ? null : _destroy,
-                child: Text(l.vaultForgot),
-              ),
+              if (_meta?.hasRecovery ?? false) ...[
+                TextButton(
+                  onPressed: _busy ? null : _recover,
+                  child: Text(l.vaultUseRecovery),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : _destroy,
+                  child: Text(l.vaultDestroyInstead),
+                ),
+              ] else
+                TextButton(
+                  onPressed: _busy ? null : _destroy,
+                  child: Text(l.vaultForgot),
+                ),
             ],
           ],
         ),
@@ -343,6 +425,238 @@ class _VaultScreenState extends State<VaultScreen> {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// A chave de recuperação, com "copiar" e uma confirmação antes de fechar.
+class _RecoveryKeyDialog extends StatefulWidget {
+  const _RecoveryKeyDialog({required this.recovery});
+
+  final String recovery;
+
+  @override
+  State<_RecoveryKeyDialog> createState() => _RecoveryKeyDialogState();
+}
+
+class _RecoveryKeyDialogState extends State<_RecoveryKeyDialog> {
+  bool _saved = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.vaultRecoveryTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.vaultRecoveryExplain),
+          const SizedBox(height: 16),
+          SelectableText(
+            widget.recovery,
+            style: const TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          TextButton.icon(
+            icon: const Icon(Icons.copy, size: 18),
+            label: Text(l.vaultRecoveryCopy),
+            onPressed: () =>
+                Clipboard.setData(ClipboardData(text: widget.recovery)),
+          ),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _saved,
+            onChanged: (v) => setState(() => _saved = v ?? false),
+            title: Text(l.vaultRecoverySaved),
+          ),
+        ],
+      ),
+      actions: [
+        FilledButton(
+          onPressed: _saved ? () => Navigator.pop(context) : null,
+          child: Text(l.ok),
+        ),
+      ],
+    );
+  }
+}
+
+/// Password nova (duas vezes, mínimo 8).
+class _NewPasswordDialog extends StatefulWidget {
+  const _NewPasswordDialog();
+
+  @override
+  State<_NewPasswordDialog> createState() => _NewPasswordDialogState();
+}
+
+class _NewPasswordDialogState extends State<_NewPasswordDialog> {
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final l = context.l10n;
+    if (_password.text.length < 8) {
+      setState(() => _error = l.passwordMinLength);
+    } else if (_password.text != _confirm.text) {
+      setState(() => _error = l.forgotMismatch);
+    } else {
+      Navigator.pop(context, _password.text);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.vaultChangePassword),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autofocus: true,
+            decoration: InputDecoration(labelText: l.vaultNewPassword),
+          ),
+          TextField(
+            controller: _confirm,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l.forgotRepeat),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(l.save)),
+      ],
+    );
+  }
+}
+
+/// Esqueci-me da password: chave de recuperação + password nova.
+class _RecoverDialog extends StatefulWidget {
+  const _RecoverDialog({required this.vault, required this.meta});
+
+  final VaultRepository vault;
+  final VaultMetaData meta;
+
+  @override
+  State<_RecoverDialog> createState() => _RecoverDialogState();
+}
+
+class _RecoverDialogState extends State<_RecoverDialog> {
+  final _recovery = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _recovery.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l = context.l10n;
+    if (_password.text.length < 8) {
+      setState(() => _error = l.passwordMinLength);
+      return;
+    }
+    if (_password.text != _confirm.text) {
+      setState(() => _error = l.forgotMismatch);
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.vault.recover(_recovery.text, _password.text, widget.meta);
+      if (mounted) Navigator.pop(context, true);
+    } on WrongVaultPassword {
+      if (mounted) setState(() => _error = l.vaultWrongRecovery);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(l.vaultRecoverTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _recovery,
+            autofocus: true,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l.vaultRecoveryField,
+              hintText: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX',
+            ),
+          ),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l.vaultNewPassword),
+          ),
+          TextField(
+            controller: _confirm,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l.forgotRepeat),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l.vaultRecoverAction),
+        ),
       ],
     );
   }

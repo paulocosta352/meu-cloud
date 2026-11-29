@@ -1749,7 +1749,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultNoRecovery =>
-      'If you forget this password, nobody can open the vault files (not even the administrator).';
+      'When you create the vault you\'ll get a recovery key. Keep it safe: without the password and without that key, nobody (not even the server) can open the files.';
 
   @override
   String get vaultLockedExplain =>
@@ -2717,4 +2717,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverSettingsNetworkHelp => 'Live traffic and speed tests';
+
+  @override
+  String get vaultRecoveryTitle => 'Recovery key';
+
+  @override
+  String get vaultRecoveryExplain =>
+      'If you forget the vault password, this key opens it. Keep it away from this computer (in a password manager or on paper). This is the only time it appears: not even the server knows it.';
+
+  @override
+  String get vaultRecoverySaved => 'I saved the recovery key';
+
+  @override
+  String get vaultRecoveryCopy => 'Copy';
+
+  @override
+  String get vaultRecoveryNew => 'New recovery key';
+
+  @override
+  String get vaultRecoveryNewConfirm =>
+      'The previous recovery key will stop working. Continue?';
+
+  @override
+  String get vaultRecoveryMissing =>
+      'This vault has no recovery key yet: if you forget the password, you lose everything.';
+
+  @override
+  String get vaultRecoveryCreate => 'Create recovery key';
+
+  @override
+  String get vaultUseRecovery => 'I forgot the password: use the recovery key';
+
+  @override
+  String get vaultRecoverTitle => 'Recover the vault';
+
+  @override
+  String get vaultRecoveryField => 'Recovery key';
+
+  @override
+  String get vaultNewPassword => 'New vault password';
+
+  @override
+  String get vaultRecoverAction => 'Recover';
+
+  @override
+  String get vaultWrongRecovery =>
+      'That recovery key doesn\'t open this vault.';
+
+  @override
+  String get vaultChangePassword => 'Change password';
+
+  @override
+  String get vaultPasswordChanged => 'Vault password changed.';
+
+  @override
+  String get vaultDestroyInstead => 'I don\'t have the key: delete the vault';
 }

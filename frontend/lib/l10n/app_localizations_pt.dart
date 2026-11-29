@@ -2268,4 +2268,195 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accessTryAgain => 'Tentar outra vez';
+
+  @override
+  String get disksTitle => 'Discos e redundância';
+
+  @override
+  String get disksRefresh => 'Atualizar';
+
+  @override
+  String get disksLayoutSingle => 'Um disco (sem redundância)';
+
+  @override
+  String get disksLayoutMirror => 'Espelho';
+
+  @override
+  String get disksLayoutParity => 'Paridade';
+
+  @override
+  String get disksLayoutParity2 => 'Paridade dupla';
+
+  @override
+  String get disksBlockedSystem => 'Disco do sistema: nunca se apaga.';
+
+  @override
+  String get disksBlockedMounted => 'Em uso (montado): não se pode apagar.';
+
+  @override
+  String get disksBlockedPool => 'Já faz parte de um conjunto de discos.';
+
+  @override
+  String get disksBlockedOther => 'Não se pode usar.';
+
+  @override
+  String get disksCreating => 'A criar o conjunto de discos…';
+
+  @override
+  String get disksNotPrivileged =>
+      'Para criar conjuntos, o servidor tem de correr como administrador (root no Linux e no macOS). O instalador do meu-cloud trata disso; à mão, arranca o servidor como administrador.';
+
+  @override
+  String get disksMissingZfs =>
+      'No Linux os conjuntos usam ZFS, que não está instalado. Ubuntu/Debian: sudo apt install zfsutils-linux';
+
+  @override
+  String get disksPools => 'Conjuntos existentes';
+
+  @override
+  String get disksPhysical => 'Discos físicos';
+
+  @override
+  String get disksChooseHelp =>
+      'Escolhe os discos para um conjunto novo. O disco do sistema e os discos em uso estão bloqueados. Os discos com dados só se usam se confirmares, um a um, que podem ser apagados.';
+
+  @override
+  String disksSerial(String serial) {
+    return 'n.º série $serial';
+  }
+
+  @override
+  String disksHasData(String parts) {
+    return 'Tem dados: $parts';
+  }
+
+  @override
+  String disksWipeConfirm(String disk) {
+    return 'Sei que $disk tem dados e quero apagá-los';
+  }
+
+  @override
+  String disksNewSet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count discos',
+      one: '1 disco',
+    );
+    return 'Conjunto novo com $_temp0';
+  }
+
+  @override
+  String disksEstimate(String size, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'a avaria de $count discos',
+      one: 'a avaria de 1 disco',
+      zero: 'nenhuma avaria',
+    );
+    return 'Espaço útil: cerca de $size · aguenta $_temp0';
+  }
+
+  @override
+  String get disksNoRedundancy =>
+      'Sem redundância: se o disco avariar, perdes os ficheiros (o backup para fora é o que te salva).';
+
+  @override
+  String get disksMixedSizes =>
+      'Discos de tamanhos diferentes: cada um conta como o mais pequeno.';
+
+  @override
+  String get disksName => 'Nome do conjunto';
+
+  @override
+  String get disksNameHelp => '3 a 24 letras minúsculas e números';
+
+  @override
+  String get disksMarkWipe => 'Há discos com dados por confirmar (acima).';
+
+  @override
+  String get disksReview => 'Rever o plano';
+
+  @override
+  String disksJobRunning(String name) {
+    return 'A criar \"$name\"…';
+  }
+
+  @override
+  String disksJobDone(String name, String mount) {
+    return '\"$name\" criado em $mount';
+  }
+
+  @override
+  String disksJobFailed(String name) {
+    return 'Não foi possível criar \"$name\"';
+  }
+
+  @override
+  String get disksUseForCloud => 'Usar para o meu-cloud';
+
+  @override
+  String get disksDismiss => 'Fechar';
+
+  @override
+  String get disksUseHelp =>
+      'Passa o meu-cloud para o conjunto novo com a mudança de disco: copia tudo e o armazenamento atual fica intacto.';
+
+  @override
+  String get disksPlanTitle => 'Plano';
+
+  @override
+  String disksPlanWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Estes $count discos vão ser APAGADOS.',
+      one: 'Este disco vai ser APAGADO.',
+    );
+    return '$_temp0 Tudo o que lá estiver perde-se.';
+  }
+
+  @override
+  String get disksWillLoseData => 'os dados que tem perdem-se';
+
+  @override
+  String disksPlanSummary(String size, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'a avaria de $count discos',
+      one: 'a avaria de 1 disco',
+      zero: 'nenhuma avaria',
+    );
+    return 'Espaço útil: $size · aguenta $_temp0';
+  }
+
+  @override
+  String disksPlanMount(String mount) {
+    return 'Fica em $mount';
+  }
+
+  @override
+  String get disksPlanCommands => 'Comandos que vão correr';
+
+  @override
+  String get disksPlanContinue => 'Continuar (vai apagar)';
+
+  @override
+  String get disksConfirmTitle => 'Apagar os discos?';
+
+  @override
+  String disksConfirmBody(String name) {
+    return 'Não há volta atrás. Escreve o nome do conjunto ($name) e a tua password.';
+  }
+
+  @override
+  String get disksConfirmName => 'Nome do conjunto';
+
+  @override
+  String get disksConfirmPassword => 'A tua password';
+
+  @override
+  String get disksConfirmErase => 'Apagar e criar';
 }

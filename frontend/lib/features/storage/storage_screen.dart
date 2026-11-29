@@ -6,6 +6,8 @@ import '../../core/format/format.dart';
 import '../external/external_folders_screen.dart';
 import '../external/external_repository.dart';
 import '../access/access_repository.dart';
+import '../disks/disks_repository.dart';
+import '../disks/disks_screen.dart';
 import '../access/access_screen.dart';
 import '../health/health_repository.dart';
 import '../server_backup/server_backup_repository.dart';
@@ -32,6 +34,7 @@ class StorageScreen extends StatefulWidget {
     this.health,
     this.serverBackup,
     this.access,
+    this.disks,
   });
 
   final StorageRepository storage;
@@ -47,6 +50,9 @@ class StorageScreen extends StatefulWidget {
 
   /// Acesso de fora de casa e HTTPS (admin). Se definido, mostra o botão.
   final AccessRepository? access;
+
+  /// Discos e redundância (admin). Se definido, mostra o botão.
+  final DisksRepository? disks;
   final bool isAdmin;
 
   /// Pastas dos discos (admin). Se definido, mostra o botão.
@@ -158,6 +164,19 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.disks != null)
+            IconButton(
+              icon: const Icon(Icons.dns_outlined),
+              tooltip: context.l10n.disksTitle,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => DisksScreen(
+                    disks: widget.disks!,
+                    storage: widget.storage,
+                  ),
+                ),
+              ),
+            ),
           if (widget.isAdmin && widget.access != null)
             IconButton(
               icon: const Icon(Icons.public),

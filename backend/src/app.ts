@@ -20,6 +20,7 @@ import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { contentRoutes } from './modules/content/content.routes.ts';
 import { vaultRoutes } from './modules/vault/vault.routes.ts';
+import { disksRoutes } from './modules/disks/disks.routes.ts';
 import { accessRoutes, publicUrlRoute } from './modules/access/access.routes.ts';
 import { allowedOnPublicDomain } from './modules/access/access.service.ts';
 import { backupRoutes } from './modules/backup/backup.routes.ts';
@@ -123,6 +124,7 @@ export async function buildApp(
   await app.register(healthRoutes(container, guards), { prefix: `${API_PREFIX}/admin/health` });
   await app.register(backupRoutes(container, guards), { prefix: `${API_PREFIX}/admin/backup` });
   await app.register(accessRoutes(container, guards), { prefix: `${API_PREFIX}/admin/access` });
+  await app.register(disksRoutes(container, guards), { prefix: `${API_PREFIX}/admin/disks` });
   await app.register(publicUrlRoute(container, guards), { prefix: `${API_PREFIX}/access` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,

@@ -3820,6 +3820,276 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tentar outra vez'**
   String get accessTryAgain;
+
+  /// No description provided for @disksTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discos e redundância'**
+  String get disksTitle;
+
+  /// No description provided for @disksRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get disksRefresh;
+
+  /// No description provided for @disksLayoutSingle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um disco (sem redundância)'**
+  String get disksLayoutSingle;
+
+  /// No description provided for @disksLayoutMirror.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espelho'**
+  String get disksLayoutMirror;
+
+  /// No description provided for @disksLayoutParity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paridade'**
+  String get disksLayoutParity;
+
+  /// No description provided for @disksLayoutParity2.
+  ///
+  /// In pt, this message translates to:
+  /// **'Paridade dupla'**
+  String get disksLayoutParity2;
+
+  /// No description provided for @disksBlockedSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disco do sistema: nunca se apaga.'**
+  String get disksBlockedSystem;
+
+  /// No description provided for @disksBlockedMounted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em uso (montado): não se pode apagar.'**
+  String get disksBlockedMounted;
+
+  /// No description provided for @disksBlockedPool.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já faz parte de um conjunto de discos.'**
+  String get disksBlockedPool;
+
+  /// No description provided for @disksBlockedOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não se pode usar.'**
+  String get disksBlockedOther;
+
+  /// No description provided for @disksCreating.
+  ///
+  /// In pt, this message translates to:
+  /// **'A criar o conjunto de discos…'**
+  String get disksCreating;
+
+  /// No description provided for @disksNotPrivileged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para criar conjuntos, o servidor tem de correr como administrador (root no Linux e no macOS). O instalador do meu-cloud trata disso; à mão, arranca o servidor como administrador.'**
+  String get disksNotPrivileged;
+
+  /// No description provided for @disksMissingZfs.
+  ///
+  /// In pt, this message translates to:
+  /// **'No Linux os conjuntos usam ZFS, que não está instalado. Ubuntu/Debian: sudo apt install zfsutils-linux'**
+  String get disksMissingZfs;
+
+  /// No description provided for @disksPools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conjuntos existentes'**
+  String get disksPools;
+
+  /// No description provided for @disksPhysical.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discos físicos'**
+  String get disksPhysical;
+
+  /// No description provided for @disksChooseHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe os discos para um conjunto novo. O disco do sistema e os discos em uso estão bloqueados. Os discos com dados só se usam se confirmares, um a um, que podem ser apagados.'**
+  String get disksChooseHelp;
+
+  /// No description provided for @disksSerial.
+  ///
+  /// In pt, this message translates to:
+  /// **'n.º série {serial}'**
+  String disksSerial(String serial);
+
+  /// No description provided for @disksHasData.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tem dados: {parts}'**
+  String disksHasData(String parts);
+
+  /// No description provided for @disksWipeConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sei que {disk} tem dados e quero apagá-los'**
+  String disksWipeConfirm(String disk);
+
+  /// No description provided for @disksNewSet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conjunto novo com {count, plural, =1{1 disco} other{{count} discos}}'**
+  String disksNewSet(int count);
+
+  /// No description provided for @disksEstimate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço útil: cerca de {size} · aguenta {count, plural, =0{nenhuma avaria} =1{a avaria de 1 disco} other{a avaria de {count} discos}}'**
+  String disksEstimate(String size, int count);
+
+  /// No description provided for @disksNoRedundancy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem redundância: se o disco avariar, perdes os ficheiros (o backup para fora é o que te salva).'**
+  String get disksNoRedundancy;
+
+  /// No description provided for @disksMixedSizes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discos de tamanhos diferentes: cada um conta como o mais pequeno.'**
+  String get disksMixedSizes;
+
+  /// No description provided for @disksName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do conjunto'**
+  String get disksName;
+
+  /// No description provided for @disksNameHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'3 a 24 letras minúsculas e números'**
+  String get disksNameHelp;
+
+  /// No description provided for @disksMarkWipe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há discos com dados por confirmar (acima).'**
+  String get disksMarkWipe;
+
+  /// No description provided for @disksReview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rever o plano'**
+  String get disksReview;
+
+  /// No description provided for @disksJobRunning.
+  ///
+  /// In pt, this message translates to:
+  /// **'A criar \"{name}\"…'**
+  String disksJobRunning(String name);
+
+  /// No description provided for @disksJobDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'\"{name}\" criado em {mount}'**
+  String disksJobDone(String name, String mount);
+
+  /// No description provided for @disksJobFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível criar \"{name}\"'**
+  String disksJobFailed(String name);
+
+  /// No description provided for @disksUseForCloud.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usar para o meu-cloud'**
+  String get disksUseForCloud;
+
+  /// No description provided for @disksDismiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fechar'**
+  String get disksDismiss;
+
+  /// No description provided for @disksUseHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passa o meu-cloud para o conjunto novo com a mudança de disco: copia tudo e o armazenamento atual fica intacto.'**
+  String get disksUseHelp;
+
+  /// No description provided for @disksPlanTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Plano'**
+  String get disksPlanTitle;
+
+  /// No description provided for @disksPlanWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Este disco vai ser APAGADO.} other{Estes {count} discos vão ser APAGADOS.}} Tudo o que lá estiver perde-se.'**
+  String disksPlanWarning(int count);
+
+  /// No description provided for @disksWillLoseData.
+  ///
+  /// In pt, this message translates to:
+  /// **'os dados que tem perdem-se'**
+  String get disksWillLoseData;
+
+  /// No description provided for @disksPlanSummary.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço útil: {size} · aguenta {count, plural, =0{nenhuma avaria} =1{a avaria de 1 disco} other{a avaria de {count} discos}}'**
+  String disksPlanSummary(String size, int count);
+
+  /// No description provided for @disksPlanMount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fica em {mount}'**
+  String disksPlanMount(String mount);
+
+  /// No description provided for @disksPlanCommands.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comandos que vão correr'**
+  String get disksPlanCommands;
+
+  /// No description provided for @disksPlanContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar (vai apagar)'**
+  String get disksPlanContinue;
+
+  /// No description provided for @disksConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar os discos?'**
+  String get disksConfirmTitle;
+
+  /// No description provided for @disksConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há volta atrás. Escreve o nome do conjunto ({name}) e a tua password.'**
+  String disksConfirmBody(String name);
+
+  /// No description provided for @disksConfirmName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do conjunto'**
+  String get disksConfirmName;
+
+  /// No description provided for @disksConfirmPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'A tua password'**
+  String get disksConfirmPassword;
+
+  /// No description provided for @disksConfirmErase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar e criar'**
+  String get disksConfirmErase;
 }
 
 class _AppLocalizationsDelegate

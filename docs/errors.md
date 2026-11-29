@@ -80,11 +80,21 @@ e registá-lo em `i18n.ts`.
 | `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
+| `DISKS_INVALID_NAME` | 400 | Nome do conjunto inválido (3–24 minúsculas e números) |
+| `DISKS_INVALID_CHOICE` | 400 | Tipo impossível para esse número de discos neste sistema |
+| `DISKS_HAS_DATA` | 400 | Disco com dados não confirmado em `wipe` |
+| `DISKS_CONFIRM_MISMATCH` | 400 | O nome escrito não é o do conjunto |
+| `DISKS_WRONG_PASSWORD` | 400 | Password do admin errada ao criar o conjunto |
 | `ACCESS_DOMAIN_INVALID` | 400 | Domínio mal escrito (ou um nome `.ts.net`) |
 | `BACKUP_WRONG_PASSWORD` | 400 | O destino já tem um backup com outra password |
 | `BACKUP_INSIDE_STORAGE` | 400 | Pasta de backup dentro do próprio armazenamento |
 | `BACKUP_NOT_FOUND` | 404 | Destino de backup inexistente |
 | `BACKUP_SNAPSHOT_NOT_FOUND` | 404 | Backup (ou caminho dentro dele) inexistente |
+| `DISKS_NOT_ALLOWED` | 409 | Disco do sistema, montado ou noutro conjunto |
+| `DISKS_CHANGED` | 409 | Os discos mudaram entre o plano e a criação |
+| `DISKS_PLAN_EXPIRED` | 409 | Plano com mais de 10 minutos (ou substituído) |
+| `DISKS_BUSY` | 409 | Já está a ser criado um conjunto |
+| `DISKS_NOT_PRIVILEGED` | 409 | O servidor não corre como administrador |
 | `ACCESS_TAILSCALE_MISSING` | 409 | Tailscale não instalada no servidor |
 | `ACCESS_TAILSCALE_OFF` | 409 | Tailscale instalada mas desligada |
 | `ACCESS_TAILSCALE_HTTPS_OFF` | 409 | "HTTPS Certificates" desligado na consola da Tailscale |

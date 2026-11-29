@@ -105,5 +105,15 @@
   "error.ACCESS_TAILSCALE_MISSING": "A Tailscale não está instalada neste servidor",
   "error.ACCESS_TAILSCALE_OFF": "A Tailscale está instalada mas desligada neste servidor",
   "error.ACCESS_TAILSCALE_HTTPS_OFF": "Os certificados HTTPS estão desligados na Tailscale: liga \"HTTPS Certificates\" em login.tailscale.com → DNS",
-  "error.ACCESS_PORT80_BUSY": "A porta 80 não está disponível neste servidor (outro programa a usá-la, ou sem permissão): {reason}"
+  "error.ACCESS_PORT80_BUSY": "A porta 80 não está disponível neste servidor (outro programa a usá-la, ou sem permissão): {reason}",
+  "error.DISKS_INVALID_NAME": "Nome do conjunto inválido: 3 a 24 letras minúsculas e números, a começar por uma letra",
+  "error.DISKS_INVALID_CHOICE": "Essa combinação de discos e tipo não é possível neste sistema",
+  "error.DISKS_HAS_DATA": "O disco {disk} tem dados: marca-o como \"pode apagar\" se quiseres mesmo usá-lo",
+  "error.DISKS_CONFIRM_MISMATCH": "O nome escrito não é o do conjunto",
+  "error.DISKS_WRONG_PASSWORD": "Password errada",
+  "error.DISKS_NOT_ALLOWED": "O disco {disk} não se pode usar (é o do sistema, está montado ou já faz parte de um conjunto)",
+  "error.DISKS_CHANGED": "Os discos mudaram desde o plano (ligados, desligados ou trocados): vê a lista outra vez",
+  "error.DISKS_PLAN_EXPIRED": "O plano expirou (10 minutos): faz o plano outra vez",
+  "error.DISKS_BUSY": "Já está a ser criado um conjunto de discos",
+  "error.DISKS_NOT_PRIVILEGED": "O servidor tem de correr como administrador para mexer nos discos"
 }

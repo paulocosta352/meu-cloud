@@ -1799,5 +1799,143 @@
       }
     }
   },
-  "accessTryAgain": "Tentar outra vez"
+  "accessTryAgain": "Tentar outra vez",
+  "disksTitle": "Discos e redundância",
+  "disksRefresh": "Atualizar",
+  "disksLayoutSingle": "Um disco (sem redundância)",
+  "disksLayoutMirror": "Espelho",
+  "disksLayoutParity": "Paridade",
+  "disksLayoutParity2": "Paridade dupla",
+  "disksBlockedSystem": "Disco do sistema: nunca se apaga.",
+  "disksBlockedMounted": "Em uso (montado): não se pode apagar.",
+  "disksBlockedPool": "Já faz parte de um conjunto de discos.",
+  "disksBlockedOther": "Não se pode usar.",
+  "disksCreating": "A criar o conjunto de discos…",
+  "disksNotPrivileged": "Para criar conjuntos, o servidor tem de correr como administrador (root no Linux e no macOS). O instalador do meu-cloud trata disso; à mão, arranca o servidor como administrador.",
+  "disksMissingZfs": "No Linux os conjuntos usam ZFS, que não está instalado. Ubuntu/Debian: sudo apt install zfsutils-linux",
+  "disksPools": "Conjuntos existentes",
+  "disksPhysical": "Discos físicos",
+  "disksChooseHelp": "Escolhe os discos para um conjunto novo. O disco do sistema e os discos em uso estão bloqueados. Os discos com dados só se usam se confirmares, um a um, que podem ser apagados.",
+  "disksSerial": "n.º série {serial}",
+  "@disksSerial": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "disksHasData": "Tem dados: {parts}",
+  "@disksHasData": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "disksWipeConfirm": "Sei que {disk} tem dados e quero apagá-los",
+  "@disksWipeConfirm": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
+  "disksNewSet": "Conjunto novo com {count, plural, =1{1 disco} other{{count} discos}}",
+  "@disksNewSet": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disksEstimate": "Espaço útil: cerca de {size} · aguenta {count, plural, =0{nenhuma avaria} =1{a avaria de 1 disco} other{a avaria de {count} discos}}",
+  "@disksEstimate": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disksNoRedundancy": "Sem redundância: se o disco avariar, perdes os ficheiros (o backup para fora é o que te salva).",
+  "disksMixedSizes": "Discos de tamanhos diferentes: cada um conta como o mais pequeno.",
+  "disksName": "Nome do conjunto",
+  "disksNameHelp": "3 a 24 letras minúsculas e números",
+  "disksMarkWipe": "Há discos com dados por confirmar (acima).",
+  "disksReview": "Rever o plano",
+  "disksJobRunning": "A criar \"{name}\"…",
+  "@disksJobRunning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disksJobDone": "\"{name}\" criado em {mount}",
+  "@disksJobDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mount": {
+        "type": "String"
+      }
+    }
+  },
+  "disksJobFailed": "Não foi possível criar \"{name}\"",
+  "@disksJobFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disksUseForCloud": "Usar para o meu-cloud",
+  "disksDismiss": "Fechar",
+  "disksUseHelp": "Passa o meu-cloud para o conjunto novo com a mudança de disco: copia tudo e o armazenamento atual fica intacto.",
+  "disksPlanTitle": "Plano",
+  "disksPlanWarning": "{count, plural, =1{Este disco vai ser APAGADO.} other{Estes {count} discos vão ser APAGADOS.}} Tudo o que lá estiver perde-se.",
+  "@disksPlanWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disksWillLoseData": "os dados que tem perdem-se",
+  "disksPlanSummary": "Espaço útil: {size} · aguenta {count, plural, =0{nenhuma avaria} =1{a avaria de 1 disco} other{a avaria de {count} discos}}",
+  "@disksPlanSummary": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disksPlanMount": "Fica em {mount}",
+  "@disksPlanMount": {
+    "placeholders": {
+      "mount": {
+        "type": "String"
+      }
+    }
+  },
+  "disksPlanCommands": "Comandos que vão correr",
+  "disksPlanContinue": "Continuar (vai apagar)",
+  "disksConfirmTitle": "Apagar os discos?",
+  "disksConfirmBody": "Não há volta atrás. Escreve o nome do conjunto ({name}) e a tua password.",
+  "@disksConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disksConfirmName": "Nome do conjunto",
+  "disksConfirmPassword": "A tua password",
+  "disksConfirmErase": "Apagar e criar"
 }

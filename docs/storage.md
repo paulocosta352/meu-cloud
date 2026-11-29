@@ -7,7 +7,7 @@ ficheiros fora da zona protegida.
 
 | Camada | Protege contra | Onde |
 | --- | --- | --- |
-| 1. **Redundância (espelho)** | Avaria de um disco | Sistema de ficheiros (ZFS) — Fase 4 |
+| 1. **Redundância (espelho)** | Avaria de um disco | Na app: **Discos e redundância** (ZFS, Storage Spaces ou AppleRAID) — [disks.md](disks.md) |
 | 2. **Snapshots** | Apagar por engano, ransomware, bug da app | ZFS, automático — Fase 4 |
 | 3. **Backup externo** | Incêndio, roubo, avaria do DAS inteiro, erro humano grave | Na app: **Backup para fora** (nuvem S3, disco ou SFTP, encriptado) — [backup.md](backup.md) |
 

@@ -1,3 +1,5 @@
+import { DisksService } from './modules/disks/disks.service.ts';
+import type { Runner as DisksRunner } from './modules/disks/disks.inventory.ts';
 import { AccessService } from './modules/access/access.service.ts';
 import { BackupService, type BackupDeps } from './modules/backup/backup.service.ts';
 import { HealthService } from './modules/health/health.service.ts';
@@ -77,6 +79,7 @@ export interface Container {
   healthService: HealthService;
   backupService: BackupService;
   accessService: AccessService;
+  disksService: DisksService;
   close(): void;
 }
 
@@ -85,6 +88,13 @@ export function createContainer(
   overrides: {
     mailer?: Mailer;
     healthProbes?: HealthProbes;
+    /** Testes: discos a fingir (NUNCA correr comandos de discos a sério nos testes). */
+    disks?: {
+      runner?: DisksRunner;
+      platform?: NodeJS.Platform;
+      privileged?: () => Promise<boolean>;
+      byIdDir?: string;
+    };
     /** Testes: Tailscale e Let's Encrypt a fingir. */
     access?: Pick<ConstructorParameters<typeof AccessService>[0], 'tailscale' | 'acme'>;
     /** Testes: scrypt mais leve e destinos inventados. */
@@ -213,6 +223,12 @@ export function createContainer(
     }),
     migrationService,
     backupService,
+    disksService: new DisksService({
+      users: usersRepository,
+      hasher,
+      migration: migrationService,
+      ...overrides.disks,
+    }),
     accessService: new AccessService({
       settings: new SettingsFile(config.configDir),
       certDir: path.join(config.configDir, 'certs'),

@@ -2378,4 +2378,196 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessTryAgain => 'Try again';
+
+  @override
+  String get disksTitle => 'Disks and redundancy';
+
+  @override
+  String get disksRefresh => 'Refresh';
+
+  @override
+  String get disksLayoutSingle => 'One disk (no redundancy)';
+
+  @override
+  String get disksLayoutMirror => 'Mirror';
+
+  @override
+  String get disksLayoutParity => 'Parity';
+
+  @override
+  String get disksLayoutParity2 => 'Double parity';
+
+  @override
+  String get disksBlockedSystem => 'System disk: never erased.';
+
+  @override
+  String get disksBlockedMounted => 'In use (mounted): can\'t be erased.';
+
+  @override
+  String get disksBlockedPool => 'Already part of a disk set.';
+
+  @override
+  String get disksBlockedOther => 'Can\'t be used.';
+
+  @override
+  String get disksCreating => 'Creating the disk set…';
+
+  @override
+  String get disksNotPrivileged =>
+      'To create sets, the server must run as administrator (root on Linux and macOS). The meu-cloud installer handles this; by hand, start the server as administrator.';
+
+  @override
+  String get disksMissingZfs =>
+      'On Linux sets use ZFS, which is not installed. Ubuntu/Debian: sudo apt install zfsutils-linux';
+
+  @override
+  String get disksPools => 'Existing sets';
+
+  @override
+  String get disksPhysical => 'Physical disks';
+
+  @override
+  String get disksChooseHelp =>
+      'Choose the disks for a new set. The system disk and disks in use are locked. Disks with data are only used if you confirm, one by one, that they can be erased.';
+
+  @override
+  String disksSerial(String serial) {
+    return 'serial $serial';
+  }
+
+  @override
+  String disksHasData(String parts) {
+    return 'Has data: $parts';
+  }
+
+  @override
+  String disksWipeConfirm(String disk) {
+    return 'I know $disk has data and I want to erase it';
+  }
+
+  @override
+  String disksNewSet(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disks',
+      one: '1 disk',
+    );
+    return 'New set with $_temp0';
+  }
+
+  @override
+  String disksEstimate(String size, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disks failing',
+      one: '1 disk failing',
+      zero: 'no failures',
+    );
+    return 'Usable space: about $size · survives $_temp0';
+  }
+
+  @override
+  String get disksNoRedundancy =>
+      'No redundancy: if the disk fails you lose the files (the off-site backup is what saves you).';
+
+  @override
+  String get disksMixedSizes =>
+      'Disks of different sizes: each counts as the smallest one.';
+
+  @override
+  String get disksName => 'Set name';
+
+  @override
+  String get disksNameHelp => '3 to 24 lowercase letters and numbers';
+
+  @override
+  String get disksMarkWipe =>
+      'There are disks with data still to confirm (above).';
+
+  @override
+  String get disksReview => 'Review the plan';
+
+  @override
+  String disksJobRunning(String name) {
+    return 'Creating \"$name\"…';
+  }
+
+  @override
+  String disksJobDone(String name, String mount) {
+    return '\"$name\" created at $mount';
+  }
+
+  @override
+  String disksJobFailed(String name) {
+    return 'Couldn\'t create \"$name\"';
+  }
+
+  @override
+  String get disksUseForCloud => 'Use for meu-cloud';
+
+  @override
+  String get disksDismiss => 'Close';
+
+  @override
+  String get disksUseHelp =>
+      'Moves meu-cloud to the new set with the disk move: copies everything and the current storage stays untouched.';
+
+  @override
+  String get disksPlanTitle => 'Plan';
+
+  @override
+  String disksPlanWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'These $count disks will be ERASED.',
+      one: 'This disk will be ERASED.',
+    );
+    return '$_temp0 Everything on them is lost.';
+  }
+
+  @override
+  String get disksWillLoseData => 'its data will be lost';
+
+  @override
+  String disksPlanSummary(String size, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disks failing',
+      one: '1 disk failing',
+      zero: 'no failures',
+    );
+    return 'Usable space: $size · survives $_temp0';
+  }
+
+  @override
+  String disksPlanMount(String mount) {
+    return 'Will be at $mount';
+  }
+
+  @override
+  String get disksPlanCommands => 'Commands that will run';
+
+  @override
+  String get disksPlanContinue => 'Continue (will erase)';
+
+  @override
+  String get disksConfirmTitle => 'Erase the disks?';
+
+  @override
+  String disksConfirmBody(String name) {
+    return 'There\'s no going back. Type the set name ($name) and your password.';
+  }
+
+  @override
+  String get disksConfirmName => 'Set name';
+
+  @override
+  String get disksConfirmPassword => 'Your password';
+
+  @override
+  String get disksConfirmErase => 'Erase and create';
 }

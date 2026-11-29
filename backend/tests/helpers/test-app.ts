@@ -16,6 +16,7 @@ import type {
   PoolHealth,
 } from '../../src/modules/health/health.probes.ts';
 import type { Role, User } from '../../src/modules/users/users.types.ts';
+import type { Runner as DisksRunner } from '../../src/modules/disks/disks.inventory.ts';
 import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
 export const API = '/api/v1';
@@ -52,6 +53,13 @@ export async function createTestApp(
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
     /** Tailscale e Let's Encrypt a fingir; por defeito: Tailscale "não instalada". */
     access?: { tailscale?: Tailscale; acme?: AcmeIssuer };
+    /** Discos a fingir; por defeito qualquer comando falha e o servidor não é admin. */
+    disks?: {
+      runner?: DisksRunner;
+      platform?: NodeJS.Platform;
+      privileged?: () => Promise<boolean>;
+      byIdDir?: string;
+    };
   } = {},
 ): Promise<TestContext> {
   const storageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-test-'));
@@ -100,6 +108,18 @@ export async function createTestApp(
         },
       },
       ...options.access,
+    },
+    // SEGURANÇA: nenhum teste corre comandos de discos verdadeiros (lsblk, zpool, diskutil,
+    // Clear-Disk...). Por defeito qualquer comando falha.
+    disks: {
+      runner: async (cmd) => {
+        throw Object.assign(new Error(`${cmd}: comandos de discos não correm nos testes`), {
+          code: 'ENOENT',
+        });
+      },
+      privileged: async () => false,
+      byIdDir: path.join(storageDir, 'sem-by-id'),
+      ...options.disks,
     },
   });
   const app = await buildApp(container);

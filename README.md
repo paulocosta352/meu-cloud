@@ -107,6 +107,13 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Discos e redundância** (admin, em Armazenamento → Discos): os discos físicos e os conjuntos
+  existentes; escolhe-se **quantos e quais** discos e o tipo (**um disco, espelho, paridade,
+  paridade dupla**), com o espaço útil e quantas avarias aguenta. O servidor cria o conjunto com
+  a ferramenta do sistema (**ZFS** no Linux, **Storage Spaces** no Windows, **AppleRAID** no
+  macOS) e passa o meu-cloud para lá com a mudança de disco. Proteções no servidor: nunca o
+  disco do sistema nem discos em uso, discos com dados só confirmados um a um, plano com prazo e
+  números de série, nome do conjunto e password do admin. Ver [docs/disks.md](docs/disks.md).
 - **Acesso de fora de casa com HTTPS** (admin, em Armazenamento → Acesso): **Tailscale** com
   certificado da própria Tailscale e/ou **domínio público** com certificado **Let's Encrypt**
   pedido e renovado pelo servidor (sem Caddy, nginx nem certbot). Por defeito o domínio público
@@ -259,6 +266,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
+- [Discos e redundância pela app](docs/disks.md)
 - [Acesso de fora de casa (HTTPS)](docs/access.md)
 - [Backup do servidor para fora](docs/backup.md)
 - [Disco de jogos no servidor (iSCSI)](docs/games-disk.md)
@@ -303,8 +311,8 @@ scripts/check.sh --all    # backend + frontend completos
 - Fase 4 — servidor instalável em qualquer sistema (Windows, Linux, macOS), configurado pela app:
   - [x] Acesso de fora de casa com HTTPS pela app: Tailscale e domínio público (Let's Encrypt),
         sem programas extra — ver [docs/access.md](docs/access.md)
-  - [ ] Discos e redundância pela app: escolher quantos e quais discos e como juntá-los
-        (ZFS no Linux, Storage Spaces no Windows, AppleRAID no macOS)
+  - [x] Discos e redundância pela app: escolher quantos e quais discos e como juntá-los
+        (ZFS no Linux, Storage Spaces no Windows, AppleRAID no macOS) — ver [docs/disks.md](docs/disks.md)
   - [ ] Instaladores: `.exe` (Windows, serviço), `.deb` + script (Linux, systemd) e `.pkg`
         (macOS, launchd), com o Node incluído, gerados no GitHub Actions
 - [ ] Opcional: disco de jogos no servidor por iSCSI (os jogos correm no teu PC; ver

@@ -189,6 +189,20 @@ com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + 
 ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Discos e redundância (`/admin/disks`, só admin)
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/admin/disks` | `{platform, privileged, missingTool, disks: [{id, stableId, model, serial, sizeBytes, kind, partitions, hasData, blocked}], pools: [{name, health, sizeBytes, mount}]}` |
+| POST | `/admin/disks/plan` | `{diskIds, layout (single/mirror/parity/parity2), name, wipe}` → `{planId, name, layout, disks, usableBytes, tolerates, commands, mount, expiresAt}`. Não apaga nada |
+| POST | `/admin/disks/create` | `{planId, confirmName, password}` → 202 com o trabalho; **apaga os discos** (máx. 5 por minuto) |
+| GET | `/admin/disks/job` | `{job: {state (running/done/error), name, log: [{label, command, ok, output}], mount, error}}` |
+| POST | `/admin/disks/job/dismiss` | 204 |
+| POST | `/admin/disks/job/use` | 202: começa a mudança de disco para `<mount>/MeuCloud` |
+
+`blocked`: `system`, `mounted`, `pool` ou `null`. Discos com `hasData` só entram se estiverem em
+`wipe`. Ver [disks.md](disks.md).
+
 ## Acesso de fora de casa (`/admin/access`, só admin)
 
 | Método | Rota | Resposta |

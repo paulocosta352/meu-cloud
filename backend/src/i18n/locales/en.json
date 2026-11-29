@@ -105,5 +105,15 @@
   "error.ACCESS_TAILSCALE_MISSING": "Tailscale isn't installed on this server",
   "error.ACCESS_TAILSCALE_OFF": "Tailscale is installed but turned off on this server",
   "error.ACCESS_TAILSCALE_HTTPS_OFF": "HTTPS certificates are off in Tailscale: turn on \"HTTPS Certificates\" at login.tailscale.com → DNS",
-  "error.ACCESS_PORT80_BUSY": "Port 80 isn't available on this server (another program is using it, or no permission): {reason}"
+  "error.ACCESS_PORT80_BUSY": "Port 80 isn't available on this server (another program is using it, or no permission): {reason}",
+  "error.DISKS_INVALID_NAME": "Invalid set name: 3 to 24 lowercase letters and numbers, starting with a letter",
+  "error.DISKS_INVALID_CHOICE": "That combination of disks and type isn't possible on this system",
+  "error.DISKS_HAS_DATA": "Disk {disk} has data: mark it as \"can erase\" if you really want to use it",
+  "error.DISKS_CONFIRM_MISMATCH": "The name typed isn't the set's name",
+  "error.DISKS_WRONG_PASSWORD": "Wrong password",
+  "error.DISKS_NOT_ALLOWED": "Disk {disk} can't be used (it's the system disk, it's mounted or it's already in a set)",
+  "error.DISKS_CHANGED": "The disks changed since the plan (plugged in, unplugged or swapped): check the list again",
+  "error.DISKS_PLAN_EXPIRED": "The plan expired (10 minutes): plan again",
+  "error.DISKS_BUSY": "A disk set is already being created",
+  "error.DISKS_NOT_PRIVILEGED": "The server must run as administrator to change disks"
 }

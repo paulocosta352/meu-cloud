@@ -222,6 +222,25 @@ void main() {
     expect(logouts, 1);
   });
 
+  /// Espera (em tempo real, com um limite largo) até [done] ser verdadeiro.
+  ///
+  /// O ecrã usa ficheiros reais (pasta temporária), que só avançam fora do relógio falso do
+  /// teste: alterna entre runAsync e pump. Esperar por uma CONDIÇÃO (e não um tempo fixo)
+  /// evita falhas quando a máquina está ocupada (ex.: backend e frontend em paralelo).
+  Future<void> waitFor(WidgetTester tester, bool Function() done) async {
+    final deadline = DateTime.now().add(const Duration(seconds: 30));
+    while (!done()) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('A operação não terminou a tempo');
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+  }
+
   group('nova pasta', () {
     Future<void> openDialog(WidgetTester tester) async {
       await tester.tap(find.byTooltip('Nova pasta'));
@@ -354,20 +373,17 @@ void main() {
         .where((r) => r.method == 'POST' && r.path == '/uploads')
         .toList();
 
-    /// Ler os ficheiros é I/O real: dá-lhe tempo fora do relógio simulado do teste.
-    Future<void> settleIo(WidgetTester tester) async {
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)),
-        );
-        await tester.pump();
-      }
-    }
-
+    /// Ler os ficheiros é I/O real, fora do relógio simulado do teste: espera-se pelo fim do
+    /// envio (aparece uma SnackBar, de sucesso ou de erro) e não por um tempo fixo.
     Future<void> tapSend(WidgetTester tester) async {
+      final sending = picker.result.isNotEmpty;
       await tester.tap(find.text('Enviar'));
-      await settleIo(tester);
-      await tester.pumpAndSettle();
+      await waitFor(
+        tester,
+        () =>
+            picker.calls >= 1 &&
+            (!sending || find.byType(SnackBar).evaluate().isNotEmpty),
+      );
     }
 
     testWidgets('cancelar o seletor não envia nada', (tester) async {
@@ -440,7 +456,7 @@ void main() {
       };
       picker.result = [FakePlatformFile('a.txt', Uri.file(pathA))];
       await tester.tap(find.text('Enviar'));
-      await settleIo(tester);
+      await waitFor(tester, () => api.lastChunkProgress != null);
 
       api.lastChunkProgress!(2, 4); // metade do pedaço (= metade do ficheiro)
       await tester.pump();
@@ -461,7 +477,7 @@ void main() {
       );
 
       completer.complete({'offset': 4, 'done': true});
-      await tester.pumpAndSettle();
+      await waitFor(tester, () => find.byType(SnackBar).evaluate().isNotEmpty);
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.textContaining('A enviar'), findsNothing);
     });
@@ -712,30 +728,34 @@ void main() {
     });
   });
 
+  // Auxiliares das descargas (usados em mais do que um grupo).
+  List<RecordedRequest> downloads() =>
+      api.requests.where((r) => r.method == 'DOWNLOAD').toList();
+
+  /// A pasta temporária do último download (o ecrã apaga-a no fim, sucesso ou erro).
+  Directory? lastTempDir() {
+    final saved = downloads().lastOrNull?.data;
+    return saved is String ? File(saved).parent : null;
+  }
+
+  /// Descarga acabada: o pedido foi feito e a pasta temporária já foi apagada.
+  bool downloadFinished() {
+    final dir = lastTempDir();
+    return dir != null && !dir.existsSync();
+  }
+
+  Future<void> settleIo(WidgetTester tester) =>
+      waitFor(tester, downloadFinished);
+
+  Future<void> tapDownload(WidgetTester tester, String name) async {
+    await tester.longPress(find.text(name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Descarregar "$name"'));
+    await tester.pumpAndSettle();
+    await settleIo(tester);
+  }
+
   group('descarregar', () {
-    List<RecordedRequest> downloads() =>
-        api.requests.where((r) => r.method == 'DOWNLOAD').toList();
-
-    /// O ecrã usa ficheiros reais (pasta temporária), que só avançam fora
-    /// do relógio falso do teste: alterna entre runAsync e pump.
-    Future<void> settleIo(WidgetTester tester) async {
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump();
-      }
-      await tester.pumpAndSettle();
-    }
-
-    Future<void> tapDownload(WidgetTester tester, String name) async {
-      await tester.longPress(find.text(name));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Descarregar "$name"'));
-      await tester.pumpAndSettle();
-      await settleIo(tester);
-    }
-
     testWidgets('toque longo num ficheiro mostra Descarregar e Apagar', (
       tester,
     ) async {
@@ -860,7 +880,11 @@ void main() {
     ) async {
       tree['personal:'] = [_file('filme.mkv', 300 * 1024 * 1024 + 1)];
       await pumpScreen(tester);
-      await tapDownload(tester, 'filme.mkv');
+      // Recusado antes de qualquer pedido ou ficheiro: não há nada em tempo real a esperar.
+      await tester.longPress(find.text('filme.mkv'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descarregar "filme.mkv"'));
+      await tester.pumpAndSettle();
       expect(downloads(), isEmpty);
       expect(picker.saveCalls, 0);
       expect(
@@ -907,7 +931,11 @@ void main() {
       final listResponder = api.responder;
       api.responder = (r) =>
           r.method == 'DOWNLOAD' ? completer.future : listResponder(r);
-      await tapDownload(tester, 'a.txt');
+      await tester.longPress(find.text('a.txt'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Descarregar "a.txt"'));
+      await tester.pumpAndSettle();
+      await waitFor(tester, () => downloads().isNotEmpty);
 
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       api.lastDownloadProgress!(50, 100);
@@ -993,17 +1021,7 @@ void main() {
     testWidgets('descarregar não pede link assinado', (tester) async {
       tree['personal:'] = [_file('a.txt', 3)];
       await pumpScreen(tester);
-      await tester.longPress(find.text('a.txt'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Descarregar "a.txt"'));
-      await tester.pumpAndSettle();
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump();
-      }
-      await tester.pumpAndSettle();
+      await tapDownload(tester, 'a.txt');
       expect(api.requests.where((r) => r.method == 'DOWNLOAD'), hasLength(1));
       expect(links(), isEmpty);
     });

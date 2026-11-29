@@ -8,6 +8,8 @@ import 'package:meu_cloud/features/external/external_folders_screen.dart';
 import 'package:meu_cloud/features/external/external_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
+import 'package:meu_cloud/features/network/network_repository.dart';
+import 'package:meu_cloud/features/network/network_screen.dart';
 import 'package:meu_cloud/features/storage/storage_repository.dart';
 import 'package:meu_cloud/features/storage/storage_screen.dart';
 
@@ -267,6 +269,54 @@ void main() {
     testWidgets('admin sem external: não aparece', (tester) async {
       await pumpWith(tester, isAdmin: true, withExternal: false);
       expect(find.byTooltip('Pastas dos discos'), findsNothing);
+    });
+  });
+
+  group('botão "Rede"', () {
+    Future<void> pumpWith(
+      WidgetTester tester, {
+      required bool isAdmin,
+      bool withNetwork = true,
+    }) async {
+      api.responder = (r) async => r.path == '/network/traffic'
+          ? {'available': false, 'samples': <dynamic>[]}
+          : storageJson(admin: isAdmin);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StorageScreen(
+            storage: StorageRepository(api),
+            isAdmin: isAdmin,
+            network: withNetwork ? NetworkRepository(api) : null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('admin com network: aparece e abre o ecrã da rede', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: true);
+      expect(find.byTooltip('Rede'), findsOneWidget);
+      await tester.tap(find.byTooltip('Rede'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(NetworkScreen), findsOneWidget);
+      expect(api.requests.last.path, '/network/traffic');
+      // Sai do ecrã para parar o relógio que atualiza o tráfego.
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('utilizador normal: não aparece, mesmo com network', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: false);
+      expect(find.byTooltip('Rede'), findsNothing);
+    });
+
+    testWidgets('admin sem network: não aparece', (tester) async {
+      await pumpWith(tester, isAdmin: true, withNetwork: false);
+      expect(find.byTooltip('Rede'), findsNothing);
     });
   });
 }

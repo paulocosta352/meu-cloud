@@ -455,4 +455,80 @@ void main() {
       );
     });
   });
+
+  group('pesquisa dentro dos ficheiros', () {
+    test('scanContent: POST /content/scan com o espaço pessoal', () async {
+      await repo.scanContent(Space.personal);
+      final r = api.requests.single;
+      expect(r.method, 'POST');
+      expect(r.path, '/content/scan');
+      expect(r.query, {'space': 'personal'});
+    });
+
+    test('scanContent: espaço partilhado', () async {
+      await repo.scanContent(Space.shared);
+      expect(api.requests.single.query, {'space': 'shared'});
+    });
+
+    test('scanContent: propaga ApiException', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'X',
+        message: 'falhou',
+        statusCode: 500,
+      );
+      expect(repo.scanContent(Space.personal), throwsA(isA<ApiException>()));
+    });
+
+    test('searchContent: GET /content/search com space, q e path', () async {
+      api.responder = (_) async => {'results': <dynamic>[]};
+      await repo.searchContent(Space.shared, 'relatório anual', 'docs/2024');
+      final r = api.requests.single;
+      expect(r.method, 'GET');
+      expect(r.path, '/content/search');
+      expect(r.query, {
+        'space': 'shared',
+        'q': 'relatório anual',
+        'path': 'docs/2024',
+      });
+    });
+
+    test('searchContent: na raiz manda path vazio', () async {
+      api.responder = (_) async => {'results': <dynamic>[]};
+      await repo.searchContent(Space.personal, 'x', '');
+      expect(api.requests.single.query!['path'], '');
+    });
+
+    test('searchContent: converte os resultados em ContentHit', () async {
+      api.responder = (_) async => {
+        'results': [
+          {'path': 'docs/a.txt', 'name': 'a.txt', 'snippet': 'um «x»'},
+          {'path': 'b.pdf', 'name': 'b.pdf', 'snippet': ''},
+        ],
+      };
+      final hits = await repo.searchContent(Space.personal, 'x', '');
+      expect(hits.map((h) => h.path), ['docs/a.txt', 'b.pdf']);
+      expect(hits.first.snippet, 'um «x»');
+      expect(hits.first.folder, 'docs');
+    });
+
+    test('searchContent: sem resultados devolve lista vazia', () async {
+      api.responder = (_) async => {'results': <dynamic>[]};
+      expect(await repo.searchContent(Space.personal, 'x', ''), isEmpty);
+    });
+
+    test(
+      'searchContent: propaga ApiException (ex.: pesquisa longa demais)',
+      () async {
+        api.responder = (_) async => throw const ApiException(
+          code: 'VALIDATION_ERROR',
+          message: 'Pesquisa inválida',
+          statusCode: 400,
+        );
+        expect(
+          repo.searchContent(Space.personal, 'x' * 300, ''),
+          throwsA(isA<ApiException>()),
+        );
+      },
+    );
+  });
 }

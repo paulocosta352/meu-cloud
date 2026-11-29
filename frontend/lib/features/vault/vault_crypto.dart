@@ -45,7 +45,11 @@ class VaultMetaData {
 ///   PBKDF2-HMAC-SHA256 ([iterations] voltas, para atrasar quem tente adivinhar) e AES-GCM.
 /// - Ficheiros: AES-256-GCM aos bocados de [chunkSize] (cada um com o seu nonce aleatório e a
 ///   sua etiqueta), para um bocado estragado ou trocado ser detetado.
-///   Formato: "MCV1" + tamanho do bocado (4 bytes) + bocados (nonce 12 + dados + etiqueta 16).
+///   Formato atual "MCV2": "MCV2" + tamanho do bocado (4 bytes) + bocados (nonce 12 + dados +
+///   etiqueta 16). Cada bocado é autenticado com dados associados (AAD) = índice do bocado
+///   (uint32, big-endian) + 1 byte "último bocado" (1 no último, 0 nos outros); assim trocar,
+///   repetir ou cortar bocados (mesmo no fim de um bocado) é detetado.
+///   O formato antigo "MCV1" (igual, mas sem AAD) só se lê, nunca se escreve.
 class VaultCrypto {
   VaultCrypto({this.iterations = 310000, this.chunkSize = 1024 * 1024});
 
@@ -53,7 +57,22 @@ class VaultCrypto {
   final int chunkSize;
 
   static final _aes = AesGcm.with256bits();
-  static const _magic = [0x4d, 0x43, 0x56, 0x31]; // "MCV1"
+  static const _magicV1 = [
+    0x4d,
+    0x43,
+    0x56,
+    0x31,
+  ]; // "MCV1" (sem AAD, só leitura)
+  static const _magicV2 = [0x4d, 0x43, 0x56, 0x32]; // "MCV2"
+  static const _overhead = 12 + 16; // nonce + etiqueta
+
+  /// Dados associados de um bocado: índice (uint32 big-endian) + 1 byte "último".
+  static List<int> _aad(int index, {required bool last}) =>
+      (ByteData(5)
+            ..setUint32(0, index)
+            ..setUint8(4, last ? 1 : 0))
+          .buffer
+          .asUint8List();
   static final _random = Random.secure();
 
   static List<int> _randomBytes(int n) => [
@@ -106,42 +125,64 @@ class VaultCrypto {
     }
   }
 
-  /// Encripta [data] com a chave do cofre.
+  /// Encripta [data] com a chave do cofre (formato "MCV2").
   Future<Uint8List> encrypt(List<int> data, SecretKey key) async {
     final out = BytesBuilder(copy: false)
-      ..add(_magic)
+      ..add(_magicV2)
       ..add((ByteData(4)..setUint32(0, chunkSize)).buffer.asUint8List());
-    for (var start = 0; start < data.length || start == 0; start += chunkSize) {
+    // Um ficheiro vazio tem exatamente um bocado (vazio), que é o último.
+    final count = data.isEmpty ? 1 : (data.length + chunkSize - 1) ~/ chunkSize;
+    for (var i = 0; i < count; i++) {
+      final start = i * chunkSize;
       final end = min(start + chunkSize, data.length);
       final box = await _aes.encrypt(
         data.sublist(start, end),
         secretKey: key,
         nonce: _randomBytes(12),
+        aad: _aad(i, last: i == count - 1),
       );
       out.add(box.concatenation());
-      if (data.isEmpty) break;
     }
     return out.toBytes();
   }
 
-  /// Desencripta o que [encrypt] produziu. Lança [FormatException] se estiver estragado.
+  /// Desencripta o que [encrypt] produziu (e ficheiros "MCV1" antigos). Lança
+  /// [FormatException] se estiver estragado, com bocados trocados ou cortado.
   Future<Uint8List> decrypt(List<int> data, SecretKey key) async {
-    if (data.length < 8 || !_startsWithMagic(data)) {
+    if (data.length < 8) {
       throw const FormatException('Não é um ficheiro do cofre');
+    }
+    final v2 = _startsWith(data, _magicV2);
+    if (!v2 && !_startsWith(data, _magicV1)) {
+      throw const FormatException('Não é um ficheiro do cofre');
+    }
+    // Em "MCV2" tem de haver pelo menos um bocado (cortar tudo também é adulterar).
+    if (v2 && data.length == 8) {
+      throw const FormatException('Ficheiro do cofre incompleto');
     }
     final size = ByteData.sublistView(Uint8List.fromList(data.sublist(4, 8)))
         .getUint32(0);
-    final boxSize = size + 12 + 16;
+    final boxSize = size + _overhead;
     final out = BytesBuilder(copy: false);
-    for (var start = 8; start < data.length; start += boxSize) {
+    var index = 0;
+    for (var start = 8; start < data.length; start += boxSize, index++) {
       final end = min(start + boxSize, data.length);
+      if (end - start < _overhead) {
+        throw const FormatException('Ficheiro do cofre estragado');
+      }
       try {
         final box = SecretBox.fromConcatenation(
           data.sublist(start, end),
           nonceLength: 12,
           macLength: 16,
         );
-        out.add(await _aes.decrypt(box, secretKey: key));
+        out.add(
+          await _aes.decrypt(
+            box,
+            secretKey: key,
+            aad: v2 ? _aad(index, last: end >= data.length) : const [],
+          ),
+        );
       } on SecretBoxAuthenticationError {
         throw const FormatException('Ficheiro do cofre estragado');
       }
@@ -156,9 +197,9 @@ class VaultCrypto {
   Future<Object?> decryptJson(List<int> data, SecretKey key) async =>
       jsonDecode(utf8.decode(await decrypt(data, key)));
 
-  static bool _startsWithMagic(List<int> data) {
-    for (var i = 0; i < _magic.length; i++) {
-      if (data[i] != _magic[i]) return false;
+  static bool _startsWith(List<int> data, List<int> magic) {
+    for (var i = 0; i < magic.length; i++) {
+      if (data[i] != magic[i]) return false;
     }
     return true;
   }

@@ -183,8 +183,10 @@ na pesquisa, nas fotos nem na análise). Apagar a conta apaga o cofre.
 
 Formato (na app, `vault_crypto.dart`): `meta = {v, kdf: "pbkdf2-sha256", salt, iterations,
 wrappedKey}`; a chave do cofre (32 bytes aleatórios) vai em `wrappedKey`, encriptada com AES-GCM
-com a chave derivada da password. Cada ficheiro: `"MCV1"` + tamanho do bocado + bocados de 1 MB
-(nonce 12 + dados + etiqueta 16). A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
+com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + bocados de 1 MB
+(nonce 12 + dados + etiqueta 16). Cada bocado é autenticado com AAD = índice (uint32 big-endian)
++ 1 byte "último bocado" (1/0), por isso trocar, repetir ou cortar bocados é detetado. A app
+ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
 ## Rede (`/network`)

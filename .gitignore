@@ -34,3 +34,6 @@ Thumbs.db
 
 # Definições que o servidor gere sozinho (disco escolhido, segredo dos tokens)
 backend/config/
+
+# Resultados gerados pelo vitest
+backend/.vitest/

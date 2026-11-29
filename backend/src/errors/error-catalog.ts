@@ -47,6 +47,7 @@ export const ERROR_CATALOG = {
   // 404 / 409 — recursos
   ROUTE_NOT_FOUND: { status: 404 },
   BACKUP_NOT_FOUND: { status: 404 },
+  DISKS_POOL_NOT_FOUND: { status: 404 },
   GAMEDISK_NOT_FOUND: { status: 404 },
   BACKUP_SNAPSHOT_NOT_FOUND: { status: 404 },
   BACKUP_BUSY: { status: 409 },

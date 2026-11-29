@@ -82,6 +82,7 @@ e registá-lo em `i18n.ts`.
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
 | `GAMEDISK_INVALID_INITIATOR` | 400 | Nome iSCSI do PC inválido |
 | `GAMEDISK_INVALID_LOCATION` | 400 | Conjunto ZFS ou pasta inválidos |
+| `DISKS_POOL_NOT_FOUND` | 404 | O conjunto de discos não existe neste servidor |
 | `GAMEDISK_NOT_FOUND` | 404 | Disco de jogos inexistente |
 | `GAMEDISK_UNSUPPORTED` | 409 | Servidor não é Linux ou falta o `targetcli` |
 | `GAMEDISK_EXISTS` | 409 | Já há um disco de jogos com esse nome |

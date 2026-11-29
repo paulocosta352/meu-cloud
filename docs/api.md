@@ -207,6 +207,8 @@ Ver [games-disk.md](games-disk.md).
 | POST | `/admin/disks/plan` | `{diskIds, layout (single/mirror/parity/parity2), name, wipe}` → `{planId, name, layout, disks, usableBytes, tolerates, commands, mount, expiresAt}`. Não apaga nada |
 | POST | `/admin/disks/create` | `{planId, confirmName, password}` → 202 com o trabalho; **apaga os discos** (máx. 5 por minuto) |
 | GET | `/admin/disks/job` | `{job: {state (running/done/error), name, log: [{label, command, ok, output}], mount, error}}` |
+| GET | `/admin/disks/pools/:name` | `{name, state, members: [{id, name, state, ok}], resilver: {active, percent, eta} \| null}` |
+| POST | `/admin/disks/pools/:name/replace-plan` | `{member, newDiskId, wipe}` → plano (como o de criar); depois `POST /admin/disks/create` com o nome do conjunto e a password |
 | POST | `/admin/disks/job/dismiss` | 204 |
 | POST | `/admin/disks/job/use` | 202: começa a mudança de disco para `<mount>/MeuCloud` |
 

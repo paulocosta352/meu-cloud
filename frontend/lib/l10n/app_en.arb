@@ -721,5 +721,18 @@
   "vaultWrongRecovery": "That recovery key doesn't open this vault.",
   "vaultChangePassword": "Change password",
   "vaultPasswordChanged": "Vault password changed.",
-  "vaultDestroyInstead": "I don't have the key: delete the vault"
+  "vaultDestroyInstead": "I don't have the key: delete the vault",
+  "disksPoolTitle": "Set \"{name}\"",
+  "disksPoolState": "State: {state}",
+  "disksPoolMembers": "Disks in the set",
+  "disksResilver": "Rebuilding: {percent}% ({eta} left)",
+  "disksResilverNoEta": "Rebuilding: {percent}%",
+  "disksResilverHelp": "Files stay available while rebuilding. Do not turn the server off.",
+  "disksDegradedHelp": "A disk failed: your files are fine, but the set cannot survive another failure. Plug in a new disk and tap \"Replace\" on the failed disk.",
+  "disksReplace": "Replace",
+  "disksReplaceTitle": "Replace {disk}",
+  "disksReplaceChoose": "Choose the new disk (same size or bigger):",
+  "disksReplaceNoFree": "No free disks: plug in a new disk and refresh.",
+  "disksReplaceStarted": "Replacement started: the rebuild shows here.",
+  "disksPoolOpen": "See disks and replace"
 }

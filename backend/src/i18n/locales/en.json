@@ -122,5 +122,6 @@
   "error.GAMEDISK_UNSUPPORTED": "The game disk needs a Linux server with targetcli installed",
   "error.GAMEDISK_EXISTS": "A game disk with that name already exists",
   "error.GAMEDISK_IN_USE": "The PC is connected to this disk: disconnect it on the PC before deleting",
-  "error.GAMEDISK_FAILED": "Couldn't create the game disk: {reason}"
+  "error.GAMEDISK_FAILED": "Couldn't create the game disk: {reason}",
+  "error.DISKS_POOL_NOT_FOUND": "That disk set doesn't exist on this server"
 }

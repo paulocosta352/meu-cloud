@@ -266,4 +266,74 @@ class DisksRepository {
 
   /// Passa o meu-cloud para o conjunto novo (começa a mudança de disco).
   Future<void> useForStorage() => _api.post('$_base/job/use');
+
+  /// Os discos de um conjunto e a reconstrução em curso.
+  Future<PoolDetail> poolDetail(String name) async => PoolDetail.fromJson(
+    await _api.get('$_base/pools/${Uri.encodeComponent(name)}'),
+  );
+
+  /// Plano para trocar [member] por [newDiskId] (depois, `create` como na criação).
+  Future<PoolPlan> planReplace({
+    required String pool,
+    required String member,
+    required String newDiskId,
+    bool wipe = false,
+  }) async => PoolPlan.fromJson(
+    await _api.post(
+      '$_base/pools/${Uri.encodeComponent(pool)}/replace-plan',
+      data: {'member': member, 'newDiskId': newDiskId, 'wipe': wipe},
+    ),
+  );
+}
+
+/// Um disco dentro de um conjunto.
+class PoolMember {
+  const PoolMember(this.id, this.name, this.state, this.ok);
+
+  final String id;
+  final String name;
+  final String state;
+  final bool ok;
+}
+
+/// O estado de um conjunto: os discos e a reconstrução.
+class PoolDetail {
+  const PoolDetail({
+    required this.name,
+    required this.state,
+    required this.members,
+    this.resilverPercent,
+    this.resilverEta,
+    this.resilvering = false,
+  });
+
+  factory PoolDetail.fromJson(Map<String, dynamic> j) {
+    final r = (j['resilver'] as Map?)?.cast<String, dynamic>();
+    return PoolDetail(
+      name: j['name'] as String,
+      state: j['state'] as String,
+      members: [
+        for (final raw in j['members'] as List)
+          if (raw case final Map m)
+            PoolMember(
+              m['id'] as String,
+              m['name'] as String,
+              m['state'] as String,
+              m['ok'] == true,
+            ),
+      ],
+      resilvering: r?['active'] == true,
+      resilverPercent: (r?['percent'] as num?)?.toDouble(),
+      resilverEta: r?['eta'] as String?,
+    );
+  }
+
+  final String name;
+  final String state;
+  final List<PoolMember> members;
+  final bool resilvering;
+  final double? resilverPercent;
+  final String? resilverEta;
+
+  bool get degraded => members.any((m) => !m.ok);
 }

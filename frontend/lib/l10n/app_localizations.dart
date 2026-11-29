@@ -4444,6 +4444,84 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Não tenho a chave: apagar o cofre'**
   String get vaultDestroyInstead;
+
+  /// No description provided for @disksPoolTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conjunto \"{name}\"'**
+  String disksPoolTitle(String name);
+
+  /// No description provided for @disksPoolState.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estado: {state}'**
+  String disksPoolState(String state);
+
+  /// No description provided for @disksPoolMembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discos do conjunto'**
+  String get disksPoolMembers;
+
+  /// No description provided for @disksResilver.
+  ///
+  /// In pt, this message translates to:
+  /// **'A reconstruir: {percent}% (faltam {eta})'**
+  String disksResilver(String percent, String eta);
+
+  /// No description provided for @disksResilverNoEta.
+  ///
+  /// In pt, this message translates to:
+  /// **'A reconstruir: {percent}%'**
+  String disksResilverNoEta(String percent);
+
+  /// No description provided for @disksResilverHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ficheiros continuam acessíveis durante a reconstrução. Não desligues o servidor.'**
+  String get disksResilverHelp;
+
+  /// No description provided for @disksDegradedHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um disco falhou: os ficheiros estão bem, mas o conjunto já não aguenta outra avaria. Liga um disco novo e carrega em \"Trocar\" no disco avariado.'**
+  String get disksDegradedHelp;
+
+  /// No description provided for @disksReplace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar'**
+  String get disksReplace;
+
+  /// No description provided for @disksReplaceTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trocar {disk}'**
+  String disksReplaceTitle(String disk);
+
+  /// No description provided for @disksReplaceChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolhe o disco novo (do mesmo tamanho ou maior):'**
+  String get disksReplaceChoose;
+
+  /// No description provided for @disksReplaceNoFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há discos livres: liga um disco novo e atualiza.'**
+  String get disksReplaceNoFree;
+
+  /// No description provided for @disksReplaceStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Troca começada: a reconstrução aparece aqui.'**
+  String get disksReplaceStarted;
+
+  /// No description provided for @disksPoolOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver discos e trocar'**
+  String get disksPoolOpen;
 }
 
 class _AppLocalizationsDelegate

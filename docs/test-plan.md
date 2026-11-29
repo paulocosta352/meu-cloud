@@ -63,6 +63,7 @@ Preparar: VM desligada → Definições → Armazenamento → SATA → 3 discos 
 - [ ] Criar: o registo mostra cada comando com ✓; `zpool status` mostra o conjunto ONLINE
 - [ ] "Usar para o meu-cloud": a mudança de disco copia tudo e a app continua a funcionar
 - [ ] Desligar 1 disco virtual (VM desligada → remover o disco) → Saúde dos discos mostra o conjunto DEGRADED e alerta; os ficheiros continuam lá
+- [ ] Trocar o disco desligado: ligar um 4.º disco virtual → tocar no conjunto → "Trocar" no disco em falta → o novo → confirmar → a reconstrução aparece com percentagem e o conjunto volta a ONLINE
 - [ ] Um disco com dados (partição criada antes) só se escolhe depois de marcar "sei que tem dados"
 - [ ] Windows (VM Windows com 2 discos extra): espelho com Storage Spaces e nova letra de disco
 

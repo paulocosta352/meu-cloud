@@ -2772,4 +2772,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultDestroyInstead => 'I don\'t have the key: delete the vault';
+
+  @override
+  String disksPoolTitle(String name) {
+    return 'Set \"$name\"';
+  }
+
+  @override
+  String disksPoolState(String state) {
+    return 'State: $state';
+  }
+
+  @override
+  String get disksPoolMembers => 'Disks in the set';
+
+  @override
+  String disksResilver(String percent, String eta) {
+    return 'Rebuilding: $percent% ($eta left)';
+  }
+
+  @override
+  String disksResilverNoEta(String percent) {
+    return 'Rebuilding: $percent%';
+  }
+
+  @override
+  String get disksResilverHelp =>
+      'Files stay available while rebuilding. Do not turn the server off.';
+
+  @override
+  String get disksDegradedHelp =>
+      'A disk failed: your files are fine, but the set cannot survive another failure. Plug in a new disk and tap \"Replace\" on the failed disk.';
+
+  @override
+  String get disksReplace => 'Replace';
+
+  @override
+  String disksReplaceTitle(String disk) {
+    return 'Replace $disk';
+  }
+
+  @override
+  String get disksReplaceChoose => 'Choose the new disk (same size or bigger):';
+
+  @override
+  String get disksReplaceNoFree =>
+      'No free disks: plug in a new disk and refresh.';
+
+  @override
+  String get disksReplaceStarted =>
+      'Replacement started: the rebuild shows here.';
+
+  @override
+  String get disksPoolOpen => 'See disks and replace';
 }

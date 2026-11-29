@@ -125,7 +125,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   existentes; escolhe-se **quantos e quais** discos e o tipo (**um disco, espelho, paridade,
   paridade dupla**), com o espaço útil e quantas avarias aguenta. O servidor cria o conjunto com
   a ferramenta do sistema (**ZFS** no Linux, **Storage Spaces** no Windows, **AppleRAID** no
-  macOS) e passa o meu-cloud para lá com a mudança de disco. Proteções no servidor: nunca o
+  macOS) e passa o meu-cloud para lá com a mudança de disco. Tocar num conjunto mostra cada disco e
+  a **reconstrução**, e **Trocar** substitui um disco avariado (Linux e Windows) com as mesmas
+  confirmações. Proteções no servidor: nunca o
   disco do sistema nem discos em uso, discos com dados só confirmados um a um, plano com prazo e
   números de série, nome do conjunto e password do admin. Ver [docs/disks.md](docs/disks.md).
 - **Acesso de fora de casa com HTTPS** (admin, em Armazenamento → Acesso): **Tailscale** com

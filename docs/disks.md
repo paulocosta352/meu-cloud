@@ -59,6 +59,24 @@ Os comandos usados:
 - **macOS:** um disco: `diskutil eraseDisk APFS <nome> GPT <disco>`; espelho:
   `diskutil appleRAID create mirror <nome> JHFS+ <discos…>`.
 
+## Trocar um disco (avariado ou não)
+
+Em **Discos e redundância**, tocar num conjunto abre-o: o estado, cada disco (✓ ou ✗) e a
+**reconstrução** em curso (percentagem e tempo que falta), atualizados a cada poucos segundos.
+
+1. Liga um disco novo (do mesmo tamanho ou maior).
+2. No disco avariado (ou noutro que queiras substituir, ex.: por um maior), **Trocar** → escolhe
+   o disco novo (só discos livres; com dados, só depois de marcar "sei que tem dados").
+3. **Rever o plano** (os comandos exatos) → escrever o nome do conjunto e a password, como ao
+   criar.
+4. O sistema reconstrói os dados no disco novo; os ficheiros continuam acessíveis. Quando acaba,
+   o conjunto volta a ONLINE.
+
+Comandos: no Linux `zpool replace -f <conjunto> <disco antigo> <disco novo>` (o disco antigo
+pode ser o número interno que o ZFS mostra quando o disco desapareceu); no Windows
+`Add-PhysicalDisk` (novo), `Set-PhysicalDisk -Usage Retired` + `Repair-VirtualDisk` e
+`Remove-PhysicalDisk` (antigo). No macOS ainda se faz com `diskutil appleRAID repairMirror`.
+
 ## Experimentar antes, numa máquina virtual (recomendado)
 
 Os testes automáticos usam discos a fingir: **nunca** correm estes comandos. Antes de usar em
@@ -74,8 +92,8 @@ discos com coisas tuas, experimenta numa VM com discos virtuais:
 
 ## Limitações
 
-- Ainda não se troca um disco avariado nem se aumenta um conjunto pela app (faz-se com a
-  ferramenta do sistema, ex.: `zpool replace`).
+- Ainda não se aumenta um conjunto pela app (juntar mais discos). Trocar um disco já se faz
+  pela app no Linux e no Windows; no macOS é com `diskutil appleRAID repairMirror`.
 - AppleRAID não tem paridade; Storage Spaces faz espelho de 2 cópias.
 - A identificação dos discos no macOS não tem número de série (usa o identificador, o modelo e o
   tamanho).

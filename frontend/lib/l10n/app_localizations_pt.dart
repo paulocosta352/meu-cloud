@@ -2663,4 +2663,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get vaultDestroyInstead => 'Não tenho a chave: apagar o cofre';
+
+  @override
+  String disksPoolTitle(String name) {
+    return 'Conjunto \"$name\"';
+  }
+
+  @override
+  String disksPoolState(String state) {
+    return 'Estado: $state';
+  }
+
+  @override
+  String get disksPoolMembers => 'Discos do conjunto';
+
+  @override
+  String disksResilver(String percent, String eta) {
+    return 'A reconstruir: $percent% (faltam $eta)';
+  }
+
+  @override
+  String disksResilverNoEta(String percent) {
+    return 'A reconstruir: $percent%';
+  }
+
+  @override
+  String get disksResilverHelp =>
+      'Os ficheiros continuam acessíveis durante a reconstrução. Não desligues o servidor.';
+
+  @override
+  String get disksDegradedHelp =>
+      'Um disco falhou: os ficheiros estão bem, mas o conjunto já não aguenta outra avaria. Liga um disco novo e carrega em \"Trocar\" no disco avariado.';
+
+  @override
+  String get disksReplace => 'Trocar';
+
+  @override
+  String disksReplaceTitle(String disk) {
+    return 'Trocar $disk';
+  }
+
+  @override
+  String get disksReplaceChoose =>
+      'Escolhe o disco novo (do mesmo tamanho ou maior):';
+
+  @override
+  String get disksReplaceNoFree =>
+      'Não há discos livres: liga um disco novo e atualiza.';
+
+  @override
+  String get disksReplaceStarted =>
+      'Troca começada: a reconstrução aparece aqui.';
+
+  @override
+  String get disksPoolOpen => 'Ver discos e trocar';
 }

@@ -2017,5 +2017,56 @@
   "vaultWrongRecovery": "Essa chave de recuperação não abre este cofre.",
   "vaultChangePassword": "Mudar a password",
   "vaultPasswordChanged": "Password do cofre mudada.",
-  "vaultDestroyInstead": "Não tenho a chave: apagar o cofre"
+  "vaultDestroyInstead": "Não tenho a chave: apagar o cofre",
+  "disksPoolTitle": "Conjunto \"{name}\"",
+  "@disksPoolTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disksPoolState": "Estado: {state}",
+  "@disksPoolState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "disksPoolMembers": "Discos do conjunto",
+  "disksResilver": "A reconstruir: {percent}% (faltam {eta})",
+  "@disksResilver": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "String"
+      }
+    }
+  },
+  "disksResilverNoEta": "A reconstruir: {percent}%",
+  "@disksResilverNoEta": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "disksResilverHelp": "Os ficheiros continuam acessíveis durante a reconstrução. Não desligues o servidor.",
+  "disksDegradedHelp": "Um disco falhou: os ficheiros estão bem, mas o conjunto já não aguenta outra avaria. Liga um disco novo e carrega em \"Trocar\" no disco avariado.",
+  "disksReplace": "Trocar",
+  "disksReplaceTitle": "Trocar {disk}",
+  "@disksReplaceTitle": {
+    "placeholders": {
+      "disk": {
+        "type": "String"
+      }
+    }
+  },
+  "disksReplaceChoose": "Escolhe o disco novo (do mesmo tamanho ou maior):",
+  "disksReplaceNoFree": "Não há discos livres: liga um disco novo e atualiza.",
+  "disksReplaceStarted": "Troca começada: a reconstrução aparece aqui.",
+  "disksPoolOpen": "Ver discos e trocar"
 }

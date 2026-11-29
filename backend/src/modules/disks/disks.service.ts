@@ -17,6 +17,13 @@ import {
   type Runner,
 } from './disks.inventory.ts';
 import {
+  parseWindowsPool,
+  parseZpoolStatus,
+  replaceSteps,
+  windowsPoolScript,
+  type PoolDetail,
+} from './disks.repair.ts';
+import {
   availableLayouts,
   capacity,
   createSteps,
@@ -60,9 +67,13 @@ export interface PoolPlan {
 
 interface StoredPlan extends PoolPlan {
   identities: string[];
+  /** Troca de disco: os comandos já montados (a criação monta-os ao executar). */
+  steps?: Step[];
 }
 
 export interface PoolJob {
+  /** create = conjunto novo; replace = troca de um disco. */
+  kind: 'create' | 'replace';
   state: 'running' | 'done' | 'error';
   name: string;
   log: { label: string; command: string; ok: boolean; output: string }[];
@@ -357,10 +368,80 @@ export class DisksService {
       if (disk.hasData && !plan.disks[i]!.hasData) throw new AppError('DISKS_CHANGED');
     }
     this.plans.delete(plan.planId);
-    const steps = createSteps(this.platform, plan.layout, plan.disks, plan.name);
-    this.job = { state: 'running', name: plan.name, log: [], mount: null, error: null };
+    const steps = plan.steps ?? createSteps(this.platform, plan.layout, plan.disks, plan.name);
+    this.job = {
+      kind: plan.steps ? 'replace' : 'create',
+      state: 'running',
+      name: plan.name,
+      log: [],
+      mount: null,
+      error: null,
+    };
     void this.execute(this.job, steps, plan.name);
     return this.status!;
+  }
+
+  // ------------------------------------------------------------ trocar um disco
+
+  /** Os discos de um conjunto e a reconstrução em curso. */
+  async poolDetail(name: string): Promise<PoolDetail> {
+    if (!(await this.pools()).some((p) => p.name === name))
+      throw new AppError('DISKS_POOL_NOT_FOUND');
+    if (this.platform === 'linux') {
+      return parseZpoolStatus((await this.runner('zpool', ['status', '-P', name])).stdout);
+    }
+    if (this.platform === 'win32') {
+      const { stdout } = await this.runner('powershell.exe', [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        windowsPoolScript(name),
+      ]);
+      return parseWindowsPool(name, stdout);
+    }
+    throw new AppError('DISKS_INVALID_CHOICE');
+  }
+
+  /**
+   * Plano para trocar [member] (avariado ou não) por um disco livre. Usa o mesmo circuito da
+   * criação: depois, `create` com o nome do conjunto escrito e a password.
+   */
+  async planReplace(input: {
+    pool: string;
+    member: string;
+    newDiskId: string;
+    wipe: boolean;
+  }): Promise<PoolPlan> {
+    const detail = await this.poolDetail(input.pool);
+    const member = detail.members.find((m) => m.id === input.member);
+    if (!member) throw new AppError('DISKS_CHANGED');
+    const disk = (await this.inventory()).find((d) => d.id === input.newDiskId);
+    if (!disk) throw new AppError('DISKS_CHANGED');
+    if (disk.blocked) throw new AppError('DISKS_NOT_ALLOWED', { params: { disk: disk.model } });
+    if (disk.hasData && !input.wipe)
+      throw new AppError('DISKS_HAS_DATA', { params: { disk: disk.model } });
+    const steps = replaceSteps(this.platform, input.pool, member, disk);
+    if (steps.length === 0) throw new AppError('DISKS_INVALID_CHOICE');
+    const planId = crypto.randomBytes(16).toString('hex');
+    const plan: StoredPlan = {
+      planId,
+      name: input.pool,
+      layout: 'single',
+      disks: [disk],
+      usableBytes: 0,
+      tolerates: 0,
+      commands: steps.map(describeStep),
+      mount: null,
+      expiresAt: new Date(Date.now() + PLAN_TTL_MS).toISOString(),
+      identities: [diskIdentity(disk)],
+      steps,
+    };
+    this.plans.clear();
+    this.plans.set(planId, plan);
+    const { identities: _identities, steps: _steps, ...view } = plan;
+    void _identities;
+    void _steps;
+    return view;
   }
 
   private async execute(job: PoolJob, steps: Step[], name: string): Promise<void> {
@@ -384,6 +465,11 @@ export class DisksService {
         job.error = describe(err);
         return;
       }
+    }
+    if (job.kind === 'replace') {
+      // A reconstrução continua sozinha no sistema: a app acompanha-a pelo estado do conjunto.
+      job.state = 'done';
+      return;
     }
     try {
       job.mount = await this.findMount(name);

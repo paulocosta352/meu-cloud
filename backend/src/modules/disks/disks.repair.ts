@@ -1,0 +1,158 @@
+import type { PhysicalDisk } from './disks.inventory.ts';
+import type { Step } from './disks.layouts.ts';
+
+/** Um disco dentro de um conjunto. */
+export interface PoolMember {
+  /** Como o sistema o identifica para os comandos (caminho, GUID do ZFS, UniqueId no Windows). */
+  id: string;
+  /** Para mostrar (ex.: /dev/disk/by-id/ata-WD..., ou "estava em /dev/sdb"). */
+  name: string;
+  /** ONLINE, DEGRADED, FAULTED, UNAVAIL, REMOVED, OFFLINE (ZFS); Healthy/Warning/Unhealthy (Windows). */
+  state: string;
+  ok: boolean;
+}
+
+/** O estado de um conjunto: os discos e a reconstrução (se estiver a decorrer). */
+export interface PoolDetail {
+  name: string;
+  state: string;
+  members: PoolMember[];
+  resilver: { active: boolean; percent: number | null; eta: string | null } | null;
+}
+
+const ZFS_VDEV = /^(mirror|raidz\d?|draid\d?|spare|replacing|log|cache|special|dedup)(-\d+)?$/;
+
+/**
+ * Lê `zpool status -P <pool>`: o estado, a reconstrução ("resilver") e os discos (as linhas da
+ * tabela "config" que não são grupos como mirror-0 / raidz1-0).
+ */
+export function parseZpoolStatus(text: string): PoolDetail {
+  const lines = text.split('\n');
+  let name = '';
+  let state = '?';
+  let resilver: PoolDetail['resilver'] = null;
+  const members: PoolMember[] = [];
+  let inConfig = false;
+  let poolRowSeen = false;
+  for (const raw of lines) {
+    const line = raw.replace(/\r$/, '');
+    const t = line.trim();
+    if (t.startsWith('pool:')) name = t.slice(5).trim();
+    else if (t.startsWith('state:')) state = t.slice(6).trim();
+    else if (t.startsWith('scan:') && /resilver in progress/.test(t)) {
+      resilver = { active: true, percent: null, eta: null };
+    } else if (resilver?.active && /% done/.test(t)) {
+      const m = /([\d.]+)% done(?:, (\S+) to go)?/.exec(t);
+      if (m) {
+        resilver.percent = Number(m[1]);
+        resilver.eta = m[2] ?? null;
+      }
+    } else if (t.startsWith('config:')) inConfig = true;
+    else if (t.startsWith('errors:')) inConfig = false;
+    else if (inConfig && t && !t.startsWith('NAME')) {
+      const [dev, devState = '?'] = t.split(/\s+/);
+      if (!dev) continue;
+      if (!poolRowSeen && dev === name) {
+        poolRowSeen = true;
+        continue;
+      }
+      if (ZFS_VDEV.test(dev)) continue;
+      const was = /was (\S+)/.exec(t)?.[1];
+      members.push({
+        id: dev,
+        name: was ? `${dev} (${was})` : dev,
+        state: devState,
+        ok: devState === 'ONLINE',
+      });
+    }
+  }
+  return { name, state, members, resilver };
+}
+
+/** Script do Windows: discos do espaço de armazenamento e o progresso da reparação. */
+export function windowsPoolScript(pool: string): string {
+  return (
+    `$ErrorActionPreference='SilentlyContinue'; $p = Get-StoragePool -FriendlyName '${pool}'; ` +
+    `$v = Get-VirtualDisk -FriendlyName '${pool}'; ` +
+    `$j = Get-StorageJob | Where-Object { $_.Name -like '*${pool}*' -and $_.JobState -eq 'Running' } | Select-Object -First 1; ` +
+    `[pscustomobject]@{ State = [string]$v.HealthStatus; Job = $j.PercentComplete; ` +
+    `Disks = @($p | Get-PhysicalDisk | ForEach-Object { [pscustomobject]@{ Name = $_.FriendlyName; Id = [string]$_.UniqueId; ` +
+    `Health = [string]$_.HealthStatus; Op = [string]$_.OperationalStatus } }) } | ConvertTo-Json -Depth 3 -Compress`
+  );
+}
+
+export function parseWindowsPool(pool: string, text: string): PoolDetail {
+  const d = JSON.parse(text) as {
+    State?: string;
+    Job?: number | null;
+    Disks?:
+      | { Name: string; Id: string; Health: string; Op: string }[]
+      | { Name: string; Id: string; Health: string; Op: string };
+  };
+  const disks = Array.isArray(d.Disks) ? d.Disks : d.Disks ? [d.Disks] : [];
+  return {
+    name: pool,
+    state: d.State || '?',
+    members: disks.map((x) => ({
+      id: x.Id,
+      name: x.Name,
+      state: x.Health === 'Healthy' ? x.Health : `${x.Health} (${x.Op})`,
+      ok: x.Health === 'Healthy',
+    })),
+    resilver: d.Job != null ? { active: true, percent: d.Job, eta: null } : null,
+  };
+}
+
+/** Os comandos para trocar [member] por [disk] no conjunto [pool]. */
+export function replaceSteps(
+  platform: NodeJS.Platform,
+  pool: string,
+  member: PoolMember,
+  disk: PhysicalDisk,
+): Step[] {
+  if (platform === 'linux') {
+    const steps: Step[] = [];
+    if (disk.hasData) {
+      steps.push({
+        label: `Apagar ${disk.model} (${disk.id})`,
+        cmd: 'wipefs',
+        args: ['-a', disk.id],
+      });
+    }
+    steps.push({
+      label: `Trocar ${member.name} por ${disk.model} em "${pool}"`,
+      cmd: 'zpool',
+      args: ['replace', '-f', pool, member.id, disk.stableId],
+    });
+    return steps;
+  }
+  if (platform === 'win32') {
+    const ps = (label: string, script: string): Step => ({
+      label,
+      cmd: 'powershell.exe',
+      args: ['-NoProfile', '-NonInteractive', '-Command', script],
+    });
+    const n = Number(disk.id);
+    return [
+      ...(disk.hasData
+        ? [
+            ps(
+              `Apagar ${disk.model} (disco ${n})`,
+              `Clear-Disk -Number ${n} -RemoveData -RemoveOEM -Confirm:$false`,
+            ),
+          ]
+        : []),
+      ps(
+        `Juntar ${disk.model} a "${pool}"`,
+        `$d = Get-PhysicalDisk | Where-Object { $_.DeviceId -eq '${n}' }; Add-PhysicalDisk -StoragePoolFriendlyName '${pool}' -PhysicalDisks $d`,
+      ),
+      ps(
+        `Retirar ${member.name} e reconstruir`,
+        `$o = Get-PhysicalDisk -UniqueId '${member.id}'; Set-PhysicalDisk -InputObject $o -Usage Retired; ` +
+          `Get-VirtualDisk -FriendlyName '${pool}' | Repair-VirtualDisk; ` +
+          `Remove-PhysicalDisk -StoragePoolFriendlyName '${pool}' -PhysicalDisks $o -Confirm:$false`,
+      ),
+    ];
+  }
+  return [];
+}

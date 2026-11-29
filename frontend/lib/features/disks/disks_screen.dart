@@ -270,6 +270,18 @@ class _DisksScreenState extends State<DisksScreen> {
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.layers),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context)
+                          .push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PoolScreen(
+                                disks: widget.disks,
+                                pool: p.name,
+                                pollEvery: widget.pollEvery * 5,
+                              ),
+                            ),
+                          )
+                          .then((_) => _load()),
                       title: Text(p.name),
                       subtitle: Text(
                         [
@@ -561,9 +573,12 @@ class _JobCard extends StatelessWidget {
 
 /// O plano: o que vai ser apagado, o espaço útil e os comandos exatos.
 class _PlanScreen extends StatelessWidget {
-  const _PlanScreen({required this.plan});
+  const _PlanScreen({required this.plan, this.replacing = false});
 
   final PoolPlan plan;
+
+  /// Troca de disco: sem o resumo do espaço útil (o conjunto fica igual).
+  final bool replacing;
 
   @override
   Widget build(BuildContext context) {
@@ -595,9 +610,10 @@ class _PlanScreen extends StatelessWidget {
               ),
             ),
           const Divider(),
-          Text(
-            l.disksPlanSummary(formatBytes(plan.usableBytes), plan.tolerates),
-          ),
+          if (!replacing)
+            Text(
+              l.disksPlanSummary(formatBytes(plan.usableBytes), plan.tolerates),
+            ),
           if (plan.mount != null) Text(l.disksPlanMount(plan.mount!)),
           const SizedBox(height: 12),
           Text(
@@ -689,6 +705,260 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
                     Navigator.pop(context, (_typed.text.trim(), _password.text))
               : null,
           child: Text(l.disksConfirmErase),
+        ),
+      ],
+    );
+  }
+}
+
+/// Um conjunto: os discos, a reconstrução em curso e "Trocar" em cada disco.
+class PoolScreen extends StatefulWidget {
+  const PoolScreen({
+    super.key,
+    required this.disks,
+    required this.pool,
+    this.pollEvery = const Duration(seconds: 5),
+  });
+
+  final DisksRepository disks;
+  final String pool;
+  final Duration pollEvery;
+
+  @override
+  State<PoolScreen> createState() => _PoolScreenState();
+}
+
+class _PoolScreenState extends State<PoolScreen> {
+  PoolDetail? _detail;
+  String? _error;
+  bool _busy = false;
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    // Enquanto o ecrã está aberto vai atualizando (a reconstrução demora).
+    _poll = Timer.periodic(widget.pollEvery, (_) => _load());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final d = await widget.disks.poolDetail(widget.pool);
+      if (mounted) {
+        setState(() {
+          _detail = d;
+          _error = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
+  Future<void> _replace(PoolMember member) async {
+    final l = context.l10n;
+    setState(() => _busy = true);
+    try {
+      final overview = await widget.disks.overview();
+      if (!mounted) return;
+      final free = [
+        for (final d in overview.disks)
+          if (d.blocked == null) d,
+      ];
+      final choice = await showDialog<(PhysicalDisk, bool)>(
+        context: context,
+        builder: (_) => _ChooseDiskDialog(member: member, free: free),
+      );
+      if (choice == null || !mounted) return;
+      final plan = await widget.disks.planReplace(
+        pool: widget.pool,
+        member: member.id,
+        newDiskId: choice.$1.id,
+        wipe: choice.$2,
+      );
+      if (!mounted) return;
+      final go = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => _PlanScreen(plan: plan, replacing: true),
+        ),
+      );
+      if (go != true || !mounted) return;
+      final confirmed = await showDialog<(String, String)>(
+        context: context,
+        builder: (_) => _ConfirmDialog(name: plan.name),
+      );
+      if (confirmed == null || !mounted) return;
+      await widget.disks.create(
+        planId: plan.planId,
+        confirmName: confirmed.$1,
+        password: confirmed.$2,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.disksReplaceStarted)));
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final d = _detail;
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(l.disksPoolTitle(widget.pool))),
+      body: d == null
+          ? Center(
+              child: _error != null
+                  ? Text(_error!)
+                  : const CircularProgressIndicator(),
+            )
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                if (_error != null)
+                  Text(_error!, style: TextStyle(color: colors.error)),
+                Text(
+                  l.disksPoolState(d.state),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                if (d.resilvering) ...[
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: d.resilverPercent == null
+                        ? null
+                        : d.resilverPercent! / 100,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    d.resilverEta != null
+                        ? l.disksResilver(
+                            d.resilverPercent?.toStringAsFixed(1) ?? '?',
+                            d.resilverEta!,
+                          )
+                        : l.disksResilverNoEta(
+                            d.resilverPercent?.toStringAsFixed(1) ?? '?',
+                          ),
+                  ),
+                  Text(
+                    l.disksResilverHelp,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ] else if (d.degraded)
+                  Card(
+                    color: colors.errorContainer,
+                    child: ListTile(
+                      leading: Icon(Icons.warning_amber, color: colors.error),
+                      title: Text(l.disksDegradedHelp),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Text(
+                  l.disksPoolMembers,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                for (final m in d.members)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      m.ok ? Icons.check_circle : Icons.error,
+                      color: m.ok ? Colors.green.shade600 : colors.error,
+                    ),
+                    title: Text(m.name),
+                    subtitle: Text(m.state),
+                    trailing: TextButton(
+                      onPressed: _busy || d.resilvering
+                          ? null
+                          : () => _replace(m),
+                      child: Text(l.disksReplace),
+                    ),
+                  ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Escolher o disco novo para a troca (e confirmar que se pode apagar, se tiver dados).
+class _ChooseDiskDialog extends StatefulWidget {
+  const _ChooseDiskDialog({required this.member, required this.free});
+
+  final PoolMember member;
+  final List<PhysicalDisk> free;
+
+  @override
+  State<_ChooseDiskDialog> createState() => _ChooseDiskDialogState();
+}
+
+class _ChooseDiskDialogState extends State<_ChooseDiskDialog> {
+  PhysicalDisk? _chosen;
+  bool _wipe = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final chosen = _chosen;
+    final ready = chosen != null && (!chosen.hasData || _wipe);
+    return AlertDialog(
+      title: Text(l.disksReplaceTitle(widget.member.name)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.free.isEmpty ? l.disksReplaceNoFree : l.disksReplaceChoose,
+            ),
+            for (final d in widget.free)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                selected: chosen?.id == d.id,
+                leading: Icon(
+                  chosen?.id == d.id
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                onTap: () => setState(() {
+                  _chosen = d;
+                  _wipe = false;
+                }),
+                title: Text(d.model),
+                subtitle: Text('${d.id} · ${formatBytes(d.sizeBytes)}'),
+              ),
+            if (chosen != null && chosen.hasData)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _wipe,
+                onChanged: (v) => setState(() => _wipe = v ?? false),
+                title: Text(
+                  l.disksWipeConfirm(chosen.model),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: ready
+              ? () => Navigator.pop(context, (chosen, _wipe))
+              : null,
+          child: Text(l.disksReview),
         ),
       ],
     );

@@ -122,5 +122,6 @@
   "error.GAMEDISK_UNSUPPORTED": "O disco de jogos precisa de um servidor Linux com o targetcli instalado",
   "error.GAMEDISK_EXISTS": "Já existe um disco de jogos com esse nome",
   "error.GAMEDISK_IN_USE": "O PC está ligado a este disco: desliga-o no PC antes de o apagar",
-  "error.GAMEDISK_FAILED": "Não foi possível criar o disco de jogos: {reason}"
+  "error.GAMEDISK_FAILED": "Não foi possível criar o disco de jogos: {reason}",
+  "error.DISKS_POOL_NOT_FOUND": "Esse conjunto de discos não existe neste servidor"
 }

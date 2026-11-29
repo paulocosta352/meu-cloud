@@ -7,6 +7,10 @@ e **o que deve acontecer**. Marca `[x]` quando passar; quando falhar, anota o qu
 Os testes automáticos (Vitest e flutter_test) estão noutra lista: os que ficaram para o fim do
 projeto são escritos e corridos de uma vez nessa altura.
 
+> **Já automático:** cada instalador (Windows, Linux x64/arm64, macOS Apple Silicon/Intel) é
+> instalado, arrancado, atualizado e desinstalado no GitHub Actions a cada versão. À mão fica o
+> que uma máquina de CI não mostra: janelas, reinício do computador, outra máquina na rede.
+
 ## Onde se testa
 
 | Sítio | O que é | Para quê |

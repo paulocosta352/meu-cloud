@@ -87,6 +87,11 @@ Os instaladores ainda **não estão assinados**:
 3. O GitHub Actions ([.github/workflows/release.yml](../.github/workflows/release.yml)) faz tudo
    isto em Windows, Linux x64/arm64 e macOS Apple Silicon/Intel quando se cria uma tag `v*`, e
    publica os instaladores e o `SHA256SUMS.txt` na versão.
+4. **Cada instalador é testado na própria máquina do GitHub antes de ser publicado:** instala-o
+   sem janelas, confirma que o serviço arranca, que o código do assistente fica no ficheiro e
+   que a app web abre, instala outra vez por cima (atualização) e desinstala, confirmando que as
+   definições ficam. No Linux testa também o `.tar.gz` com `install.sh`/`uninstall.sh`. Se
+   algum passo falhar, a versão não é publicada.
 
 Para criar uma versão:
 

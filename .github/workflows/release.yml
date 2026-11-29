@@ -92,6 +92,39 @@ jobs:
             "/DBundleDir=$PWD\dist\meu-cloud" "/DWinSW=$PWD\dist\WinSW-x64.exe" `
             "/DAppVersion=${{ steps.v.outputs.version }}" packaging\windows\meu-cloud.iss
 
+      - name: Testar o instalador do Windows (instalar, arrancar, reinstalar, desinstalar)
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Get-ChildItem dist\MeuCloud-Setup-*.exe).FullName
+          function Wait-Server {
+            for ($i = 0; $i -lt 90; $i++) {
+              try {
+                $r = Invoke-WebRequest http://127.0.0.1:3000/api/v1/setup/status -UseBasicParsing -TimeoutSec 2
+                if ($r.Content -match '"setup":true') { return }
+              } catch {}
+              Start-Sleep 2
+            }
+            throw 'O servidor não respondeu depois de instalar'
+          }
+          # 1) Instalar sem janelas: o serviço tem de arrancar sozinho e o assistente responder.
+          Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait
+          Wait-Server
+          if ((Get-Service MeuCloud).Status -ne 'Running') { throw 'Serviço meu-cloud parado' }
+          if (-not (Test-Path 'C:\ProgramData\MeuCloud\config\setup-code.txt')) { throw 'Sem setup-code.txt' }
+          $page = Invoke-WebRequest http://127.0.0.1:3000/ -UseBasicParsing
+          if ($page.Content -notmatch '<html') { throw 'A app web não abriu' }
+          # 2) Instalar por cima (atualização): continua a funcionar.
+          Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait
+          Wait-Server
+          # 3) Desinstalar: o serviço sai, as definições ficam.
+          Start-Process 'C:\Program Files\MeuCloud\unins000.exe' '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          for ($i = 0; $i -lt 30 -and (Get-Service MeuCloud -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          if (Get-Service MeuCloud -ErrorAction SilentlyContinue) { throw 'O serviço ficou depois de desinstalar' }
+          if (-not (Test-Path 'C:\ProgramData\MeuCloud\config')) { throw 'As definições foram apagadas' }
+          Write-Host 'Instalador do Windows: OK'
+
       # ---------------------------------------------------------------- Linux
       - name: Pacotes do Linux (.deb e .tar.gz)
         if: matrix.kind == 'linux'
@@ -106,6 +139,43 @@ jobs:
           chmod 755 dist/meu-cloud/install.sh dist/meu-cloud/uninstall.sh
           tar -C dist -czf "dist/meu-cloud-${V}-linux-${{ matrix.deb }}.tar.gz" meu-cloud
 
+      - name: Testar os pacotes do Linux (.deb e install.sh)
+        if: matrix.kind == 'linux'
+        shell: bash
+        run: |
+          set -eu
+          V="${{ steps.v.outputs.version }}"
+          wait_server() {
+            for i in $(seq 1 90); do
+              if curl -fs http://127.0.0.1:3000/api/v1/setup/status | grep -q '"setup":true'; then return 0; fi
+              sleep 2
+            done
+            echo "O servidor não respondeu"; sudo journalctl -u meu-cloud --no-pager | tail -50; exit 1
+          }
+          # 1) .deb: instala, o serviço arranca, o código fica no ficheiro, a app web abre.
+          sudo apt-get install -y "./dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
+          wait_server
+          systemctl is-active --quiet meu-cloud
+          sudo test -s /etc/meu-cloud/setup-code.txt
+          test "$(sudo stat -c %a /etc/meu-cloud)" = 700
+          curl -fs http://127.0.0.1:3000/ | grep -qi '<html'
+          # 2) Instalar por cima (atualização).
+          sudo apt-get install -y --reinstall "./dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
+          wait_server
+          # 3) Desinstalar: o serviço sai, as definições ficam.
+          sudo apt-get remove -y meu-cloud
+          if systemctl is-active --quiet meu-cloud; then echo "O serviço ficou ativo depois de remover"; exit 1; fi
+          sudo test -d /etc/meu-cloud
+          # 4) .tar.gz com install.sh (outras distribuições) e uninstall.sh.
+          T=$(mktemp -d)
+          tar -xzf "dist/meu-cloud-${V}-linux-${{ matrix.deb }}.tar.gz" -C "$T"
+          sudo "$T/meu-cloud/install.sh"
+          wait_server
+          sudo /opt/meu-cloud/uninstall.sh
+          if systemctl is-active --quiet meu-cloud; then echo "O serviço ficou ativo depois do uninstall.sh"; exit 1; fi
+          test ! -d /opt/meu-cloud
+          echo "Pacotes do Linux: OK"
+
       # ---------------------------------------------------------------- macOS
       - name: Instalador do macOS (.pkg)
         if: matrix.kind == 'macos'
@@ -114,6 +184,36 @@ jobs:
           V="${{ steps.v.outputs.version }}"
           ARCH=$(uname -m)
           sh packaging/macos/build-pkg.sh dist/meu-cloud "$V" "dist/MeuCloud-${V}-macos-${ARCH}.pkg"
+
+      - name: Testar o instalador do macOS (instalar, arrancar, reinstalar, desinstalar)
+        if: matrix.kind == 'macos'
+        shell: bash
+        run: |
+          set -eu
+          PKG=$(ls dist/MeuCloud-*.pkg)
+          CONFIG="/Library/Application Support/MeuCloud"
+          wait_server() {
+            for i in $(seq 1 90); do
+              if curl -fs http://127.0.0.1:3000/api/v1/setup/status | grep -q '"setup":true'; then return 0; fi
+              sleep 2
+            done
+            echo "O servidor não respondeu"; sudo tail -50 /Library/Logs/MeuCloud/meu-cloud.log || true; exit 1
+          }
+          # 1) Instalar: o LaunchDaemon arranca, o código fica no ficheiro, a app web abre.
+          sudo installer -pkg "$PKG" -target /
+          wait_server
+          sudo launchctl print system/pt.meucloud.server >/dev/null
+          sudo test -s "$CONFIG/setup-code.txt"
+          curl -fs http://127.0.0.1:3000/ | grep -qi '<html'
+          # 2) Instalar por cima (atualização).
+          sudo installer -pkg "$PKG" -target /
+          wait_server
+          # 3) Desinstalar: o serviço sai, as definições ficam.
+          sudo /usr/local/meu-cloud/uninstall.sh
+          if sudo launchctl print system/pt.meucloud.server >/dev/null 2>&1; then echo "O serviço ficou depois de desinstalar"; exit 1; fi
+          test ! -d /usr/local/meu-cloud
+          sudo test -d "$CONFIG"
+          echo "Instalador do macOS: OK"
 
       - uses: actions/upload-artifact@v4
         with:

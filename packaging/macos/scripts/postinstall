@@ -19,7 +19,9 @@ if [ -f "$CONFIG/setup-code.txt" ]; then
   # Mostra o código ao utilizador que está a instalar (o instalador corre como root).
   USER_NAME=$(stat -f %Su /dev/console 2>/dev/null)
   if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
-    sudo -u "$USER_NAME" osascript -e "display dialog \"O meu-cloud está a correr.\n\nAbre http://localhost:3000 e usa o código:\n\n$CODE\" buttons {\"OK\"} default button 1 with title \"meu-cloud\"" >/dev/null 2>&1 || true
+    # Em segundo plano: o instalador acaba logo, mesmo que ninguém carregue em OK
+    # (instalações automáticas, testes no GitHub Actions). A janela fecha-se sozinha ao fim de 10 min.
+    (sudo -u "$USER_NAME" osascript -e "display dialog \"O meu-cloud está a correr.\n\nAbre http://localhost:3000 e usa o código:\n\n$CODE\" buttons {\"OK\"} default button 1 with title \"meu-cloud\" giving up after 600" >/dev/null 2>&1 &)
     sudo -u "$USER_NAME" open "http://localhost:3000" >/dev/null 2>&1 || true
   fi
 fi

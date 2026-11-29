@@ -2570,4 +2570,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disksConfirmErase => 'Erase and create';
+
+  @override
+  String get gameDiskTitle => 'Game disk';
+
+  @override
+  String get gameDiskNew => 'New game disk';
+
+  @override
+  String get gameDiskExplain =>
+      'A disk on the server that your PC sees as its own over the network (iSCSI), to install games (Steam, Epic…). The game runs on the PC; the server only stores the files. Use a 1 Gbps network cable: over Wi-Fi it is slow.';
+
+  @override
+  String get gameDiskOnlyLinux =>
+      'The game disk needs a Linux server: Windows 10/11 and macOS have no iSCSI server (the gaming PC can be regular Windows).';
+
+  @override
+  String get gameDiskNeedsTargetcli =>
+      'The iSCSI server is missing on Linux: sudo apt install targetcli-fb';
+
+  @override
+  String get gameDiskEmpty => 'No game disks yet.';
+
+  @override
+  String get gameDiskConnected => 'PC connected now';
+
+  @override
+  String get gameDiskNotConnected => 'no PC connected';
+
+  @override
+  String gameDiskForPc(String pc) {
+    return 'only for $pc';
+  }
+
+  @override
+  String get gameDiskDelete => 'Delete';
+
+  @override
+  String get gameDiskDeleteFailed => 'Couldn\'t delete';
+
+  @override
+  String get gameDiskCaution =>
+      'One PC at a time: the same disk connected to two PCs corrupts the data. For two PCs, create a disk for each. Games are not in the off-site backup (they can be downloaded again).';
+
+  @override
+  String get gameDiskSize => 'Size (GB)';
+
+  @override
+  String get gameDiskWhere => 'Where';
+
+  @override
+  String gameDiskInPool(String pool) {
+    return 'ZFS set \"$pool\" (recommended)';
+  }
+
+  @override
+  String get gameDiskInFolder => 'In a file in a folder';
+
+  @override
+  String get gameDiskFolder => 'Folder';
+
+  @override
+  String get gameDiskPcName => 'PC\'s iSCSI name';
+
+  @override
+  String get gameDiskPcNameHelp =>
+      'On Windows: search \"iSCSI Initiator\" in Start → \"Configuration\" tab → \"Initiator name\". Only that PC can connect.';
+
+  @override
+  String get gameDiskCreating => 'Creating…';
+
+  @override
+  String get gameDiskCreate => 'Create';
+
+  @override
+  String get gameDiskReadyTitle => 'Disk created: connect it on the PC';
+
+  @override
+  String get gameDiskServerAddress => 'Server address';
+
+  @override
+  String get gameDiskTarget => 'Target';
+
+  @override
+  String get gameDiskChapName => 'CHAP name';
+
+  @override
+  String get gameDiskChapSecret => 'CHAP secret';
+
+  @override
+  String get gameDiskSecretOnce =>
+      'Copy the secret now: this is the only time it appears.';
+
+  @override
+  String get gameDiskWindowsSteps =>
+      'On the PC (iSCSI Initiator): 1) Targets → type the server address (the home network one) → Quick Connect → Done. 2) Pick the target → Connect → tick \"Add this connection to the list of Favorite Targets\" → Advanced → \"Enable CHAP log on\" → Name and Secret from above → OK → OK. 3) Disk Management: initialize the new disk (GPT), create an NTFS partition and give it a letter. 4) In Steam: Settings → Storage → Add drive.';
+
+  @override
+  String gameDiskDeleteTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get gameDiskDeleteBody =>
+      'Deletes the disk and ALL games on it. Disconnect it on the PC first. Type the name and your password.';
 }

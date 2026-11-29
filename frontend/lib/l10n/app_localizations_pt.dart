@@ -2459,4 +2459,108 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get disksConfirmErase => 'Apagar e criar';
+
+  @override
+  String get gameDiskTitle => 'Disco de jogos';
+
+  @override
+  String get gameDiskNew => 'Novo disco de jogos';
+
+  @override
+  String get gameDiskExplain =>
+      'Um disco no servidor que o teu PC vê como seu pela rede (iSCSI), para instalar jogos (Steam, Epic…). O jogo corre no PC; o servidor só guarda os ficheiros. Usa cabo de rede de 1 Gbps: por Wi-Fi fica lento.';
+
+  @override
+  String get gameDiskOnlyLinux =>
+      'O disco de jogos precisa de um servidor Linux: o Windows 10/11 e o macOS não trazem servidor iSCSI (o PC dos jogos pode ser Windows normal).';
+
+  @override
+  String get gameDiskNeedsTargetcli =>
+      'Falta instalar o servidor iSCSI no Linux: sudo apt install targetcli-fb';
+
+  @override
+  String get gameDiskEmpty => 'Ainda não há discos de jogos.';
+
+  @override
+  String get gameDiskConnected => 'PC ligado agora';
+
+  @override
+  String get gameDiskNotConnected => 'sem PC ligado';
+
+  @override
+  String gameDiskForPc(String pc) {
+    return 'só para $pc';
+  }
+
+  @override
+  String get gameDiskDelete => 'Apagar';
+
+  @override
+  String get gameDiskDeleteFailed => 'Não foi possível apagar';
+
+  @override
+  String get gameDiskCaution =>
+      'Um PC de cada vez: o mesmo disco ligado a dois PCs estraga os dados. Para dois PCs, cria um disco para cada um. Os jogos não entram no backup para fora (voltam a descarregar-se).';
+
+  @override
+  String get gameDiskSize => 'Tamanho (GB)';
+
+  @override
+  String get gameDiskWhere => 'Onde fica';
+
+  @override
+  String gameDiskInPool(String pool) {
+    return 'Conjunto ZFS \"$pool\" (recomendado)';
+  }
+
+  @override
+  String get gameDiskInFolder => 'Num ficheiro numa pasta';
+
+  @override
+  String get gameDiskFolder => 'Pasta';
+
+  @override
+  String get gameDiskPcName => 'Nome iSCSI do PC';
+
+  @override
+  String get gameDiskPcNameHelp =>
+      'No Windows: procura \"Iniciador iSCSI\" no Iniciar → separador \"Configuração\" → \"Nome do iniciador\". Só esse PC se pode ligar.';
+
+  @override
+  String get gameDiskCreating => 'A criar…';
+
+  @override
+  String get gameDiskCreate => 'Criar';
+
+  @override
+  String get gameDiskReadyTitle => 'Disco criado: liga-o no PC';
+
+  @override
+  String get gameDiskServerAddress => 'Endereço do servidor';
+
+  @override
+  String get gameDiskTarget => 'Destino';
+
+  @override
+  String get gameDiskChapName => 'Nome CHAP';
+
+  @override
+  String get gameDiskChapSecret => 'Segredo CHAP';
+
+  @override
+  String get gameDiskSecretOnce =>
+      'Copia o segredo agora: é a única vez que aparece.';
+
+  @override
+  String get gameDiskWindowsSteps =>
+      'No PC (Iniciador iSCSI): 1) Destinos → escreve o endereço do servidor (o da rede de casa) → Ligação rápida → Concluído. 2) Escolhe o destino → Ligar → marca \"Adicionar aos destinos favoritos\" → Avançadas → \"Ativar início de sessão CHAP\" → Nome e Segredo de cima → OK → OK. 3) Gestão de Discos: inicializa o disco novo (GPT), cria uma partição NTFS e dá-lhe uma letra. 4) No Steam: Definições → Armazenamento → Adicionar disco.';
+
+  @override
+  String gameDiskDeleteTitle(String name) {
+    return 'Apagar \"$name\"?';
+  }
+
+  @override
+  String get gameDiskDeleteBody =>
+      'Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password.';
 }

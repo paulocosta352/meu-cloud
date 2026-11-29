@@ -26,6 +26,7 @@ import '../external/external_repository.dart';
 import '../health/health_repository.dart';
 import '../access/access_repository.dart';
 import '../disks/disks_repository.dart';
+import '../gamedisk/gamedisk_repository.dart';
 import '../server_backup/server_backup_repository.dart';
 import '../network/network_repository.dart';
 import '../favorites/favorites_repository.dart';
@@ -75,6 +76,7 @@ class FilesScreen extends StatefulWidget {
     this.serverBackup,
     this.access,
     this.disks,
+    this.games,
   });
 
   final FilesRepository files;
@@ -137,6 +139,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Discos e redundância (admin), no ecrã Armazenamento.
   final DisksRepository? disks;
+
+  /// Disco de jogos (admin), no ecrã Armazenamento.
+  final GameDiskRepository? games;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1260,6 +1265,7 @@ class _FilesScreenState extends State<FilesScreen> {
           serverBackup: widget.serverBackup,
           access: widget.access,
           disks: widget.disks,
+          games: widget.games,
         ),
       ),
     );

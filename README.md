@@ -107,6 +107,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Disco de jogos** (admin, em Armazenamento → Disco de jogos; servidor Linux): um disco no
+  servidor que o teu PC vê como local pela rede (iSCSI) para instalar jogos no Steam/Epic. Só o
+  PC escolhido se liga, com password CHAP gerada pelo servidor; a app mostra os passos para o
+  Windows e se o PC está ligado. Ver [docs/games-disk.md](docs/games-disk.md).
 - **Instaladores para Windows, Linux e macOS** (`.exe`, `.deb`/`.tar.gz`, `.pkg`) com o Node e
   a app web incluídos: o meu-cloud fica a correr como serviço e o instalador mostra o código do
   assistente e abre o browser. Gerados no GitHub Actions a cada versão (`v*`), com o SHA-256 de
@@ -322,6 +326,6 @@ scripts/check.sh --all    # backend + frontend completos
         (macOS, launchd), com o Node incluído, gerados no GitHub Actions — ver
         [docs/install.md](docs/install.md)
   - [ ] Experimentar os instaladores em máquinas reais/VMs e assinar (Windows e Apple)
-- [ ] Opcional: disco de jogos no servidor por iSCSI (os jogos correm no teu PC; ver
-      [docs/games-disk.md](docs/games-disk.md))
+- [x] Opcional: disco de jogos no servidor por iSCSI, criado pela app (servidor Linux; os
+      jogos correm no teu PC) — ver [docs/games-disk.md](docs/games-disk.md)
 - [ ] iOS (Codemagic) e publicação nas lojas

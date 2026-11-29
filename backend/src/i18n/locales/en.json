@@ -115,5 +115,12 @@
   "error.DISKS_CHANGED": "The disks changed since the plan (plugged in, unplugged or swapped): check the list again",
   "error.DISKS_PLAN_EXPIRED": "The plan expired (10 minutes): plan again",
   "error.DISKS_BUSY": "A disk set is already being created",
-  "error.DISKS_NOT_PRIVILEGED": "The server must run as administrator to change disks"
+  "error.DISKS_NOT_PRIVILEGED": "The server must run as administrator to change disks",
+  "error.GAMEDISK_INVALID_INITIATOR": "Invalid PC iSCSI name (on Windows: iSCSI Initiator → Configuration, starts with iqn.)",
+  "error.GAMEDISK_INVALID_LOCATION": "Invalid disk location (a ZFS set or a folder with a full path)",
+  "error.GAMEDISK_NOT_FOUND": "Game disk not found",
+  "error.GAMEDISK_UNSUPPORTED": "The game disk needs a Linux server with targetcli installed",
+  "error.GAMEDISK_EXISTS": "A game disk with that name already exists",
+  "error.GAMEDISK_IN_USE": "The PC is connected to this disk: disconnect it on the PC before deleting",
+  "error.GAMEDISK_FAILED": "Couldn't create the game disk: {reason}"
 }

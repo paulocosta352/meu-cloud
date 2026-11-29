@@ -4,8 +4,29 @@ Usar o servidor (mesmo um PC velho e fraco) como **disco externo pela rede** par
 jogos. O jogo **corre no teu PC**, com o processador e a placa gráfica dele; o servidor só
 guarda os ficheiros. É como ter um disco externo grande ligado por cabo de rede.
 
-> Isto não passa pela app do Meu Cloud: é uma funcionalidade do sistema operativo do servidor
-> (Ubuntu) e do Windows. Fica aqui como passo opcional da fase 4 (Ubuntu + ZFS).
+## Pela app (recomendado)
+
+Em **Armazenamento → Disco de jogos** (só o admin, **servidor Linux**):
+
+1. Instala o servidor iSCSI uma vez: `sudo apt install targetcli-fb`.
+2. **Novo disco de jogos**: nome, tamanho, onde fica (um **conjunto ZFS** — cria um volume ZFS
+   — ou um ficheiro numa pasta) e o **nome iSCSI do teu PC** (Windows: "Iniciador iSCSI" →
+   separador "Configuração").
+3. A app mostra o que escrever no PC: o endereço do servidor, o destino, e o **nome e segredo
+   CHAP** (password gerada pelo servidor; aparece só uma vez). Só esse PC, com esse segredo, se
+   liga.
+4. A lista mostra se o PC está **ligado agora**. Apagar pede o nome escrito e a tua password, e
+   recusa enquanto o PC estiver ligado.
+
+O Windows 10/11 e o macOS **não têm servidor iSCSI**, por isso o disco de jogos só existe com o
+servidor em Linux. O PC dos jogos pode ser um Windows normal (é o cliente).
+
+Por dentro, a app usa o `targetcli` (LIO, o servidor iSCSI do próprio Linux): cria o volume
+(`zfs create -V … -o volblocksize=64K`) ou um ficheiro esparso, o destino
+`iqn.2026-11.pt.meucloud:<nome>`, uma ACL só para o teu PC com CHAP e `saveconfig`. Os discos
+criados à mão (com outros nomes) não aparecem nem são mexidos.
+
+## À mão (o que a app faz por ti)
 
 ## Porquê iSCSI e não uma pasta de rede
 

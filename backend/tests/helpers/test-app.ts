@@ -121,6 +121,15 @@ export async function createTestApp(
       byIdDir: path.join(storageDir, 'sem-by-id'),
       ...options.disks,
     },
+    // SEGURANÇA: o disco de jogos também nunca corre targetcli/zfs verdadeiros nos testes.
+    gameDisk: {
+      runner: async (cmd) => {
+        throw Object.assign(new Error(`${cmd}: não corre nos testes`), { code: 'ENOENT' });
+      },
+      privileged: async () => false,
+      saveConfigFile: path.join(storageDir, 'sem-saveconfig.json'),
+      configfs: path.join(storageDir, 'sem-configfs'),
+    },
   });
   const app = await buildApp(container);
 

@@ -1,3 +1,4 @@
+import { GameDiskService } from './modules/gamedisk/gamedisk.service.ts';
 import { DisksService } from './modules/disks/disks.service.ts';
 import type { Runner as DisksRunner } from './modules/disks/disks.inventory.ts';
 import { AccessService } from './modules/access/access.service.ts';
@@ -80,6 +81,7 @@ export interface Container {
   backupService: BackupService;
   accessService: AccessService;
   disksService: DisksService;
+  gameDiskService: GameDiskService;
   close(): void;
 }
 
@@ -94,6 +96,14 @@ export function createContainer(
       platform?: NodeJS.Platform;
       privileged?: () => Promise<boolean>;
       byIdDir?: string;
+    };
+    /** Testes: disco de jogos a fingir (NUNCA correr targetcli/zfs a sério nos testes). */
+    gameDisk?: {
+      runner?: DisksRunner;
+      platform?: NodeJS.Platform;
+      privileged?: () => Promise<boolean>;
+      saveConfigFile?: string;
+      configfs?: string;
     };
     /** Testes: Tailscale e Let's Encrypt a fingir. */
     access?: Pick<ConstructorParameters<typeof AccessService>[0], 'tailscale' | 'acme'>;
@@ -228,6 +238,11 @@ export function createContainer(
       hasher,
       migration: migrationService,
       ...overrides.disks,
+    }),
+    gameDiskService: new GameDiskService({
+      users: usersRepository,
+      hasher,
+      ...overrides.gameDisk,
     }),
     accessService: new AccessService({
       settings: new SettingsFile(config.configDir),

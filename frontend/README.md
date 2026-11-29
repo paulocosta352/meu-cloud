@@ -50,6 +50,7 @@ lib/
     ├── favorites/            favoritos (estrela) e o ecrã "Recentes e favoritos"
     ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
     │                         links" e a página pública /s/<token> (abre sem login, na web)
+    ├── gamedisk/             "Disco de jogos" (admin): iSCSI com CHAP para o PC dos jogos
     ├── disks/                "Discos e redundância" (admin): discos físicos, conjuntos, criar
     ├── access/               "Acesso de fora de casa" (admin): Tailscale, domínio público, HTTPS
     ├── server_backup/        "Backup para fora" (admin): destinos, progresso, ver e restaurar

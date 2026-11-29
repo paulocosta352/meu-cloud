@@ -189,6 +189,16 @@ com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + 
 ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Disco de jogos (`/admin/game-disks`, só admin, servidor Linux)
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/admin/game-disks` | `{platform, supported, reason (platform/targetcli), privileged, disks: [{name, target, backing: {kind, path}, sizeBytes, initiator, chapUser, connected}], pools, addresses}` |
+| POST | `/admin/game-disks` | `{name, sizeGb (10–262144), backing: {kind: zvol, pool} \| {kind: file, dir}, initiator}` → 201 `{disk, secret, addresses}` (o segredo CHAP só aparece aqui) |
+| POST | `/admin/game-disks/:name/delete` | `{confirmName, password}` → 204; apaga o disco e os jogos |
+
+Ver [games-disk.md](games-disk.md).
+
 ## Discos e redundância (`/admin/disks`, só admin)
 
 | Método | Rota | Resposta |

@@ -80,6 +80,13 @@ e registá-lo em `i18n.ts`.
 | `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
+| `GAMEDISK_INVALID_INITIATOR` | 400 | Nome iSCSI do PC inválido |
+| `GAMEDISK_INVALID_LOCATION` | 400 | Conjunto ZFS ou pasta inválidos |
+| `GAMEDISK_NOT_FOUND` | 404 | Disco de jogos inexistente |
+| `GAMEDISK_UNSUPPORTED` | 409 | Servidor não é Linux ou falta o `targetcli` |
+| `GAMEDISK_EXISTS` | 409 | Já há um disco de jogos com esse nome |
+| `GAMEDISK_IN_USE` | 409 | O PC está ligado ao disco que se quer apagar |
+| `GAMEDISK_FAILED` | 502 | Um comando do `targetcli`/`zfs` falhou; `{reason}` na mensagem |
 | `DISKS_INVALID_NAME` | 400 | Nome do conjunto inválido (3–24 minúsculas e números) |
 | `DISKS_INVALID_CHOICE` | 400 | Tipo impossível para esse número de discos neste sistema |
 | `DISKS_HAS_DATA` | 400 | Disco com dados não confirmado em `wipe` |

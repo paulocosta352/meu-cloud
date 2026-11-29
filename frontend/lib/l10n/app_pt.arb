@@ -1937,5 +1937,56 @@
   },
   "disksConfirmName": "Nome do conjunto",
   "disksConfirmPassword": "A tua password",
-  "disksConfirmErase": "Apagar e criar"
+  "disksConfirmErase": "Apagar e criar",
+  "gameDiskTitle": "Disco de jogos",
+  "gameDiskNew": "Novo disco de jogos",
+  "gameDiskExplain": "Um disco no servidor que o teu PC vê como seu pela rede (iSCSI), para instalar jogos (Steam, Epic…). O jogo corre no PC; o servidor só guarda os ficheiros. Usa cabo de rede de 1 Gbps: por Wi-Fi fica lento.",
+  "gameDiskOnlyLinux": "O disco de jogos precisa de um servidor Linux: o Windows 10/11 e o macOS não trazem servidor iSCSI (o PC dos jogos pode ser Windows normal).",
+  "gameDiskNeedsTargetcli": "Falta instalar o servidor iSCSI no Linux: sudo apt install targetcli-fb",
+  "gameDiskEmpty": "Ainda não há discos de jogos.",
+  "gameDiskConnected": "PC ligado agora",
+  "gameDiskNotConnected": "sem PC ligado",
+  "gameDiskForPc": "só para {pc}",
+  "@gameDiskForPc": {
+    "placeholders": {
+      "pc": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDiskDelete": "Apagar",
+  "gameDiskDeleteFailed": "Não foi possível apagar",
+  "gameDiskCaution": "Um PC de cada vez: o mesmo disco ligado a dois PCs estraga os dados. Para dois PCs, cria um disco para cada um. Os jogos não entram no backup para fora (voltam a descarregar-se).",
+  "gameDiskSize": "Tamanho (GB)",
+  "gameDiskWhere": "Onde fica",
+  "gameDiskInPool": "Conjunto ZFS \"{pool}\" (recomendado)",
+  "@gameDiskInPool": {
+    "placeholders": {
+      "pool": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDiskInFolder": "Num ficheiro numa pasta",
+  "gameDiskFolder": "Pasta",
+  "gameDiskPcName": "Nome iSCSI do PC",
+  "gameDiskPcNameHelp": "No Windows: procura \"Iniciador iSCSI\" no Iniciar → separador \"Configuração\" → \"Nome do iniciador\". Só esse PC se pode ligar.",
+  "gameDiskCreating": "A criar…",
+  "gameDiskCreate": "Criar",
+  "gameDiskReadyTitle": "Disco criado: liga-o no PC",
+  "gameDiskServerAddress": "Endereço do servidor",
+  "gameDiskTarget": "Destino",
+  "gameDiskChapName": "Nome CHAP",
+  "gameDiskChapSecret": "Segredo CHAP",
+  "gameDiskSecretOnce": "Copia o segredo agora: é a única vez que aparece.",
+  "gameDiskWindowsSteps": "No PC (Iniciador iSCSI): 1) Destinos → escreve o endereço do servidor (o da rede de casa) → Ligação rápida → Concluído. 2) Escolhe o destino → Ligar → marca \"Adicionar aos destinos favoritos\" → Avançadas → \"Ativar início de sessão CHAP\" → Nome e Segredo de cima → OK → OK. 3) Gestão de Discos: inicializa o disco novo (GPT), cria uma partição NTFS e dá-lhe uma letra. 4) No Steam: Definições → Armazenamento → Adicionar disco.",
+  "gameDiskDeleteTitle": "Apagar \"{name}\"?",
+  "@gameDiskDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDiskDeleteBody": "Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password."
 }

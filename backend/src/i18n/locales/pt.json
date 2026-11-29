@@ -115,5 +115,12 @@
   "error.DISKS_CHANGED": "Os discos mudaram desde o plano (ligados, desligados ou trocados): vê a lista outra vez",
   "error.DISKS_PLAN_EXPIRED": "O plano expirou (10 minutos): faz o plano outra vez",
   "error.DISKS_BUSY": "Já está a ser criado um conjunto de discos",
-  "error.DISKS_NOT_PRIVILEGED": "O servidor tem de correr como administrador para mexer nos discos"
+  "error.DISKS_NOT_PRIVILEGED": "O servidor tem de correr como administrador para mexer nos discos",
+  "error.GAMEDISK_INVALID_INITIATOR": "Nome iSCSI do PC inválido (no Windows: Iniciador iSCSI → Configuração, começa por iqn.)",
+  "error.GAMEDISK_INVALID_LOCATION": "Sítio do disco inválido (um conjunto ZFS ou uma pasta com caminho completo)",
+  "error.GAMEDISK_NOT_FOUND": "Disco de jogos não encontrado",
+  "error.GAMEDISK_UNSUPPORTED": "O disco de jogos precisa de um servidor Linux com o targetcli instalado",
+  "error.GAMEDISK_EXISTS": "Já existe um disco de jogos com esse nome",
+  "error.GAMEDISK_IN_USE": "O PC está ligado a este disco: desliga-o no PC antes de o apagar",
+  "error.GAMEDISK_FAILED": "Não foi possível criar o disco de jogos: {reason}"
 }

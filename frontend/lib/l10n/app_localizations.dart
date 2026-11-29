@@ -4090,6 +4090,186 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apagar e criar'**
   String get disksConfirmErase;
+
+  /// No description provided for @gameDiskTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disco de jogos'**
+  String get gameDiskTitle;
+
+  /// No description provided for @gameDiskNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo disco de jogos'**
+  String get gameDiskNew;
+
+  /// No description provided for @gameDiskExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um disco no servidor que o teu PC vê como seu pela rede (iSCSI), para instalar jogos (Steam, Epic…). O jogo corre no PC; o servidor só guarda os ficheiros. Usa cabo de rede de 1 Gbps: por Wi-Fi fica lento.'**
+  String get gameDiskExplain;
+
+  /// No description provided for @gameDiskOnlyLinux.
+  ///
+  /// In pt, this message translates to:
+  /// **'O disco de jogos precisa de um servidor Linux: o Windows 10/11 e o macOS não trazem servidor iSCSI (o PC dos jogos pode ser Windows normal).'**
+  String get gameDiskOnlyLinux;
+
+  /// No description provided for @gameDiskNeedsTargetcli.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falta instalar o servidor iSCSI no Linux: sudo apt install targetcli-fb'**
+  String get gameDiskNeedsTargetcli;
+
+  /// No description provided for @gameDiskEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há discos de jogos.'**
+  String get gameDiskEmpty;
+
+  /// No description provided for @gameDiskConnected.
+  ///
+  /// In pt, this message translates to:
+  /// **'PC ligado agora'**
+  String get gameDiskConnected;
+
+  /// No description provided for @gameDiskNotConnected.
+  ///
+  /// In pt, this message translates to:
+  /// **'sem PC ligado'**
+  String get gameDiskNotConnected;
+
+  /// No description provided for @gameDiskForPc.
+  ///
+  /// In pt, this message translates to:
+  /// **'só para {pc}'**
+  String gameDiskForPc(String pc);
+
+  /// No description provided for @gameDiskDelete.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar'**
+  String get gameDiskDelete;
+
+  /// No description provided for @gameDiskDeleteFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível apagar'**
+  String get gameDiskDeleteFailed;
+
+  /// No description provided for @gameDiskCaution.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um PC de cada vez: o mesmo disco ligado a dois PCs estraga os dados. Para dois PCs, cria um disco para cada um. Os jogos não entram no backup para fora (voltam a descarregar-se).'**
+  String get gameDiskCaution;
+
+  /// No description provided for @gameDiskSize.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tamanho (GB)'**
+  String get gameDiskSize;
+
+  /// No description provided for @gameDiskWhere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde fica'**
+  String get gameDiskWhere;
+
+  /// No description provided for @gameDiskInPool.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conjunto ZFS \"{pool}\" (recomendado)'**
+  String gameDiskInPool(String pool);
+
+  /// No description provided for @gameDiskInFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Num ficheiro numa pasta'**
+  String get gameDiskInFolder;
+
+  /// No description provided for @gameDiskFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta'**
+  String get gameDiskFolder;
+
+  /// No description provided for @gameDiskPcName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome iSCSI do PC'**
+  String get gameDiskPcName;
+
+  /// No description provided for @gameDiskPcNameHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'No Windows: procura \"Iniciador iSCSI\" no Iniciar → separador \"Configuração\" → \"Nome do iniciador\". Só esse PC se pode ligar.'**
+  String get gameDiskPcNameHelp;
+
+  /// No description provided for @gameDiskCreating.
+  ///
+  /// In pt, this message translates to:
+  /// **'A criar…'**
+  String get gameDiskCreating;
+
+  /// No description provided for @gameDiskCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get gameDiskCreate;
+
+  /// No description provided for @gameDiskReadyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disco criado: liga-o no PC'**
+  String get gameDiskReadyTitle;
+
+  /// No description provided for @gameDiskServerAddress.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço do servidor'**
+  String get gameDiskServerAddress;
+
+  /// No description provided for @gameDiskTarget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Destino'**
+  String get gameDiskTarget;
+
+  /// No description provided for @gameDiskChapName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome CHAP'**
+  String get gameDiskChapName;
+
+  /// No description provided for @gameDiskChapSecret.
+  ///
+  /// In pt, this message translates to:
+  /// **'Segredo CHAP'**
+  String get gameDiskChapSecret;
+
+  /// No description provided for @gameDiskSecretOnce.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copia o segredo agora: é a única vez que aparece.'**
+  String get gameDiskSecretOnce;
+
+  /// No description provided for @gameDiskWindowsSteps.
+  ///
+  /// In pt, this message translates to:
+  /// **'No PC (Iniciador iSCSI): 1) Destinos → escreve o endereço do servidor (o da rede de casa) → Ligação rápida → Concluído. 2) Escolhe o destino → Ligar → marca \"Adicionar aos destinos favoritos\" → Avançadas → \"Ativar início de sessão CHAP\" → Nome e Segredo de cima → OK → OK. 3) Gestão de Discos: inicializa o disco novo (GPT), cria uma partição NTFS e dá-lhe uma letra. 4) No Steam: Definições → Armazenamento → Adicionar disco.'**
+  String get gameDiskWindowsSteps;
+
+  /// No description provided for @gameDiskDeleteTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apagar \"{name}\"?'**
+  String gameDiskDeleteTitle(String name);
+
+  /// No description provided for @gameDiskDeleteBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password.'**
+  String get gameDiskDeleteBody;
 }
 
 class _AppLocalizationsDelegate

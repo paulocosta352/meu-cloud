@@ -279,6 +279,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
 - [Instalar (Windows, Linux, macOS)](docs/install.md)
+- [Plano de testes manuais](docs/test-plan.md)
 - [Discos e redundância pela app](docs/disks.md)
 - [Acesso de fora de casa (HTTPS)](docs/access.md)
 - [Backup do servidor para fora](docs/backup.md)

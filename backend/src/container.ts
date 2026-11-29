@@ -1,3 +1,4 @@
+import { AccessService } from './modules/access/access.service.ts';
 import { BackupService, type BackupDeps } from './modules/backup/backup.service.ts';
 import { HealthService } from './modules/health/health.service.ts';
 import { systemProbes, type HealthProbes } from './modules/health/health.probes.ts';
@@ -75,6 +76,7 @@ export interface Container {
   networkMonitor: NetworkMonitor;
   healthService: HealthService;
   backupService: BackupService;
+  accessService: AccessService;
   close(): void;
 }
 
@@ -83,6 +85,8 @@ export function createContainer(
   overrides: {
     mailer?: Mailer;
     healthProbes?: HealthProbes;
+    /** Testes: Tailscale e Let's Encrypt a fingir. */
+    access?: Pick<ConstructorParameters<typeof AccessService>[0], 'tailscale' | 'acme'>;
     /** Testes: scrypt mais leve e destinos inventados. */
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
   } = {},
@@ -209,6 +213,11 @@ export function createContainer(
     }),
     migrationService,
     backupService,
+    accessService: new AccessService({
+      settings: new SettingsFile(config.configDir),
+      certDir: path.join(config.configDir, 'certs'),
+      ...overrides.access,
+    }),
     close: () => db.close(),
   };
 }

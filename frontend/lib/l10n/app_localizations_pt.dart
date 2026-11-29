@@ -2131,4 +2131,141 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get serverBackupBrowseHelp =>
       'A base de dados só se restaura pela linha de comandos (servidor perdido): ver docs/backup.md.';
+
+  @override
+  String get accessTitle => 'Acesso de fora de casa';
+
+  @override
+  String get accessRefresh => 'Atualizar';
+
+  @override
+  String get accessDomainNeedsBoth => 'Escreve o domínio e o email.';
+
+  @override
+  String get accessRemoveDomainTitle => 'Remover o domínio público?';
+
+  @override
+  String get accessRemoveDomainBody =>
+      'O servidor deixa de responder por esse domínio e os links públicos voltam a usar o endereço da Tailscale (se estiver ligada).';
+
+  @override
+  String get accessRemoveDomain => 'Remover domínio';
+
+  @override
+  String get accessHttpsPort => 'Porta HTTPS';
+
+  @override
+  String get accessHttpsPortHelp =>
+      'Normalmente 443. Usa outra só se a 443 estiver ocupada.';
+
+  @override
+  String accessHttpsOn(int port) {
+    return 'HTTPS ligado (porta $port)';
+  }
+
+  @override
+  String get accessHttpsOff =>
+      'HTTPS desligado: liga a Tailscale ou um domínio abaixo';
+
+  @override
+  String accessHttpsError(String error) {
+    return 'Não foi possível abrir a porta: $error';
+  }
+
+  @override
+  String get accessChangePort => 'Mudar porta';
+
+  @override
+  String get accessPublicUrl => 'Endereço dos links públicos';
+
+  @override
+  String get accessCopy => 'Copiar';
+
+  @override
+  String get accessRequesting => 'A pedir o certificado…';
+
+  @override
+  String accessCertError(String error) {
+    return 'Não foi possível obter o certificado: $error';
+  }
+
+  @override
+  String accessCertValid(String date) {
+    return 'Certificado válido até $date (renova-se sozinho)';
+  }
+
+  @override
+  String get accessTailscale => 'Tailscale';
+
+  @override
+  String get accessTailscaleExplain =>
+      'Para ti e para a família: só quem está na tua rede Tailscale chega ao servidor. Nada fica aberto na internet.';
+
+  @override
+  String get accessTailscaleMissing =>
+      'A Tailscale não está instalada neste servidor (tailscale.com/download).';
+
+  @override
+  String get accessTailscaleOff =>
+      'A Tailscale está instalada mas desligada: abre-a e entra na tua conta.';
+
+  @override
+  String get accessTailscaleNoHttps =>
+      'Ligada, mas os certificados HTTPS estão desligados na tua rede Tailscale.';
+
+  @override
+  String accessTailscaleReady(String host) {
+    return 'Pronta: https://$host';
+  }
+
+  @override
+  String get accessTailscaleHowTo =>
+      'Para ligar: entra em login.tailscale.com → DNS → ativa \"MagicDNS\" e \"HTTPS Certificates\". Depois liga o interruptor acima.';
+
+  @override
+  String get accessDomain => 'Domínio público';
+
+  @override
+  String get accessDomainExplain =>
+      'Para quem não tem Tailscale (ex.: abrir um link partilhado ou enviar-te ficheiros). Certificado Let\'s Encrypt grátis, pedido e renovado pelo servidor.';
+
+  @override
+  String get accessDomainSteps =>
+      'Antes: 1) no teu fornecedor de domínio, cria um registo A do domínio para o IP público de casa; 2) no router, reencaminha as portas 80 e 443 (TCP) para este servidor.';
+
+  @override
+  String get accessDomainName => 'Domínio';
+
+  @override
+  String get accessDomainEmail => 'Email';
+
+  @override
+  String get accessDomainEmailHelp =>
+      'A Let\'s Encrypt avisa por aqui se algo correr mal com o certificado.';
+
+  @override
+  String get accessPublicOnly => 'Só links públicos e pedidos de ficheiros';
+
+  @override
+  String get accessPublicOnlyHelp =>
+      'Pelo domínio não se entra na conta: só se abrem links partilhados e se enviam ficheiros pedidos. Para entrar, usa a Tailscale. É o mais seguro.';
+
+  @override
+  String get accessGetCertificate => 'Guardar e obter certificado';
+
+  @override
+  String get accessDomainNoDns => 'O domínio ainda não aponta para nenhum IP.';
+
+  @override
+  String accessDomainPointsTo(String ips) {
+    return 'Aponta para $ips';
+  }
+
+  @override
+  String accessPort80Error(String error) {
+    return 'A porta 80 não abriu (precisa dela para o certificado): $error';
+  }
+
+  @override
+  String get accessTryAgain => 'Tentar outra vez';
 }

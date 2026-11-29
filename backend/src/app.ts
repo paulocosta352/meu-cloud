@@ -20,6 +20,8 @@ import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { contentRoutes } from './modules/content/content.routes.ts';
 import { vaultRoutes } from './modules/vault/vault.routes.ts';
+import { accessRoutes, publicUrlRoute } from './modules/access/access.routes.ts';
+import { allowedOnPublicDomain } from './modules/access/access.service.ts';
 import { backupRoutes } from './modules/backup/backup.routes.ts';
 import { healthRoutes } from './modules/health/health.routes.ts';
 import { networkRoutes } from './modules/network/network.routes.ts';
@@ -80,6 +82,16 @@ export async function buildApp(
 
   const guards = createAuthGuards(app, container.authService);
 
+  // Domínio público "só para links públicos": tudo o resto não existe por esse nome.
+  app.addHook('onRequest', async (request) => {
+    if (
+      container.accessService.isRestrictedHost(request.hostname) &&
+      !allowedOnPublicDomain(request.method, request.url)
+    ) {
+      throw new AppError('ROUTE_NOT_FOUND');
+    }
+  });
+
   // A mudar de disco: só leitura. Ver e descarregar continua; o resto espera pelo fim
   // (assim nada muda no disco antigo a meio da cópia). O login também continua.
   const MIGRATION_URL = `${API_PREFIX}/admin/storage/migration`;
@@ -110,6 +122,8 @@ export async function buildApp(
   await app.register(networkRoutes(container, guards), { prefix: `${API_PREFIX}/network` });
   await app.register(healthRoutes(container, guards), { prefix: `${API_PREFIX}/admin/health` });
   await app.register(backupRoutes(container, guards), { prefix: `${API_PREFIX}/admin/backup` });
+  await app.register(accessRoutes(container, guards), { prefix: `${API_PREFIX}/admin/access` });
+  await app.register(publicUrlRoute(container, guards), { prefix: `${API_PREFIX}/access` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });
@@ -177,6 +191,7 @@ export async function buildApp(
     clearInterval(purgeTimer);
     clearTimeout(healthStart);
     clearInterval(healthTimer);
+    await container.accessService.stop();
     container.networkMonitor.stop();
   });
 

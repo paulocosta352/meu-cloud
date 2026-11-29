@@ -2242,4 +2242,140 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverBackupBrowseHelp =>
       'The database is only restored from the command line (server lost): see docs/backup.md.';
+
+  @override
+  String get accessTitle => 'Access from outside';
+
+  @override
+  String get accessRefresh => 'Refresh';
+
+  @override
+  String get accessDomainNeedsBoth => 'Enter the domain and the email.';
+
+  @override
+  String get accessRemoveDomainTitle => 'Remove the public domain?';
+
+  @override
+  String get accessRemoveDomainBody =>
+      'The server stops answering on that domain and public links go back to the Tailscale address (if it is on).';
+
+  @override
+  String get accessRemoveDomain => 'Remove domain';
+
+  @override
+  String get accessHttpsPort => 'HTTPS port';
+
+  @override
+  String get accessHttpsPortHelp =>
+      'Usually 443. Use another one only if 443 is taken.';
+
+  @override
+  String accessHttpsOn(int port) {
+    return 'HTTPS on (port $port)';
+  }
+
+  @override
+  String get accessHttpsOff => 'HTTPS off: turn on Tailscale or a domain below';
+
+  @override
+  String accessHttpsError(String error) {
+    return 'Couldn\'t open the port: $error';
+  }
+
+  @override
+  String get accessChangePort => 'Change port';
+
+  @override
+  String get accessPublicUrl => 'Public link address';
+
+  @override
+  String get accessCopy => 'Copy';
+
+  @override
+  String get accessRequesting => 'Requesting the certificate…';
+
+  @override
+  String accessCertError(String error) {
+    return 'Couldn\'t get the certificate: $error';
+  }
+
+  @override
+  String accessCertValid(String date) {
+    return 'Certificate valid until $date (renews on its own)';
+  }
+
+  @override
+  String get accessTailscale => 'Tailscale';
+
+  @override
+  String get accessTailscaleExplain =>
+      'For you and your family: only people on your Tailscale network reach the server. Nothing is open to the internet.';
+
+  @override
+  String get accessTailscaleMissing =>
+      'Tailscale isn\'t installed on this server (tailscale.com/download).';
+
+  @override
+  String get accessTailscaleOff =>
+      'Tailscale is installed but off: open it and sign in.';
+
+  @override
+  String get accessTailscaleNoHttps =>
+      'On, but HTTPS certificates are turned off in your Tailscale network.';
+
+  @override
+  String accessTailscaleReady(String host) {
+    return 'Ready: https://$host';
+  }
+
+  @override
+  String get accessTailscaleHowTo =>
+      'To turn it on: go to login.tailscale.com → DNS → enable \"MagicDNS\" and \"HTTPS Certificates\". Then flip the switch above.';
+
+  @override
+  String get accessDomain => 'Public domain';
+
+  @override
+  String get accessDomainExplain =>
+      'For people without Tailscale (e.g. opening a shared link or sending you files). Free Let\'s Encrypt certificate, requested and renewed by the server.';
+
+  @override
+  String get accessDomainSteps =>
+      'First: 1) at your domain provider, create an A record from the domain to your home public IP; 2) on the router, forward ports 80 and 443 (TCP) to this server.';
+
+  @override
+  String get accessDomainName => 'Domain';
+
+  @override
+  String get accessDomainEmail => 'Email';
+
+  @override
+  String get accessDomainEmailHelp =>
+      'Let\'s Encrypt warns you here if something goes wrong with the certificate.';
+
+  @override
+  String get accessPublicOnly => 'Public links and file requests only';
+
+  @override
+  String get accessPublicOnlyHelp =>
+      'You can\'t sign in through the domain: it only opens shared links and file requests. Use Tailscale to sign in. It\'s the safest.';
+
+  @override
+  String get accessGetCertificate => 'Save and get certificate';
+
+  @override
+  String get accessDomainNoDns => 'The domain doesn\'t point to any IP yet.';
+
+  @override
+  String accessDomainPointsTo(String ips) {
+    return 'Points to $ips';
+  }
+
+  @override
+  String accessPort80Error(String error) {
+    return 'Port 80 didn\'t open (needed for the certificate): $error';
+  }
+
+  @override
+  String get accessTryAgain => 'Try again';
 }

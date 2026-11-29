@@ -80,10 +80,15 @@ e registá-lo em `i18n.ts`.
 | `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
+| `ACCESS_DOMAIN_INVALID` | 400 | Domínio mal escrito (ou um nome `.ts.net`) |
 | `BACKUP_WRONG_PASSWORD` | 400 | O destino já tem um backup com outra password |
 | `BACKUP_INSIDE_STORAGE` | 400 | Pasta de backup dentro do próprio armazenamento |
 | `BACKUP_NOT_FOUND` | 404 | Destino de backup inexistente |
 | `BACKUP_SNAPSHOT_NOT_FOUND` | 404 | Backup (ou caminho dentro dele) inexistente |
+| `ACCESS_TAILSCALE_MISSING` | 409 | Tailscale não instalada no servidor |
+| `ACCESS_TAILSCALE_OFF` | 409 | Tailscale instalada mas desligada |
+| `ACCESS_TAILSCALE_HTTPS_OFF` | 409 | "HTTPS Certificates" desligado na consola da Tailscale |
+| `ACCESS_PORT80_BUSY` | 409 | A porta 80 (desafio da Let's Encrypt) não abriu |
 | `BACKUP_BUSY` | 409 | Já há um backup ou restauro a decorrer |
 | `BACKUP_SECRETS_UNREADABLE` | 409 | Destino guardado por outro servidor (restaurado de um backup): remover e juntar de novo |
 | `LAST_ADMIN` | 409 | O único admin a tentar apagar a própria conta |

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { AccessSettings } from '../modules/access/access.service.ts';
 
 /** O que o servidor guarda sozinho (não é preciso escrever nada num .env). */
 export interface SavedSettings {
@@ -11,6 +12,8 @@ export interface SavedSettings {
   /** Depois de mudar de disco: onde ficou a cópia antiga (intacta) e quando se mudou. */
   previousStorageDir?: string | null;
   migratedAt?: string | null;
+  /** Acesso de fora de casa (Tailscale, domínio público, porta HTTPS). */
+  access?: Partial<AccessSettings>;
 }
 
 /**

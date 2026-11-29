@@ -5,6 +5,8 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../external/external_folders_screen.dart';
 import '../external/external_repository.dart';
+import '../access/access_repository.dart';
+import '../access/access_screen.dart';
 import '../health/health_repository.dart';
 import '../server_backup/server_backup_repository.dart';
 import '../server_backup/server_backup_screen.dart';
@@ -29,6 +31,7 @@ class StorageScreen extends StatefulWidget {
     this.network,
     this.health,
     this.serverBackup,
+    this.access,
   });
 
   final StorageRepository storage;
@@ -41,6 +44,9 @@ class StorageScreen extends StatefulWidget {
 
   /// Backup do servidor para fora (admin). Se definido, mostra o botão.
   final ServerBackupRepository? serverBackup;
+
+  /// Acesso de fora de casa e HTTPS (admin). Se definido, mostra o botão.
+  final AccessRepository? access;
   final bool isAdmin;
 
   /// Pastas dos discos (admin). Se definido, mostra o botão.
@@ -152,6 +158,16 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.access != null)
+            IconButton(
+              icon: const Icon(Icons.public),
+              tooltip: context.l10n.accessTitle,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccessScreen(access: widget.access!),
+                ),
+              ),
+            ),
           if (widget.isAdmin && widget.serverBackup != null)
             IconButton(
               icon: const Icon(Icons.cloud_sync_outlined),

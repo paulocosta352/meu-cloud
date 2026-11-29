@@ -139,6 +139,8 @@ async function startApp(container: Container) {
   const app = await buildApp(container, { logger: loggerOptions(config.logLevel, config.logFile) });
   await app.listen({ port: config.port, host: config.host });
   app.log.info(`Armazenamento: ${config.storageDir}`);
+  // HTTPS (Tailscale / domínio público), se o admin o ligou no ecrã "Acesso".
+  await container.accessService.start((req, res) => app.routing(req, res));
   return { app, container };
 }
 

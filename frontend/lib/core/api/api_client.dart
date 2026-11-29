@@ -28,6 +28,13 @@ class ApiClient {
       _dio.options.baseUrl.replaceFirst(RegExp(r'/api/v1$'), '');
   set baseUrl(String value) => _dio.options.baseUrl = '$value/api/v1';
 
+  /// Endereço público do servidor (domínio ou Tailscale com HTTPS), dado por ele depois do
+  /// login. Os links públicos usam-no: quem os recebe pode não estar na nossa rede.
+  String? publicBaseUrl;
+
+  /// Base dos links públicos e dos pedidos de ficheiros.
+  String get shareBaseUrl => publicBaseUrl ?? baseUrl;
+
   /// Língua das mensagens de erro do servidor (cabeçalho Accept-Language).
   set language(String code) => _dio.options.headers['Accept-Language'] = code;
 

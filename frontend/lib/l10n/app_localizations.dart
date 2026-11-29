@@ -3598,6 +3598,228 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A base de dados só se restaura pela linha de comandos (servidor perdido): ver docs/backup.md.'**
   String get serverBackupBrowseHelp;
+
+  /// No description provided for @accessTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acesso de fora de casa'**
+  String get accessTitle;
+
+  /// No description provided for @accessRefresh.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get accessRefresh;
+
+  /// No description provided for @accessDomainNeedsBoth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve o domínio e o email.'**
+  String get accessDomainNeedsBoth;
+
+  /// No description provided for @accessRemoveDomainTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover o domínio público?'**
+  String get accessRemoveDomainTitle;
+
+  /// No description provided for @accessRemoveDomainBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor deixa de responder por esse domínio e os links públicos voltam a usar o endereço da Tailscale (se estiver ligada).'**
+  String get accessRemoveDomainBody;
+
+  /// No description provided for @accessRemoveDomain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover domínio'**
+  String get accessRemoveDomain;
+
+  /// No description provided for @accessHttpsPort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Porta HTTPS'**
+  String get accessHttpsPort;
+
+  /// No description provided for @accessHttpsPortHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Normalmente 443. Usa outra só se a 443 estiver ocupada.'**
+  String get accessHttpsPortHelp;
+
+  /// No description provided for @accessHttpsOn.
+  ///
+  /// In pt, this message translates to:
+  /// **'HTTPS ligado (porta {port})'**
+  String accessHttpsOn(int port);
+
+  /// No description provided for @accessHttpsOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'HTTPS desligado: liga a Tailscale ou um domínio abaixo'**
+  String get accessHttpsOff;
+
+  /// No description provided for @accessHttpsError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível abrir a porta: {error}'**
+  String accessHttpsError(String error);
+
+  /// No description provided for @accessChangePort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar porta'**
+  String get accessChangePort;
+
+  /// No description provided for @accessPublicUrl.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endereço dos links públicos'**
+  String get accessPublicUrl;
+
+  /// No description provided for @accessCopy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copiar'**
+  String get accessCopy;
+
+  /// No description provided for @accessRequesting.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pedir o certificado…'**
+  String get accessRequesting;
+
+  /// No description provided for @accessCertError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível obter o certificado: {error}'**
+  String accessCertError(String error);
+
+  /// No description provided for @accessCertValid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Certificado válido até {date} (renova-se sozinho)'**
+  String accessCertValid(String date);
+
+  /// No description provided for @accessTailscale.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tailscale'**
+  String get accessTailscale;
+
+  /// No description provided for @accessTailscaleExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para ti e para a família: só quem está na tua rede Tailscale chega ao servidor. Nada fica aberto na internet.'**
+  String get accessTailscaleExplain;
+
+  /// No description provided for @accessTailscaleMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Tailscale não está instalada neste servidor (tailscale.com/download).'**
+  String get accessTailscaleMissing;
+
+  /// No description provided for @accessTailscaleOff.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Tailscale está instalada mas desligada: abre-a e entra na tua conta.'**
+  String get accessTailscaleOff;
+
+  /// No description provided for @accessTailscaleNoHttps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligada, mas os certificados HTTPS estão desligados na tua rede Tailscale.'**
+  String get accessTailscaleNoHttps;
+
+  /// No description provided for @accessTailscaleReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pronta: https://{host}'**
+  String accessTailscaleReady(String host);
+
+  /// No description provided for @accessTailscaleHowTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para ligar: entra em login.tailscale.com → DNS → ativa \"MagicDNS\" e \"HTTPS Certificates\". Depois liga o interruptor acima.'**
+  String get accessTailscaleHowTo;
+
+  /// No description provided for @accessDomain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Domínio público'**
+  String get accessDomain;
+
+  /// No description provided for @accessDomainExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para quem não tem Tailscale (ex.: abrir um link partilhado ou enviar-te ficheiros). Certificado Let\'s Encrypt grátis, pedido e renovado pelo servidor.'**
+  String get accessDomainExplain;
+
+  /// No description provided for @accessDomainSteps.
+  ///
+  /// In pt, this message translates to:
+  /// **'Antes: 1) no teu fornecedor de domínio, cria um registo A do domínio para o IP público de casa; 2) no router, reencaminha as portas 80 e 443 (TCP) para este servidor.'**
+  String get accessDomainSteps;
+
+  /// No description provided for @accessDomainName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Domínio'**
+  String get accessDomainName;
+
+  /// No description provided for @accessDomainEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email'**
+  String get accessDomainEmail;
+
+  /// No description provided for @accessDomainEmailHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Let\'s Encrypt avisa por aqui se algo correr mal com o certificado.'**
+  String get accessDomainEmailHelp;
+
+  /// No description provided for @accessPublicOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só links públicos e pedidos de ficheiros'**
+  String get accessPublicOnly;
+
+  /// No description provided for @accessPublicOnlyHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo domínio não se entra na conta: só se abrem links partilhados e se enviam ficheiros pedidos. Para entrar, usa a Tailscale. É o mais seguro.'**
+  String get accessPublicOnlyHelp;
+
+  /// No description provided for @accessGetCertificate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardar e obter certificado'**
+  String get accessGetCertificate;
+
+  /// No description provided for @accessDomainNoDns.
+  ///
+  /// In pt, this message translates to:
+  /// **'O domínio ainda não aponta para nenhum IP.'**
+  String get accessDomainNoDns;
+
+  /// No description provided for @accessDomainPointsTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aponta para {ips}'**
+  String accessDomainPointsTo(String ips);
+
+  /// No description provided for @accessPort80Error.
+  ///
+  /// In pt, this message translates to:
+  /// **'A porta 80 não abriu (precisa dela para o certificado): {error}'**
+  String accessPort80Error(String error);
+
+  /// No description provided for @accessTryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar outra vez'**
+  String get accessTryAgain;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import { buildApp } from '../../src/app.ts';
 import type { AppConfig } from '../../src/config/config.ts';
 import { createContainer, type Container } from '../../src/container.ts';
 import { issueToken } from '../../src/http/auth-guards.ts';
+import { Tailscale, type AcmeIssuer } from '../../src/modules/access/access.certs.ts';
 import type { BackupDeps } from '../../src/modules/backup/backup.service.ts';
 import type { EmailMessage, Mailer } from '../../src/lib/mailer.ts';
 import type {
@@ -47,7 +48,11 @@ export interface TestContext {
  */
 export async function createTestApp(
   overrides: Partial<AppConfig> = {},
-  options: { backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'> } = {},
+  options: {
+    backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
+    /** Tailscale e Let's Encrypt a fingir; por defeito: Tailscale "não instalada". */
+    access?: { tailscale?: Tailscale; acme?: AcmeIssuer };
+  } = {},
 ): Promise<TestContext> {
   const storageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-test-'));
   const config: AppConfig = {
@@ -84,6 +89,18 @@ export async function createTestApp(
     healthProbes: probes,
     // scrypt leve: com o valor de produção cada teste de backup demoraria segundos.
     backup: { kdf: LIGHT_KDF, ...options.backup },
+    // Nenhum teste corre o `tailscale` verdadeiro nem fala com a Let's Encrypt.
+    access: {
+      tailscale: new Tailscale(async () => {
+        throw Object.assign(new Error('tailscale: não existe nos testes'), { code: 'ENOENT' });
+      }),
+      acme: {
+        issue: async () => {
+          throw new Error("A Let's Encrypt não existe nos testes");
+        },
+      },
+      ...options.access,
+    },
   });
   const app = await buildApp(container);
 

@@ -100,5 +100,10 @@
   "health.alert.backupFailed": "O último backup para {name} falhou",
   "health.alert.backupStale": "Não há um backup para {name} há {days} dias",
   "validation.required": "Obrigatório",
-  "error.BACKUP_SECRETS_UNREADABLE": "Os dados deste destino foram guardados por outro servidor (restaurado de um backup). Remove o destino e junta-o outra vez com a mesma password."
+  "error.BACKUP_SECRETS_UNREADABLE": "Os dados deste destino foram guardados por outro servidor (restaurado de um backup). Remove o destino e junta-o outra vez com a mesma password.",
+  "error.ACCESS_DOMAIN_INVALID": "Domínio inválido (ex.: cloud.exemplo.pt; os nomes .ts.net são da Tailscale)",
+  "error.ACCESS_TAILSCALE_MISSING": "A Tailscale não está instalada neste servidor",
+  "error.ACCESS_TAILSCALE_OFF": "A Tailscale está instalada mas desligada neste servidor",
+  "error.ACCESS_TAILSCALE_HTTPS_OFF": "Os certificados HTTPS estão desligados na Tailscale: liga \"HTTPS Certificates\" em login.tailscale.com → DNS",
+  "error.ACCESS_PORT80_BUSY": "A porta 80 não está disponível neste servidor (outro programa a usá-la, ou sem permissão): {reason}"
 }

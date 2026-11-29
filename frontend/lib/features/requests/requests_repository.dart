@@ -47,7 +47,7 @@ class FileRequestsRepository {
   final ApiClient _api;
 
   /// O endereço a enviar a quem vai mandar os ficheiros (página web do próprio servidor).
-  String urlOf(FileRequest r) => '${_api.baseUrl}/r/${r.token}';
+  String urlOf(FileRequest r) => '${_api.shareBaseUrl}/r/${r.token}';
 
   Future<FileRequest> create({
     required Space space,

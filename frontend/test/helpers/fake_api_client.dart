@@ -32,6 +32,12 @@ class FakeApiClient implements ApiClient {
   @override
   String baseUrl = 'http://fake';
 
+  @override
+  String? publicBaseUrl;
+
+  @override
+  String get shareBaseUrl => publicBaseUrl ?? baseUrl;
+
   Future<Map<String, dynamic>> Function(RecordedRequest request) responder = (
     _,
   ) async => {};

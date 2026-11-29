@@ -24,6 +24,7 @@ import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
 import '../external/external_repository.dart';
 import '../health/health_repository.dart';
+import '../access/access_repository.dart';
 import '../server_backup/server_backup_repository.dart';
 import '../network/network_repository.dart';
 import '../favorites/favorites_repository.dart';
@@ -71,6 +72,7 @@ class FilesScreen extends StatefulWidget {
     this.network,
     this.health,
     this.serverBackup,
+    this.access,
   });
 
   final FilesRepository files;
@@ -127,6 +129,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Backup do servidor para fora (admin), no ecrã Armazenamento.
   final ServerBackupRepository? serverBackup;
+
+  /// Acesso de fora de casa (admin), no ecrã Armazenamento.
+  final AccessRepository? access;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1248,6 +1253,7 @@ class _FilesScreenState extends State<FilesScreen> {
           network: widget.network,
           health: widget.health,
           serverBackup: widget.serverBackup,
+          access: widget.access,
         ),
       ),
     );

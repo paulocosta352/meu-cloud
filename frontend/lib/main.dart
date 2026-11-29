@@ -22,6 +22,7 @@ import 'features/vault/vault_repository.dart';
 import 'features/network/network_repository.dart';
 import 'features/health/health_repository.dart';
 import 'features/server_backup/server_backup_repository.dart';
+import 'features/access/access_repository.dart';
 import 'features/requests/requests_screens.dart';
 import 'features/setup/setup_repository.dart';
 import 'features/setup/setup_screen.dart';
@@ -227,7 +228,10 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         _user = user;
         _restoring = false;
       });
-      if (user != null) widget.backup?.start(user);
+      if (user != null) {
+        widget.backup?.start(user);
+        _loadPublicUrl();
+      }
     });
   }
 
@@ -260,6 +264,17 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
   void _loggedIn(User user) {
     setState(() => _user = user);
     widget.backup?.start(user);
+    _loadPublicUrl();
+  }
+
+  /// O endereço público do servidor, para os links partilhados (sem ele, usa-se o de agora).
+  Future<void> _loadPublicUrl() async {
+    try {
+      final data = await widget.api.get('/access/public-url');
+      widget.api.publicBaseUrl = data['publicUrl'] as String?;
+    } on ApiException {
+      widget.api.publicBaseUrl = null;
+    }
   }
 
   Future<void> _logout() async {
@@ -314,6 +329,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         network: NetworkRepository(widget.api),
         health: HealthRepository(widget.api),
         serverBackup: ServerBackupRepository(widget.api),
+        access: AccessRepository(widget.api),
       );
     }
 

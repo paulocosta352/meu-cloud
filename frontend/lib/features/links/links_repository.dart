@@ -56,7 +56,7 @@ class LinksRepository {
   final ApiClient _api;
 
   /// Endereço que se envia às pessoas: a página pública da versão web.
-  String urlOf(ShareLink link) => '${_api.baseUrl}/s/${link.token}';
+  String urlOf(ShareLink link) => '${_api.shareBaseUrl}/s/${link.token}';
 
   Future<ShareLink> create(
     Space space,

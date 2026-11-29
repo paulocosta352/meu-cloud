@@ -107,6 +107,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Acesso de fora de casa com HTTPS** (admin, em Armazenamento → Acesso): **Tailscale** com
+  certificado da própria Tailscale e/ou **domínio público** com certificado **Let's Encrypt**
+  pedido e renovado pelo servidor (sem Caddy, nginx nem certbot). Por defeito o domínio público
+  serve **só links públicos e pedidos de ficheiros** (o login não existe por esse nome). Os
+  links copiados na app usam o endereço público. Ver [docs/access.md](docs/access.md).
 - **Backup para fora** (admin, em Armazenamento → Backup para fora): cópia de **tudo** (ficheiros
   de toda a gente, base de dados, versões, cofre e pastas dos discos) para a **nuvem S3**
   (Backblaze B2, Cloudflare R2, Wasabi, AWS, MinIO), um **disco/pasta** ou um servidor **SFTP**.
@@ -254,6 +259,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
+- [Acesso de fora de casa (HTTPS)](docs/access.md)
 - [Backup do servidor para fora](docs/backup.md)
 - [Disco de jogos no servidor (iSCSI)](docs/games-disk.md)
 
@@ -294,7 +300,13 @@ scripts/check.sh --all    # backend + frontend completos
       internet do servidor)
 - [x] Apagar a própria conta
 - [x] Inglês/Português (língua do dispositivo por defeito)
-- [ ] Servidor definitivo: Ubuntu, Docker, HTTPS, ZFS mirror e backup fora de casa
+- Fase 4 — servidor instalável em qualquer sistema (Windows, Linux, macOS), configurado pela app:
+  - [x] Acesso de fora de casa com HTTPS pela app: Tailscale e domínio público (Let's Encrypt),
+        sem programas extra — ver [docs/access.md](docs/access.md)
+  - [ ] Discos e redundância pela app: escolher quantos e quais discos e como juntá-los
+        (ZFS no Linux, Storage Spaces no Windows, AppleRAID no macOS)
+  - [ ] Instaladores: `.exe` (Windows, serviço), `.deb` + script (Linux, systemd) e `.pkg`
+        (macOS, launchd), com o Node incluído, gerados no GitHub Actions
 - [ ] Opcional: disco de jogos no servidor por iSCSI (os jogos correm no teu PC; ver
       [docs/games-disk.md](docs/games-disk.md))
 - [ ] iOS (Codemagic) e publicação nas lojas

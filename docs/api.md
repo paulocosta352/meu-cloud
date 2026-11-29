@@ -189,6 +189,20 @@ com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + 
 ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Acesso de fora de casa (`/admin/access`, só admin)
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/admin/access` | `{settings, https: {listening, port, error}, tailscale: {installed, backendState, hostname, httpsEnabled, state, error, validTo}, domain: {state, error, validTo, port80, resolvesTo}, publicUrl}` |
+| PUT | `/admin/access/tailscale` | `{enabled}`; ligar pede o certificado em segundo plano (`state: working → ok/error`) |
+| PUT | `/admin/access/domain` | `{domain, email, publicOnly (true)}`; pede o certificado Let's Encrypt em segundo plano (máx. 5 por minuto) |
+| DELETE | `/admin/access/domain` | deixa de responder pelo domínio |
+| PATCH | `/admin/access` | `{domainPublicOnly?, httpsPort?}` |
+| GET | `/access/public-url` | (qualquer sessão) `{publicUrl}`: base dos links públicos, ou `null` |
+
+Com o domínio "só links públicos", pedidos com esse `Host` só chegam a `/api/v1/public/*`,
+`/api/v1/health` e à app web; o resto dá `ROUTE_NOT_FOUND`. Ver [access.md](access.md).
+
 ## Backup para fora (`/admin/backup`, só admin)
 
 | Método | Rota | Resposta |

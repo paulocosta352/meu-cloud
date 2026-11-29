@@ -100,5 +100,10 @@
   "health.alert.backupFailed": "The last backup to {name} failed",
   "health.alert.backupStale": "No backup to {name} for {days} days",
   "validation.required": "Required",
-  "error.BACKUP_SECRETS_UNREADABLE": "This destination's details were saved by another server (restored from a backup). Remove the destination and add it again with the same password."
+  "error.BACKUP_SECRETS_UNREADABLE": "This destination's details were saved by another server (restored from a backup). Remove the destination and add it again with the same password.",
+  "error.ACCESS_DOMAIN_INVALID": "Invalid domain (e.g. cloud.example.com; .ts.net names belong to Tailscale)",
+  "error.ACCESS_TAILSCALE_MISSING": "Tailscale isn't installed on this server",
+  "error.ACCESS_TAILSCALE_OFF": "Tailscale is installed but turned off on this server",
+  "error.ACCESS_TAILSCALE_HTTPS_OFF": "HTTPS certificates are off in Tailscale: turn on \"HTTPS Certificates\" at login.tailscale.com → DNS",
+  "error.ACCESS_PORT80_BUSY": "Port 80 isn't available on this server (another program is using it, or no permission): {reason}"
 }

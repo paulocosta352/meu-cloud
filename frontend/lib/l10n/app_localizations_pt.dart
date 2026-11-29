@@ -1087,7 +1087,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get setupCodeExplain =>
-      'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.';
+      'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código do servidor. Aparece na janela do servidor ou, se o instalaste, está no ficheiro setup-code.txt (só administradores): Windows C:\\ProgramData\\MeuCloud\\config · Linux: sudo cat /etc/meu-cloud/setup-code.txt · macOS: sudo cat \"/Library/Application Support/MeuCloud/setup-code.txt\"';
 
   @override
   String get setupCode => 'Código do servidor';
@@ -2563,4 +2563,48 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get gameDiskDeleteBody =>
       'Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password.';
+
+  @override
+  String get serverSettingsTitle => 'Definições do servidor';
+
+  @override
+  String get serverSettingsStorage => 'Armazenamento';
+
+  @override
+  String get serverSettingsProtection => 'Proteção dos ficheiros';
+
+  @override
+  String get serverSettingsNetwork => 'Rede e acesso';
+
+  @override
+  String get serverSettingsDisksHelp =>
+      'Escolher os discos e juntá-los (um disco, espelho ou paridade)';
+
+  @override
+  String get serverSettingsMoveHelp =>
+      'Passar o meu-cloud para outro disco ou conjunto (copia e mantém o antigo)';
+
+  @override
+  String get serverSettingsExternalHelp =>
+      'Partilhar pastas de discos que já têm ficheiros';
+
+  @override
+  String get serverSettingsGamesHelp =>
+      'Um disco que o teu PC vê como seu, para instalar jogos (servidor Linux)';
+
+  @override
+  String get serverSettingsHealthHelp =>
+      'Estado dos discos, espaço livre e alertas por email';
+
+  @override
+  String get serverSettingsBackupHelp =>
+      'Cópia encriptada para a nuvem, outro disco ou SFTP';
+
+  @override
+  String get serverSettingsAccessHelp =>
+      'Entrar de fora de casa com HTTPS (Tailscale ou domínio)';
+
+  @override
+  String get serverSettingsNetworkHelp =>
+      'Tráfego em tempo real e testes de velocidade';
 }

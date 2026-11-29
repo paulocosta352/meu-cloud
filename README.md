@@ -107,6 +107,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Definições do servidor** (admin, engrenagem na barra principal ou botão no Armazenamento):
+  todas as ferramentas do servidor numa lista, com uma frase a explicar cada uma — discos e
+  redundância, mudar de disco, pastas dos discos, disco de jogos, saúde dos discos, backup para
+  fora, acesso de fora de casa e rede.
 - **Disco de jogos** (admin, em Armazenamento → Disco de jogos; servidor Linux): um disco no
   servidor que o teu PC vê como local pela rede (iSCSI) para instalar jogos no Steam/Epic. Só o
   PC escolhido se liga, com password CHAP gerada pelo servidor; a app mostra os passos para o

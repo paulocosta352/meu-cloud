@@ -18,6 +18,7 @@ import '../health/health_screen.dart';
 import '../network/network_repository.dart';
 import '../network/network_screen.dart';
 import 'migration_screen.dart';
+import 'server_settings_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
 import '../../l10n/l10n.dart';
@@ -278,9 +279,41 @@ class _StorageScreenState extends State<StorageScreen> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _load(refresh: true),
-        child: body,
+      body: Column(
+        children: [
+          // Admin: todas as ferramentas do servidor numa lista clara.
+          if (widget.isAdmin)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.tonalIcon(
+                  icon: const Icon(Icons.settings),
+                  label: Text(context.l10n.serverSettingsTitle),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ServerSettingsScreen(
+                        storage: widget.storage,
+                        disks: widget.disks,
+                        external: widget.external,
+                        health: widget.health,
+                        serverBackup: widget.serverBackup,
+                        access: widget.access,
+                        network: widget.network,
+                        games: widget.games,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => _load(refresh: true),
+              child: body,
+            ),
+          ),
+        ],
       ),
     );
   }

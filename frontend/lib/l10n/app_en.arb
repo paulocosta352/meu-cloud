@@ -295,7 +295,7 @@
   "setupTitle": "Set up Meu Cloud",
   "setupStep": "Step {current} of {total}",
   "setupWelcome": "Welcome!",
-  "setupCodeExplain": "This server isn't set up yet. To prove you're the one in charge of it, type the code shown in the server window.",
+  "setupCodeExplain": "This server isn't set up yet. To prove you're the one in charge, type the server code. It appears in the server window or, if you installed it, it's in the setup-code.txt file (administrators only): Windows C:\\ProgramData\\MeuCloud\\config · Linux: sudo cat /etc/meu-cloud/setup-code.txt · macOS: sudo cat \"/Library/Application Support/MeuCloud/setup-code.txt\"",
   "setupCode": "Server code",
   "setupContinue": "Continue",
   "setupWhereTitle": "Where should files be kept?",
@@ -692,5 +692,17 @@
   "gameDiskSecretOnce": "Copy the secret now: this is the only time it appears.",
   "gameDiskWindowsSteps": "On the PC (iSCSI Initiator): 1) Targets → type the server address (the home network one) → Quick Connect → Done. 2) Pick the target → Connect → tick \"Add this connection to the list of Favorite Targets\" → Advanced → \"Enable CHAP log on\" → Name and Secret from above → OK → OK. 3) Disk Management: initialize the new disk (GPT), create an NTFS partition and give it a letter. 4) In Steam: Settings → Storage → Add drive.",
   "gameDiskDeleteTitle": "Delete \"{name}\"?",
-  "gameDiskDeleteBody": "Deletes the disk and ALL games on it. Disconnect it on the PC first. Type the name and your password."
+  "gameDiskDeleteBody": "Deletes the disk and ALL games on it. Disconnect it on the PC first. Type the name and your password.",
+  "serverSettingsTitle": "Server settings",
+  "serverSettingsStorage": "Storage",
+  "serverSettingsProtection": "File protection",
+  "serverSettingsNetwork": "Network and access",
+  "serverSettingsDisksHelp": "Choose disks and combine them (one disk, mirror or parity)",
+  "serverSettingsMoveHelp": "Move meu-cloud to another disk or set (copies and keeps the old one)",
+  "serverSettingsExternalHelp": "Share folders from disks that already have files",
+  "serverSettingsGamesHelp": "A disk your PC sees as its own, to install games (Linux server)",
+  "serverSettingsHealthHelp": "Disk status, free space and email alerts",
+  "serverSettingsBackupHelp": "Encrypted copy to the cloud, another disk or SFTP",
+  "serverSettingsAccessHelp": "Access from outside home with HTTPS (Tailscale or domain)",
+  "serverSettingsNetworkHelp": "Live traffic and speed tests"
 }

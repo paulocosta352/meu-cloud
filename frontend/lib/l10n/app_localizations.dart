@@ -1871,7 +1871,7 @@ abstract class AppLocalizations {
   /// No description provided for @setupCodeExplain.
   ///
   /// In pt, this message translates to:
-  /// **'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.'**
+  /// **'Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código do servidor. Aparece na janela do servidor ou, se o instalaste, está no ficheiro setup-code.txt (só administradores): Windows C:\\ProgramData\\MeuCloud\\config · Linux: sudo cat /etc/meu-cloud/setup-code.txt · macOS: sudo cat \"/Library/Application Support/MeuCloud/setup-code.txt\"'**
   String get setupCodeExplain;
 
   /// No description provided for @setupCode.
@@ -4270,6 +4270,78 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password.'**
   String get gameDiskDeleteBody;
+
+  /// No description provided for @serverSettingsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Definições do servidor'**
+  String get serverSettingsTitle;
+
+  /// No description provided for @serverSettingsStorage.
+  ///
+  /// In pt, this message translates to:
+  /// **'Armazenamento'**
+  String get serverSettingsStorage;
+
+  /// No description provided for @serverSettingsProtection.
+  ///
+  /// In pt, this message translates to:
+  /// **'Proteção dos ficheiros'**
+  String get serverSettingsProtection;
+
+  /// No description provided for @serverSettingsNetwork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rede e acesso'**
+  String get serverSettingsNetwork;
+
+  /// No description provided for @serverSettingsDisksHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escolher os discos e juntá-los (um disco, espelho ou paridade)'**
+  String get serverSettingsDisksHelp;
+
+  /// No description provided for @serverSettingsMoveHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passar o meu-cloud para outro disco ou conjunto (copia e mantém o antigo)'**
+  String get serverSettingsMoveHelp;
+
+  /// No description provided for @serverSettingsExternalHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar pastas de discos que já têm ficheiros'**
+  String get serverSettingsExternalHelp;
+
+  /// No description provided for @serverSettingsGamesHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um disco que o teu PC vê como seu, para instalar jogos (servidor Linux)'**
+  String get serverSettingsGamesHelp;
+
+  /// No description provided for @serverSettingsHealthHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estado dos discos, espaço livre e alertas por email'**
+  String get serverSettingsHealthHelp;
+
+  /// No description provided for @serverSettingsBackupHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cópia encriptada para a nuvem, outro disco ou SFTP'**
+  String get serverSettingsBackupHelp;
+
+  /// No description provided for @serverSettingsAccessHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar de fora de casa com HTTPS (Tailscale ou domínio)'**
+  String get serverSettingsAccessHelp;
+
+  /// No description provided for @serverSettingsNetworkHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tráfego em tempo real e testes de velocidade'**
+  String get serverSettingsNetworkHelp;
 }
 
 class _AppLocalizationsDelegate

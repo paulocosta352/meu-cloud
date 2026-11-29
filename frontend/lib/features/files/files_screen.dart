@@ -39,6 +39,7 @@ import '../links/share_link_dialog.dart';
 import '../shares/share_people_dialog.dart';
 import '../shares/shares_repository.dart';
 import '../storage/storage_repository.dart';
+import '../storage/server_settings_screen.dart';
 import '../storage/storage_screen.dart';
 import '../trash/trash_repository.dart';
 import '../trash/trash_screen.dart';
@@ -1525,6 +1526,25 @@ class _FilesScreenState extends State<FilesScreen> {
             icon: const Icon(Icons.donut_small),
             tooltip: context.l10n.analysisOpen,
             onPressed: openAnalysis,
+          ),
+        if (widget.user.isAdmin && widget.storage != null)
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: context.l10n.serverSettingsTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ServerSettingsScreen(
+                  storage: widget.storage!,
+                  disks: widget.disks,
+                  external: widget.external,
+                  health: widget.health,
+                  serverBackup: widget.serverBackup,
+                  access: widget.access,
+                  network: widget.network,
+                  games: widget.games,
+                ),
+              ),
+            ),
           ),
         if (widget.onDeleteAccount != null)
           IconButton(

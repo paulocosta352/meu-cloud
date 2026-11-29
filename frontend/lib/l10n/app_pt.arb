@@ -901,7 +901,7 @@
     }
   },
   "setupWelcome": "Bem-vindo!",
-  "setupCodeExplain": "Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código que aparece na janela do servidor.",
+  "setupCodeExplain": "Este servidor ainda não está configurado. Para provar que és tu quem manda nele, escreve o código do servidor. Aparece na janela do servidor ou, se o instalaste, está no ficheiro setup-code.txt (só administradores): Windows C:\\ProgramData\\MeuCloud\\config · Linux: sudo cat /etc/meu-cloud/setup-code.txt · macOS: sudo cat \"/Library/Application Support/MeuCloud/setup-code.txt\"",
   "setupCode": "Código do servidor",
   "setupContinue": "Continuar",
   "setupWhereTitle": "Onde guardo os ficheiros?",
@@ -1988,5 +1988,17 @@
       }
     }
   },
-  "gameDiskDeleteBody": "Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password."
+  "gameDiskDeleteBody": "Apaga o disco e TODOS os jogos que lá estão. Desliga-o primeiro no PC. Escreve o nome e a tua password.",
+  "serverSettingsTitle": "Definições do servidor",
+  "serverSettingsStorage": "Armazenamento",
+  "serverSettingsProtection": "Proteção dos ficheiros",
+  "serverSettingsNetwork": "Rede e acesso",
+  "serverSettingsDisksHelp": "Escolher os discos e juntá-los (um disco, espelho ou paridade)",
+  "serverSettingsMoveHelp": "Passar o meu-cloud para outro disco ou conjunto (copia e mantém o antigo)",
+  "serverSettingsExternalHelp": "Partilhar pastas de discos que já têm ficheiros",
+  "serverSettingsGamesHelp": "Um disco que o teu PC vê como seu, para instalar jogos (servidor Linux)",
+  "serverSettingsHealthHelp": "Estado dos discos, espaço livre e alertas por email",
+  "serverSettingsBackupHelp": "Cópia encriptada para a nuvem, outro disco ou SFTP",
+  "serverSettingsAccessHelp": "Entrar de fora de casa com HTTPS (Tailscale ou domínio)",
+  "serverSettingsNetworkHelp": "Tráfego em tempo real e testes de velocidade"
 }

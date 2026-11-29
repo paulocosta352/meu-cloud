@@ -1174,7 +1174,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setupCodeExplain =>
-      'This server isn\'t set up yet. To prove you\'re the one in charge of it, type the code shown in the server window.';
+      'This server isn\'t set up yet. To prove you\'re the one in charge, type the server code. It appears in the server window or, if you installed it, it\'s in the setup-code.txt file (administrators only): Windows C:\\ProgramData\\MeuCloud\\config · Linux: sudo cat /etc/meu-cloud/setup-code.txt · macOS: sudo cat \"/Library/Application Support/MeuCloud/setup-code.txt\"';
 
   @override
   String get setupCode => 'Server code';
@@ -2674,4 +2674,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gameDiskDeleteBody =>
       'Deletes the disk and ALL games on it. Disconnect it on the PC first. Type the name and your password.';
+
+  @override
+  String get serverSettingsTitle => 'Server settings';
+
+  @override
+  String get serverSettingsStorage => 'Storage';
+
+  @override
+  String get serverSettingsProtection => 'File protection';
+
+  @override
+  String get serverSettingsNetwork => 'Network and access';
+
+  @override
+  String get serverSettingsDisksHelp =>
+      'Choose disks and combine them (one disk, mirror or parity)';
+
+  @override
+  String get serverSettingsMoveHelp =>
+      'Move meu-cloud to another disk or set (copies and keeps the old one)';
+
+  @override
+  String get serverSettingsExternalHelp =>
+      'Share folders from disks that already have files';
+
+  @override
+  String get serverSettingsGamesHelp =>
+      'A disk your PC sees as its own, to install games (Linux server)';
+
+  @override
+  String get serverSettingsHealthHelp =>
+      'Disk status, free space and email alerts';
+
+  @override
+  String get serverSettingsBackupHelp =>
+      'Encrypted copy to the cloud, another disk or SFTP';
+
+  @override
+  String get serverSettingsAccessHelp =>
+      'Access from outside home with HTTPS (Tailscale or domain)';
+
+  @override
+  String get serverSettingsNetworkHelp => 'Live traffic and speed tests';
 }

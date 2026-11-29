@@ -10,6 +10,7 @@ interface UserRow {
   token_version: number;
   quota_bytes: number | null;
   created_at: string;
+  language: string | null;
 }
 
 function toUser(row: UserRow): User {
@@ -22,6 +23,7 @@ function toUser(row: UserRow): User {
     tokenVersion: row.token_version,
     quotaBytes: row.quota_bytes,
     createdAt: row.created_at,
+    language: row.language ?? null,
   };
 }
 
@@ -81,6 +83,11 @@ export class UsersRepository {
       .prepare('INSERT INTO users (username, email, password_hash, role) VALUES (?, ?, ?, ?)')
       .run(data.username, data.email ?? null, data.passwordHash, data.role);
     return this.findById(Number(result.lastInsertRowid))!;
+  }
+
+  /** Guarda a língua da app desta pessoa (para os emails). */
+  setLanguage(id: number, language: string): void {
+    this.db.prepare('UPDATE users SET language = ? WHERE id = ?').run(language, id);
   }
 
   /** Muda a password e incrementa token_version (invalida todos os tokens antigos). */

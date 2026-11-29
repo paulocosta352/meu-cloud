@@ -153,7 +153,9 @@ ficheiro). Vídeos e fotos sem EXIF ficam com a data do ficheiro.
 ## Pesquisa dentro dos ficheiros (`/content`)
 
 Só no espaço pessoal ou no partilhado (`?space=`). O texto de PDF (`unpdf`), Word `.docx`
-(`mammoth`) e ficheiros de texto (txt, md, csv, log, json, xml, html) vai para um índice
+(`mammoth`), Excel `.xlsx` (textos das células), PowerPoint `.pptx` (diapositivos e notas),
+LibreOffice `.odt`/`.ods`/`.odp` (o XML de dentro do ZIP, lido com `jszip`) e ficheiros de texto
+(txt, md, csv, log, json, xml, html) vai para um índice
 **FTS5** do SQLite com `remove_diacritics` (acentos ignorados). Ficheiros com mais de 50 MB não
 são lidos; guardam-se no máximo 2 milhões de caracteres por ficheiro.
 

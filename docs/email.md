@@ -6,6 +6,13 @@ O servidor envia emails para a **recuperação de password**: um código de 6 d�
 Sem configuração (`SMTP_HOST` vazio), os emails não são enviados: o conteúdo aparece nos
 logs do servidor. Isto é útil em desenvolvimento, mas não serve em produção.
 
+## Língua dos emails
+
+Cada email vai na língua da app de quem o recebe: o código de recuperação na língua de quem o
+pede, e os alertas da saúde dos discos na língua com que cada admin entrou pela última vez
+(guardada na conta ao fazer login). Os textos estão nos ficheiros de frases do servidor
+(`email.reset.*`, `health.email.*`).
+
 ## Configurar com Gmail
 
 ### 1. Usar uma conta só para o servidor (recomendado)

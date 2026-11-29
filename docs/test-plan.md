@@ -110,6 +110,11 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 - [ ] Tráfego em tempo real mexe ao enviar um ficheiro grande
 - [ ] Teste app ↔ servidor e teste de internet dão valores plausíveis
 
+## 5b. Pesquisa e emails
+- [ ] Enviar um `.xlsx`, um `.pptx` e um `.odt` com uma palavra rara → a pesquisa encontra-os em "Dentro dos ficheiros"
+- [ ] App em inglês → "Esqueci-me da password" → o email chega em inglês
+- [ ] Admin com a app em inglês → um alerta da saúde dos discos chega em inglês
+
 ## 6. Telemóvel (S8, app Android)
 - [ ] Backup de fotos automático (só Wi-Fi) e em segundo plano
 - [ ] "Enviar pasta" com muitos ficheiros

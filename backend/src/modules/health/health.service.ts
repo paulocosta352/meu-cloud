@@ -3,6 +3,7 @@ import fsp from 'node:fs/promises';
 import type { Database } from '../../database/database.ts';
 import {
   DEFAULT_LANGUAGE,
+  LANGUAGES,
   t,
   type Language,
   type MessageKey,
@@ -334,17 +335,20 @@ export class HealthService {
 
   /** Email aos admins com email definido. Uma falha no envio não estraga a verificação. */
   private async notify(problems: Problem[]): Promise<void> {
-    const lang: Language = DEFAULT_LANGUAGE;
     const admins = this.deps.users.list().filter((u) => u.role === 'admin' && u.email);
-    const lines = problems.map((p) => `- ${t(lang, p.messageKey, p.params)}`);
-    const text = [
-      t(lang, 'health.email.intro'),
-      '',
-      ...lines,
-      '',
-      t(lang, 'health.email.footer'),
-    ].join('\n');
     for (const admin of admins) {
+      // Cada admin recebe na língua da app dele.
+      const lang: Language = LANGUAGES.includes(admin.language as Language)
+        ? (admin.language as Language)
+        : DEFAULT_LANGUAGE;
+      const lines = problems.map((p) => `- ${t(lang, p.messageKey, p.params)}`);
+      const text = [
+        t(lang, 'health.email.intro'),
+        '',
+        ...lines,
+        '',
+        t(lang, 'health.email.footer'),
+      ].join('\n');
       try {
         await this.deps.mailer.send({
           to: admin.email!,

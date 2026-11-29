@@ -139,6 +139,11 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       { schema: loginSchema, config: rateLimited },
       async (request) => {
         const user = await authService.login(request.body.username, request.body.password);
+        // A língua da app fica guardada: os emails para esta conta vão nessa língua.
+        container.usersRepository.setLanguage(
+          user.id,
+          pickLanguage(request.headers['accept-language']),
+        );
         return { token: issueToken(app, user), user: toPublicUser(user) };
       },
     );
@@ -148,7 +153,10 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       '/forgot-password',
       { schema: forgotPasswordSchema, config: rateLimited },
       async (request, reply) => {
-        await authService.requestPasswordReset(request.body.login);
+        await authService.requestPasswordReset(
+          request.body.login,
+          pickLanguage(request.headers['accept-language']),
+        );
         return reply.status(202).send({
           message: t(pickLanguage(request.headers['accept-language']), 'auth.resetCodeSent'),
         });

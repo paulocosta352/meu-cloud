@@ -87,8 +87,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   que têm local (GPS). Tocar numa abre o visualizador. O índice fica na BD e só se volta a ler
   o que mudou. Os quadrados do mapa vêm do OpenStreetMap (só ficam a saber a zona que se vê).
 - **Pesquisa dentro dos ficheiros**: a pesquisa mostra também uma secção "Dentro dos
-  ficheiros" com os PDF, documentos Word (.docx) e ficheiros de texto que têm as palavras lá
-  dentro, com um excerto. Sem distinguir acentos ("ferias" encontra "férias"); a última palavra
+  ficheiros" com os PDF, documentos Word (.docx), folhas Excel (.xlsx), apresentações
+  PowerPoint (.pptx), documentos LibreOffice (.odt/.ods/.odp) e ficheiros de texto que têm as
+  palavras lá dentro, com um excerto. Sem distinguir acentos ("ferias" encontra "férias"); a última palavra
   pode estar a meio ("relat" encontra "relatório"). Índice FTS5 do SQLite, atualizado por
   diferença ao abrir a pesquisa.
 - **Cofre encriptado** (menu → Cofre): ficheiros encriptados **na app** com uma password só

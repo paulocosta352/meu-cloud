@@ -284,6 +284,11 @@ const MIGRATIONS: string[] = [
     PRIMARY KEY (target_id, name)
   );
   `,
+
+  // 17 — língua de cada conta (para os emails irem na língua da app dessa pessoa)
+  `
+  ALTER TABLE users ADD COLUMN language TEXT;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, t, type Language } from '../../i18n/i18n.ts';
 import { transaction, type Database } from '../../database/database.ts';
 import { AppError } from '../../errors/app-error.ts';
 import { hashInviteCode } from '../../lib/invite-code.ts';
@@ -94,7 +95,7 @@ export class AuthService {
    * Aceita o nome de utilizador ou o email. Responde SEMPRE da mesma forma (mesmo que a
    * conta não exista ou não tenha email), para não revelar que contas existem.
    */
-  async requestPasswordReset(login: string): Promise<void> {
+  async requestPasswordReset(login: string, lang: Language = DEFAULT_LANGUAGE): Promise<void> {
     const user = this.findByLogin(login);
     if (!user?.email) return;
 
@@ -107,12 +108,13 @@ export class AuthService {
     void this.mailer
       .send({
         to: user.email,
-        subject: 'Meu Cloud — código para recuperar a password',
-        text:
-          `Olá ${user.username},\n\n` +
-          `O teu código para definir uma nova password é: ${code}\n\n` +
-          `É válido durante ${RESET_CODE_MINUTES} minutos e só pode ser usado uma vez.\n` +
-          'Se não foste tu a pedir, ignora este email: a tua password não muda.\n',
+        // Na língua de quem pede (a app manda a dela).
+        subject: t(lang, 'email.reset.subject'),
+        text: t(lang, 'email.reset.body', {
+          username: user.username,
+          code,
+          minutes: RESET_CODE_MINUTES,
+        }),
       })
       .catch((err: unknown) => this.onMailError(err));
   }

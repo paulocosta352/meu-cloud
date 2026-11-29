@@ -10,14 +10,44 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_TEXT_CHARS = 2_000_000;
 
 const TEXT_EXTS = new Set(['txt', 'md', 'markdown', 'csv', 'log', 'json', 'xml', 'html', 'htm']);
-const SUPPORTED = new Set([...TEXT_EXTS, 'pdf', 'docx']);
+/** Documentos que são um ZIP com XML: o texto está em ficheiros XML conhecidos lá dentro. */
+const ZIP_XML: Record<string, RegExp> = {
+  // Excel: textos partilhados e textos escritos na própria célula.
+  xlsx: /^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/,
+  // PowerPoint: diapositivos e notas.
+  pptx: /^ppt\/(slides\/slide\d+\.xml|notesSlides\/notesSlide\d+\.xml)$/,
+  // LibreOffice / OpenDocument (texto, folha de cálculo, apresentação).
+  odt: /^content\.xml$/,
+  ods: /^content\.xml$/,
+  odp: /^content\.xml$/,
+};
+const SUPPORTED = new Set([...TEXT_EXTS, 'pdf', 'docx', ...Object.keys(ZIP_XML)]);
+
+/** Tira as etiquetas de um XML e desfaz as entidades (&amp; → &). */
+export function xmlText(xml: string): string {
+  return xml
+    .replace(/<(\/(a:p|w:p|text:p|text:h|si|row)|a:br|text:line-break)[^>]*>/g, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n\s*/g, '\n')
+    .trim();
+}
 
 /** Tem texto que se possa procurar? */
 export function isSearchable(name: string): boolean {
   return SUPPORTED.has(path.extname(name).slice(1).toLowerCase());
 }
 
-/** O texto de um documento (PDF, Word .docx ou texto simples). Sem texto, devolve ''. */
+/**
+ * O texto de um documento (PDF, Word, Excel, PowerPoint, LibreOffice ou texto simples).
+ * Sem texto, devolve ''.
+ */
 export async function extractText(file: string): Promise<string> {
   const ext = path.extname(file).slice(1).toLowerCase();
   try {
@@ -35,6 +65,18 @@ export async function extractText(file: string): Promise<string> {
       const mammoth = await import('mammoth');
       const { value } = await mammoth.extractRawText({ path: file });
       return value;
+    }
+    const wanted = ZIP_XML[ext];
+    if (wanted) {
+      const { default: JSZip } = await import('jszip');
+      const zip = await JSZip.loadAsync(await fsp.readFile(file));
+      // Por ordem natural (slide2 antes de slide10).
+      const names = Object.keys(zip.files)
+        .filter((n) => wanted.test(n))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const parts: string[] = [];
+      for (const n of names) parts.push(xmlText(await zip.files[n]!.async('string')));
+      return parts.join('\n');
     }
   } catch {
     // Ficheiro estragado ou protegido: fica sem texto (aparece só pelo nome).

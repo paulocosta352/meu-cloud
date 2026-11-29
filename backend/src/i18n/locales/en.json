@@ -123,5 +123,7 @@
   "error.GAMEDISK_EXISTS": "A game disk with that name already exists",
   "error.GAMEDISK_IN_USE": "The PC is connected to this disk: disconnect it on the PC before deleting",
   "error.GAMEDISK_FAILED": "Couldn't create the game disk: {reason}",
-  "error.DISKS_POOL_NOT_FOUND": "That disk set doesn't exist on this server"
+  "error.DISKS_POOL_NOT_FOUND": "That disk set doesn't exist on this server",
+  "email.reset.subject": "Meu Cloud — code to reset your password",
+  "email.reset.body": "Hi {username},\n\nYour code to set a new password is: {code}\n\nIt is valid for {minutes} minutes and can only be used once.\nIf you didn't ask for it, ignore this email: your password doesn't change.\n"
 }

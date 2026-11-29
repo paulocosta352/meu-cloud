@@ -13,6 +13,8 @@ export interface User {
   /** Limite do espaço pessoal em bytes; `null` = sem limite. */
   quotaBytes: number | null;
   createdAt: string;
+  /** Língua da app desta pessoa (pt, en…), guardada ao entrar; `null` = ainda não se sabe. */
+  language: string | null;
 }
 
 /** O que é seguro mostrar ao cliente. */

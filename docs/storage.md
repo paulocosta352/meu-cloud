@@ -9,7 +9,7 @@ ficheiros fora da zona protegida.
 | --- | --- | --- |
 | 1. **Redundância (espelho)** | Avaria de um disco | Sistema de ficheiros (ZFS) — Fase 4 |
 | 2. **Snapshots** | Apagar por engano, ransomware, bug da app | ZFS, automático — Fase 4 |
-| 3. **Backup externo** | Incêndio, roubo, avaria do DAS inteiro, erro humano grave | Outro disco/local — Fase 4 |
+| 3. **Backup externo** | Incêndio, roubo, avaria do DAS inteiro, erro humano grave | Na app: **Backup para fora** (nuvem S3, disco ou SFTP, encriptado) — [backup.md](backup.md) |
 
 > **RAID/espelho NÃO é backup.** Se apagares um ficheiro, ele é apagado nos dois discos ao
 > mesmo tempo. Por isso as camadas 2 e 3 também são necessárias.

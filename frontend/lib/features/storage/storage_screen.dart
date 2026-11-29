@@ -6,6 +6,8 @@ import '../../core/format/format.dart';
 import '../external/external_folders_screen.dart';
 import '../external/external_repository.dart';
 import '../health/health_repository.dart';
+import '../server_backup/server_backup_repository.dart';
+import '../server_backup/server_backup_screen.dart';
 import '../health/health_screen.dart';
 import '../network/network_repository.dart';
 import '../network/network_screen.dart';
@@ -26,6 +28,7 @@ class StorageScreen extends StatefulWidget {
     this.external,
     this.network,
     this.health,
+    this.serverBackup,
   });
 
   final StorageRepository storage;
@@ -35,6 +38,9 @@ class StorageScreen extends StatefulWidget {
 
   /// Saúde dos discos (admin). Se definido, mostra o botão (com o número de alertas).
   final HealthRepository? health;
+
+  /// Backup do servidor para fora (admin). Se definido, mostra o botão.
+  final ServerBackupRepository? serverBackup;
   final bool isAdmin;
 
   /// Pastas dos discos (admin). Se definido, mostra o botão.
@@ -146,6 +152,20 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.serverBackup != null)
+            IconButton(
+              icon: const Icon(Icons.cloud_sync_outlined),
+              tooltip: context.l10n.serverBackupTitle,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  settings: const RouteSettings(
+                    name: ServerBackupScreen.routeName,
+                  ),
+                  builder: (_) =>
+                      ServerBackupScreen(backup: widget.serverBackup!),
+                ),
+              ),
+            ),
           if (widget.isAdmin && widget.health != null)
             IconButton(
               icon: Badge(

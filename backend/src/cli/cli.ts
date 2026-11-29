@@ -8,6 +8,8 @@
  *   npm run cli -- list-users
  *   npm run cli -- reset-password <nome>
  *   npm run cli -- set-email <nome> <email>
+ *   npm run cli -- backup-list <destino.json>
+ *   npm run cli -- backup-restore <destino.json> <pasta> [--snapshot ID]
  */
 import { stdin, stdout } from 'node:process';
 import readline from 'node:readline/promises';
@@ -15,6 +17,7 @@ import { ConfigError, loadConfig } from '../config/config.ts';
 import { createContainer } from '../container.ts';
 import { AppError } from '../errors/app-error.ts';
 import { StorageLayout } from '../storage/storage-layout.ts';
+import { listBackups, readTargetFile, restoreBackup } from './backup-restore.ts';
 
 const USAGE = `Uso: npm run cli -- <comando>
 
@@ -25,7 +28,13 @@ const USAGE = `Uso: npm run cli -- <comando>
   list-invites               Lista os convites
   reset-password <nome>      Define uma nova password (pede a password)
   set-email <nome> <email>   Define o email da conta (para recuperar a password)
-  test-email <email>         Envia um email de teste (verifica a configuração SMTP)`;
+  test-email <email>         Envia um email de teste (verifica a configuração SMTP)
+
+  Servidor perdido? Restaurar o backup (pede a password do backup):
+  backup-list <destino.json>                       Lista os backups do destino
+  backup-restore <destino.json> <pasta> [--snapshot ID]
+                             Restaura tudo para <pasta>/storage (+ <pasta>/discos)
+  (destino.json: ver docs/backup.md)`;
 
 /** Pede a password sem a mostrar no ecrã (nem guardar no histórico do terminal). */
 async function askPassword(prompt: string): Promise<string> {
@@ -59,6 +68,29 @@ function flagValue(args: string[], flag: string): string | undefined {
 
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
+
+  // O restauro corre numa máquina nova: não precisa de configuração nem de armazenamento.
+  if (command === 'backup-list' || command === 'backup-restore') {
+    if (!args[0] || (command === 'backup-restore' && !args[1])) throw new Error(USAGE);
+    const spec = readTargetFile(args[0]);
+    const password = await askPassword('Password do backup: ');
+    if (command === 'backup-list') {
+      for (const id of await listBackups(spec, password)) console.log(id);
+      return;
+    }
+    console.log('A restaurar…');
+    const { snapshot, files } = await restoreBackup(
+      spec,
+      password,
+      args[1]!,
+      flagValue(args, '--snapshot'),
+      (line) => console.log(line),
+    );
+    console.log(`Backup ${snapshot} restaurado: ${files} ficheiros e pastas em ${args[1]}`);
+    console.log('Aponta STORAGE_DIR para a pasta "storage" e arranca o servidor.');
+    return;
+  }
+
   const config = loadConfig();
 
   // init-storage tem de correr ANTES de criar o contentor (que exige o disco preparado).

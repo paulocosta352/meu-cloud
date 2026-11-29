@@ -1499,5 +1499,219 @@
         "type": "String"
       }
     }
-  }
+  },
+  "serverBackupTitle": "Backup para fora",
+  "serverBackupAdd": "Adicionar destino",
+  "serverBackupEmpty": "Ainda não há destinos. Um backup fora de casa protege de incêndio, roubo ou avaria de todos os discos.",
+  "serverBackupExplain": "Entra tudo: os ficheiros de toda a gente, a base de dados, as versões, o cofre e as pastas dos discos. Vai encriptado com a password do backup antes de sair do servidor, e só se envia o que mudou.",
+  "serverBackupVerifying": "A verificar o backup…",
+  "serverBackupVerifyOk": "O backup está bom",
+  "serverBackupVerifyBad": "O backup tem problemas",
+  "serverBackupVerifyDetails": "{chunks} blocos no último backup, {missing} em falta. {checked} descarregados e desencriptados ao acaso, {damaged} estragados.",
+  "@serverBackupVerifyDetails": {
+    "placeholders": {
+      "chunks": {
+        "type": "int"
+      },
+      "missing": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      },
+      "damaged": {
+        "type": "int"
+      }
+    }
+  },
+  "serverBackupSchedule": "Horário",
+  "serverBackupManualOnly": "Só à mão",
+  "serverBackupDailyAt": "Todos os dias às {time}",
+  "@serverBackupDailyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRemoveTitle": "Remover \"{name}\"?",
+  "@serverBackupRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRemoveBody": "O servidor deixa de fazer backups para aqui. Os backups que já lá estão não são apagados: podes voltar a juntar o destino com a mesma password.",
+  "serverBackupRemove": "Remover",
+  "serverBackupPhaseConnecting": "A ligar ao destino…",
+  "serverBackupPhaseScanning": "A ver o que mudou…",
+  "serverBackupPhaseUploading": "A enviar os ficheiros…",
+  "serverBackupPhaseDatabase": "A copiar a base de dados…",
+  "serverBackupPhaseFinishing": "A terminar…",
+  "serverBackupPhaseRestoring": "A restaurar…",
+  "serverBackupRunningTo": "Backup para {name}",
+  "@serverBackupRunningTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRestoringTo": "A restaurar de {name}",
+  "@serverBackupRestoringTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupProgress": "{done} de {total} ficheiros · {bytesDone} de {bytesTotal}",
+  "@serverBackupProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "bytesDone": {
+        "type": "String"
+      },
+      "bytesTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupUploaded": "{bytes} enviados (o resto já lá estava)",
+  "@serverBackupUploaded": {
+    "placeholders": {
+      "bytes": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupFailed": "O backup falhou",
+  "serverBackupRestoreFailed": "O restauro falhou",
+  "serverBackupRestoreDone": "Restauro terminado: {restored} ficheiros repostos, {unchanged} já estavam iguais, {renamed} guardados ao lado com \"(restaurado)\"",
+  "@serverBackupRestoreDone": {
+    "placeholders": {
+      "restored": {
+        "type": "int"
+      },
+      "unchanged": {
+        "type": "int"
+      },
+      "renamed": {
+        "type": "int"
+      }
+    }
+  },
+  "serverBackupDone": "Backup terminado",
+  "serverBackupVerify": "Verificar",
+  "serverBackupNever": "Ainda não há nenhum backup",
+  "serverBackupLast": "Último: {when} · {files} ficheiros · {size}",
+  "@serverBackupLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "files": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupCount": "{count} backups guardados (máx. {keep})",
+  "@serverBackupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "keep": {
+        "type": "int"
+      }
+    }
+  },
+  "serverBackupLastError": "Último erro: {error}",
+  "@serverBackupLastError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRunNow": "Fazer backup agora",
+  "serverBackupSeeBackups": "Ver e restaurar",
+  "serverBackupRequired": "Obrigatório",
+  "serverBackupConfirmSaved": "Confirma que guardaste a password num sítio seguro.",
+  "serverBackupFoundExisting": "Já havia um backup neste destino: {count} backups encontrados.",
+  "@serverBackupFoundExisting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverBackupKindS3": "Nuvem",
+  "serverBackupKindFolder": "Pasta/disco",
+  "serverBackupKindSftp": "SFTP",
+  "serverBackupS3Help": "Qualquer serviço compatível com S3: Backblaze B2, Cloudflare R2, Wasabi, AWS ou MinIO. Cria um bucket e uma chave só com acesso a ele. Endpoint vazio = AWS.",
+  "serverBackupFolderHelp": "Uma pasta no servidor: um disco USB ou uma pasta de rede montada (ex.: o NAS de um familiar). Não pode ser dentro do armazenamento do meu-cloud.",
+  "serverBackupSftpHelp": "Qualquer máquina com SSH (um Raspberry Pi em casa de alguém, um VPS). A chave do servidor fica fixada na primeira ligação.",
+  "serverBackupName": "Nome",
+  "serverBackupNameHint": "Ex.: Backblaze, Disco USB, Casa dos pais",
+  "serverBackupEndpoint": "Endpoint",
+  "serverBackupRegion": "Região",
+  "serverBackupBucket": "Bucket",
+  "serverBackupPrefix": "Pasta dentro do bucket",
+  "serverBackupAccessKey": "Access key ID",
+  "serverBackupSecretKey": "Secret access key",
+  "serverBackupFolderPath": "Pasta no servidor",
+  "serverBackupHost": "Servidor",
+  "serverBackupPort": "Porta",
+  "serverBackupUser": "Utilizador",
+  "serverBackupSftpPassword": "Password SSH",
+  "serverBackupPrivateKey": "Ou chave privada SSH",
+  "serverBackupRemotePath": "Pasta no servidor SFTP",
+  "serverBackupPasswordTitle": "Password do backup",
+  "serverBackupPasswordHelp": "Tudo é encriptado com esta password antes de sair do servidor: quem tiver o destino não consegue ler nada. Se o servidor se perder, é preciso esta password para restaurar. Sem ela, o backup não serve para nada: guarda-a num gestor de passwords ou em papel, fora de casa.",
+  "serverBackupPassword": "Password (mín. 10 caracteres)",
+  "serverBackupPasswordRepeat": "Repetir a password",
+  "serverBackupPasswordShort": "Pelo menos 10 caracteres",
+  "serverBackupPasswordMismatch": "As passwords não coincidem",
+  "serverBackupSavedPassword": "Guardei a password num sítio seguro, fora deste servidor",
+  "serverBackupConnecting": "A ligar…",
+  "serverBackupConnect": "Ligar e guardar",
+  "serverBackupSnapshotLine": "{files} ficheiros · {size}",
+  "@serverBackupSnapshotLine": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRootCloud": "meu-cloud",
+  "serverBackupRootExternal": "Pastas dos discos",
+  "serverBackupRootDatabase": "Base de dados",
+  "serverBackupRootUsers": "Contas (por número)",
+  "serverBackupRootShared": "Partilhado",
+  "serverBackupRootSystem": "Sistema (versões, cofre, …)",
+  "serverBackupRestoreTitle": "Restaurar \"{name}\"?",
+  "@serverBackupRestoreTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBackupRestoreBody": "Os ficheiros voltam para onde estavam. Nada é apagado nem substituído: o que lá estiver igual fica, e o que estiver diferente fica como está, com a versão do backup ao lado com \"(restaurado)\" no nome.",
+  "serverBackupRestore": "Restaurar",
+  "serverBackupRestoreStarted": "Restauro a decorrer…",
+  "serverBackupBrowseHelp": "A base de dados só se restaura pela linha de comandos (servidor perdido): ver docs/backup.md."
 }

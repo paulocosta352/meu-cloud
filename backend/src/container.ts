@@ -1,3 +1,4 @@
+import { BackupService, type BackupDeps } from './modules/backup/backup.service.ts';
 import { HealthService } from './modules/health/health.service.ts';
 import { systemProbes, type HealthProbes } from './modules/health/health.probes.ts';
 import { NetworkMonitor } from './modules/network/network.service.ts';
@@ -73,12 +74,18 @@ export interface Container {
   vaultService: VaultService;
   networkMonitor: NetworkMonitor;
   healthService: HealthService;
+  backupService: BackupService;
   close(): void;
 }
 
 export function createContainer(
   config: AppConfig,
-  overrides: { mailer?: Mailer; healthProbes?: HealthProbes } = {},
+  overrides: {
+    mailer?: Mailer;
+    healthProbes?: HealthProbes;
+    /** Testes: scrypt mais leve e destinos inventados. */
+    backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
+  } = {},
 ): Container {
   const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
   // Verificar o disco ANTES de abrir a BD: se o DAS não estiver montado, não queremos
@@ -101,6 +108,25 @@ export function createContainer(
   const mailer =
     overrides.mailer ??
     (config.smtp ? new SmtpMailer(config.smtp, config.mailFrom) : new LogMailer());
+
+  const migrationService = new MigrationService({
+    layout,
+    db,
+    databaseFile: config.databaseFile,
+    settings: new SettingsFile(config.configDir),
+    storageFixedByEnv: config.storageFromEnv,
+  });
+  const backupService = new BackupService({
+    db,
+    layout,
+    externals,
+    databaseFile: config.databaseFile,
+    serverSecret: config.jwtSecret,
+    onRestored: () => usageTracker.invalidate(),
+    // A mudar de disco, os backups automáticos esperam.
+    paused: () => migrationService.readOnly,
+    ...overrides.backup,
+  });
 
   return {
     config,
@@ -171,6 +197,7 @@ export function createContainer(
       mailer,
       // Os testes dão leituras inventadas (não leem os discos da máquina).
       probes: overrides.healthProbes ?? systemProbes(),
+      extraProblems: () => backupService.problems(),
     }),
     // Cada ficheiro do cofre é encriptado na memória da app: 100 MB no máximo.
     vaultService: new VaultService(db, layout, 100 * 1024 * 1024 + 64 * 1024),
@@ -180,13 +207,8 @@ export function createContainer(
       hasher,
       secret: config.jwtSecret,
     }),
-    migrationService: new MigrationService({
-      layout,
-      db,
-      databaseFile: config.databaseFile,
-      settings: new SettingsFile(config.configDir),
-      storageFixedByEnv: config.storageFromEnv,
-    }),
+    migrationService,
+    backupService,
     close: () => db.close(),
   };
 }

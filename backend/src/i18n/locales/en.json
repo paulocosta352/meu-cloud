@@ -90,5 +90,15 @@
   "health.alert.poolFull": "ZFS pool {name} is {percent}% full",
   "health.email.subject": "meu-cloud: disk problem",
   "health.email.intro": "The disk health check found this:",
-  "health.email.footer": "See the details in the app, under Storage → Disk health."
+  "health.email.footer": "See the details in the app, under Storage → Disk health.",
+  "error.BACKUP_WRONG_PASSWORD": "That isn't this backup's password",
+  "error.BACKUP_INSIDE_STORAGE": "The backup can't be inside the storage itself (it wouldn't protect anything)",
+  "error.BACKUP_NOT_FOUND": "Backup destination not found",
+  "error.BACKUP_SNAPSHOT_NOT_FOUND": "That backup (or that file inside it) doesn't exist",
+  "error.BACKUP_BUSY": "A backup or restore is already running; wait for it to finish",
+  "error.BACKUP_TARGET_FAILED": "Couldn't use the backup destination: {reason}",
+  "health.alert.backupFailed": "The last backup to {name} failed",
+  "health.alert.backupStale": "No backup to {name} for {days} days",
+  "validation.required": "Required",
+  "error.BACKUP_SECRETS_UNREADABLE": "This destination's details were saved by another server (restored from a backup). Remove the destination and add it again with the same password."
 }

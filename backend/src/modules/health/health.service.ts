@@ -201,6 +201,8 @@ interface HealthDeps {
   users: UsersRepository;
   mailer: Mailer;
   probes: HealthProbes;
+  /** Outros problemas a juntar (ex.: backups falhados). */
+  extraProblems?: () => Problem[];
   log?: (err: unknown) => void;
 }
 
@@ -241,7 +243,7 @@ export class HealthService {
       this.readSpace(storageAvailable),
     ]);
     const base = { source, storageAvailable, disks, pools, space };
-    const problems = findProblems(base);
+    const problems = [...findProblems(base), ...(this.deps.extraProblems?.() ?? [])];
     // O estado de cada disco mostra também os problemas que o disco não marcou como tal
     // (ex.: setores estragados com o SMART ainda "PASSED").
     for (const d of disks) {

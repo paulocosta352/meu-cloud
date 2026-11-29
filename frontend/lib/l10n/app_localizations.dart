@@ -3108,6 +3108,496 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'{free} livres de {total}'**
   String healthFreeOf(String free, String total);
+
+  /// No description provided for @serverBackupTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup para fora'**
+  String get serverBackupTitle;
+
+  /// No description provided for @serverBackupAdd.
+  ///
+  /// In pt, this message translates to:
+  /// **'Adicionar destino'**
+  String get serverBackupAdd;
+
+  /// No description provided for @serverBackupEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há destinos. Um backup fora de casa protege de incêndio, roubo ou avaria de todos os discos.'**
+  String get serverBackupEmpty;
+
+  /// No description provided for @serverBackupExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entra tudo: os ficheiros de toda a gente, a base de dados, as versões, o cofre e as pastas dos discos. Vai encriptado com a password do backup antes de sair do servidor, e só se envia o que mudou.'**
+  String get serverBackupExplain;
+
+  /// No description provided for @serverBackupVerifying.
+  ///
+  /// In pt, this message translates to:
+  /// **'A verificar o backup…'**
+  String get serverBackupVerifying;
+
+  /// No description provided for @serverBackupVerifyOk.
+  ///
+  /// In pt, this message translates to:
+  /// **'O backup está bom'**
+  String get serverBackupVerifyOk;
+
+  /// No description provided for @serverBackupVerifyBad.
+  ///
+  /// In pt, this message translates to:
+  /// **'O backup tem problemas'**
+  String get serverBackupVerifyBad;
+
+  /// No description provided for @serverBackupVerifyDetails.
+  ///
+  /// In pt, this message translates to:
+  /// **'{chunks} blocos no último backup, {missing} em falta. {checked} descarregados e desencriptados ao acaso, {damaged} estragados.'**
+  String serverBackupVerifyDetails(
+    int chunks,
+    int missing,
+    int checked,
+    int damaged,
+  );
+
+  /// No description provided for @serverBackupSchedule.
+  ///
+  /// In pt, this message translates to:
+  /// **'Horário'**
+  String get serverBackupSchedule;
+
+  /// No description provided for @serverBackupManualOnly.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só à mão'**
+  String get serverBackupManualOnly;
+
+  /// No description provided for @serverBackupDailyAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os dias às {time}'**
+  String serverBackupDailyAt(String time);
+
+  /// No description provided for @serverBackupRemoveTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover \"{name}\"?'**
+  String serverBackupRemoveTitle(String name);
+
+  /// No description provided for @serverBackupRemoveBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor deixa de fazer backups para aqui. Os backups que já lá estão não são apagados: podes voltar a juntar o destino com a mesma password.'**
+  String get serverBackupRemoveBody;
+
+  /// No description provided for @serverBackupRemove.
+  ///
+  /// In pt, this message translates to:
+  /// **'Remover'**
+  String get serverBackupRemove;
+
+  /// No description provided for @serverBackupPhaseConnecting.
+  ///
+  /// In pt, this message translates to:
+  /// **'A ligar ao destino…'**
+  String get serverBackupPhaseConnecting;
+
+  /// No description provided for @serverBackupPhaseScanning.
+  ///
+  /// In pt, this message translates to:
+  /// **'A ver o que mudou…'**
+  String get serverBackupPhaseScanning;
+
+  /// No description provided for @serverBackupPhaseUploading.
+  ///
+  /// In pt, this message translates to:
+  /// **'A enviar os ficheiros…'**
+  String get serverBackupPhaseUploading;
+
+  /// No description provided for @serverBackupPhaseDatabase.
+  ///
+  /// In pt, this message translates to:
+  /// **'A copiar a base de dados…'**
+  String get serverBackupPhaseDatabase;
+
+  /// No description provided for @serverBackupPhaseFinishing.
+  ///
+  /// In pt, this message translates to:
+  /// **'A terminar…'**
+  String get serverBackupPhaseFinishing;
+
+  /// No description provided for @serverBackupPhaseRestoring.
+  ///
+  /// In pt, this message translates to:
+  /// **'A restaurar…'**
+  String get serverBackupPhaseRestoring;
+
+  /// No description provided for @serverBackupRunningTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup para {name}'**
+  String serverBackupRunningTo(String name);
+
+  /// No description provided for @serverBackupRestoringTo.
+  ///
+  /// In pt, this message translates to:
+  /// **'A restaurar de {name}'**
+  String serverBackupRestoringTo(String name);
+
+  /// No description provided for @serverBackupProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{done} de {total} ficheiros · {bytesDone} de {bytesTotal}'**
+  String serverBackupProgress(
+    int done,
+    int total,
+    String bytesDone,
+    String bytesTotal,
+  );
+
+  /// No description provided for @serverBackupUploaded.
+  ///
+  /// In pt, this message translates to:
+  /// **'{bytes} enviados (o resto já lá estava)'**
+  String serverBackupUploaded(String bytes);
+
+  /// No description provided for @serverBackupFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O backup falhou'**
+  String get serverBackupFailed;
+
+  /// No description provided for @serverBackupRestoreFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'O restauro falhou'**
+  String get serverBackupRestoreFailed;
+
+  /// No description provided for @serverBackupRestoreDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restauro terminado: {restored} ficheiros repostos, {unchanged} já estavam iguais, {renamed} guardados ao lado com \"(restaurado)\"'**
+  String serverBackupRestoreDone(int restored, int unchanged, int renamed);
+
+  /// No description provided for @serverBackupDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup terminado'**
+  String get serverBackupDone;
+
+  /// No description provided for @serverBackupVerify.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificar'**
+  String get serverBackupVerify;
+
+  /// No description provided for @serverBackupNever.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há nenhum backup'**
+  String get serverBackupNever;
+
+  /// No description provided for @serverBackupLast.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último: {when} · {files} ficheiros · {size}'**
+  String serverBackupLast(String when, int files, String size);
+
+  /// No description provided for @serverBackupCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} backups guardados (máx. {keep})'**
+  String serverBackupCount(int count, int keep);
+
+  /// No description provided for @serverBackupLastError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Último erro: {error}'**
+  String serverBackupLastError(String error);
+
+  /// No description provided for @serverBackupRunNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer backup agora'**
+  String get serverBackupRunNow;
+
+  /// No description provided for @serverBackupSeeBackups.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver e restaurar'**
+  String get serverBackupSeeBackups;
+
+  /// No description provided for @serverBackupRequired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obrigatório'**
+  String get serverBackupRequired;
+
+  /// No description provided for @serverBackupConfirmSaved.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confirma que guardaste a password num sítio seguro.'**
+  String get serverBackupConfirmSaved;
+
+  /// No description provided for @serverBackupFoundExisting.
+  ///
+  /// In pt, this message translates to:
+  /// **'Já havia um backup neste destino: {count} backups encontrados.'**
+  String serverBackupFoundExisting(int count);
+
+  /// No description provided for @serverBackupKindS3.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nuvem'**
+  String get serverBackupKindS3;
+
+  /// No description provided for @serverBackupKindFolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta/disco'**
+  String get serverBackupKindFolder;
+
+  /// No description provided for @serverBackupKindSftp.
+  ///
+  /// In pt, this message translates to:
+  /// **'SFTP'**
+  String get serverBackupKindSftp;
+
+  /// No description provided for @serverBackupS3Help.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer serviço compatível com S3: Backblaze B2, Cloudflare R2, Wasabi, AWS ou MinIO. Cria um bucket e uma chave só com acesso a ele. Endpoint vazio = AWS.'**
+  String get serverBackupS3Help;
+
+  /// No description provided for @serverBackupFolderHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma pasta no servidor: um disco USB ou uma pasta de rede montada (ex.: o NAS de um familiar). Não pode ser dentro do armazenamento do meu-cloud.'**
+  String get serverBackupFolderHelp;
+
+  /// No description provided for @serverBackupSftpHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Qualquer máquina com SSH (um Raspberry Pi em casa de alguém, um VPS). A chave do servidor fica fixada na primeira ligação.'**
+  String get serverBackupSftpHelp;
+
+  /// No description provided for @serverBackupName.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome'**
+  String get serverBackupName;
+
+  /// No description provided for @serverBackupNameHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ex.: Backblaze, Disco USB, Casa dos pais'**
+  String get serverBackupNameHint;
+
+  /// No description provided for @serverBackupEndpoint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Endpoint'**
+  String get serverBackupEndpoint;
+
+  /// No description provided for @serverBackupRegion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Região'**
+  String get serverBackupRegion;
+
+  /// No description provided for @serverBackupBucket.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bucket'**
+  String get serverBackupBucket;
+
+  /// No description provided for @serverBackupPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta dentro do bucket'**
+  String get serverBackupPrefix;
+
+  /// No description provided for @serverBackupAccessKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Access key ID'**
+  String get serverBackupAccessKey;
+
+  /// No description provided for @serverBackupSecretKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Secret access key'**
+  String get serverBackupSecretKey;
+
+  /// No description provided for @serverBackupFolderPath.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta no servidor'**
+  String get serverBackupFolderPath;
+
+  /// No description provided for @serverBackupHost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Servidor'**
+  String get serverBackupHost;
+
+  /// No description provided for @serverBackupPort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Porta'**
+  String get serverBackupPort;
+
+  /// No description provided for @serverBackupUser.
+  ///
+  /// In pt, this message translates to:
+  /// **'Utilizador'**
+  String get serverBackupUser;
+
+  /// No description provided for @serverBackupSftpPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password SSH'**
+  String get serverBackupSftpPassword;
+
+  /// No description provided for @serverBackupPrivateKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ou chave privada SSH'**
+  String get serverBackupPrivateKey;
+
+  /// No description provided for @serverBackupRemotePath.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta no servidor SFTP'**
+  String get serverBackupRemotePath;
+
+  /// No description provided for @serverBackupPasswordTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password do backup'**
+  String get serverBackupPasswordTitle;
+
+  /// No description provided for @serverBackupPasswordHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tudo é encriptado com esta password antes de sair do servidor: quem tiver o destino não consegue ler nada. Se o servidor se perder, é preciso esta password para restaurar. Sem ela, o backup não serve para nada: guarda-a num gestor de passwords ou em papel, fora de casa.'**
+  String get serverBackupPasswordHelp;
+
+  /// No description provided for @serverBackupPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password (mín. 10 caracteres)'**
+  String get serverBackupPassword;
+
+  /// No description provided for @serverBackupPasswordRepeat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir a password'**
+  String get serverBackupPasswordRepeat;
+
+  /// No description provided for @serverBackupPasswordShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pelo menos 10 caracteres'**
+  String get serverBackupPasswordShort;
+
+  /// No description provided for @serverBackupPasswordMismatch.
+  ///
+  /// In pt, this message translates to:
+  /// **'As passwords não coincidem'**
+  String get serverBackupPasswordMismatch;
+
+  /// No description provided for @serverBackupSavedPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guardei a password num sítio seguro, fora deste servidor'**
+  String get serverBackupSavedPassword;
+
+  /// No description provided for @serverBackupConnecting.
+  ///
+  /// In pt, this message translates to:
+  /// **'A ligar…'**
+  String get serverBackupConnecting;
+
+  /// No description provided for @serverBackupConnect.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ligar e guardar'**
+  String get serverBackupConnect;
+
+  /// No description provided for @serverBackupSnapshotLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{files} ficheiros · {size}'**
+  String serverBackupSnapshotLine(int files, String size);
+
+  /// No description provided for @serverBackupRootCloud.
+  ///
+  /// In pt, this message translates to:
+  /// **'meu-cloud'**
+  String get serverBackupRootCloud;
+
+  /// No description provided for @serverBackupRootExternal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pastas dos discos'**
+  String get serverBackupRootExternal;
+
+  /// No description provided for @serverBackupRootDatabase.
+  ///
+  /// In pt, this message translates to:
+  /// **'Base de dados'**
+  String get serverBackupRootDatabase;
+
+  /// No description provided for @serverBackupRootUsers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contas (por número)'**
+  String get serverBackupRootUsers;
+
+  /// No description provided for @serverBackupRootShared.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhado'**
+  String get serverBackupRootShared;
+
+  /// No description provided for @serverBackupRootSystem.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sistema (versões, cofre, …)'**
+  String get serverBackupRootSystem;
+
+  /// No description provided for @serverBackupRestoreTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar \"{name}\"?'**
+  String serverBackupRestoreTitle(String name);
+
+  /// No description provided for @serverBackupRestoreBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os ficheiros voltam para onde estavam. Nada é apagado nem substituído: o que lá estiver igual fica, e o que estiver diferente fica como está, com a versão do backup ao lado com \"(restaurado)\" no nome.'**
+  String get serverBackupRestoreBody;
+
+  /// No description provided for @serverBackupRestore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restaurar'**
+  String get serverBackupRestore;
+
+  /// No description provided for @serverBackupRestoreStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Restauro a decorrer…'**
+  String get serverBackupRestoreStarted;
+
+  /// No description provided for @serverBackupBrowseHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'A base de dados só se restaura pela linha de comandos (servidor perdido): ver docs/backup.md.'**
+  String get serverBackupBrowseHelp;
 }
 
 class _AppLocalizationsDelegate

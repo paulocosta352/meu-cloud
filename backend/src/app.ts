@@ -20,6 +20,7 @@ import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { contentRoutes } from './modules/content/content.routes.ts';
 import { vaultRoutes } from './modules/vault/vault.routes.ts';
+import { backupRoutes } from './modules/backup/backup.routes.ts';
 import { healthRoutes } from './modules/health/health.routes.ts';
 import { networkRoutes } from './modules/network/network.routes.ts';
 import { fileRequestsRoutes, publicRequestsRoutes } from './modules/requests/requests.routes.ts';
@@ -108,6 +109,7 @@ export async function buildApp(
   await app.register(vaultRoutes(container, guards), { prefix: `${API_PREFIX}/vault` });
   await app.register(networkRoutes(container, guards), { prefix: `${API_PREFIX}/network` });
   await app.register(healthRoutes(container, guards), { prefix: `${API_PREFIX}/admin/health` });
+  await app.register(backupRoutes(container, guards), { prefix: `${API_PREFIX}/admin/backup` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });
@@ -143,6 +145,12 @@ export async function buildApp(
       container.fileRequestsService.purgeExpired();
     } catch (err) {
       app.log.error({ err }, 'Falha a limpar pedidos de ficheiros expirados');
+    }
+    // Backups automáticos à hora marcada (um de cada vez).
+    try {
+      container.backupService.tick();
+    } catch (err) {
+      app.log.error({ err }, 'Falha a começar o backup automático');
     }
     // Links públicos expirados.
     try {

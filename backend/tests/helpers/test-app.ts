@@ -6,6 +6,7 @@ import { buildApp } from '../../src/app.ts';
 import type { AppConfig } from '../../src/config/config.ts';
 import { createContainer, type Container } from '../../src/container.ts';
 import { issueToken } from '../../src/http/auth-guards.ts';
+import type { BackupDeps } from '../../src/modules/backup/backup.service.ts';
 import type { EmailMessage, Mailer } from '../../src/lib/mailer.ts';
 import type {
   DiskHealth,
@@ -18,6 +19,8 @@ import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
 export const API = '/api/v1';
 export const DEFAULT_PASSWORD = 'password-de-teste';
+/** Parâmetros do scrypt leves, só para os testes do backup. */
+export const LIGHT_KDF = { N: 1024, r: 8, p: 1 } as const;
 
 export interface TestUser {
   user: User;
@@ -42,7 +45,10 @@ export interface TestContext {
  * Cria uma app isolada para um teste: pasta de armazenamento temporária e
  * base de dados em memória. Nada toca nos teus ficheiros reais.
  */
-export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise<TestContext> {
+export async function createTestApp(
+  overrides: Partial<AppConfig> = {},
+  options: { backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'> } = {},
+): Promise<TestContext> {
   const storageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-test-'));
   const config: AppConfig = {
     port: 0,
@@ -73,7 +79,12 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
   new StorageLayout(storageDir, true).initialize();
   const mailer = new FakeMailer();
   const probes = new FakeHealthProbes();
-  const container = createContainer(config, { mailer, healthProbes: probes });
+  const container = createContainer(config, {
+    mailer,
+    healthProbes: probes,
+    // scrypt leve: com o valor de produção cada teste de backup demoraria segundos.
+    backup: { kdf: LIGHT_KDF, ...options.backup },
+  });
   const app = await buildApp(container);
 
   return {

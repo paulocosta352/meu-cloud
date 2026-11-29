@@ -1842,4 +1842,293 @@ class AppLocalizationsPt extends AppLocalizations {
   String healthFreeOf(String free, String total) {
     return '$free livres de $total';
   }
+
+  @override
+  String get serverBackupTitle => 'Backup para fora';
+
+  @override
+  String get serverBackupAdd => 'Adicionar destino';
+
+  @override
+  String get serverBackupEmpty =>
+      'Ainda não há destinos. Um backup fora de casa protege de incêndio, roubo ou avaria de todos os discos.';
+
+  @override
+  String get serverBackupExplain =>
+      'Entra tudo: os ficheiros de toda a gente, a base de dados, as versões, o cofre e as pastas dos discos. Vai encriptado com a password do backup antes de sair do servidor, e só se envia o que mudou.';
+
+  @override
+  String get serverBackupVerifying => 'A verificar o backup…';
+
+  @override
+  String get serverBackupVerifyOk => 'O backup está bom';
+
+  @override
+  String get serverBackupVerifyBad => 'O backup tem problemas';
+
+  @override
+  String serverBackupVerifyDetails(
+    int chunks,
+    int missing,
+    int checked,
+    int damaged,
+  ) {
+    return '$chunks blocos no último backup, $missing em falta. $checked descarregados e desencriptados ao acaso, $damaged estragados.';
+  }
+
+  @override
+  String get serverBackupSchedule => 'Horário';
+
+  @override
+  String get serverBackupManualOnly => 'Só à mão';
+
+  @override
+  String serverBackupDailyAt(String time) {
+    return 'Todos os dias às $time';
+  }
+
+  @override
+  String serverBackupRemoveTitle(String name) {
+    return 'Remover \"$name\"?';
+  }
+
+  @override
+  String get serverBackupRemoveBody =>
+      'O servidor deixa de fazer backups para aqui. Os backups que já lá estão não são apagados: podes voltar a juntar o destino com a mesma password.';
+
+  @override
+  String get serverBackupRemove => 'Remover';
+
+  @override
+  String get serverBackupPhaseConnecting => 'A ligar ao destino…';
+
+  @override
+  String get serverBackupPhaseScanning => 'A ver o que mudou…';
+
+  @override
+  String get serverBackupPhaseUploading => 'A enviar os ficheiros…';
+
+  @override
+  String get serverBackupPhaseDatabase => 'A copiar a base de dados…';
+
+  @override
+  String get serverBackupPhaseFinishing => 'A terminar…';
+
+  @override
+  String get serverBackupPhaseRestoring => 'A restaurar…';
+
+  @override
+  String serverBackupRunningTo(String name) {
+    return 'Backup para $name';
+  }
+
+  @override
+  String serverBackupRestoringTo(String name) {
+    return 'A restaurar de $name';
+  }
+
+  @override
+  String serverBackupProgress(
+    int done,
+    int total,
+    String bytesDone,
+    String bytesTotal,
+  ) {
+    return '$done de $total ficheiros · $bytesDone de $bytesTotal';
+  }
+
+  @override
+  String serverBackupUploaded(String bytes) {
+    return '$bytes enviados (o resto já lá estava)';
+  }
+
+  @override
+  String get serverBackupFailed => 'O backup falhou';
+
+  @override
+  String get serverBackupRestoreFailed => 'O restauro falhou';
+
+  @override
+  String serverBackupRestoreDone(int restored, int unchanged, int renamed) {
+    return 'Restauro terminado: $restored ficheiros repostos, $unchanged já estavam iguais, $renamed guardados ao lado com \"(restaurado)\"';
+  }
+
+  @override
+  String get serverBackupDone => 'Backup terminado';
+
+  @override
+  String get serverBackupVerify => 'Verificar';
+
+  @override
+  String get serverBackupNever => 'Ainda não há nenhum backup';
+
+  @override
+  String serverBackupLast(String when, int files, String size) {
+    return 'Último: $when · $files ficheiros · $size';
+  }
+
+  @override
+  String serverBackupCount(int count, int keep) {
+    return '$count backups guardados (máx. $keep)';
+  }
+
+  @override
+  String serverBackupLastError(String error) {
+    return 'Último erro: $error';
+  }
+
+  @override
+  String get serverBackupRunNow => 'Fazer backup agora';
+
+  @override
+  String get serverBackupSeeBackups => 'Ver e restaurar';
+
+  @override
+  String get serverBackupRequired => 'Obrigatório';
+
+  @override
+  String get serverBackupConfirmSaved =>
+      'Confirma que guardaste a password num sítio seguro.';
+
+  @override
+  String serverBackupFoundExisting(int count) {
+    return 'Já havia um backup neste destino: $count backups encontrados.';
+  }
+
+  @override
+  String get serverBackupKindS3 => 'Nuvem';
+
+  @override
+  String get serverBackupKindFolder => 'Pasta/disco';
+
+  @override
+  String get serverBackupKindSftp => 'SFTP';
+
+  @override
+  String get serverBackupS3Help =>
+      'Qualquer serviço compatível com S3: Backblaze B2, Cloudflare R2, Wasabi, AWS ou MinIO. Cria um bucket e uma chave só com acesso a ele. Endpoint vazio = AWS.';
+
+  @override
+  String get serverBackupFolderHelp =>
+      'Uma pasta no servidor: um disco USB ou uma pasta de rede montada (ex.: o NAS de um familiar). Não pode ser dentro do armazenamento do meu-cloud.';
+
+  @override
+  String get serverBackupSftpHelp =>
+      'Qualquer máquina com SSH (um Raspberry Pi em casa de alguém, um VPS). A chave do servidor fica fixada na primeira ligação.';
+
+  @override
+  String get serverBackupName => 'Nome';
+
+  @override
+  String get serverBackupNameHint => 'Ex.: Backblaze, Disco USB, Casa dos pais';
+
+  @override
+  String get serverBackupEndpoint => 'Endpoint';
+
+  @override
+  String get serverBackupRegion => 'Região';
+
+  @override
+  String get serverBackupBucket => 'Bucket';
+
+  @override
+  String get serverBackupPrefix => 'Pasta dentro do bucket';
+
+  @override
+  String get serverBackupAccessKey => 'Access key ID';
+
+  @override
+  String get serverBackupSecretKey => 'Secret access key';
+
+  @override
+  String get serverBackupFolderPath => 'Pasta no servidor';
+
+  @override
+  String get serverBackupHost => 'Servidor';
+
+  @override
+  String get serverBackupPort => 'Porta';
+
+  @override
+  String get serverBackupUser => 'Utilizador';
+
+  @override
+  String get serverBackupSftpPassword => 'Password SSH';
+
+  @override
+  String get serverBackupPrivateKey => 'Ou chave privada SSH';
+
+  @override
+  String get serverBackupRemotePath => 'Pasta no servidor SFTP';
+
+  @override
+  String get serverBackupPasswordTitle => 'Password do backup';
+
+  @override
+  String get serverBackupPasswordHelp =>
+      'Tudo é encriptado com esta password antes de sair do servidor: quem tiver o destino não consegue ler nada. Se o servidor se perder, é preciso esta password para restaurar. Sem ela, o backup não serve para nada: guarda-a num gestor de passwords ou em papel, fora de casa.';
+
+  @override
+  String get serverBackupPassword => 'Password (mín. 10 caracteres)';
+
+  @override
+  String get serverBackupPasswordRepeat => 'Repetir a password';
+
+  @override
+  String get serverBackupPasswordShort => 'Pelo menos 10 caracteres';
+
+  @override
+  String get serverBackupPasswordMismatch => 'As passwords não coincidem';
+
+  @override
+  String get serverBackupSavedPassword =>
+      'Guardei a password num sítio seguro, fora deste servidor';
+
+  @override
+  String get serverBackupConnecting => 'A ligar…';
+
+  @override
+  String get serverBackupConnect => 'Ligar e guardar';
+
+  @override
+  String serverBackupSnapshotLine(int files, String size) {
+    return '$files ficheiros · $size';
+  }
+
+  @override
+  String get serverBackupRootCloud => 'meu-cloud';
+
+  @override
+  String get serverBackupRootExternal => 'Pastas dos discos';
+
+  @override
+  String get serverBackupRootDatabase => 'Base de dados';
+
+  @override
+  String get serverBackupRootUsers => 'Contas (por número)';
+
+  @override
+  String get serverBackupRootShared => 'Partilhado';
+
+  @override
+  String get serverBackupRootSystem => 'Sistema (versões, cofre, …)';
+
+  @override
+  String serverBackupRestoreTitle(String name) {
+    return 'Restaurar \"$name\"?';
+  }
+
+  @override
+  String get serverBackupRestoreBody =>
+      'Os ficheiros voltam para onde estavam. Nada é apagado nem substituído: o que lá estiver igual fica, e o que estiver diferente fica como está, com a versão do backup ao lado com \"(restaurado)\" no nome.';
+
+  @override
+  String get serverBackupRestore => 'Restaurar';
+
+  @override
+  String get serverBackupRestoreStarted => 'Restauro a decorrer…';
+
+  @override
+  String get serverBackupBrowseHelp =>
+      'A base de dados só se restaura pela linha de comandos (servidor perdido): ver docs/backup.md.';
 }

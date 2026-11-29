@@ -189,6 +189,26 @@ com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + 
 ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Backup para fora (`/admin/backup`, só admin)
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/admin/backup/targets` | `{targets: [{id, name, kind, settings, scheduleHour, keep, createdAt, lastRunAt, lastSuccessAt, lastError, snapshots, lastSnapshot}]}` (sem segredos) |
+| POST | `/admin/backup/targets` | `{name, kind (s3/folder/sftp), settings, secrets, password (≥ 10), scheduleHour (0–23 ou null; 3), keep (30)}` → 201 `{target, existing}`. Liga ao destino e abre o backup que lá estiver (`existing: true`) ou cria um novo |
+| PATCH | `/admin/backup/targets/:id` | `{name?, scheduleHour?, keep?}` |
+| DELETE | `/admin/backup/targets/:id` | 204; o que está no destino fica lá |
+| POST | `/admin/backup/targets/:id/run` | 202 com o estado; o backup corre em segundo plano |
+| GET | `/admin/backup/status` | `{job, last}`: o que está a decorrer (`phase`, ficheiros e bytes feitos/total, `bytesUploaded`) e como acabou o último |
+| POST | `/admin/backup/targets/:id/verify` | `{snapshot, chunks, missing, checked, damaged}` (máx. 6 por minuto) |
+| GET | `/admin/backup/targets/:id/snapshots` | `{snapshots: [{id, createdAt, files, bytes}]}`, do mais recente |
+| GET | `/admin/backup/targets/:id/snapshots/:snap/browse?path=` | `{items: [{name, path, folder, size}]}`; no topo `cloud`, `external`, `database` |
+| POST | `/admin/backup/targets/:id/snapshots/:snap/restore` | `{path}` → 202; restaura para o sítio original sem substituir nada (o diferente fica ao lado com "(restaurado AAAA-MM-DD)") |
+
+`settings`: pasta `{path}` (absoluto, fora do armazenamento); S3 `{endpoint, region, bucket,
+prefix}` + `secrets {accessKeyId, secretAccessKey}`; SFTP `{host, port, username, path}` +
+`secrets {password | privateKey}` (a chave do servidor SSH fica fixada em `settings.hostKey`).
+Formato e restauro completo: [backup.md](backup.md).
+
 ## Saúde dos discos (`/admin/health`, só admin)
 
 | Método | Rota | Resposta |

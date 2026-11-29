@@ -96,6 +96,10 @@ class FakeApiClient implements ApiClient {
       _record(RecordedRequest('PUT', path, data: data));
 
   @override
+  Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
+      _record(RecordedRequest('PATCH', path, data: data));
+
+  @override
   Future<Map<String, dynamic>> post(
     String path, {
     Object? data,

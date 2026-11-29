@@ -80,6 +80,12 @@ e registá-lo em `i18n.ts`.
 | `SHARE_NOT_FOUND` | 404 | Partilha inexistente, de outra pessoa, retirada, ou a pasta já não existe |
 | `UPLOAD_NOT_FOUND` | 404 | Envio retomável inexistente, de outra pessoa ou expirado (24 h sem atividade) |
 | `UPLOAD_CONFLICT` | 409 | `Upload-Offset` diferente do que o servidor tem (`details.offset`), ou o envio já está a receber outro pedaço |
+| `BACKUP_WRONG_PASSWORD` | 400 | O destino já tem um backup com outra password |
+| `BACKUP_INSIDE_STORAGE` | 400 | Pasta de backup dentro do próprio armazenamento |
+| `BACKUP_NOT_FOUND` | 404 | Destino de backup inexistente |
+| `BACKUP_SNAPSHOT_NOT_FOUND` | 404 | Backup (ou caminho dentro dele) inexistente |
+| `BACKUP_BUSY` | 409 | Já há um backup ou restauro a decorrer |
+| `BACKUP_SECRETS_UNREADABLE` | 409 | Destino guardado por outro servidor (restaurado de um backup): remover e juntar de novo |
 | `LAST_ADMIN` | 409 | O único admin a tentar apagar a própria conta |
 | `SETUP_DONE` | 409 | Passo do assistente inicial que já não se aplica (o disco ou o admin já existem) |
 | `MIGRATION_RUNNING` | 409 | Já há uma mudança de disco a decorrer |
@@ -98,6 +104,7 @@ e registá-lo em `i18n.ts`.
 | `INTERNAL_ERROR` | 500 | Erro inesperado (ver logs pelo `requestId`) |
 | `STORAGE_READ_ONLY` | 503 | A cloud está a mudar de disco: só ver e descarregar |
 | `EXTERNAL_UNAVAILABLE` | 503 | O disco de uma pasta juntada pelo admin não está ligado (ou a pasta mudou de sítio) |
+| `BACKUP_TARGET_FAILED` | 502 | Não foi possível usar o destino (rede, chaves, permissões); `{reason}` na mensagem |
 | `INTERNET_TEST_FAILED` | 502 | O servidor não chegou ao serviço de teste da internet |
 | `STORAGE_UNAVAILABLE` | 503 | Disco do armazenamento não montado/desligado |
 

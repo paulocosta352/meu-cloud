@@ -251,6 +251,39 @@ const MIGRATIONS: string[] = [
   );
   CREATE UNIQUE INDEX health_alerts_active ON health_alerts (key) WHERE resolved_at IS NULL;
   `,
+
+  // 16 — backup para fora: destinos (segredos encriptados), cache dos ficheiros e lista de backups
+  `
+  CREATE TABLE backup_targets (
+    id               INTEGER PRIMARY KEY,
+    name             TEXT    NOT NULL,
+    kind             TEXT    NOT NULL CHECK (kind IN ('folder', 's3', 'sftp')),
+    settings         TEXT    NOT NULL,
+    secrets          TEXT    NOT NULL,
+    schedule_hour    INTEGER CHECK (schedule_hour BETWEEN 0 AND 23),
+    keep             INTEGER NOT NULL,
+    created_at       TEXT    NOT NULL,
+    last_run_at      TEXT,
+    last_success_at  TEXT,
+    last_error       TEXT
+  );
+  CREATE TABLE backup_files (
+    target_id  INTEGER NOT NULL REFERENCES backup_targets(id) ON DELETE CASCADE,
+    path       TEXT    NOT NULL,
+    size       INTEGER NOT NULL,
+    mtime_ms   INTEGER NOT NULL,
+    chunks     TEXT    NOT NULL,
+    PRIMARY KEY (target_id, path)
+  );
+  CREATE TABLE backup_snapshots (
+    target_id   INTEGER NOT NULL REFERENCES backup_targets(id) ON DELETE CASCADE,
+    name        TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL,
+    files       INTEGER NOT NULL,
+    bytes       INTEGER NOT NULL,
+    PRIMARY KEY (target_id, name)
+  );
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

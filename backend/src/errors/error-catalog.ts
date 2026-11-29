@@ -18,6 +18,8 @@ export const ERROR_CATALOG = {
   CANNOT_DELETE_ROOT: { status: 400 },
   INVALID_DESTINATION: { status: 400 },
   CANNOT_RENAME_ROOT: { status: 400 },
+  BACKUP_WRONG_PASSWORD: { status: 400 },
+  BACKUP_INSIDE_STORAGE: { status: 400 },
   CANNOT_SHARE_WITH_SELF: { status: 400 },
   LAST_ADMIN: { status: 409 },
   CANNOT_DELETE_SELF: { status: 400 },
@@ -36,6 +38,10 @@ export const ERROR_CATALOG = {
 
   // 404 / 409 — recursos
   ROUTE_NOT_FOUND: { status: 404 },
+  BACKUP_NOT_FOUND: { status: 404 },
+  BACKUP_SNAPSHOT_NOT_FOUND: { status: 404 },
+  BACKUP_BUSY: { status: 409 },
+  BACKUP_SECRETS_UNREADABLE: { status: 409 },
   FILE_NOT_FOUND: { status: 404 },
   USER_NOT_FOUND: { status: 404 },
   INVITE_NOT_FOUND: { status: 404 },
@@ -65,6 +71,7 @@ export const ERROR_CATALOG = {
   // 5xx — problemas do servidor
   INTERNAL_ERROR: { status: 500 },
   INTERNET_TEST_FAILED: { status: 502 },
+  BACKUP_TARGET_FAILED: { status: 502 },
   STORAGE_READ_ONLY: { status: 503 },
   EXTERNAL_UNAVAILABLE: { status: 503 },
   STORAGE_UNAVAILABLE: { status: 503 },

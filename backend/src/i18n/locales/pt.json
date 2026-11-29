@@ -90,5 +90,15 @@
   "health.alert.poolFull": "O pool ZFS {name} está {percent}% cheio",
   "health.email.subject": "meu-cloud: problema nos discos",
   "health.email.intro": "A verificação da saúde dos discos encontrou isto:",
-  "health.email.footer": "Vê os detalhes na app, em Armazenamento → Saúde dos discos."
+  "health.email.footer": "Vê os detalhes na app, em Armazenamento → Saúde dos discos.",
+  "error.BACKUP_WRONG_PASSWORD": "A password não é a deste backup",
+  "error.BACKUP_INSIDE_STORAGE": "O backup não pode ficar dentro do próprio armazenamento (não protegia de nada)",
+  "error.BACKUP_NOT_FOUND": "Destino de backup não encontrado",
+  "error.BACKUP_SNAPSHOT_NOT_FOUND": "Esse backup (ou esse ficheiro dentro dele) não existe",
+  "error.BACKUP_BUSY": "Já está um backup ou um restauro a decorrer; espera que acabe",
+  "error.BACKUP_TARGET_FAILED": "Não foi possível usar o destino do backup: {reason}",
+  "health.alert.backupFailed": "O último backup para {name} falhou",
+  "health.alert.backupStale": "Não há um backup para {name} há {days} dias",
+  "validation.required": "Obrigatório",
+  "error.BACKUP_SECRETS_UNREADABLE": "Os dados deste destino foram guardados por outro servidor (restaurado de um backup). Remove o destino e junta-o outra vez com a mesma password."
 }

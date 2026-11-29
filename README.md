@@ -107,6 +107,15 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Backup para fora** (admin, em Armazenamento → Backup para fora): cópia de **tudo** (ficheiros
+  de toda a gente, base de dados, versões, cofre e pastas dos discos) para a **nuvem S3**
+  (Backblaze B2, Cloudflare R2, Wasabi, AWS, MinIO), um **disco/pasta** ou um servidor **SFTP**.
+  **Encriptado com a password do backup antes de sair do servidor** (AES-256-GCM, scrypt),
+  **incremental** (blocos de 4 MB guardados uma vez), backup diário à hora marcada, últimos 30
+  guardados, **Verificar** (os blocos existem e desencriptam), **restaurar** um ficheiro ou pasta
+  pela app sem substituir nada, e restauro completo pela linha de comandos se o servidor se
+  perder. Backup falhado ou atrasado aparece na Saúde dos discos (e por email). Ver
+  [docs/backup.md](docs/backup.md).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -146,7 +155,7 @@ meu-cloud/
 ├── frontend/         app Flutter (Android, iOS e Web)
 │   ├── lib/          código, organizado por funcionalidade (auth, files, backup, favorites, links, shares, storage, trash)
 │   └── test/         testes unitários e de widgets (flutter_test)
-├── docs/             arquitetura, API, erros, armazenamento, email
+├── docs/             arquitetura, API, erros, armazenamento, backup, email
 ├── scripts/          check.sh (verificações antes de cada commit)
 └── .github/          integração contínua (GitHub Actions)
 ```
@@ -245,6 +254,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
+- [Backup do servidor para fora](docs/backup.md)
 - [Disco de jogos no servidor (iSCSI)](docs/games-disk.md)
 
 ## Roteiro
@@ -276,8 +286,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
 - [x] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
 - [x] Saúde dos discos (SMART e ZFS) com alertas por email
-- [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
-      com histórico (contra roubo, incêndio ou ransomware)
+- [x] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
+      com histórico (contra roubo, incêndio ou ransomware) — ver [docs/backup.md](docs/backup.md)
 - [x] Cofre encriptado: pasta com password à parte que nem o servidor lê
 - [x] Pesquisa dentro dos ficheiros (texto de PDFs e documentos)
 - [x] Rede do servidor: tráfego em tempo real e testes de velocidade (app ↔ servidor e

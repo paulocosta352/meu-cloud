@@ -2988,6 +2988,126 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Latência {ms} ms'**
   String networkLatency(int ms);
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saúde dos discos'**
+  String get healthTitle;
+
+  /// No description provided for @healthCheckNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificar agora'**
+  String get healthCheckNow;
+
+  /// No description provided for @healthAllGood.
+  ///
+  /// In pt, this message translates to:
+  /// **'Está tudo bem'**
+  String get healthAllGood;
+
+  /// No description provided for @healthProblems.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 problema} other{{count} problemas}}'**
+  String healthProblems(int count);
+
+  /// No description provided for @healthCheckedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificado em {when}'**
+  String healthCheckedAt(String when);
+
+  /// No description provided for @healthDisks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Discos'**
+  String get healthDisks;
+
+  /// No description provided for @healthNoSmart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este servidor não consegue ler a saúde dos discos. No Linux ou no macOS instala o smartmontools (smartctl) e reinicia o servidor.'**
+  String get healthNoSmart;
+
+  /// No description provided for @healthNoDisks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi encontrado nenhum disco.'**
+  String get healthNoDisks;
+
+  /// No description provided for @healthPools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pools ZFS'**
+  String get healthPools;
+
+  /// No description provided for @healthPoolLine.
+  ///
+  /// In pt, this message translates to:
+  /// **'{state} · {percent}% cheio'**
+  String healthPoolLine(String state, int percent);
+
+  /// No description provided for @healthSpace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Espaço'**
+  String get healthSpace;
+
+  /// No description provided for @healthStorageMissing.
+  ///
+  /// In pt, this message translates to:
+  /// **'O disco do armazenamento não está disponível.'**
+  String get healthStorageMissing;
+
+  /// No description provided for @healthHistory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Problemas resolvidos'**
+  String get healthHistory;
+
+  /// No description provided for @healthEmailNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor verifica sozinho de tempos a tempos. Quando aparece um problema novo, manda email aos admins que tenham email na conta.'**
+  String get healthEmailNote;
+
+  /// No description provided for @healthResolvedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Resolvido em {when}'**
+  String healthResolvedAt(String when);
+
+  /// No description provided for @healthSince.
+  ///
+  /// In pt, this message translates to:
+  /// **'Desde {when}'**
+  String healthSince(String when);
+
+  /// No description provided for @healthHours.
+  ///
+  /// In pt, this message translates to:
+  /// **'{hours} h ligado'**
+  String healthHours(int hours);
+
+  /// No description provided for @healthWear.
+  ///
+  /// In pt, this message translates to:
+  /// **'{percent}% gasto'**
+  String healthWear(int percent);
+
+  /// No description provided for @healthBadSectors.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count} setores estragados'**
+  String healthBadSectors(int count);
+
+  /// No description provided for @healthFreeOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'{free} livres de {total}'**
+  String healthFreeOf(String free, String total);
 }
 
 class _AppLocalizationsDelegate

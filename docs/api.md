@@ -189,6 +189,28 @@ com a chave derivada da password. Cada ficheiro: `"MCV2"` + tamanho do bocado + 
 ainda lê o formato antigo `"MCV1"` (sem AAD), mas só escreve `"MCV2"`. A lista dos ficheiros (nomes, tamanhos) é o bloco `index`,
 também encriptado.
 
+## Saúde dos discos (`/admin/health`, só admin)
+
+| Método | Rota | Resposta |
+| --- | --- | --- |
+| GET | `/admin/health` | a última verificação (faz uma se ainda não houve): `{checkedAt, source, storageAvailable, disks, pools, space, alerts: {active, resolved}}` |
+| GET | `/admin/health/alerts/count` | `{warning, critical}` (alertas ativos) |
+| POST | `/admin/health/check` | verifica agora (máx. 6 por minuto); mesma resposta do GET |
+
+- `source`: `smartctl`, `windows` ou `null` (o servidor não consegue ler os discos).
+- `disks[]`: `{id, name, serial, kind (hdd/ssd/nvme/unknown), sizeBytes, status
+  (ok/warning/critical/unknown), temperatureC, powerOnHours, wearPercent, badSectors}`; `null` =
+  o sistema não deu esse valor.
+- `pools[]`: `{name, state, capacityPercent}` (de `zpool list`); `space[]`: `{name, path,
+  totalBytes, freeBytes, status}` (um por disco físico).
+- Alertas: `{id, key, severity, message, firstSeen, lastSeen, resolvedAt}`, com `message` na
+  língua do `Accept-Language`. Os 20 resolvidos mais recentes.
+
+Limites: espaço livre < 10% aviso, < 5% crítico; pool ZFS ≠ `ONLINE` crítico, ≥ 80% cheio aviso,
+≥ 90% crítico; SMART a falhar crítico; setores estragados > 0, SSD com desgaste ≥ 90% ou disco a
+≥ 60 °C aviso. Verificação automática a cada `HEALTH_CHECK_MINUTES` (15; 0 = desliga) e email aos
+admins com email quando aparece um problema novo ou um aviso passa a crítico.
+
 ## Rede (`/network`)
 
 | Método | Rota | Acesso | Resposta |

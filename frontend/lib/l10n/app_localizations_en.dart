@@ -1866,4 +1866,90 @@ class AppLocalizationsEn extends AppLocalizations {
   String networkLatency(int ms) {
     return 'Latency $ms ms';
   }
+
+  @override
+  String get healthTitle => 'Disk health';
+
+  @override
+  String get healthCheckNow => 'Check now';
+
+  @override
+  String get healthAllGood => 'All good';
+
+  @override
+  String healthProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthCheckedAt(String when) {
+    return 'Checked on $when';
+  }
+
+  @override
+  String get healthDisks => 'Disks';
+
+  @override
+  String get healthNoSmart =>
+      'This server can\'t read the disks\' health. On Linux or macOS install smartmontools (smartctl) and restart the server.';
+
+  @override
+  String get healthNoDisks => 'No disks were found.';
+
+  @override
+  String get healthPools => 'ZFS pools';
+
+  @override
+  String healthPoolLine(String state, int percent) {
+    return '$state · $percent% full';
+  }
+
+  @override
+  String get healthSpace => 'Space';
+
+  @override
+  String get healthStorageMissing => 'The storage disk isn\'t available.';
+
+  @override
+  String get healthHistory => 'Resolved problems';
+
+  @override
+  String get healthEmailNote =>
+      'The server checks on its own every so often. When a new problem shows up, it emails the admins who have an email on their account.';
+
+  @override
+  String healthResolvedAt(String when) {
+    return 'Resolved on $when';
+  }
+
+  @override
+  String healthSince(String when) {
+    return 'Since $when';
+  }
+
+  @override
+  String healthHours(int hours) {
+    return '$hours h powered on';
+  }
+
+  @override
+  String healthWear(int percent) {
+    return '$percent% worn';
+  }
+
+  @override
+  String healthBadSectors(int count) {
+    return '$count bad sectors';
+  }
+
+  @override
+  String healthFreeOf(String free, String total) {
+    return '$free free of $total';
+  }
 }

@@ -100,6 +100,13 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   enviar, atualizado a cada segundo, gráfico dos últimos 60 s), teste de velocidade **entre a app
   e o servidor** (10 MB em cada sentido) e da **internet do servidor** (latência, descarga e
   envio nos servidores de teste da Cloudflare).
+- **Saúde dos discos** (admin, em Armazenamento → Saúde dos discos): estado de cada disco
+  (SMART: temperatura, horas ligado, desgaste dos SSD, setores estragados), dos pools ZFS e do
+  espaço livre (armazenamento e discos das pastas partilhadas). O servidor verifica sozinho a
+  cada 15 minutos (`HEALTH_CHECK_MINUTES`); cada problema vira um **alerta** (com histórico de
+  resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
+  aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
+  (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no
   espaço partilhado fica. O último admin não se pode apagar.
@@ -268,7 +275,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Versões de ficheiros: a versão anterior fica guardada ao substituir; ver e restaurar
 - [x] Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
 - [x] Fotos: cronologia por data e mapa (dados da câmara, EXIF)
-- [ ] Saúde dos discos (SMART e ZFS) com alertas por email
+- [x] Saúde dos discos (SMART e ZFS) com alertas por email
 - [ ] Backup do servidor para fora: cópia automática e agendada para outro disco ou outro sítio,
       com histórico (contra roubo, incêndio ou ransomware)
 - [x] Cofre encriptado: pasta com password à parte que nem o servidor lê

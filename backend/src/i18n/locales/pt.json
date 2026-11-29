@@ -78,5 +78,17 @@
   "error.VERSIONS_UNAVAILABLE": "As pastas dos discos não guardam versões",
   "error.REQUEST_NOT_FOUND": "Pedido de ficheiros não encontrado, expirado ou desativado",
   "error.VAULT_NOT_FOUND": "Ainda não criaste o cofre",
-  "error.INTERNET_TEST_FAILED": "O servidor não conseguiu chegar ao serviço de teste da internet (sem internet?)"
+  "error.INTERNET_TEST_FAILED": "O servidor não conseguiu chegar ao serviço de teste da internet (sem internet?)",
+  "health.alert.storageUnavailable": "O disco do armazenamento não está disponível (desligado ou não montado)",
+  "health.alert.spaceLow": "Pouco espaço em {name}: {free} livres ({percent}%)",
+  "health.alert.diskFailing": "O disco {name} diz que vai falhar: copia os ficheiros e troca-o",
+  "health.alert.diskWarning": "O disco {name} tem um aviso de saúde",
+  "health.alert.diskSectors": "O disco {name} tem {count} setores estragados",
+  "health.alert.diskWear": "O disco {name} está gasto ({percent}% da vida prevista)",
+  "health.alert.diskHot": "O disco {name} está quente ({celsius} °C)",
+  "health.alert.poolState": "O pool ZFS {name} está {state}: um dos discos falhou",
+  "health.alert.poolFull": "O pool ZFS {name} está {percent}% cheio",
+  "health.email.subject": "meu-cloud: problema nos discos",
+  "health.email.intro": "A verificação da saúde dos discos encontrou isto:",
+  "health.email.footer": "Vê os detalhes na app, em Armazenamento → Saúde dos discos."
 }

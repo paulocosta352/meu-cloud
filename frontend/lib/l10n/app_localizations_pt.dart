@@ -1755,4 +1755,91 @@ class AppLocalizationsPt extends AppLocalizations {
   String networkLatency(int ms) {
     return 'Latência $ms ms';
   }
+
+  @override
+  String get healthTitle => 'Saúde dos discos';
+
+  @override
+  String get healthCheckNow => 'Verificar agora';
+
+  @override
+  String get healthAllGood => 'Está tudo bem';
+
+  @override
+  String healthProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problemas',
+      one: '1 problema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String healthCheckedAt(String when) {
+    return 'Verificado em $when';
+  }
+
+  @override
+  String get healthDisks => 'Discos';
+
+  @override
+  String get healthNoSmart =>
+      'Este servidor não consegue ler a saúde dos discos. No Linux ou no macOS instala o smartmontools (smartctl) e reinicia o servidor.';
+
+  @override
+  String get healthNoDisks => 'Não foi encontrado nenhum disco.';
+
+  @override
+  String get healthPools => 'Pools ZFS';
+
+  @override
+  String healthPoolLine(String state, int percent) {
+    return '$state · $percent% cheio';
+  }
+
+  @override
+  String get healthSpace => 'Espaço';
+
+  @override
+  String get healthStorageMissing =>
+      'O disco do armazenamento não está disponível.';
+
+  @override
+  String get healthHistory => 'Problemas resolvidos';
+
+  @override
+  String get healthEmailNote =>
+      'O servidor verifica sozinho de tempos a tempos. Quando aparece um problema novo, manda email aos admins que tenham email na conta.';
+
+  @override
+  String healthResolvedAt(String when) {
+    return 'Resolvido em $when';
+  }
+
+  @override
+  String healthSince(String when) {
+    return 'Desde $when';
+  }
+
+  @override
+  String healthHours(int hours) {
+    return '$hours h ligado';
+  }
+
+  @override
+  String healthWear(int percent) {
+    return '$percent% gasto';
+  }
+
+  @override
+  String healthBadSectors(int count) {
+    return '$count setores estragados';
+  }
+
+  @override
+  String healthFreeOf(String free, String total) {
+    return '$free livres de $total';
+  }
 }

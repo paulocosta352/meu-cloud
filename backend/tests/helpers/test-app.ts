@@ -7,6 +7,12 @@ import type { AppConfig } from '../../src/config/config.ts';
 import { createContainer, type Container } from '../../src/container.ts';
 import { issueToken } from '../../src/http/auth-guards.ts';
 import type { EmailMessage, Mailer } from '../../src/lib/mailer.ts';
+import type {
+  DiskHealth,
+  DiskSource,
+  HealthProbes,
+  PoolHealth,
+} from '../../src/modules/health/health.probes.ts';
 import type { Role, User } from '../../src/modules/users/users.types.ts';
 import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
@@ -26,6 +32,8 @@ export interface TestContext {
   storageDir: string;
   /** Emails "enviados" durante o teste. */
   mailer: FakeMailer;
+  /** Discos e pools "lidos" pela saúde dos discos (inventados; mudar à vontade). */
+  probes: FakeHealthProbes;
   createUser(username: string, role?: Role, password?: string): Promise<TestUser>;
   close(): Promise<void>;
 }
@@ -53,6 +61,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     trashRetentionHours: 2,
     versionsKeep: 10,
     versionsDays: 30,
+    healthCheckMinutes: 0, // sem verificações automáticas nos testes
     bcryptRounds: 4, // rápido nos testes; em produção é 12
     smtp: undefined,
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
@@ -63,7 +72,8 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
 
   new StorageLayout(storageDir, true).initialize();
   const mailer = new FakeMailer();
-  const container = createContainer(config, { mailer });
+  const probes = new FakeHealthProbes();
+  const container = createContainer(config, { mailer, healthProbes: probes });
   const app = await buildApp(container);
 
   return {
@@ -71,6 +81,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
     container,
     storageDir,
     mailer,
+    probes,
     async createUser(username, role = 'user', password = DEFAULT_PASSWORD) {
       const user = await container.usersService.create(username, password, role);
       const token = issueToken(app, user);
@@ -90,5 +101,20 @@ export class FakeMailer implements Mailer {
 
   async send(message: EmailMessage): Promise<void> {
     this.sent.push(message);
+  }
+}
+
+/** Leituras dos discos inventadas: os testes nunca leem os discos da máquina. */
+export class FakeHealthProbes implements HealthProbes {
+  source: DiskSource = null;
+  diskList: DiskHealth[] = [];
+  poolList: PoolHealth[] = [];
+
+  async disks(): Promise<{ source: DiskSource; disks: DiskHealth[] }> {
+    return { source: this.source, disks: this.diskList.map((d) => ({ ...d })) };
+  }
+
+  async pools(): Promise<PoolHealth[]> {
+    return this.poolList.map((p) => ({ ...p }));
   }
 }

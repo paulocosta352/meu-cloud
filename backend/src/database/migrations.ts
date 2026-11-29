@@ -236,6 +236,21 @@ const MIGRATIONS: string[] = [
     updated_at  TEXT    NOT NULL
   );
   `,
+
+  // 15 — alertas da saúde dos discos (ativos: resolved_at NULL; um por problema)
+  `
+  CREATE TABLE health_alerts (
+    id           INTEGER PRIMARY KEY,
+    key          TEXT    NOT NULL,
+    severity     TEXT    NOT NULL CHECK (severity IN ('warning', 'critical')),
+    message_key  TEXT    NOT NULL,
+    params       TEXT    NOT NULL,
+    first_seen   TEXT    NOT NULL,
+    last_seen    TEXT    NOT NULL,
+    resolved_at  TEXT
+  );
+  CREATE UNIQUE INDEX health_alerts_active ON health_alerts (key) WHERE resolved_at IS NULL;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

@@ -1410,5 +1410,94 @@
         "type": "int"
       }
     }
+  },
+  "healthTitle": "Saúde dos discos",
+  "healthCheckNow": "Verificar agora",
+  "healthAllGood": "Está tudo bem",
+  "healthProblems": "{count, plural, =1{1 problema} other{{count} problemas}}",
+  "@healthProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCheckedAt": "Verificado em {when}",
+  "@healthCheckedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDisks": "Discos",
+  "healthNoSmart": "Este servidor não consegue ler a saúde dos discos. No Linux ou no macOS instala o smartmontools (smartctl) e reinicia o servidor.",
+  "healthNoDisks": "Não foi encontrado nenhum disco.",
+  "healthPools": "Pools ZFS",
+  "healthPoolLine": "{state} · {percent}% cheio",
+  "@healthPoolLine": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "healthSpace": "Espaço",
+  "healthStorageMissing": "O disco do armazenamento não está disponível.",
+  "healthHistory": "Problemas resolvidos",
+  "healthEmailNote": "O servidor verifica sozinho de tempos a tempos. Quando aparece um problema novo, manda email aos admins que tenham email na conta.",
+  "healthResolvedAt": "Resolvido em {when}",
+  "@healthResolvedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "healthSince": "Desde {when}",
+  "@healthSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "healthHours": "{hours} h ligado",
+  "@healthHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "healthWear": "{percent}% gasto",
+  "@healthWear": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "healthBadSectors": "{count} setores estragados",
+  "@healthBadSectors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthFreeOf": "{free} livres de {total}",
+  "@healthFreeOf": {
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

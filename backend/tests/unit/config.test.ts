@@ -54,6 +54,30 @@ describe('loadConfig', () => {
     });
   });
 
+  describe('HEALTH_CHECK_MINUTES', () => {
+    it('por defeito verifica de 15 em 15 minutos', () => {
+      expect(loadConfig(minimal).healthCheckMinutes).toBe(15);
+    });
+
+    it('lê o valor definido', () => {
+      expect(loadConfig({ ...minimal, HEALTH_CHECK_MINUTES: '5' }).healthCheckMinutes).toBe(5);
+    });
+
+    it('0 é válido (desliga a verificação automática)', () => {
+      expect(loadConfig({ ...minimal, HEALTH_CHECK_MINUTES: '0' }).healthCheckMinutes).toBe(0);
+    });
+
+    it('valor vazio usa o defeito', () => {
+      expect(loadConfig({ ...minimal, HEALTH_CHECK_MINUTES: ' ' }).healthCheckMinutes).toBe(15);
+    });
+
+    it.each(['-1', '1.5', 'muitas'])('"%s" é recusado', (value) => {
+      expect(() => loadConfig({ ...minimal, HEALTH_CHECK_MINUTES: value })).toThrow(
+        /HEALTH_CHECK_MINUTES/,
+      );
+    });
+  });
+
   describe('VERSIONS_KEEP e VERSIONS_DAYS', () => {
     it('os defeitos são 10 versões durante 30 dias', () => {
       const config = loadConfig(minimal);

@@ -14,6 +14,13 @@ ficheiros fora da zona protegida.
 > **RAID/espelho NÃO é backup.** Se apagares um ficheiro, ele é apagado nos dois discos ao
 > mesmo tempo. Por isso as camadas 2 e 3 também são necessárias.
 
+**Saber a tempo.** A app tem uma página "Saúde dos discos" (Armazenamento, só admin) que lê o
+SMART de cada disco, o estado dos pools ZFS e o espaço livre, e avisa (na app e por email) quando
+um disco começa a falhar, um pool fica `DEGRADED` ou o espaço acaba. Um espelho só protege se a
+avaria for vista e o disco trocado antes de falhar o segundo. Para os dados SMART no Linux:
+`sudo apt install smartmontools` (o servidor precisa de permissão para ler os discos; no Windows
+não é preciso instalar nada).
+
 ## Porque a redundância não é feita pela aplicação
 
 Seria possível a app gravar cada ficheiro em dois discos, mas isso é frágil (o que acontece

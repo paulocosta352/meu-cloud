@@ -28,6 +28,8 @@ export interface AppConfig {
   /** Versões guardadas de cada ficheiro (as mais recentes) e durante quantos dias. */
   versionsKeep: number;
   versionsDays: number;
+  /** De quantos em quantos minutos se verifica a saúde dos discos (0 = nunca, sozinho). */
+  healthCheckMinutes: number;
   /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
   smtp: SmtpConfig | undefined;
   /** Pasta com a interface web compilada (Flutter Web). Se não existir, o site não é servido. */
@@ -145,6 +147,7 @@ export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): A
     trashRetentionHours: integer(env, 'TRASH_RETENTION_HOURS', 2, 1),
     versionsKeep: integer(env, 'VERSIONS_KEEP', 10, 0),
     versionsDays: integer(env, 'VERSIONS_DAYS', 30, 1),
+    healthCheckMinutes: integer(env, 'HEALTH_CHECK_MINUTES', 15, 0),
     smtp: env.SMTP_HOST?.trim()
       ? {
           host: env.SMTP_HOST.trim(),

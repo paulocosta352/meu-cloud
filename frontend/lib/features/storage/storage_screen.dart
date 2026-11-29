@@ -5,6 +5,8 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../external/external_folders_screen.dart';
 import '../external/external_repository.dart';
+import '../health/health_repository.dart';
+import '../health/health_screen.dart';
 import '../network/network_repository.dart';
 import '../network/network_screen.dart';
 import 'migration_screen.dart';
@@ -23,12 +25,16 @@ class StorageScreen extends StatefulWidget {
     this.isAdmin = false,
     this.external,
     this.network,
+    this.health,
   });
 
   final StorageRepository storage;
 
   /// Rede do servidor (admin). Se definido, mostra o botão.
   final NetworkRepository? network;
+
+  /// Saúde dos discos (admin). Se definido, mostra o botão (com o número de alertas).
+  final HealthRepository? health;
   final bool isAdmin;
 
   /// Pastas dos discos (admin). Se definido, mostra o botão.
@@ -42,11 +48,25 @@ class _StorageScreenState extends State<StorageScreen> {
   StorageStatus? _status;
   String? _error;
   bool _loading = true;
+  AlertCounts? _alerts;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _loadAlerts();
+  }
+
+  /// Quantos alertas de saúde dos discos há (para o número no botão).
+  Future<void> _loadAlerts() async {
+    final health = widget.health;
+    if (!widget.isAdmin || health == null) return;
+    try {
+      final counts = await health.counts();
+      if (mounted) setState(() => _alerts = counts);
+    } on ApiException {
+      // Sem número: o botão continua lá.
+    }
   }
 
   /// [refresh] = o servidor recalcula tudo (botão Atualizar / puxar para baixo).
@@ -126,6 +146,26 @@ class _StorageScreenState extends State<StorageScreen> {
       appBar: AppBar(
         title: Text(context.l10n.storageTitle),
         actions: [
+          if (widget.isAdmin && widget.health != null)
+            IconButton(
+              icon: Badge(
+                isLabelVisible: (_alerts?.total ?? 0) > 0,
+                label: Text('${_alerts?.total ?? 0}'),
+                backgroundColor: (_alerts?.critical ?? 0) > 0
+                    ? Theme.of(context).colorScheme.error
+                    : Colors.orange.shade700,
+                child: const Icon(Icons.monitor_heart_outlined),
+              ),
+              tooltip: context.l10n.healthTitle,
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => HealthScreen(health: widget.health!),
+                  ),
+                );
+                _loadAlerts();
+              },
+            ),
           if (widget.isAdmin && widget.network != null)
             IconButton(
               icon: const Icon(Icons.network_check),

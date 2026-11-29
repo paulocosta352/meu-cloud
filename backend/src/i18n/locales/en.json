@@ -78,5 +78,17 @@
   "error.VERSIONS_UNAVAILABLE": "Disk folders don't keep versions",
   "error.REQUEST_NOT_FOUND": "File request not found, expired or turned off",
   "error.VAULT_NOT_FOUND": "You haven't created the vault yet",
-  "error.INTERNET_TEST_FAILED": "The server couldn't reach the internet test service (no internet?)"
+  "error.INTERNET_TEST_FAILED": "The server couldn't reach the internet test service (no internet?)",
+  "health.alert.storageUnavailable": "The storage disk isn't available (disconnected or not mounted)",
+  "health.alert.spaceLow": "Low space on {name}: {free} free ({percent}%)",
+  "health.alert.diskFailing": "Disk {name} says it's going to fail: copy the files and replace it",
+  "health.alert.diskWarning": "Disk {name} has a health warning",
+  "health.alert.diskSectors": "Disk {name} has {count} bad sectors",
+  "health.alert.diskWear": "Disk {name} is worn ({percent}% of its expected life)",
+  "health.alert.diskHot": "Disk {name} is hot ({celsius} °C)",
+  "health.alert.poolState": "ZFS pool {name} is {state}: one of the disks failed",
+  "health.alert.poolFull": "ZFS pool {name} is {percent}% full",
+  "health.email.subject": "meu-cloud: disk problem",
+  "health.email.intro": "The disk health check found this:",
+  "health.email.footer": "See the details in the app, under Storage → Disk health."
 }

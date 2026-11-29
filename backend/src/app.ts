@@ -20,6 +20,7 @@ import { versionsRoutes } from './modules/versions/versions.routes.ts';
 import { photosRoutes } from './modules/photos/photos.routes.ts';
 import { contentRoutes } from './modules/content/content.routes.ts';
 import { vaultRoutes } from './modules/vault/vault.routes.ts';
+import { healthRoutes } from './modules/health/health.routes.ts';
 import { networkRoutes } from './modules/network/network.routes.ts';
 import { fileRequestsRoutes, publicRequestsRoutes } from './modules/requests/requests.routes.ts';
 import { registerErrorHandling } from './errors/error-handler.ts';
@@ -106,6 +107,7 @@ export async function buildApp(
   await app.register(contentRoutes(container, guards), { prefix: `${API_PREFIX}/content` });
   await app.register(vaultRoutes(container, guards), { prefix: `${API_PREFIX}/vault` });
   await app.register(networkRoutes(container, guards), { prefix: `${API_PREFIX}/network` });
+  await app.register(healthRoutes(container, guards), { prefix: `${API_PREFIX}/admin/health` });
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });
@@ -150,8 +152,23 @@ export async function buildApp(
     }
   }, TRASH_PURGE_INTERVAL_MS);
   purgeTimer.unref(); // não impede o processo de terminar
+
+  // Saúde dos discos: a primeira verificação pouco depois de arrancar, depois a cada N minutos.
+  const healthEvery = config.healthCheckMinutes * 60_000;
+  const checkHealth = () => {
+    container.healthService
+      .check()
+      .catch((err: unknown) => app.log.error({ err }, 'Falha a verificar a saúde dos discos'));
+  };
+  const healthStart = healthEvery > 0 ? setTimeout(checkHealth, 10_000) : undefined;
+  const healthTimer = healthEvery > 0 ? setInterval(checkHealth, healthEvery) : undefined;
+  healthStart?.unref();
+  healthTimer?.unref();
+
   app.addHook('onClose', async () => {
     clearInterval(purgeTimer);
+    clearTimeout(healthStart);
+    clearInterval(healthTimer);
     container.networkMonitor.stop();
   });
 

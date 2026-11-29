@@ -1,3 +1,5 @@
+import { HealthService } from './modules/health/health.service.ts';
+import { systemProbes, type HealthProbes } from './modules/health/health.probes.ts';
 import { NetworkMonitor } from './modules/network/network.service.ts';
 import { VaultService } from './modules/vault/vault.service.ts';
 import { ContentSearchService } from './modules/content/content.service.ts';
@@ -70,10 +72,14 @@ export interface Container {
   contentSearchService: ContentSearchService;
   vaultService: VaultService;
   networkMonitor: NetworkMonitor;
+  healthService: HealthService;
   close(): void;
 }
 
-export function createContainer(config: AppConfig, overrides: { mailer?: Mailer } = {}): Container {
+export function createContainer(
+  config: AppConfig,
+  overrides: { mailer?: Mailer; healthProbes?: HealthProbes } = {},
+): Container {
   const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
   // Verificar o disco ANTES de abrir a BD: se o DAS não estiver montado, não queremos
   // criar uma base de dados nova e vazia na pasta de montagem.
@@ -157,6 +163,15 @@ export function createContainer(config: AppConfig, overrides: { mailer?: Mailer 
     photosService: new PhotosService(db, layout),
     contentSearchService: new ContentSearchService(db, layout),
     networkMonitor: new NetworkMonitor(),
+    healthService: new HealthService({
+      db,
+      layout,
+      externals,
+      users: usersRepository,
+      mailer,
+      // Os testes dão leituras inventadas (não leem os discos da máquina).
+      probes: overrides.healthProbes ?? systemProbes(),
+    }),
     // Cada ficheiro do cofre é encriptado na memória da app: 100 MB no máximo.
     vaultService: new VaultService(db, layout, 100 * 1024 * 1024 + 64 * 1024),
     fileRequestsService: new FileRequestsService({

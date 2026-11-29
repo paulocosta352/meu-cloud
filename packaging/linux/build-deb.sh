@@ -28,9 +28,9 @@ Installed-Size: $SIZE
 Section: net
 Priority: optional
 Recommends: zfsutils-linux, smartmontools
-Description: meu-cloud, a tua cloud pessoal
- Servidor de ficheiros pessoal (fotos, partilhas, cofre, backup para fora)
- com a app web incluída. Configura-se todo pelo browser.
+Description: meu-cloud, your personal cloud
+ Personal file server (photos, sharing, vault, off-site backup) with the
+ web app included. Everything is set up from the browser.
 EOF
 
 dpkg-deb --build --root-owner-group "$STAGE" "$OUT"

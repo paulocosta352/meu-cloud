@@ -1,0 +1,28 @@
+<!--
+  Serviço do Windows do meu-cloud (WinSW: o MeuCloudService.exe ao lado deste ficheiro).
+  Corre como LocalSystem (administrador): precisa disso para criar conjuntos de discos
+  (Storage Spaces) e usar as portas 80/443. Arranca sozinho com o Windows e volta a
+  arrancar se parar com erro. %BASE% = a pasta deste ficheiro ({app}\service).
+-->
+<service>
+  <id>MeuCloud</id>
+  <name>meu-cloud</name>
+  <description>meu-cloud: a tua cloud pessoal (servidor)</description>
+  <executable>%BASE%\..\node\node.exe</executable>
+  <arguments>src\server.ts</arguments>
+  <workingdirectory>%BASE%\..\app\backend</workingdirectory>
+  <env name="CONFIG_DIR" value="%ProgramData%\MeuCloud\config" />
+  <env name="WEB_DIR" value="%BASE%\..\app\web" />
+  <env name="PORT" value="3000" />
+  <env name="HOST" value="0.0.0.0" />
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <onfailure action="restart" delay="10 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+  <logpath>%ProgramData%\MeuCloud\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>

@@ -1,0 +1,107 @@
+# Instalar o meu-cloud
+
+Há um instalador para cada sistema, na página **Releases** do repositório. Cada um leva o
+**próprio Node** e a **app web**, por isso não é preciso instalar mais nada. O meu-cloud fica a
+correr como **serviço**: arranca sozinho com o computador, mesmo sem ninguém ter sessão aberta.
+
+| Sistema | Ficheiro | Serviço |
+| --- | --- | --- |
+| Windows 10/11 (x64) | `MeuCloud-Setup-<versão>-x64.exe` | Serviço do Windows "meu-cloud" |
+| Ubuntu / Debian / Raspberry Pi OS | `meu-cloud_<versão>_amd64.deb` ou `_arm64.deb` | systemd `meu-cloud.service` |
+| Outros Linux com systemd | `meu-cloud-<versão>-linux-<arch>.tar.gz` | systemd `meu-cloud.service` |
+| macOS (Apple Silicon / Intel) | `MeuCloud-<versão>-macos-<arm64/x86_64>.pkg` | LaunchDaemon `pt.meucloud.server` |
+
+O `SHA256SUMS.txt` da versão tem o SHA-256 de cada instalador, para confirmares que o ficheiro
+descarregado é o certo.
+
+## Depois de instalar
+
+1. O instalador mostra o **código do assistente** e abre `http://localhost:3000`.
+2. No assistente: escreves o código, escolhes onde ficam os ficheiros e crias o administrador.
+3. Na app (Armazenamento):
+   - **Discos e redundância**: juntar discos num espelho ou paridade ([disks.md](disks.md));
+   - **Acesso de fora de casa**: Tailscale e/ou domínio com HTTPS ([access.md](access.md));
+   - **Backup para fora** ([backup.md](backup.md)) e **Saúde dos discos**.
+
+Para ver o código outra vez (até o assistente acabar):
+
+| Sistema | Onde está |
+| --- | --- |
+| Windows | `C:\ProgramData\MeuCloud\config\setup-code.txt` (só administradores) |
+| Linux | `sudo cat /etc/meu-cloud/setup-code.txt` |
+| macOS | `sudo cat "/Library/Application Support/MeuCloud/setup-code.txt"` |
+
+### Linux
+
+```bash
+sudo apt install ./meu-cloud_1.0.0_amd64.deb     # mostra o código no fim
+# ou, noutras distribuições:
+tar -xzf meu-cloud-1.0.0-linux-x64.tar.gz && cd meu-cloud && sudo ./install.sh
+```
+
+Recomendado: `sudo apt install zfsutils-linux smartmontools` (conjuntos de discos e saúde dos
+discos).
+
+## Onde fica cada coisa
+
+| | Windows | Linux | macOS |
+| --- | --- | --- | --- |
+| Programa | `C:\Program Files\MeuCloud` | `/opt/meu-cloud` | `/usr/local/meu-cloud` |
+| Definições (segredo, HTTPS, …) | `C:\ProgramData\MeuCloud\config` | `/etc/meu-cloud` | `/Library/Application Support/MeuCloud` |
+| Registos | `C:\ProgramData\MeuCloud\logs` | `journalctl -u meu-cloud` | `/Library/Logs/MeuCloud` |
+| Os teus ficheiros | onde escolheste no assistente | idem | idem |
+
+As definições só são legíveis por administradores/root (têm o segredo dos tokens).
+
+## Porque corre como administrador
+
+Para criar conjuntos de discos (ZFS, Storage Spaces, AppleRAID), ler a saúde dos discos e usar as
+portas 80 e 443 (HTTPS). O serviço é: LocalSystem no Windows, root no Linux e no macOS.
+
+## Atualizar e desinstalar
+
+- **Atualizar:** instalar a versão nova por cima. O serviço para, os ficheiros do programa são
+  trocados e o serviço volta a arrancar; definições e ficheiros ficam.
+- **Desinstalar** nunca apaga os teus ficheiros, as definições nem o armazenamento:
+  - Windows: Definições → Aplicações → meu-cloud → Desinstalar;
+  - `.deb`: `sudo apt remove meu-cloud`; `.tar.gz`: `sudo /opt/meu-cloud/uninstall.sh`;
+  - macOS: `sudo /usr/local/meu-cloud/uninstall.sh`.
+
+## Avisos de "aplicação não verificada"
+
+Os instaladores ainda **não estão assinados**:
+
+- **Windows:** o SmartScreen pode avisar → "Mais informações" → "Executar mesmo assim". Para
+  tirar o aviso é preciso um certificado de assinatura de código.
+- **macOS:** o Gatekeeper bloqueia à primeira → botão direito no `.pkg` → Abrir. Para tirar o
+  aviso é preciso uma conta Apple Developer (99 $/ano) para assinar e notarizar.
+
+## Como os instaladores são feitos
+
+1. `packaging/build-bundle.mjs` monta o pacote **no próprio sistema**: descarrega o Node 26
+   oficial e **confirma o SHA-256** com o `SHASUMS256.txt` da nodejs.org, copia o backend e
+   instala só as dependências de produção (as nativas, como o `sharp`, ficam desse sistema), e
+   junta a app web.
+2. Cada sistema embrulha o pacote: **Inno Setup** + **WinSW** (com SHA-256 fixado) no Windows,
+   `dpkg-deb` no Linux, `pkgbuild` no macOS.
+3. O GitHub Actions ([.github/workflows/release.yml](../.github/workflows/release.yml)) faz tudo
+   isto em Windows, Linux x64/arm64 e macOS Apple Silicon/Intel quando se cria uma tag `v*`, e
+   publica os instaladores e o `SHA256SUMS.txt` na versão.
+
+Para criar uma versão:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Para experimentar sem publicar: Actions → Release → Run workflow (os instaladores ficam como
+artefactos dessa execução).
+
+Para montar o pacote à mão (no sistema de destino):
+
+```bash
+cd frontend && flutter build web --release --no-web-resources-cdn && cd ..
+node packaging/build-bundle.mjs --web frontend/build/web --out dist/meu-cloud
+dist/meu-cloud/bin/meu-cloud            # Linux/macOS (Windows: dist\meu-cloud\bin\meu-cloud.cmd)
+```

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Serviço do meu-cloud no macOS (LaunchDaemon: arranca com o Mac, mesmo sem sessão aberta).
+  Corre como root: cria conjuntos de discos (AppleRAID) e usa as portas 80/443.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>pt.meucloud.server</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/local/meu-cloud/node/bin/node</string>
+    <string>src/server.ts</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/usr/local/meu-cloud/app/backend</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>CONFIG_DIR</key>
+    <string>/Library/Application Support/MeuCloud</string>
+    <key>WEB_DIR</key>
+    <string>/usr/local/meu-cloud/app/web</string>
+    <key>PORT</key>
+    <string>3000</string>
+    <key>HOST</key>
+    <string>0.0.0.0</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>/Library/Logs/MeuCloud/meu-cloud.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Library/Logs/MeuCloud/meu-cloud.log</string>
+</dict>
+</plist>

@@ -1,0 +1,147 @@
+# Instaladores do meu-cloud para Windows, Linux e macOS.
+#
+# Corre quando se cria uma versão (git tag v1.0.0 && git push origin v1.0.0) e publica os
+# instaladores na página "Releases" do GitHub. Também se pode correr à mão (Actions → Release
+# → Run workflow): aí os instaladores ficam só como artefactos, sem publicar.
+#
+# Cada instalador é feito no próprio sistema: as dependências nativas (sharp) e o Node
+# incluído são desse sistema e dessa arquitetura.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.1'
+  # WinSW 2.12.0 (o "embrulho" que transforma o Node num serviço do Windows).
+  WINSW_URL: https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe
+  WINSW_SHA256: 05b82d46ad331cc16bdc00de5c6332c1ef818df8ceefcd49c726553209b3a0da
+
+jobs:
+  web:
+    name: App web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: flutter build web
+        working-directory: frontend
+        run: |
+          flutter pub get
+          flutter build web --release --no-web-resources-cdn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: frontend/build/web
+
+  package:
+    name: ${{ matrix.name }}
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows x64, os: windows-latest, kind: windows }
+          - { name: Linux x64, os: ubuntu-latest, kind: linux, deb: amd64 }
+          - { name: Linux arm64, os: ubuntu-24.04-arm, kind: linux, deb: arm64 }
+          - { name: macOS Apple Silicon, os: macos-latest, kind: macos }
+          - { name: macOS Intel, os: macos-15-intel, kind: macos }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: web
+
+      - name: Versão
+        id: v
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(node -p "require('./backend/package.json').version")-dev.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Montar o pacote (Node verificado + backend + app web)
+        shell: bash
+        run: node packaging/build-bundle.mjs --web web --out dist/meu-cloud --version "${{ steps.v.outputs.version }}"
+
+      # ---------------------------------------------------------------- Windows
+      - name: Instalador do Windows (Inno Setup)
+        if: matrix.kind == 'windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:WINSW_URL -OutFile dist\WinSW-x64.exe
+          $hash = (Get-FileHash dist\WinSW-x64.exe -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:WINSW_SHA256) { throw "SHA-256 do WinSW errado: $hash" }
+          choco install innosetup --no-progress -y
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
+            "/DBundleDir=$PWD\dist\meu-cloud" "/DWinSW=$PWD\dist\WinSW-x64.exe" `
+            "/DAppVersion=${{ steps.v.outputs.version }}" packaging\windows\meu-cloud.iss
+
+      # ---------------------------------------------------------------- Linux
+      - name: Pacotes do Linux (.deb e .tar.gz)
+        if: matrix.kind == 'linux'
+        shell: bash
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          sh packaging/linux/build-deb.sh dist/meu-cloud "$V" "${{ matrix.deb }}" "dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
+          # .tar.gz para as outras distribuições: o pacote + install.sh/uninstall.sh.
+          mkdir -p dist/meu-cloud/packaging
+          cp packaging/linux/meu-cloud.service packaging/linux/after-install.sh packaging/linux/before-remove.sh dist/meu-cloud/packaging/
+          cp packaging/linux/install.sh packaging/linux/uninstall.sh dist/meu-cloud/
+          chmod 755 dist/meu-cloud/install.sh dist/meu-cloud/uninstall.sh
+          tar -C dist -czf "dist/meu-cloud-${V}-linux-${{ matrix.deb }}.tar.gz" meu-cloud
+
+      # ---------------------------------------------------------------- macOS
+      - name: Instalador do macOS (.pkg)
+        if: matrix.kind == 'macos'
+        shell: bash
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          ARCH=$(uname -m)
+          sh packaging/macos/build-pkg.sh dist/meu-cloud "$V" "dist/MeuCloud-${V}-macos-${ARCH}.pkg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.deb
+            dist/*.tar.gz
+            dist/*.pkg
+          if-no-files-found: error
+
+  publish:
+    name: Publicar a versão
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          path: out
+          merge-multiple: true
+      - name: SHA-256 de cada instalador
+        working-directory: out
+        run: sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

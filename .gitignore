@@ -37,3 +37,6 @@ backend/config/
 
 # Resultados gerados pelo vitest
 backend/.vitest/
+
+# Instaladores (packaging/build-bundle.mjs e GitHub Actions)
+dist/

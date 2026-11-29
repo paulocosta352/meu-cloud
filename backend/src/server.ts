@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import type { FastifyServerOptions } from 'fastify';
 import { buildApp } from './app.ts';
 import {
@@ -12,6 +13,7 @@ import { SettingsFile } from './config/settings-file.ts';
 import { createContainer, type Container } from './container.ts';
 import { AppError } from './errors/app-error.ts';
 import { SetupService } from './modules/setup/setup.service.ts';
+import { writeSetupCode } from './modules/setup/setup-code-file.ts';
 import { buildSetupApp } from './setup-app.ts';
 
 /** Logs em JSON no terminal e, se LOG_FILE estiver definido, também num ficheiro. */
@@ -88,7 +90,11 @@ async function runSetup(
   });
   await app.listen({ port: basics.port, host: basics.host });
   printSetupCode(setup.code, basics.port);
+  // Instalado como serviço não há janela: o código fica também num ficheiro que só o
+  // administrador lê (o instalador mostra-o) e é apagado no fim do assistente.
+  const codeFile = writeSetupCode(settings.dir, setup.code, basics.port);
   await finished;
+  fs.rmSync(codeFile, { force: true });
   await app.close();
   return setup.container!;
 }

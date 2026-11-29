@@ -107,6 +107,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   resolvidos), o botão mostra quantos há e os admins com email recebem um **email** quando
   aparece um problema novo ou um aviso passa a crítico. Lê os discos com o `smartctl`
   (smartmontools) e, no Windows, sem instalar nada (`Get-PhysicalDisk`).
+- **Instaladores para Windows, Linux e macOS** (`.exe`, `.deb`/`.tar.gz`, `.pkg`) com o Node e
+  a app web incluídos: o meu-cloud fica a correr como serviço e o instalador mostra o código do
+  assistente e abre o browser. Gerados no GitHub Actions a cada versão (`v*`), com o SHA-256 de
+  cada ficheiro. Ver [docs/install.md](docs/install.md).
 - **Discos e redundância** (admin, em Armazenamento → Discos): os discos físicos e os conjuntos
   existentes; escolhe-se **quantos e quais** discos e o tipo (**um disco, espelho, paridade,
   paridade dupla**), com o espaço útil e quantas avarias aguenta. O servidor cria o conjunto com
@@ -266,6 +270,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [Catálogo de erros](docs/errors.md)
 - [Armazenamento e redundância de discos](docs/storage.md)
 - [Envio de emails](docs/email.md)
+- [Instalar (Windows, Linux, macOS)](docs/install.md)
 - [Discos e redundância pela app](docs/disks.md)
 - [Acesso de fora de casa (HTTPS)](docs/access.md)
 - [Backup do servidor para fora](docs/backup.md)
@@ -313,8 +318,10 @@ scripts/check.sh --all    # backend + frontend completos
         sem programas extra — ver [docs/access.md](docs/access.md)
   - [x] Discos e redundância pela app: escolher quantos e quais discos e como juntá-los
         (ZFS no Linux, Storage Spaces no Windows, AppleRAID no macOS) — ver [docs/disks.md](docs/disks.md)
-  - [ ] Instaladores: `.exe` (Windows, serviço), `.deb` + script (Linux, systemd) e `.pkg`
-        (macOS, launchd), com o Node incluído, gerados no GitHub Actions
+  - [x] Instaladores: `.exe` (Windows, serviço), `.deb` + script (Linux, systemd) e `.pkg`
+        (macOS, launchd), com o Node incluído, gerados no GitHub Actions — ver
+        [docs/install.md](docs/install.md)
+  - [ ] Experimentar os instaladores em máquinas reais/VMs e assinar (Windows e Apple)
 - [ ] Opcional: disco de jogos no servidor por iSCSI (os jogos correm no teu PC; ver
       [docs/games-disk.md](docs/games-disk.md))
 - [ ] iOS (Codemagic) e publicação nas lojas

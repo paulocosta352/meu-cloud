@@ -1,0 +1,23 @@
+[Unit]
+Description=meu-cloud (a tua cloud pessoal)
+Documentation=https://github.com/paulocosta352/meu-cloud
+After=network-online.target zfs-mount.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Corre como root: cria conjuntos de discos (ZFS), lê a saúde dos discos (smartctl) e usa as
+# portas 80/443. As definições ficam em /etc/meu-cloud (só root as lê).
+Environment=CONFIG_DIR=/etc/meu-cloud
+Environment=WEB_DIR=/opt/meu-cloud/app/web
+Environment=PORT=3000
+Environment=HOST=0.0.0.0
+WorkingDirectory=/opt/meu-cloud/app/backend
+ExecStart=/opt/meu-cloud/node/bin/node src/server.ts
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

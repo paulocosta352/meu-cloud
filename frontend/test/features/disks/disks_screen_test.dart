@@ -989,4 +989,411 @@ void main() {
       );
     });
   });
+
+  group('troca de disco (PoolScreen)', () {
+    late Map<String, dynamic> detail;
+    ApiException? detailError;
+    ApiException? replacePlanError;
+
+    Map<String, dynamic> detailJson({
+      String state = 'DEGRADED',
+      Map<String, dynamic>? resilver,
+    }) => {
+      'name': 'tank',
+      'state': state,
+      'members': [
+        {'id': 'sda', 'name': '/dev/sda', 'state': 'ONLINE', 'ok': true},
+        {'id': 'sdb', 'name': '/dev/sdb', 'state': 'FAULTED', 'ok': false},
+      ],
+      'resilver': resilver,
+    };
+
+    setUp(() {
+      detail = detailJson();
+      detailError = null;
+      replacePlanError = null;
+      overview = overviewJson(
+        disks: [
+          diskJson('/dev/sda', model: 'Sistema', blocked: 'system'),
+          diskJson('/dev/sdc', model: 'Disco Livre'),
+          diskJson('/dev/sdd', model: 'Disco Usado', hasData: true),
+          diskJson('/dev/sde', model: 'Disco Montado', blocked: 'mounted'),
+        ],
+      );
+      plan = planJson(
+        name: 'tank',
+        disks: [diskJson('/dev/sdc', model: 'Disco Livre')],
+        commands: ['zpool replace tank /dev/sdb /dev/sdc'],
+      );
+      final base = api.responder;
+      api.responder = (r) async {
+        switch ('${r.method} ${r.path}') {
+          case 'GET /admin/disks/pools/tank':
+            if (detailError != null) throw detailError!;
+            return detail;
+          case 'POST /admin/disks/pools/tank/replace-plan':
+            if (replacePlanError != null) throw replacePlanError!;
+            return plan;
+        }
+        return base(r);
+      };
+    });
+
+    Future<void> pumpPool(
+      WidgetTester tester, {
+      Duration pollEvery = const Duration(seconds: 5),
+    }) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PoolScreen(
+            disks: DisksRepository(api),
+            pool: 'tank',
+            pollEvery: pollEvery,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    Finder replaceButton(String member) => find.descendant(
+      of: find.widgetWithText(ListTile, member),
+      matching: find.widgetWithText(TextButton, 'Trocar'),
+    );
+
+    Finder dialogButton(String label) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.ancestor(
+        of: find.text(label),
+        matching: find.bySubtype<ButtonStyleButton>(),
+      ),
+    );
+
+    bool reviewEnabled(WidgetTester tester) =>
+        tester.widget<FilledButton>(dialogButton('Rever o plano')).onPressed !=
+        null;
+
+    Future<void> openChooser(WidgetTester tester) async {
+      await pumpPool(tester);
+      await tester.tap(replaceButton('/dev/sdb'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openPlan(WidgetTester tester) async {
+      await openChooser(tester);
+      await tester.tap(find.text('Disco Livre'));
+      await tester.pumpAndSettle();
+      await tester.tap(dialogButton('Rever o plano'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> fillConfirm(
+      WidgetTester tester, {
+      String name = 'tank',
+      String password = 'segredo',
+    }) async {
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Nome do conjunto'),
+        name,
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'A tua password'),
+        password,
+      );
+      await tester.pump();
+    }
+
+    testWidgets('mostra um indicador enquanto carrega', (tester) async {
+      final completer = Completer<Map<String, dynamic>>();
+      api.responder = (_) => completer.future;
+      await pumpPool(tester);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.text('Conjunto "tank"'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('mostra o erro quando não consegue carregar', (tester) async {
+      detailError = _error('X', 'Conjunto não encontrado');
+      await pumpPool(tester);
+      expect(find.text('Conjunto não encontrado'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('mostra o estado e os discos do conjunto', (tester) async {
+      await pumpPool(tester);
+      expect(find.text('Estado: DEGRADED'), findsOneWidget);
+      expect(find.text('Discos do conjunto'), findsOneWidget);
+      expect(find.text('/dev/sda'), findsOneWidget);
+      expect(find.text('ONLINE'), findsOneWidget);
+      expect(find.text('/dev/sdb'), findsOneWidget);
+      expect(find.text('FAULTED'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('disco avariado tem o botão "Trocar" ativo e o aviso', (
+      tester,
+    ) async {
+      await pumpPool(tester);
+      expect(
+        tester.widget<TextButton>(replaceButton('/dev/sdb')).onPressed,
+        isNotNull,
+      );
+      expect(find.textContaining('Um disco falhou'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets(
+      'durante a reconstrução mostra a percentagem e desativa "Trocar"',
+      (tester) async {
+        detail = detailJson(
+          resilver: {'active': true, 'percent': 42, 'eta': '0h12m'},
+        );
+        await pumpPool(tester);
+        expect(
+          find.text('A reconstruir: 42.0% (faltam 0h12m)'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Um disco falhou'), findsNothing);
+        expect(
+          tester.widget<TextButton>(replaceButton('/dev/sdb')).onPressed,
+          isNull,
+        );
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+
+    testWidgets('reconstrução sem tempo estimado mostra só a percentagem', (
+      tester,
+    ) async {
+      detail = detailJson(
+        resilver: {'active': true, 'percent': 7.5, 'eta': null},
+      );
+      await pumpPool(tester);
+      expect(find.text('A reconstruir: 7.5%'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('o polling atualiza o ecrã e pára ao sair', (tester) async {
+      await pumpPool(tester, pollEvery: const Duration(seconds: 1));
+      int loads() => api.requests
+          .where(
+            (r) => r.method == 'GET' && r.path == '/admin/disks/pools/tank',
+          )
+          .length;
+      expect(loads(), 1);
+      expect(find.textContaining('A reconstruir'), findsNothing);
+
+      detail = detailJson(
+        resilver: {'active': true, 'percent': 10, 'eta': '1h'},
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(loads(), 2);
+      expect(find.text('A reconstruir: 10.0% (faltam 1h)'), findsOneWidget);
+
+      detail = detailJson(
+        resilver: {'active': true, 'percent': 80, 'eta': '5m'},
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('A reconstruir: 80.0% (faltam 5m)'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 3));
+      expect(loads(), 3);
+    });
+
+    testWidgets('um erro no polling mantém os dados e mostra o erro', (
+      tester,
+    ) async {
+      await pumpPool(tester, pollEvery: const Duration(seconds: 1));
+      detailError = _error('X', 'Servidor ocupado');
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('Servidor ocupado'), findsOneWidget);
+      expect(find.text('Estado: DEGRADED'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('o diálogo só lista discos livres', (tester) async {
+      await openChooser(tester);
+      expect(find.text('Trocar /dev/sdb'), findsOneWidget);
+      expect(find.text('Disco Livre'), findsOneWidget);
+      expect(find.text('Disco Usado'), findsOneWidget);
+      expect(find.text('Sistema'), findsNothing);
+      expect(find.text('Disco Montado'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('sem discos livres o diálogo avisa e não deixa continuar', (
+      tester,
+    ) async {
+      overview = overviewJson(
+        disks: [diskJson('/dev/sda', model: 'Sistema', blocked: 'system')],
+      );
+      await openChooser(tester);
+      expect(
+        find.text('Não há discos livres: liga um disco novo e atualiza.'),
+        findsOneWidget,
+      );
+      expect(reviewEnabled(tester), isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('"Rever o plano" só fica ativo depois de escolher um disco', (
+      tester,
+    ) async {
+      await openChooser(tester);
+      expect(reviewEnabled(tester), isFalse);
+      await tester.tap(find.text('Disco Livre'));
+      await tester.pumpAndSettle();
+      expect(reviewEnabled(tester), isTrue);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('disco com dados exige confirmar que se apaga', (tester) async {
+      await openChooser(tester);
+      await tester.tap(find.text('Disco Usado'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckboxListTile), findsOneWidget);
+      expect(reviewEnabled(tester), isFalse);
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      expect(reviewEnabled(tester), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('cancelar o diálogo não pede plano', (tester) async {
+      await openChooser(tester);
+      await tester.tap(find.text('Disco Livre'));
+      await tester.pumpAndSettle();
+      await tester.tap(dialogButton('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(posted('/admin/disks/pools/tank/replace-plan'), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('rever o plano envia membro, disco e wipe', (tester) async {
+      await openChooser(tester);
+      await tester.tap(find.text('Disco Usado'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pumpAndSettle();
+      await tester.tap(dialogButton('Rever o plano'));
+      await tester.pumpAndSettle();
+      final sent = posted('/admin/disks/pools/tank/replace-plan');
+      expect(sent, hasLength(1));
+      expect(sent.single.data, {
+        'member': 'sdb',
+        'newDiskId': '/dev/sdd',
+        'wipe': true,
+      });
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('erro ao pedir o plano aparece e não abre o plano', (
+      tester,
+    ) async {
+      replacePlanError = _error('X', 'Disco pequeno demais');
+      await openPlan(tester);
+      expect(find.text('Disco pequeno demais'), findsOneWidget);
+      expect(find.text('Comandos que vão correr'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('o plano da troca mostra os comandos e esconde o resumo', (
+      tester,
+    ) async {
+      await openPlan(tester);
+      expect(find.text('Comandos que vão correr'), findsOneWidget);
+      expect(find.text('zpool replace tank /dev/sdb /dev/sdc'), findsOneWidget);
+      expect(find.textContaining('Espaço útil'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('cancelar no plano não cria nada e volta ao conjunto', (
+      tester,
+    ) async {
+      await openPlan(tester);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Conjunto "tank"'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(posted('/admin/disks/create'), isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets(
+      'confirmar com nome e password chama create e volta ao conjunto',
+      (tester) async {
+        await openPlan(tester);
+        await tester.tap(find.text('Continuar (vai apagar)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Apagar os discos?'), findsOneWidget);
+        await fillConfirm(tester);
+        await tester.tap(dialogButton('Apagar e criar'));
+        await tester.pumpAndSettle();
+        final sent = posted('/admin/disks/create');
+        expect(sent, hasLength(1));
+        expect(sent.single.data, {
+          'planId': 'abcdef0123456789abcdef0123456789',
+          'confirmName': 'tank',
+          'password': 'segredo',
+        });
+        expect(find.text('Conjunto "tank"'), findsOneWidget);
+        expect(find.text('Comandos que vão correr'), findsNothing);
+        expect(
+          find.text('Troca começada: a reconstrução aparece aqui.'),
+          findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      },
+    );
+
+    testWidgets('com o nome errado ou sem password não deixa apagar', (
+      tester,
+    ) async {
+      await openPlan(tester);
+      await tester.tap(find.text('Continuar (vai apagar)'));
+      await tester.pumpAndSettle();
+      bool enabled() =>
+          tester
+              .widget<FilledButton>(dialogButton('Apagar e criar'))
+              .onPressed !=
+          null;
+      await fillConfirm(tester, name: 'outro');
+      expect(enabled(), isFalse);
+      await fillConfirm(tester, password: '');
+      expect(enabled(), isFalse);
+      expect(posted('/admin/disks/create'), isEmpty);
+      await fillConfirm(tester);
+      expect(enabled(), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('erro no create (password errada) aparece no conjunto', (
+      tester,
+    ) async {
+      createError = _error('BAD_PASSWORD', 'Password errada');
+      await openPlan(tester);
+      await tester.tap(find.text('Continuar (vai apagar)'));
+      await tester.pumpAndSettle();
+      await fillConfirm(tester);
+      await tester.tap(dialogButton('Apagar e criar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Password errada'), findsOneWidget);
+      expect(
+        find.text('Troca começada: a reconstrução aparece aqui.'),
+        findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
 }

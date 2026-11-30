@@ -320,4 +320,164 @@ void main() {
       );
     });
   });
+
+  group('troca de disco', () {
+    Map<String, dynamic> detailJson({
+      String state = 'DEGRADED',
+      List<Map<String, dynamic>>? members,
+      Map<String, dynamic>? resilver,
+    }) => {
+      'name': 'tank',
+      'state': state,
+      'members':
+          members ??
+          [
+            {'id': 'sda', 'name': '/dev/sda', 'state': 'ONLINE', 'ok': true},
+            {'id': 'sdb', 'name': '/dev/sdb', 'state': 'FAULTED', 'ok': false},
+          ],
+      'resilver': resilver,
+    };
+
+    test('poolDetail pede a rota do conjunto (nome codificado)', () async {
+      api.responder = (_) async => detailJson();
+      await repo.poolDetail('meu pool');
+      expect(api.requests.single.method, 'GET');
+      expect(api.requests.single.path, '/admin/disks/pools/meu%20pool');
+    });
+
+    test('poolDetail converte estado e membros', () async {
+      api.responder = (_) async => detailJson();
+      final d = await repo.poolDetail('tank');
+      expect(d.name, 'tank');
+      expect(d.state, 'DEGRADED');
+      expect(d.members, hasLength(2));
+      expect(d.members[0].id, 'sda');
+      expect(d.members[0].name, '/dev/sda');
+      expect(d.members[0].state, 'ONLINE');
+      expect(d.members[0].ok, isTrue);
+      expect(d.members[1].state, 'FAULTED');
+      expect(d.members[1].ok, isFalse);
+    });
+
+    test('poolDetail: um membro avariado torna o conjunto degradado', () async {
+      api.responder = (_) async => detailJson();
+      expect((await repo.poolDetail('tank')).degraded, isTrue);
+    });
+
+    test('poolDetail: todos os membros bem não é degradado', () async {
+      api.responder = (_) async => detailJson(
+        state: 'ONLINE',
+        members: [
+          {'id': 'sda', 'name': '/dev/sda', 'state': 'ONLINE', 'ok': true},
+        ],
+      );
+      expect((await repo.poolDetail('tank')).degraded, isFalse);
+    });
+
+    test(
+      'poolDetail: sem reconstrução fica sem percentagem nem tempo',
+      () async {
+        api.responder = (_) async => detailJson();
+        final d = await repo.poolDetail('tank');
+        expect(d.resilvering, isFalse);
+        expect(d.resilverPercent, isNull);
+        expect(d.resilverEta, isNull);
+      },
+    );
+
+    test('poolDetail: reconstrução ativa com percentagem e tempo', () async {
+      api.responder = (_) async =>
+          detailJson(resilver: {'active': true, 'percent': 42, 'eta': '0h12m'});
+      final d = await repo.poolDetail('tank');
+      expect(d.resilvering, isTrue);
+      expect(d.resilverPercent, 42.0);
+      expect(d.resilverEta, '0h12m');
+    });
+
+    test('poolDetail: reconstrução ativa sem percentagem nem tempo', () async {
+      api.responder = (_) async =>
+          detailJson(resilver: {'active': true, 'percent': null, 'eta': null});
+      final d = await repo.poolDetail('tank');
+      expect(d.resilvering, isTrue);
+      expect(d.resilverPercent, isNull);
+      expect(d.resilverEta, isNull);
+    });
+
+    test('poolDetail: reconstrução inativa não conta', () async {
+      api.responder = (_) async =>
+          detailJson(resilver: {'active': false, 'percent': 100, 'eta': null});
+      expect((await repo.poolDetail('tank')).resilvering, isFalse);
+    });
+
+    test('poolDetail: sem membros dá lista vazia', () async {
+      api.responder = (_) async => detailJson(members: []);
+      final d = await repo.poolDetail('tank');
+      expect(d.members, isEmpty);
+      expect(d.degraded, isFalse);
+    });
+
+    test('poolDetail: erro do servidor passa como ApiException', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'NOT_FOUND',
+        message: 'Conjunto não existe',
+        statusCode: 404,
+      );
+      expect(
+        repo.poolDetail('x'),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'NOT_FOUND')),
+      );
+    });
+
+    test(
+      'planReplace envia member, newDiskId e wipe para a rota certa',
+      () async {
+        api.responder = (_) async => planJson();
+        final p = await repo.planReplace(
+          pool: 'tank',
+          member: 'sdb',
+          newDiskId: '/dev/sdc',
+          wipe: true,
+        );
+        final r = api.requests.single;
+        expect(r.method, 'POST');
+        expect(r.path, '/admin/disks/pools/tank/replace-plan');
+        expect(r.data, {
+          'member': 'sdb',
+          'newDiskId': '/dev/sdc',
+          'wipe': true,
+        });
+        expect(p.planId, 'abcdef0123456789abcdef0123456789');
+      },
+    );
+
+    test('planReplace: wipe é falso por omissão', () async {
+      api.responder = (_) async => planJson();
+      await repo.planReplace(
+        pool: 'tank',
+        member: 'sdb',
+        newDiskId: '/dev/sdc',
+      );
+      expect((api.requests.single.data as Map)['wipe'], isFalse);
+    });
+
+    test('planReplace codifica o nome do conjunto na rota', () async {
+      api.responder = (_) async => planJson();
+      await repo.planReplace(pool: 'a/b', member: 'x', newDiskId: 'y');
+      expect(api.requests.single.path, '/admin/disks/pools/a%2Fb/replace-plan');
+    });
+
+    test('planReplace: erro do servidor passa como ApiException', () async {
+      api.responder = (_) async => throw const ApiException(
+        code: 'DISK_TOO_SMALL',
+        message: 'Disco pequeno demais',
+        statusCode: 400,
+      );
+      expect(
+        repo.planReplace(pool: 'tank', member: 'sdb', newDiskId: '/dev/sdc'),
+        throwsA(
+          isA<ApiException>().having((e) => e.code, 'code', 'DISK_TOO_SMALL'),
+        ),
+      );
+    });
+  });
 }

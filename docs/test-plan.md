@@ -129,7 +129,8 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 - [ ] Nuvem S3 (Backblaze B2 com 10 GB grátis): juntar o destino, backup, Verificar
 - [ ] SFTP (ex.: a VM Ubuntu com `openssh-server`): juntar, backup, a chave fica fixada
 - [ ] Restaurar um ficheiro apagado pela app; um ficheiro diferente fica ao lado "(restaurado …)"
-- [ ] Servidor perdido: `node src/cli/cli.ts backup-restore destino.json /srv/restauro` numa máquina nova e arrancar com esse armazenamento
+- [ ] Kit de recuperação (menu do destino): pede a password da conta (errada = recusa), grava o `.json` com as instruções e sem a password do backup
+- [ ] Servidor perdido: `node src/cli/cli.ts backup-restore <kit>.json /srv/restauro` numa máquina nova e arrancar com esse armazenamento
 
 ## 4b. Cofre (chave de recuperação)
 - [ ] Criar um cofre: aparece a chave de recuperação e a janela só fecha depois de marcar "Guardei"

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../../core/api/api_client.dart';
 
 /// Tipo de destino do backup.
@@ -272,6 +274,22 @@ class ServerBackupRepository {
   Future<void> remove(int id) => _api.delete('$_base/targets/$id');
 
   Future<void> run(int id) => _api.post('$_base/targets/$id/run');
+
+  /// O kit de recuperação do destino (nome do ficheiro e o JSON já formatado). Pede a
+  /// password da conta porque leva as chaves de acesso ao destino.
+  Future<({String fileName, String json})> recoveryKit(
+    int id,
+    String currentPassword,
+  ) async {
+    final d = await _api.post(
+      '$_base/targets/$id/recovery-kit',
+      data: {'currentPassword': currentPassword},
+    );
+    return (
+      fileName: d['fileName'] as String,
+      json: const JsonEncoder.withIndent('  ').convert(d['kit']),
+    );
+  }
 
   Future<ServerBackupVerify> verify(int id) async {
     final d = await _api.post('$_base/targets/$id/verify');

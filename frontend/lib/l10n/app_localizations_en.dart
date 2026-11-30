@@ -2070,6 +2070,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get serverBackupVerify => 'Check';
 
   @override
+  String get serverBackupKit => 'Recovery kit';
+
+  @override
+  String get serverBackupKitTitle => 'Recovery kit';
+
+  @override
+  String get serverBackupKitExplain =>
+      'A file with the destination, its access keys and the instructions to restore everything on a new machine if this server is lost. Keep it off the server (password manager, USB stick at another house).\n\nIt does not include the backup password: keep that somewhere else. Without it nothing can be recovered.';
+
+  @override
+  String get serverBackupKitAccountPassword => 'Your account password';
+
+  @override
+  String get serverBackupKitDownload => 'Download';
+
+  @override
   String get serverBackupNever => 'No backup yet';
 
   @override

@@ -1609,6 +1609,11 @@
   },
   "serverBackupDone": "Backup terminado",
   "serverBackupVerify": "Verificar",
+  "serverBackupKit": "Kit de recuperação",
+  "serverBackupKitTitle": "Kit de recuperação",
+  "serverBackupKitExplain": "Um ficheiro com o destino e as chaves de acesso, e as instruções para restaurar tudo numa máquina nova se este servidor se perder. Guarda-o fora do servidor (gestor de passwords, pen USB noutra casa).\n\nNão leva a password do backup: guarda-a noutro sítio. Sem ela não se recupera nada.",
+  "serverBackupKitAccountPassword": "Password da tua conta",
+  "serverBackupKitDownload": "Descarregar",
   "serverBackupNever": "Ainda não há nenhum backup",
   "serverBackupLast": "Último: {when} · {files} ficheiros · {size}",
   "@serverBackupLast": {

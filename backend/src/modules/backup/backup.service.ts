@@ -92,6 +92,40 @@ export interface NewTarget {
   keep: number;
 }
 
+/** O kit de recuperação de um destino (ver `BackupService.recoveryKit`). */
+export interface RecoveryKit {
+  app: 'meu-cloud';
+  type: 'backup-recovery-kit';
+  version: 1;
+  name: string;
+  createdAt: string;
+  instrucoes: string[];
+  instructions: string[];
+  kind: TargetKind;
+  settings: Settings;
+  secrets?: Record<string, string>;
+}
+
+const KIT_INSTRUCTIONS_PT = [
+  'Kit de recuperação do backup do meu-cloud. Guarda-o FORA do servidor (ex.: gestor de passwords, pen USB noutra casa).',
+  'Tem as chaves de acesso ao destino, mas NÃO a password do backup: guarda-a noutro sítio. Sem ela não se recupera nada.',
+  'Se o servidor se perder: instala o meu-cloud numa máquina nova (sem configurar) e, na pasta backend, corre:',
+  '  node src/cli/cli.ts backup-list este-ficheiro.json',
+  '  node src/cli/cli.ts backup-restore este-ficheiro.json /srv/restauro',
+  'Depois aponta STORAGE_DIR para /srv/restauro/storage e arranca o servidor. Na app, remove o destino antigo e junta-o outra vez com a mesma password.',
+  'Guia completo: docs/backup.md, secção "Servidor perdido: restaurar tudo".',
+];
+
+const KIT_INSTRUCTIONS_EN = [
+  'meu-cloud backup recovery kit. Keep it OFF the server (e.g. password manager, USB stick at another house).',
+  'It holds the access keys for the destination but NOT the backup password: keep that somewhere else. Without it nothing can be recovered.',
+  'If the server is lost: install meu-cloud on a new machine (do not set it up) and, in the backend folder, run:',
+  '  node src/cli/cli.ts backup-list this-file.json',
+  '  node src/cli/cli.ts backup-restore this-file.json /srv/restore',
+  'Then point STORAGE_DIR at /srv/restore/storage and start the server. In the app, remove the old destination and add it again with the same password.',
+  'Full guide: docs/backup.md, section "Servidor perdido: restaurar tudo".',
+];
+
 /** O que está a acontecer agora (só uma coisa de cada vez). */
 export interface JobStatus {
   targetId: number;
@@ -326,6 +360,45 @@ export class BackupService {
     this.row(id);
     if (this.job?.targetId === id) throw new AppError('BACKUP_BUSY');
     this.deps.db.prepare('DELETE FROM backup_targets WHERE id = ?').run(id);
+  }
+
+  /**
+   * O "kit de recuperação" de um destino: tudo o que é preciso para restaurar numa máquina nova
+   * se este servidor se perder (o destino e as suas chaves de acesso, mais as instruções). É um
+   * JSON que o `cli.ts backup-restore` lê diretamente.
+   *
+   * A password do backup fica de fora de propósito: guardada noutro sítio, quem encontrar o kit
+   * consegue chegar ao destino mas não ler nada (está tudo encriptado com ela).
+   */
+  recoveryKit(id: number): { fileName: string; kit: RecoveryKit } {
+    const row = this.row(id);
+    let secrets: StoredSecrets;
+    try {
+      secrets = openSecret<StoredSecrets>(this.key, row.secrets);
+    } catch {
+      throw new AppError('BACKUP_SECRETS_UNREADABLE');
+    }
+    const target = Object.fromEntries(
+      Object.entries(secrets.target).filter(([, v]) => v !== undefined && v !== ''),
+    ) as Record<string, string>;
+    const kit: RecoveryKit = {
+      app: 'meu-cloud',
+      type: 'backup-recovery-kit',
+      version: 1,
+      name: row.name,
+      createdAt: new Date().toISOString(),
+      instrucoes: KIT_INSTRUCTIONS_PT,
+      instructions: KIT_INSTRUCTIONS_EN,
+      kind: row.kind,
+      settings: JSON.parse(row.settings) as Settings,
+      ...(Object.keys(target).length > 0 ? { secrets: target } : {}),
+    };
+    const slug = row.name
+      .normalize('NFD')
+      .replace(/[^\w-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .toLowerCase();
+    return { fileName: `meu-cloud-recuperacao-${slug || row.id}.json`, kit };
   }
 
   private async openRepo(id: number): Promise<{ row: TargetRow; repo: BackupRepo }> {

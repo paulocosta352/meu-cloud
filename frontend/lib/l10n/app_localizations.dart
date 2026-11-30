@@ -3293,6 +3293,36 @@ abstract class AppLocalizations {
   /// **'Verificar'**
   String get serverBackupVerify;
 
+  /// No description provided for @serverBackupKit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Kit de recuperação'**
+  String get serverBackupKit;
+
+  /// No description provided for @serverBackupKitTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Kit de recuperação'**
+  String get serverBackupKitTitle;
+
+  /// No description provided for @serverBackupKitExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um ficheiro com o destino e as chaves de acesso, e as instruções para restaurar tudo numa máquina nova se este servidor se perder. Guarda-o fora do servidor (gestor de passwords, pen USB noutra casa).\n\nNão leva a password do backup: guarda-a noutro sítio. Sem ela não se recupera nada.'**
+  String get serverBackupKitExplain;
+
+  /// No description provided for @serverBackupKitAccountPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password da tua conta'**
+  String get serverBackupKitAccountPassword;
+
+  /// No description provided for @serverBackupKitDownload.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descarregar'**
+  String get serverBackupKitDownload;
+
   /// No description provided for @serverBackupNever.
   ///
   /// In pt, this message translates to:

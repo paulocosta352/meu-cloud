@@ -241,6 +241,7 @@ Com o domínio "só links públicos", pedidos com esse `Host` só chegam a `/api
 | DELETE | `/admin/backup/targets/:id` | 204; o que está no destino fica lá |
 | POST | `/admin/backup/targets/:id/run` | 202 com o estado; o backup corre em segundo plano |
 | GET | `/admin/backup/status` | `{job, last}`: o que está a decorrer (`phase`, ficheiros e bytes feitos/total, `bytesUploaded`) e como acabou o último |
+| POST | `/admin/backup/targets/:id/recovery-kit` | corpo `{currentPassword}` → `{fileName, kit}`: o destino com as chaves de acesso e as instruções (sem a password do backup); serve de `destino.json` no `cli.ts backup-restore` (máx. 5 por minuto) |
 | POST | `/admin/backup/targets/:id/verify` | `{snapshot, chunks, missing, checked, damaged}` (máx. 6 por minuto) |
 | GET | `/admin/backup/targets/:id/snapshots` | `{snapshots: [{id, createdAt, files, bytes}]}`, do mais recente |
 | GET | `/admin/backup/targets/:id/snapshots/:snap/browse?path=` | `{items: [{name, path, folder, size}]}`; no topo `cloud`, `external`, `database` |

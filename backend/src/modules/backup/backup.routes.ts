@@ -1,7 +1,8 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { Container } from '../../container.ts';
 import { AppError } from '../../errors/app-error.ts';
-import type { AuthGuards } from '../../http/auth-guards.ts';
+import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
+import { PASSWORD_MAX_LENGTH } from '../../lib/password-hasher.ts';
 import { DEFAULT_KEEP, type NewTarget } from './backup.service.ts';
 import type { TargetKind } from './backup.targets.ts';
 
@@ -198,6 +199,31 @@ export function backupRoutes(container: Container, guards: AuthGuards): FastifyP
       '/targets/:id/verify',
       { schema: { params: idParams }, config: { rateLimit: { max: 6, timeWindow: '1 minute' } } },
       async (request) => backups.verify(request.params.id),
+    );
+
+    // O kit leva as chaves de acesso ao destino: pede outra vez a password da conta (um
+    // telemóvel desbloqueado ou uma sessão esquecida aberta não chegam para o levar).
+    app.post<{ Params: { id: number }; Body: { currentPassword: string } }>(
+      '/targets/:id/recovery-kit',
+      {
+        schema: {
+          params: idParams,
+          body: {
+            type: 'object',
+            required: ['currentPassword'],
+            additionalProperties: false,
+            properties: { currentPassword: text(PASSWORD_MAX_LENGTH, 1) },
+          },
+        },
+        config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
+      },
+      async (request) => {
+        await container.authService.verifyCurrentPassword(
+          currentUser(request).id,
+          request.body.currentPassword,
+        );
+        return backups.recoveryKit(request.params.id);
+      },
     );
 
     app.get<{ Params: { id: number } }>(

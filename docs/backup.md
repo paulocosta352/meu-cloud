@@ -56,6 +56,23 @@ data/ab/ab12…       os blocos (encriptados)
 snapshots/2026-…    a lista de ficheiros de cada backup (encriptada)
 ```
 
+## Kit de recuperação
+
+Se o servidor se perder (ou arder), a configuração do destino perde-se com ele. Por isso, logo
+depois de juntar um destino, descarrega o **kit de recuperação**: no menu do destino (⋮) →
+**Kit de recuperação**. A app pede a password da tua conta (o kit leva as chaves de acesso ao
+destino) e grava `meu-cloud-recuperacao-<nome>.json`, com:
+
+- o destino (tipo, bucket/pasta/servidor, a chave SFTP fixada) e as chaves de acesso;
+- as instruções para restaurar, em português e inglês.
+
+**Não leva a password do backup**, de propósito: guarda o kit e a password em sítios diferentes
+(ex.: o kit numa pen noutra casa, a password no gestor de passwords). Quem encontrar só o kit
+chega ao destino mas não consegue ler nada.
+
+O kit é o próprio `destino.json` da secção "Servidor perdido": usa-se diretamente no comando.
+Se mudares as chaves de acesso do destino, descarrega um kit novo.
+
 ## A password do backup
 
 **Sem ela não se recupera nada** — nem tu, nem ninguém. Guarda-a num gestor de passwords **e**
@@ -83,7 +100,7 @@ servidor ligado estragava tudo) — ver a seguir.
 
 Numa máquina nova, com o meu-cloud instalado (sem configurar):
 
-1. Cria um ficheiro `destino.json` com o destino:
+1. Usa o **kit de recuperação** como `destino.json` (ver acima). Sem kit, cria o ficheiro à mão:
 
    ```json
    { "kind": "s3",

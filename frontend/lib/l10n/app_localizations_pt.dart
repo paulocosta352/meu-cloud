@@ -1960,6 +1960,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get serverBackupVerify => 'Verificar';
 
   @override
+  String get serverBackupKit => 'Kit de recuperação';
+
+  @override
+  String get serverBackupKitTitle => 'Kit de recuperação';
+
+  @override
+  String get serverBackupKitExplain =>
+      'Um ficheiro com o destino e as chaves de acesso, e as instruções para restaurar tudo numa máquina nova se este servidor se perder. Guarda-o fora do servidor (gestor de passwords, pen USB noutra casa).\n\nNão leva a password do backup: guarda-a noutro sítio. Sem ela não se recupera nada.';
+
+  @override
+  String get serverBackupKitAccountPassword => 'Password da tua conta';
+
+  @override
+  String get serverBackupKitDownload => 'Descarregar';
+
+  @override
   String get serverBackupNever => 'Ainda não há nenhum backup';
 
   @override

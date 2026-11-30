@@ -1,9 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
+import '../../core/platform/browser_download.dart';
 import '../../l10n/l10n.dart';
 import 'add_server_backup_screen.dart';
 import 'server_backup_browse_screen.dart';
@@ -28,10 +32,14 @@ class ServerBackupScreen extends StatefulWidget {
     super.key,
     required this.backup,
     this.pollEvery = const Duration(seconds: 1),
+    this.saveFile,
   });
 
   final ServerBackupRepository backup;
   final Duration pollEvery;
+
+  /// Para os testes: grava um ficheiro em vez de abrir o diálogo do sistema.
+  final Future<void> Function(String name, List<int> bytes)? saveFile;
 
   /// Nome da rota (o restauro volta para aqui para mostrar o progresso).
   static const routeName = 'server-backup';
@@ -119,6 +127,70 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
       ),
     );
     if (added == true) _load();
+  }
+
+  /// Kit de recuperação: explica, pede a password da conta e grava o ficheiro.
+  Future<void> _recoveryKit(ServerBackupTarget t) async {
+    final l = context.l10n;
+    final controller = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.medical_services_outlined),
+        title: Text(l.serverBackupKitTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.serverBackupKitExplain),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                obscureText: true,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l.serverBackupKitAccountPassword,
+                ),
+                onSubmitted: (v) => Navigator.pop(context, v),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(l.serverBackupKitDownload),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (password == null || password.isEmpty || !mounted) return;
+    try {
+      final kit = await widget.backup.recoveryKit(t.id, password);
+      final bytes = utf8.encode(kit.json);
+      final save = widget.saveFile;
+      if (save != null) {
+        await save(kit.fileName, bytes);
+      } else if (kIsWeb) {
+        saveBytesInBrowser(bytes, kit.fileName);
+      } else {
+        final saved = await FilePicker.saveFile(
+          fileName: kit.fileName,
+          bytes: bytes,
+          mimeType: 'application/json',
+        );
+        if (saved == null) return;
+      }
+      if (mounted) _snack(l.savedNamed(kit.fileName));
+    } on ApiException catch (e) {
+      _snack(e.message);
+    }
   }
 
   Future<void> _verify(ServerBackupTarget t) async {
@@ -275,6 +347,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
                           )
                           .then((_) => _load()),
                       onVerify: () => _verify(t),
+                      onRecoveryKit: () => _recoveryKit(t),
                       onSchedule: () => _schedule(t),
                       onRemove: () => _remove(t),
                     ),
@@ -385,6 +458,7 @@ class _TargetCard extends StatelessWidget {
     required this.onRun,
     required this.onBrowse,
     required this.onVerify,
+    required this.onRecoveryKit,
     required this.onSchedule,
     required this.onRemove,
   });
@@ -394,6 +468,7 @@ class _TargetCard extends StatelessWidget {
   final VoidCallback onRun;
   final VoidCallback onBrowse;
   final VoidCallback onVerify;
+  final VoidCallback onRecoveryKit;
   final VoidCallback onSchedule;
   final VoidCallback onRemove;
 
@@ -421,6 +496,7 @@ class _TargetCard extends StatelessWidget {
               trailing: PopupMenuButton<String>(
                 onSelected: (v) => switch (v) {
                   'verify' => onVerify(),
+                  'kit' => onRecoveryKit(),
                   'schedule' => onSchedule(),
                   _ => onRemove(),
                 },
@@ -434,6 +510,7 @@ class _TargetCard extends StatelessWidget {
                     enabled: !busy && t.snapshots > 0,
                     child: Text(l.serverBackupVerify),
                   ),
+                  PopupMenuItem(value: 'kit', child: Text(l.serverBackupKit)),
                   PopupMenuItem(
                     value: 'remove',
                     enabled: !busy,

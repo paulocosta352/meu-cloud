@@ -144,7 +144,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   **incremental** (blocos de 4 MB guardados uma vez), backup diário à hora marcada, últimos 30
   guardados, **Verificar** (os blocos existem e desencriptam), **restaurar** um ficheiro ou pasta
   pela app sem substituir nada, e restauro completo pela linha de comandos se o servidor se
-  perder. Backup falhado ou atrasado aparece na Saúde dos discos (e por email). Ver
+  perder, com o **kit de recuperação** (um ficheiro com o destino, as chaves e as instruções,
+  descarregado na app com a password da conta). Backup falhado ou atrasado aparece na Saúde dos discos (e por email). Ver
   [docs/backup.md](docs/backup.md).
 - **Apagar a própria conta** em "A minha conta", com a password: apaga de vez os ficheiros
   pessoais e o que depende da conta (Lixo pessoal, favoritos, links, partilhas). O que está no

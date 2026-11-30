@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { Database } from '../../database/database.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
+import { isOcrImage, MAX_OCR_BYTES, type Ocr } from './ocr.ts';
 
 /** Ficheiros maiores do que isto não são lidos (o texto útil de um documento é pequeno). */
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -110,7 +111,8 @@ export function toFtsQuery(q: string): string | null {
 }
 
 /**
- * Pesquisa dentro dos ficheiros: o texto de PDFs, documentos Word e ficheiros de texto vai
+ * Pesquisa dentro dos ficheiros: o texto de PDFs, documentos Word e ficheiros de texto (e das
+ * imagens, por OCR, se o tesseract estiver instalado) vai
  * para um índice FTS5 do SQLite (acentos ignorados: "ferias" encontra "férias"). Atualiza-se
  * por diferença, como as fotos: só se volta a ler o que mudou (tamanho ou data).
  */
@@ -118,10 +120,13 @@ export class ContentSearchService {
   private readonly db: Database;
   private readonly layout: StorageLayout;
   private readonly jobs = new Map<string, ContentStatus>();
+  /** OCR das imagens (opcional: só se o tesseract estiver instalado). */
+  private readonly ocr: Ocr | null;
 
-  constructor(db: Database, layout: StorageLayout) {
+  constructor(db: Database, layout: StorageLayout, ocr: Ocr | null = null) {
     this.db = db;
     this.layout = layout;
+    this.ocr = ocr;
   }
 
   private static owner(ctx: { space: Space; userId: number }): number {
@@ -197,6 +202,10 @@ export class ContentSearchService {
   private async run(ctx: SpaceContext, base: string, status: ContentStatus): Promise<void> {
     const owner = ContentSearchService.owner(ctx);
     try {
+      // Imagens só com o tesseract instalado. Se for instalado (ou desinstalado) depois, a
+      // próxima atualização dá por isso: as imagens entram (ou saem) do índice.
+      this.ocr?.recheck?.();
+      const ocr = this.ocr && (await this.ocr.available()) ? this.ocr : null;
       const known = new Map<string, { size: number; mtime: string }>();
       for (const r of this.db
         .prepare('SELECT path, size, mtime FROM content_files WHERE space = ? AND owner_id = ?')
@@ -213,16 +222,22 @@ export class ContentSearchService {
             await walk(full);
             continue;
           }
-          if (!entry.isFile() || !isSearchable(entry.name)) continue;
+          if (!entry.isFile()) continue;
+          const image = ocr !== null && isOcrImage(entry.name);
+          if (!image && !isSearchable(entry.name)) continue;
           const stat = await fsp.stat(full).catch(() => null);
-          if (!stat || stat.size > MAX_FILE_BYTES) continue;
+          if (!stat || stat.size > (image ? MAX_OCR_BYTES : MAX_FILE_BYTES)) continue;
           status.scannedFiles++;
           const rel = path.relative(base, full).split(path.sep).join('/');
           seen.add(rel);
           const mtime = stat.mtime.toISOString();
           const before = known.get(rel);
           if (before && before.size === stat.size && before.mtime === mtime) continue;
-          const text = (await extractText(full)).slice(0, MAX_TEXT_CHARS);
+          // Guarda-se mesmo sem texto (uma foto de férias): assim não se volta a ler.
+          const text = (image ? await ocr.read(full) : await extractText(full)).slice(
+            0,
+            MAX_TEXT_CHARS,
+          );
           this.put(ctx.space, owner, rel, stat.size, mtime, text);
         }
       };

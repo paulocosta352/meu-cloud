@@ -8,6 +8,7 @@ import { systemProbes, type HealthProbes } from './modules/health/health.probes.
 import { NetworkMonitor } from './modules/network/network.service.ts';
 import { VAULT_MAX_BLOB_BYTES, VaultService } from './modules/vault/vault.service.ts';
 import { ContentSearchService } from './modules/content/content.service.ts';
+import { TesseractOcr } from './modules/content/ocr.ts';
 import { PhotosService } from './modules/photos/photos.service.ts';
 import { FileRequestsService } from './modules/requests/requests.service.ts';
 import { VersionsService } from './modules/versions/versions.service.ts';
@@ -213,7 +214,11 @@ export function createContainer(
     analysisService: new AnalysisService(layout),
     versionsService: versions,
     photosService: new PhotosService(db, layout),
-    contentSearchService: new ContentSearchService(db, layout),
+    contentSearchService: new ContentSearchService(
+      db,
+      layout,
+      new TesseractOcr(config.tesseractPath),
+    ),
     networkMonitor: new NetworkMonitor(),
     healthService: new HealthService({
       db,

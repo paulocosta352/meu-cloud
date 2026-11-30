@@ -159,6 +159,14 @@ LibreOffice `.odt`/`.ods`/`.odp` (o XML de dentro do ZIP, lido com `jszip`) e fi
 **FTS5** do SQLite com `remove_diacritics` (acentos ignorados). Ficheiros com mais de 50 MB não
 são lidos; guardam-se no máximo 2 milhões de caracteres por ficheiro.
 
+**OCR das imagens (opcional):** se o `tesseract` estiver instalado (variável `TESSERACT_PATH`,
+por defeito `tesseract` no PATH), as imagens `.jpg`/`.png`/`.tif`/`.bmp`/`.webp` até 20 MB
+também entram no índice, com o texto lido por OCR (`por+eng`, ou as línguas que houver).
+Cada atualização volta a ver se o programa existe: instalá-lo depois não obriga a reiniciar.
+Cada imagem tem no máximo 60 s; uma imagem sem texto fica no índice vazia, para não ser
+relida. Limitações: HEIC e PDFs digitalizados (só imagem) não passam pelo OCR; a 1.ª
+atualização com muitas fotos demora (1–3 s por foto).
+
 | Método | Rota | Resposta |
 | --- | --- | --- |
 | POST | `/content/scan` | `202` com o estado. Atualiza o índice (só lê o que mudou; o que desapareceu sai) |

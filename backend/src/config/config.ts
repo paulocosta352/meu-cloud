@@ -41,6 +41,11 @@ export interface AppConfig {
    * `undefined` = sem miniaturas de vídeo (a app mostra um ícone).
    */
   ffmpegPath: string | undefined;
+  /**
+   * Programa tesseract para o OCR das imagens na pesquisa (por defeito "tesseract" no PATH).
+   * Se não estiver instalado, as imagens encontram-se só pelo nome.
+   */
+  tesseractPath: string;
 }
 
 export interface SmtpConfig {
@@ -159,5 +164,6 @@ export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): A
       : undefined,
     mailFrom: env.MAIL_FROM?.trim() || 'Meu Cloud <no-reply@meu-cloud.local>',
     ffmpegPath: env.FFMPEG_PATH?.trim() || 'ffmpeg',
+    tesseractPath: env.TESSERACT_PATH?.trim() || 'tesseract',
   };
 }

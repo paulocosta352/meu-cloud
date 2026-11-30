@@ -161,6 +161,7 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 
 ## 5b. Pesquisa e emails
 - [ ] Enviar um `.xlsx`, um `.pptx` e um `.odt` com uma palavra rara → a pesquisa encontra-os em "Dentro dos ficheiros"
+- [ ] OCR (na VM Ubuntu: `sudo apt install tesseract-ocr tesseract-ocr-por`): enviar a foto de uma fatura → abrir a pesquisa → procurar uma palavra da fatura → aparece em "Dentro dos ficheiros"
 - [ ] App em inglês → "Esqueci-me da password" → o email chega em inglês
 - [ ] Admin com a app em inglês → um alerta da saúde dos discos chega em inglês
 

@@ -91,7 +91,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   PowerPoint (.pptx), documentos LibreOffice (.odt/.ods/.odp) e ficheiros de texto que têm as
   palavras lá dentro, com um excerto. Sem distinguir acentos ("ferias" encontra "férias"); a última palavra
   pode estar a meio ("relat" encontra "relatório"). Índice FTS5 do SQLite, atualizado por
-  diferença ao abrir a pesquisa.
+  diferença ao abrir a pesquisa. Com o [tesseract](https://github.com/tesseract-ocr/tesseract)
+  instalado, também o **texto das imagens** (fotos de faturas, digitalizações, capturas de
+  ecrã), por OCR em português e inglês.
 - **Cofre encriptado** (menu → Cofre): ficheiros encriptados **na app** com uma password só
   para o cofre (AES-256-GCM; a chave é protegida com PBKDF2-SHA256, 310 000 voltas). O servidor
   só recebe dados baralhados e nunca vê a password nem a chave: nem quem gere o servidor os lê.
@@ -196,7 +198,10 @@ meu-cloud/
 ### Backend
 
 Requisitos: Node.js 24 ou superior. Opcional: [ffmpeg](https://ffmpeg.org) para as
-miniaturas de vídeos (sem ele, os vídeos aparecem com um ícone).
+miniaturas de vídeos (sem ele, os vídeos aparecem com um ícone) e
+[tesseract](https://github.com/tesseract-ocr/tesseract) para procurar o texto das imagens
+(Linux: `sudo apt install tesseract-ocr tesseract-ocr-por`; macOS: `brew install tesseract
+tesseract-lang`; Windows: o instalador do UB Mannheim, com o português escolhido).
 
 ```bash
 cd backend

@@ -88,6 +88,7 @@ export async function createTestApp(
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
     webDir: path.join(storageDir, 'sem-interface-web'), // os testes da API não servem o site
     ffmpegPath: undefined, // sem miniaturas de vídeo nos testes
+    tesseractPath: 'meu-cloud-sem-tesseract', // sem OCR nos testes
     ...overrides,
   };
 

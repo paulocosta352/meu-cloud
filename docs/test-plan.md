@@ -17,8 +17,9 @@ O que só tu podes fazer: correr coisas no GitHub, preparar máquinas, criar con
 compras. Cada linha aponta para a secção com os passos.
 
 **Já**
-- [ ] GitHub → Actions → **Release → Run workflow** (Release #2) e ver se os 5 instaladores ficam
-      verdes com os testes automáticos novos; se algum falhar, mandar o erro (secção 1)
+- [x] GitHub → Actions → **Release → Run workflow** (2026-11-30): instaladores e testes verdes em
+      Windows x64, Linux x64, Linux arm64 e macOS Intel (o .pkg passou; só o upload falhou por timeout do GitHub)
+- [ ] macOS Apple Silicon: "Re-run failed jobs" (o GitHub não arranjou máquina — falta de capacidade)
 - [ ] VM Ubuntu: ligar a rede em **"Placa em ponte"** (VirtualBox → Definições → Rede)
 - [ ] VM Ubuntu: `sudo apt install zfsutils-linux smartmontools targetcli-fb`
 - [ ] VM Ubuntu: juntar **3 discos virtuais de 8 GB** (VM desligada → Definições →

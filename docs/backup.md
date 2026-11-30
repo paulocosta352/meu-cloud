@@ -33,7 +33,11 @@ puder) e guarda os últimos 30 backups.
    (AES-256) e guardadas no destino, no ficheiro `config`, encriptadas com a **password do
    backup** (scrypt, N = 2¹⁷ — adivinhar passwords sai caro). Quem tiver o destino vê só bytes
    sem sentido, nem os nomes dos ficheiros.
-2. **Em blocos de 4 MB, cada um guardado uma vez.** O nome de cada bloco é um HMAC do conteúdo
+2. **Em blocos de ~4 MB (entre 1 e 12 MB), cortados pelo conteúdo, cada um guardado uma vez.**
+   O corte é onde um hash rolante dos últimos 32 bytes calha num padrão (FastCDC): depois de
+   uma alteração no meio de um ficheiro, os cortes voltam a cair nos mesmos sítios e só os
+   blocos à volta da alteração mudam. A tabela do hash vem de uma chave secreta do backup
+   (como no Borg), para os tamanhos dos blocos não denunciarem ficheiros conhecidos. O nome de cada bloco é um HMAC do conteúdo
    (com uma chave secreta: o destino não consegue saber se tens um ficheiro conhecido). Blocos
    iguais — o mesmo ficheiro em duas pastas, ou um ficheiro que não mudou — enviam-se uma vez.
 3. **Incremental.** Ficheiros com o mesmo tamanho e data do último backup nem são relidos.
@@ -141,8 +145,9 @@ Numa máquina nova, com o meu-cloud instalado (sem configurar):
 
 ## Limitações
 
-- Blocos de tamanho fixo: mudar alguns bytes no meio de um ficheiro grande reenvia os blocos
-  daí até ao fim desse ficheiro (os outros ficheiros não).
+- Backups feitos antes dos blocos variáveis (blocos fixos de 4 MB) continuam a ler-se e os
+  ficheiros que não mudaram reaproveitam esses blocos; um ficheiro alterado passa a ser
+  guardado com os blocos novos (uma vez, a 1.ª vez que muda).
 - Um backup de cada vez (os destinos com o mesmo horário correm um a seguir ao outro).
 - A 1.ª cópia para a nuvem de muitos GB demora o que a internet deixar (ex.: 1 TB a 50 Mbps
   de envio ≈ 2 dias). Os seguintes são rápidos.

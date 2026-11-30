@@ -143,7 +143,7 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   de toda a gente, base de dados, versões, cofre e pastas dos discos) para a **nuvem S3**
   (Backblaze B2, Cloudflare R2, Wasabi, AWS, MinIO), um **disco/pasta** ou um servidor **SFTP**.
   **Encriptado com a password do backup antes de sair do servidor** (AES-256-GCM, scrypt),
-  **incremental** (blocos de 4 MB guardados uma vez), backup diário à hora marcada, últimos 30
+  **incremental** (blocos de ~4 MB cortados pelo conteúdo, FastCDC, guardados uma vez), backup diário à hora marcada, últimos 30
   guardados, **Verificar** (os blocos existem e desencriptam), **restaurar** um ficheiro ou pasta
   pela app sem substituir nada, e restauro completo pela linha de comandos se o servidor se
   perder, com o **kit de recuperação** (um ficheiro com o destino, as chaves e as instruções,

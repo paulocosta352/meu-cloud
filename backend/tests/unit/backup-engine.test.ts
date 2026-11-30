@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   BackupRepo,
   backupFile,
-  CHUNK_BYTES,
   restoreFile,
   snapshotIdFor,
   walk,
@@ -13,6 +12,7 @@ import {
   type Snapshot,
   type SnapshotEntry,
 } from '../../src/modules/backup/backup.engine.ts';
+import { MAX_CHUNK } from '../../src/modules/backup/backup.chunker.ts';
 import { FolderTarget, type BackupTarget } from '../../src/modules/backup/backup.targets.ts';
 
 const KDF = { N: 1024, r: 8, p: 1 };
@@ -297,23 +297,23 @@ describe('backupFile / restoreFile', () => {
     expect(r.sent).toBe(content.length);
   });
 
-  it('ficheiro com exatamente 4 MB fica num só bloco', async () => {
-    const content = Buffer.alloc(CHUNK_BYTES, 3);
+  it('ficheiro com o tamanho máximo de um bloco (sem cortes no conteúdo) fica num só bloco', async () => {
+    const content = Buffer.alloc(MAX_CHUNK, 3);
     const r = await roundTrip(content);
     expect(r.ids).toHaveLength(1);
     expect(r.restored.equals(content)).toBe(true);
   });
 
-  it('ficheiro com 4 MB + 1 byte fica em dois blocos', async () => {
-    const content = Buffer.alloc(CHUNK_BYTES + 1, 5);
+  it('ficheiro com o máximo + 1 byte fica em dois blocos', async () => {
+    const content = Buffer.alloc(MAX_CHUNK + 1, 5);
     const r = await roundTrip(content);
     expect(r.ids).toHaveLength(2);
     expect(r.restored.equals(content)).toBe(true);
   });
 
   it('ficheiro grande com blocos repetidos guarda cada bloco igual uma vez e restaura bem', async () => {
-    const a = Buffer.alloc(CHUNK_BYTES, 1);
-    const b = Buffer.alloc(CHUNK_BYTES, 2);
+    const a = Buffer.alloc(MAX_CHUNK, 1);
+    const b = Buffer.alloc(MAX_CHUNK, 2);
     const content = Buffer.concat([a, b, a, a, Buffer.from('fim')]);
     const r = await roundTrip(content);
     expect(r.ids).toHaveLength(5);
@@ -321,7 +321,7 @@ describe('backupFile / restoreFile', () => {
     expect(r.ids[0]).toBe(r.ids[3]);
     expect(new Set(r.ids).size).toBe(3);
     expect(target.puts.filter((n) => n.startsWith('data/'))).toHaveLength(3);
-    expect(r.sent).toBe(CHUNK_BYTES * 2 + 3);
+    expect(r.sent).toBe(MAX_CHUNK * 2 + 3);
     expect(r.read).toBe(content.length);
     expect(r.restored.equals(content)).toBe(true);
   });

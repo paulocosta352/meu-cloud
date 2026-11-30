@@ -11,10 +11,9 @@ import {
   type RepoConfig,
   type RepoKeys,
 } from './backup.crypto.ts';
+import { chunksOf, gearTable } from './backup.chunker.ts';
 import type { BackupTarget } from './backup.targets.ts';
 
-/** Tamanho de cada bloco. Ficheiros maiores ficam em vários blocos. */
-export const CHUNK_BYTES = 4 * 1024 * 1024;
 /** Quantos blocos se enviam ao mesmo tempo (a nuvem é muito mais rápida assim). */
 const PARALLEL_UPLOADS = 4;
 
@@ -62,9 +61,13 @@ export class BackupRepo {
   /** Blocos que já estão no destino (lidos no início de cada backup). */
   private known: Set<string> | null = null;
 
+  /** Onde cortar os blocos (FastCDC): derivada de uma chave secreta deste backup. */
+  readonly gear: Uint32Array;
+
   private constructor(target: BackupTarget, keys: RepoKeys) {
     this.target = target;
     this.keys = keys;
+    this.gear = gearTable(keys.id);
   }
 
   /**
@@ -168,7 +171,7 @@ export class BackupRepo {
 
 // ---------------------------------------------------------------- ler e escrever ficheiros
 
-/** Envia um ficheiro em blocos (vários ao mesmo tempo). Chama [onBytes] a cada bloco lido. */
+/** Envia um ficheiro em blocos (vários ao mesmo tempo). Chama [onBytes] a cada bloco enviado. */
 export async function backupFile(
   repo: BackupRepo,
   file: string,
@@ -179,26 +182,17 @@ export async function backupFile(
   const pending = new Set<Promise<void>>();
   try {
     let index = 0;
-    for (;;) {
-      const buffer = Buffer.allocUnsafe(CHUNK_BYTES);
-      let filled = 0;
-      // read() pode devolver menos do que pedido: enche o bloco até ao fim ou ao fim do ficheiro.
-      while (filled < CHUNK_BYTES) {
-        const { bytesRead } = await handle.read(buffer, filled, CHUNK_BYTES - filled, null);
-        if (bytesRead === 0) break;
-        filled += bytesRead;
-      }
-      if (filled === 0) break;
-      const data = buffer.subarray(0, filled);
+    // Blocos de tamanho variável, cortados pelo conteúdo (ver backup.chunker.ts).
+    for await (const data of chunksOf(handle, repo.gear)) {
       const slot = index++;
+      const size = data.length;
       const job = repo.putChunk(data).then(({ id, uploaded }) => {
         ids[slot] = id;
-        onBytes(filled, uploaded ? filled : 0);
+        onBytes(size, uploaded ? size : 0);
       });
       const tracked: Promise<void> = job.finally(() => pending.delete(tracked));
       pending.add(tracked);
       if (pending.size >= PARALLEL_UPLOADS) await Promise.race(pending);
-      if (filled < CHUNK_BYTES) break;
     }
     await Promise.all(pending);
   } finally {

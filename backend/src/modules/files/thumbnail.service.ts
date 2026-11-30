@@ -2,9 +2,9 @@ import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
 import { AppError } from '../../errors/app-error.ts';
 import type { FileToServe } from './files.service.ts';
+import { loadSharp, type Sharp } from './sharp-loader.ts';
 
 /** Tamanhos permitidos (px do lado maior); a app pede o que precisa para a vista atual. */
 export const THUMBNAIL_SIZES = [128, 256, 512] as const;
@@ -16,6 +16,9 @@ const MAX_CONCURRENT = 3;
 /**
  * Miniaturas de fotos (sharp) e de vídeos (primeiro segundo, com ffmpeg).
  *
+ * O sharp carrega-se só na 1.ª miniatura e só se funcionar neste processador (ver
+ * sharp-loader.ts): num processador sem SSE4.2 o servidor arranca na mesma, sem miniaturas.
+ *
  * Ficam em cache em disco (<storage>/system/thumbnails). A chave inclui o caminho, o
  * tamanho do ficheiro e a data de modificação: se o ficheiro mudar, a miniatura antiga
  * simplesmente deixa de ser usada.
@@ -26,9 +29,16 @@ export class ThumbnailService {
   private running = 0;
   private readonly queue: (() => void)[] = [];
 
-  constructor(cacheDir: string, ffmpegPath: string | undefined) {
+  private readonly getSharp: () => Promise<Sharp | null>;
+
+  constructor(
+    cacheDir: string,
+    ffmpegPath: string | undefined,
+    getSharp: () => Promise<Sharp | null> = () => loadSharp(),
+  ) {
     this.cacheDir = cacheDir;
     this.ffmpegPath = ffmpegPath;
+    this.getSharp = getSharp;
   }
 
   static canPreview(mimeType: string): boolean {
@@ -54,6 +64,8 @@ export class ThumbnailService {
   }
 
   private async generate(file: FileToServe, size: number): Promise<Buffer> {
+    const sharp = await this.getSharp();
+    if (!sharp) throw new AppError('PREVIEW_UNAVAILABLE'); // processador sem suporte
     try {
       const source = file.mimeType.startsWith('video/')
         ? await this.videoFrame(file.absolutePath)

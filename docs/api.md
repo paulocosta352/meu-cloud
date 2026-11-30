@@ -405,6 +405,9 @@ São guardadas em cache em `<storage>/system/thumbnails` e geradas no máximo 3 
 - Fotos: com a biblioteca **sharp**.
 - Vídeos: imagem ao 1.º segundo, com **ffmpeg** (variável `FFMPEG_PATH`, por defeito `ffmpeg`
   no PATH). Sem ffmpeg, a resposta é `415 PREVIEW_UNAVAILABLE` e a app mostra um ícone.
+- Processadores antigos sem SSE4.2 (ex.: AMD E2-1800): a biblioteca `sharp` não corre lá
+  ("Illegal instruction"). O servidor testa-a num processo à parte na 1.ª miniatura; se falhar,
+  arranca na mesma e todas as miniaturas (fotos e vídeos) respondem `415 PREVIEW_UNAVAILABLE`.
 - Outros ficheiros ou imagens danificadas: `415 PREVIEW_UNAVAILABLE`.
 
 ## Copiar e mover

@@ -11,6 +11,10 @@ correr como **serviço**: arranca sozinho com o computador, mesmo sem ninguém t
 | Outros Linux com systemd | `meu-cloud-<versão>-linux-<arch>.tar.gz` | systemd `meu-cloud.service` |
 | macOS (Apple Silicon / Intel) | `MeuCloud-<versão>-macos-<arm64/x86_64>.pkg` | LaunchDaemon `pt.meucloud.server` |
 
+Computadores antigos servem (ex.: um portátil de 2013 com AMD E2-1800 e Ubuntu Server). Num
+processador sem SSE4.2 as **miniaturas** ficam desligadas (a biblioteca de imagens não corre lá);
+o resto funciona igual. Num PC lento o 1.º arranque pode demorar até 2 minutos.
+
 O `SHA256SUMS.txt` da versão tem o SHA-256 de cada instalador, para confirmares que o ficheiro
 descarregado é o certo.
 

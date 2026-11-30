@@ -1341,7 +1341,7 @@
   "vaultAdd": "Juntar ficheiros",
   "vaultOpenExplain": "Fecha-se sozinho quando sais deste ecrã.",
   "vaultEmpty": "O cofre está vazio.",
-  "vaultFileTooBig": "\"{name}\" tem mais de 100 MB (o máximo no cofre)",
+  "vaultFileTooBig": "\"{name}\" tem mais de 4 GB (o máximo no cofre)",
   "@vaultFileTooBig": {
     "placeholders": {
       "name": {

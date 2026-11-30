@@ -516,42 +516,46 @@ class _RecoveryKeyDialogState extends State<_RecoveryKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return AlertDialog(
-      title: Text(l.vaultRecoveryTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.vaultRecoveryExplain),
-          const SizedBox(height: 16),
-          SelectableText(
-            widget.recovery,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
+    // A chave só se mostra uma vez: nem o "voltar" do Android fecha antes de "Guardei".
+    return PopScope(
+      canPop: _saved,
+      child: AlertDialog(
+        title: Text(l.vaultRecoveryTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.vaultRecoveryExplain),
+            const SizedBox(height: 16),
+            SelectableText(
+              widget.recovery,
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          TextButton.icon(
-            icon: const Icon(Icons.copy, size: 18),
-            label: Text(l.vaultRecoveryCopy),
-            onPressed: () =>
-                Clipboard.setData(ClipboardData(text: widget.recovery)),
-          ),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: _saved,
-            onChanged: (v) => setState(() => _saved = v ?? false),
-            title: Text(l.vaultRecoverySaved),
+            TextButton.icon(
+              icon: const Icon(Icons.copy, size: 18),
+              label: Text(l.vaultRecoveryCopy),
+              onPressed: () =>
+                  Clipboard.setData(ClipboardData(text: widget.recovery)),
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _saved,
+              onChanged: (v) => setState(() => _saved = v ?? false),
+              title: Text(l.vaultRecoverySaved),
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: _saved ? () => Navigator.pop(context) : null,
+            child: Text(l.ok),
           ),
         ],
       ),
-      actions: [
-        FilledButton(
-          onPressed: _saved ? () => Navigator.pop(context) : null,
-          child: Text(l.ok),
-        ),
-      ],
     );
   }
 }

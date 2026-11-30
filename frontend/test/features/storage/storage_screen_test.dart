@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/auth/auth_repository.dart';
+import 'package:meu_cloud/features/disks/disks_repository.dart';
 import 'package:meu_cloud/features/external/external_folders_screen.dart';
 import 'package:meu_cloud/features/external/external_repository.dart';
 import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
 import 'package:meu_cloud/features/network/network_repository.dart';
 import 'package:meu_cloud/features/network/network_screen.dart';
+import 'package:meu_cloud/features/storage/server_settings_screen.dart';
 import 'package:meu_cloud/features/storage/storage_repository.dart';
 import 'package:meu_cloud/features/storage/storage_screen.dart';
 
@@ -317,6 +319,113 @@ void main() {
     testWidgets('admin sem network: não aparece', (tester) async {
       await pumpWith(tester, isAdmin: true, withNetwork: false);
       expect(find.byTooltip('Rede'), findsNothing);
+    });
+  });
+
+  group('botão "Definições do servidor"', () {
+    Future<void> pumpWith(
+      WidgetTester tester, {
+      required bool isAdmin,
+      bool withDisks = false,
+    }) async {
+      api.responder = (_) async => storageJson(admin: isAdmin);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: StorageScreen(
+            storage: StorageRepository(api),
+            isAdmin: isAdmin,
+            disks: withDisks ? DisksRepository(api) : null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('admin: o botão aparece', (tester) async {
+      await pumpWith(tester, isAdmin: true);
+      expect(find.text('Definições do servidor'), findsOneWidget);
+    });
+
+    testWidgets('utilizador normal: o botão não aparece', (tester) async {
+      await pumpWith(tester, isAdmin: false);
+      expect(find.text('Definições do servidor'), findsNothing);
+    });
+
+    testWidgets('admin: abre as definições e passa os repositórios', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: true, withDisks: true);
+      await tester.tap(find.text('Definições do servidor'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerSettingsScreen), findsOneWidget);
+      expect(find.text('Discos e redundância'), findsOneWidget);
+      expect(find.text('Mudar de disco'), findsOneWidget);
+      // Não foram dados: não há atalhos para eles.
+      expect(find.text('Saúde dos discos'), findsNothing);
+      expect(find.text('Rede'), findsNothing);
+    });
+
+    testWidgets('voltar das definições regressa ao armazenamento', (
+      tester,
+    ) async {
+      await pumpWith(tester, isAdmin: true);
+      await tester.tap(find.text('Definições do servidor'));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerSettingsScreen), findsNothing);
+      expect(find.byType(StorageScreen), findsOneWidget);
+    });
+  });
+
+  group('engrenagem das definições no ecrã de ficheiros', () {
+    Widget files({
+      required String role,
+      StorageRepository? storage,
+      DisksRepository? disks,
+    }) => MaterialApp(
+      home: FilesScreen(
+        files: FilesRepository(api),
+        user: User(id: 1, username: 'paulo', role: role),
+        onLogout: () {},
+        storage: storage,
+        disks: disks,
+      ),
+    );
+
+    setUp(() => api.responder = (_) async => {'entries': <dynamic>[]});
+
+    testWidgets('admin com armazenamento: aparece e abre as definições', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        files(
+          role: 'admin',
+          storage: StorageRepository(api),
+          disks: DisksRepository(api),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Definições do servidor'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ServerSettingsScreen), findsOneWidget);
+      expect(find.text('Discos e redundância'), findsOneWidget);
+      expect(find.text('Mudar de disco'), findsOneWidget);
+      expect(find.text('Saúde dos discos'), findsNothing);
+    });
+
+    testWidgets('utilizador normal: não aparece', (tester) async {
+      await tester.pumpWidget(
+        files(role: 'user', storage: StorageRepository(api)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Definições do servidor'), findsNothing);
+    });
+
+    testWidgets('admin sem armazenamento: não aparece', (tester) async {
+      await tester.pumpWidget(files(role: 'admin'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Definições do servidor'), findsNothing);
     });
   });
 }

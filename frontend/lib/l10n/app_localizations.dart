@@ -2866,7 +2866,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultFileTooBig.
   ///
   /// In pt, this message translates to:
-  /// **'\"{name}\" tem mais de 100 MB (o máximo no cofre)'**
+  /// **'\"{name}\" tem mais de 4 GB (o máximo no cofre)'**
   String vaultFileTooBig(String name);
 
   /// No description provided for @vaultDeleteTitle.

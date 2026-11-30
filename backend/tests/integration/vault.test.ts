@@ -189,6 +189,115 @@ describe('cofre encriptado (rotas)', () => {
       expect(VAULT_MAX_BLOB_BYTES).toBeGreaterThan(4 * 1024 ** 3);
     });
 
+    describe('limite de tamanho', () => {
+      /** App à parte com um limite pequeno (o de produção, 4 GB, não se testa a sério). */
+      const withLimit = async (max: number) => {
+        const small = await createTestApp({}, { vaultMaxBytes: max });
+        const eva = await small.createUser('eva');
+        await small.app.inject({
+          method: 'PUT',
+          url: `${API}/vault`,
+          headers: eva.auth,
+          payload: { meta: {} },
+        });
+        const put = (id: string, data: Buffer) =>
+          small.app.inject({
+            method: 'PUT',
+            url: `${API}/vault/blobs/${id}`,
+            headers: { ...eva.auth, 'content-type': 'application/octet-stream' },
+            payload: data,
+          });
+        return { small, eva, put };
+      };
+
+      it('um bloco com exatamente o limite é aceite (201)', async () => {
+        const max = 4096;
+        const { small, put } = await withLimit(max);
+        try {
+          const res = await put('exato', Buffer.alloc(max, 7));
+          expect(res.statusCode).toBe(201);
+          expect(res.json()).toEqual({ id: 'exato', size: max });
+        } finally {
+          await small.close();
+        }
+      });
+
+      it('um limite maior do que 1 MB não é travado pelo limite normal do servidor', async () => {
+        // O limite por defeito dos pedidos é 1 MB: os blocos do cofre vão em stream e passam.
+        const max = 3 * 1024 * 1024;
+        const { small, put } = await withLimit(max);
+        try {
+          const res = await put('grande', Buffer.alloc(2 * 1024 * 1024 + 5, 1));
+          expect(res.statusCode).toBe(201);
+          expect(res.json().size).toBe(2 * 1024 * 1024 + 5);
+        } finally {
+          await small.close();
+        }
+      });
+
+      it('1 byte acima do limite dá 413 FILE_TOO_LARGE', async () => {
+        const max = 4096;
+        const { small, put } = await withLimit(max);
+        try {
+          const res = await put('grande', Buffer.alloc(max + 1));
+          expect(res.statusCode).toBe(413);
+          expect(res.json().error.code).toBe('FILE_TOO_LARGE');
+        } finally {
+          await small.close();
+        }
+      });
+
+      it('um envio recusado não estraga o bloco que já existia', async () => {
+        const max = 4096;
+        const { small, eva, put } = await withLimit(max);
+        try {
+          await put('abc', Buffer.from('original'));
+          expect((await put('abc', Buffer.alloc(max + 1))).statusCode).toBe(413);
+          const res = await small.app.inject({
+            url: `${API}/vault/blobs/abc`,
+            headers: eva.auth,
+          });
+          expect(res.payload).toBe('original');
+        } finally {
+          await small.close();
+        }
+      });
+
+      it('o limite vale para cada bloco, não para o cofre todo', async () => {
+        const max = 4096;
+        const { small, put } = await withLimit(max);
+        try {
+          expect((await put('a', Buffer.alloc(max))).statusCode).toBe(201);
+          expect((await put('b', Buffer.alloc(max))).statusCode).toBe(201);
+        } finally {
+          await small.close();
+        }
+      });
+
+      it('o limite de produção cobre um ficheiro de 4 GB encriptado aos bocados de 1 MB', () => {
+        // Formato da app: 8 bytes de cabeçalho + (nonce 12 + etiqueta 16) por bocado + dados.
+        const encrypted4Gb = 8 + 4096 * 28 + 4 * 1024 ** 3;
+        expect(VAULT_MAX_BLOB_BYTES).toBeGreaterThanOrEqual(encrypted4Gb);
+        // ...mas continua a ser um limite: não deixa passar muito mais do que isso.
+        expect(VAULT_MAX_BLOB_BYTES).toBeLessThan(4 * 1024 ** 3 + 1024 ** 2);
+      });
+
+      it('sem override a app usa o limite de produção', () => {
+        const service = t.container.vaultService as unknown as { maxBlobBytes: number };
+        expect(service.maxBlobBytes).toBe(VAULT_MAX_BLOB_BYTES);
+      });
+
+      it('com override a app usa o limite dado', async () => {
+        const { small } = await withLimit(1234);
+        try {
+          const service = small.container.vaultService as unknown as { maxBlobBytes: number };
+          expect(service.maxBlobBytes).toBe(1234);
+        } finally {
+          await small.close();
+        }
+      });
+    });
+
     it('uma pessoa não lê nem apaga os blocos de outra', async () => {
       await putMeta(rui, { meta: {} });
       await putBlob(ana, 'abc', 'segredo');

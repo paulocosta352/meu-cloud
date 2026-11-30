@@ -157,6 +157,70 @@ void main() {
     );
   });
 
+  group('putStream', () {
+    Stream<List<int>> pieces(List<String> parts) =>
+        Stream.fromIterable([for (final p in parts) utf8.encode(p)]);
+
+    test('faz PUT à rota com o corpo todo, na ordem dos pedaços', () async {
+      respondJson(200, {'id': 'x'});
+      final data = await client.putStream(
+        '/vault/blobs/abc',
+        pieces(['olá ', 'cofre ', 'grande']),
+        utf8.encode('olá cofre grande').length,
+      );
+      expect(data, {'id': 'x'});
+      expect(lastRequest.method, 'PUT');
+      expect(lastRequest.uri.path, '/api/v1/vault/blobs/abc');
+      expect(lastBody, 'olá cofre grande');
+    });
+
+    test('envia octet-stream e o Content-Length indicado', () async {
+      respondJson(200, {});
+      await client.putStream('/vault/blobs/abc', pieces(['12345', '678']), 8);
+      expect(
+        lastRequest.headers.contentType?.mimeType,
+        'application/octet-stream',
+      );
+      expect(lastRequest.contentLength, 8);
+    });
+
+    test('um corpo vazio envia Content-Length 0', () async {
+      respondJson(200, {});
+      await client.putStream('/vault/blobs/abc', const Stream.empty(), 0);
+      expect(lastRequest.contentLength, 0);
+      expect(lastBody, isEmpty);
+    });
+
+    test('envia o Authorization Bearer', () async {
+      respondJson(200, {});
+      client.token = 'abc';
+      await client.putStream('/vault/blobs/abc', pieces(['x']), 1);
+      expect(lastRequest.headers.value('authorization'), 'Bearer abc');
+    });
+
+    test('um erro do servidor (413) vira ApiException', () async {
+      respondJson(413, {
+        'error': {'code': 'FILE_TOO_LARGE', 'message': 'Demasiado grande'},
+      });
+      await expectLater(
+        client.putStream('/vault/blobs/abc', pieces(['x']), 1),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'FILE_TOO_LARGE')
+              .having((e) => e.statusCode, 'statusCode', 413),
+        ),
+      );
+    });
+
+    test('putBytes envia os mesmos cabeçalhos com os bytes dados', () async {
+      respondJson(200, {});
+      await client.putBytes('/vault/blobs/abc', Uint8List.fromList([65, 66]));
+      expect(lastRequest.method, 'PUT');
+      expect(lastRequest.contentLength, 2);
+      expect(lastBody, 'AB');
+    });
+  });
+
   group('download', () {
     late Directory tmp;
     late String savePath;

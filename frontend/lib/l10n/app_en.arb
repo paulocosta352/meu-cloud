@@ -460,7 +460,7 @@
   "vaultAdd": "Add files",
   "vaultOpenExplain": "It locks by itself when you leave this screen.",
   "vaultEmpty": "The vault is empty.",
-  "vaultFileTooBig": "\"{name}\" is over 100 MB (the vault maximum)",
+  "vaultFileTooBig": "\"{name}\" is over 4 GB (the vault maximum)",
   "vaultDeleteTitle": "Delete \"{name}\" from the vault?",
   "vaultDeleteText": "It is deleted for good (the vault doesn't use the Trash).",
   "vaultDestroyTitle": "Delete the whole vault?",

@@ -117,6 +117,25 @@ void main() {
       expect(find.text('Bem-vindo!'), findsOneWidget);
     });
 
+    testWidgets('explica onde encontrar o código em cada sistema', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+      final text = tester
+          .widget<Text>(find.textContaining('Este servidor ainda não'))
+          .data!;
+      expect(text, contains('setup-code.txt'));
+      expect(text, contains('só administradores'));
+      expect(text, contains(r'Windows C:\ProgramData\MeuCloud\config'));
+      expect(text, contains('Linux: sudo cat /etc/meu-cloud/setup-code.txt'));
+      expect(
+        text,
+        contains(
+          'macOS: sudo cat "/Library/Application Support/MeuCloud/setup-code.txt"',
+        ),
+      );
+    });
+
     testWidgets('código errado mostra o erro e fica no mesmo passo', (
       tester,
     ) async {

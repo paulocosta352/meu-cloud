@@ -1788,7 +1788,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String vaultFileTooBig(String name) {
-    return '\"$name\" is over 100 MB (the vault maximum)';
+    return '\"$name\" is over 4 GB (the vault maximum)';
   }
 
   @override

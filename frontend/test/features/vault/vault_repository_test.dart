@@ -348,6 +348,441 @@ void main() {
     });
   });
 
+  group('chave de recuperação', () {
+    final format = RegExp(r'^([A-HJ-NP-Z2-9]{4}-){7}[A-HJ-NP-Z2-9]{4}$');
+
+    test('create devolve a chave e grava o meta com a recuperação', () async {
+      final recovery = await repo.create('password-do-cofre');
+      expect(format.hasMatch(recovery), isTrue, reason: recovery);
+      final stored = VaultMetaData.fromJson(server.meta!);
+      expect(stored.hasRecovery, isTrue);
+      expect(repo.hasRecovery, isTrue);
+    });
+
+    test('create não envia a chave de recuperação para o servidor', () async {
+      final recovery = await repo.create('password-do-cofre');
+      expect(jsonEncode(server.meta), isNot(contains(recovery)));
+      expect(
+        jsonEncode(server.meta),
+        isNot(contains(recovery.replaceAll('-', ''))),
+      );
+    });
+
+    test('create dá uma chave diferente de cada vez', () async {
+      final a = await repo.create('password-do-cofre');
+      final b = await repo.create('password-do-cofre');
+      expect(a, isNot(b));
+    });
+
+    test('hasRecovery é falso com o cofre fechado e depois de lock', () async {
+      expect(repo.hasRecovery, isFalse);
+      await repo.create('password-do-cofre');
+      repo.lock();
+      expect(repo.hasRecovery, isFalse);
+    });
+
+    test('hasRecovery é falso num cofre antigo, sem recuperação', () async {
+      final (meta, _) = await crypto.create('password-do-cofre');
+      server.meta = meta.toJson();
+      await repo.unlock('password-do-cofre', (await repo.meta())!);
+      expect(repo.hasRecovery, isFalse);
+    });
+
+    test('meta lê a recuperação guardada no servidor', () async {
+      await repo.create('password-do-cofre');
+      expect((await otherDevice().meta())!.hasRecovery, isTrue);
+    });
+
+    group('newRecoveryKey', () {
+      test('grava o meta novo com PUT /vault e devolve a nova chave', () async {
+        final first = await repo.create('password-do-cofre');
+        api.requests.clear();
+        final second = await repo.newRecoveryKey();
+        expect(format.hasMatch(second), isTrue);
+        expect(second, isNot(first));
+        final put = api.requests.single;
+        expect(put.method, 'PUT');
+        expect(put.path, '/vault');
+        expect((put.data! as Map).keys, ['meta']);
+      });
+
+      test('a chave nova abre o cofre e a anterior deixa de servir', () async {
+        final first = await repo.create('password-do-cofre');
+        await repo.add('a.txt', bytes('segredo'));
+        final second = await repo.newRecoveryKey();
+        final meta = (await otherDevice().meta())!;
+        await expectLater(
+          crypto.unlockWithRecovery(first, meta),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        final recovered = await crypto.unlockWithRecovery(second, meta);
+        final item = repo.items.single;
+        expect(
+          await crypto.decrypt(server.blobs[item.id]!, recovered),
+          bytes('segredo'),
+        );
+      });
+
+      test('a password continua a abrir o cofre', () async {
+        await repo.create('password-do-cofre');
+        await repo.newRecoveryKey();
+        final other = otherDevice();
+        await other.unlock('password-do-cofre', (await other.meta())!);
+        expect(other.isOpen, isTrue);
+      });
+
+      test('põe a recuperação num cofre antigo que não a tinha', () async {
+        final (meta, _) = await crypto.create('password-do-cofre');
+        server.meta = meta.toJson();
+        await repo.unlock('password-do-cofre', (await repo.meta())!);
+        expect(repo.hasRecovery, isFalse);
+        final recovery = await repo.newRecoveryKey();
+        expect(repo.hasRecovery, isTrue);
+        expect(VaultMetaData.fromJson(server.meta!).hasRecovery, isTrue);
+        expect(format.hasMatch(recovery), isTrue);
+      });
+
+      test('com o cofre fechado falha sem fazer pedidos', () async {
+        await repo.create('password-do-cofre');
+        repo.lock();
+        api.requests.clear();
+        await expectLater(repo.newRecoveryKey(), throwsA(anything));
+        expect(api.requests, isEmpty);
+      });
+
+      test(
+        'se o servidor falhar, a chave anterior continua a servir',
+        () async {
+          final first = await repo.create('password-do-cofre');
+          server.failWith = const ApiException(
+            code: 'X',
+            message: 'falhou',
+            statusCode: 500,
+          );
+          await expectLater(
+            repo.newRecoveryKey(),
+            throwsA(isA<ApiException>()),
+          );
+          server.failWith = null;
+          final meta = (await otherDevice().meta())!;
+          final key = await crypto.unlockWithRecovery(first, meta);
+          expect(await key.extractBytes(), hasLength(32));
+        },
+      );
+    });
+
+    group('changePassword', () {
+      test('grava o meta novo e a password nova abre o cofre', () async {
+        await repo.create('password-antiga');
+        await repo.add('a.txt', bytes('x'));
+        api.requests.clear();
+        await repo.changePassword('password-nova-1');
+        expect(api.requests.single.method, 'PUT');
+        expect(api.requests.single.path, '/vault');
+
+        final other = otherDevice();
+        final meta = (await other.meta())!;
+        await expectLater(
+          other.unlock('password-antiga', meta),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        await other.unlock('password-nova-1', meta);
+        expect(other.items.map((i) => i.name), ['a.txt']);
+      });
+
+      test('não reenvia os ficheiros nem a lista', () async {
+        await repo.create('password-antiga');
+        await repo.add('a.txt', bytes('x'));
+        final before = {
+          for (final e in server.blobs.entries) e.key: List<int>.of(e.value),
+        };
+        api.requests.clear();
+        await repo.changePassword('password-nova-1');
+        expect(
+          api.requests.where((r) => r.path.startsWith('/vault/blobs')),
+          isEmpty,
+        );
+        expect(server.blobs.keys, before.keys);
+        for (final e in server.blobs.entries) {
+          expect(e.value, before[e.key]);
+        }
+      });
+
+      test('a chave de recuperação anterior continua a servir', () async {
+        final recovery = await repo.create('password-antiga');
+        await repo.changePassword('password-nova-1');
+        final meta = (await otherDevice().meta())!;
+        final key = await crypto.unlockWithRecovery(recovery, meta);
+        expect(await key.extractBytes(), hasLength(32));
+      });
+
+      test('o cofre continua aberto e usável', () async {
+        await repo.create('password-antiga');
+        await repo.changePassword('password-nova-1');
+        expect(repo.isOpen, isTrue);
+        expect(repo.hasRecovery, isTrue);
+        await repo.add('b.txt', bytes('y'));
+        expect(repo.items.map((i) => i.name), ['b.txt']);
+      });
+
+      test('a password nova não vai para o servidor', () async {
+        await repo.create('password-antiga');
+        await repo.changePassword('password-super-secreta');
+        expect(jsonEncode(server.meta), isNot(contains('secreta')));
+      });
+
+      test('com o cofre fechado falha sem fazer pedidos', () async {
+        await repo.create('password-antiga');
+        repo.lock();
+        api.requests.clear();
+        await expectLater(
+          repo.changePassword('password-nova-1'),
+          throwsA(anything),
+        );
+        expect(api.requests, isEmpty);
+      });
+
+      test(
+        'se o servidor falhar, a password antiga continua a valer',
+        () async {
+          await repo.create('password-antiga');
+          server.failWith = const ApiException(
+            code: 'X',
+            message: 'falhou',
+            statusCode: 500,
+          );
+          await expectLater(
+            repo.changePassword('password-nova-1'),
+            throwsA(isA<ApiException>()),
+          );
+          server.failWith = null;
+          final other = otherDevice();
+          await other.unlock('password-antiga', (await other.meta())!);
+          expect(other.isOpen, isTrue);
+        },
+      );
+    });
+
+    group('recover', () {
+      late String recovery;
+      setUp(() async {
+        recovery = await repo.create('password-esquecida');
+        await repo.add('a.txt', bytes('conteudo'));
+        repo.lock();
+      });
+
+      test('abre o cofre com a chave e define a password nova', () async {
+        final other = otherDevice();
+        await other.recover(recovery, 'password-nova-1', (await other.meta())!);
+        expect(other.isOpen, isTrue);
+        expect(other.items.map((i) => i.name), ['a.txt']);
+        expect(other.hasRecovery, isTrue);
+        expect(await other.open(other.items.single), bytes('conteudo'));
+      });
+
+      test('grava o meta novo: a password nova abre e a antiga não', () async {
+        final other = otherDevice();
+        await other.recover(recovery, 'password-nova-1', (await other.meta())!);
+        final meta = (await otherDevice().meta())!;
+        await expectLater(
+          crypto.unlock('password-esquecida', meta),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        final fresh = otherDevice();
+        await fresh.unlock('password-nova-1', meta);
+        expect(fresh.isOpen, isTrue);
+      });
+
+      test('aceita a chave em minúsculas e com espaços', () async {
+        final other = otherDevice();
+        await other.recover(
+          recovery.toLowerCase().replaceAll('-', ' '),
+          'password-nova-1',
+          (await other.meta())!,
+        );
+        expect(other.isOpen, isTrue);
+      });
+
+      test('a mesma chave de recuperação continua a servir depois', () async {
+        final other = otherDevice();
+        await other.recover(recovery, 'password-nova-1', (await other.meta())!);
+        final again = otherDevice();
+        await again.recover(recovery, 'password-nova-2', (await again.meta())!);
+        expect(again.isOpen, isTrue);
+      });
+
+      test('chave errada lança WrongVaultPassword e não grava nada', () async {
+        final other = otherDevice();
+        final meta = (await other.meta())!;
+        final before = jsonEncode(server.meta);
+        api.requests.clear();
+        await expectLater(
+          other.recover(
+            VaultCrypto.formatRecovery(List.filled(20, 9)),
+            'password-nova-1',
+            meta,
+          ),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        expect(other.isOpen, isFalse);
+        expect(jsonEncode(server.meta), before);
+        expect(api.requests, isEmpty);
+      });
+
+      test('texto que não é uma chave lança WrongVaultPassword', () async {
+        final other = otherDevice();
+        final meta = (await other.meta())!;
+        await expectLater(
+          other.recover('isto não é uma chave', 'password-nova-1', meta),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        expect(other.isOpen, isFalse);
+      });
+
+      test('num cofre sem recuperação lança WrongVaultPassword', () async {
+        final (meta, _) = await crypto.create('password-esquecida');
+        server.meta = meta.toJson();
+        final other = otherDevice();
+        final stored = (await other.meta())!;
+        await expectLater(
+          other.recover(recovery, 'password-nova-1', stored),
+          throwsA(isA<WrongVaultPassword>()),
+        );
+        expect(other.isOpen, isFalse);
+      });
+
+      test('se o servidor falhar a gravar, o cofre não abre', () async {
+        final other = otherDevice();
+        final meta = (await other.meta())!;
+        server.failWith = const ApiException(
+          code: 'X',
+          message: 'falhou',
+          statusCode: 500,
+        );
+        await expectLater(
+          other.recover(recovery, 'password-nova-1', meta),
+          throwsA(isA<ApiException>()),
+        );
+        expect(other.isOpen, isFalse);
+      });
+    });
+  });
+
+  group('addStream', () {
+    late SecretKey key;
+    setUp(() async {
+      await repo.create('password-do-cofre');
+      key = await crypto.unlock(
+        'password-do-cofre',
+        VaultMetaData.fromJson(server.meta!),
+      );
+    });
+
+    Stream<List<int>> pieces(Uint8List data, int size) async* {
+      for (var i = 0; i < data.length; i += size) {
+        yield data.sublist(i, i + size > data.length ? data.length : i + size);
+      }
+    }
+
+    Uint8List sample(int n) =>
+        Uint8List.fromList([for (var i = 0; i < n; i++) (i * 5 + 1) % 256]);
+
+    test('envia o bloco com PUT por stream e a lista a seguir', () async {
+      api.requests.clear();
+      final data = sample(40);
+      final item = await repo.addStream('video.mp4', pieces(data, 7), 40);
+      final puts = api.requests.where((r) => r.method == 'PUT').toList();
+      expect(puts.map((r) => r.path), [
+        '/vault/blobs/${item.id}',
+        '/vault/blobs/index',
+      ]);
+    });
+
+    test('o bloco guardado desencripta igual ao original', () async {
+      final data = sample(40);
+      final item = await repo.addStream('video.mp4', pieces(data, 7), 40);
+      expect(await crypto.decrypt(server.blobs[item.id]!, key), data);
+      expect(await repo.open(item), data);
+    });
+
+    test('o tamanho enviado bate com encryptedLength', () async {
+      final item = await repo.addStream('a.bin', pieces(sample(33), 10), 33);
+      expect(server.blobs[item.id]!.length, crypto.encryptedLength(33));
+    });
+
+    test('entra na lista com nome, tamanho e id ao acaso', () async {
+      final item = await repo.addStream('a.bin', pieces(sample(33), 10), 33);
+      expect(item.name, 'a.bin');
+      expect(item.size, 33);
+      expect(item.id, isNot('a.bin'));
+      expect(repo.items.map((i) => i.id), [item.id]);
+      final index = await crypto.decryptJson(server.blobs['index']!, key);
+      expect((index! as List).single, containsPair('name', 'a.bin'));
+    });
+
+    test('o conteúdo não aparece em claro no servidor', () async {
+      final data = Uint8List.fromList(utf8.encode('muito secreto ' * 5));
+      final item = await repo.addStream('t.txt', pieces(data, 9), data.length);
+      expect(
+        utf8.decode(server.blobs[item.id]!, allowMalformed: true),
+        isNot(contains('secreto')),
+      );
+    });
+
+    test('um ficheiro vazio também se guarda', () async {
+      final item = await repo.addStream('vazio', const Stream.empty(), 0);
+      expect(item.size, 0);
+      expect(await repo.open(item), isEmpty);
+    });
+
+    test('exatamente um bocado, um bocado + 1 e dois bocados', () async {
+      for (final size in [16, 17, 32]) {
+        final data = sample(size);
+        final item = await repo.addStream('f$size', pieces(data, 16), size);
+        expect(await repo.open(item), data, reason: '$size bytes');
+      }
+    });
+
+    test('mistura com add: ambos ficam na lista, por ordem', () async {
+      await repo.add('a.txt', bytes('1'));
+      await repo.addStream('b.bin', pieces(sample(20), 8), 20);
+      expect(repo.items.map((i) => i.name), ['a.txt', 'b.bin']);
+      final other = otherDevice();
+      await other.unlock('password-do-cofre', (await other.meta())!);
+      expect(other.items.map((i) => i.name), ['a.txt', 'b.bin']);
+    });
+
+    test('se o servidor recusar, o ficheiro não entra na lista', () async {
+      server.failWith = const ApiException(
+        code: 'FILE_TOO_LARGE',
+        message: 'grande',
+        statusCode: 413,
+      );
+      await expectLater(
+        repo.addStream('a.bin', pieces(sample(20), 8), 20),
+        throwsA(isA<ApiException>()),
+      );
+      expect(repo.items, isEmpty);
+    });
+
+    test('se o ficheiro for mais curto do que o anunciado, falha', () async {
+      await expectLater(
+        repo.addStream('a.bin', pieces(sample(10), 8), 20),
+        throwsStateError,
+      );
+      expect(repo.items, isEmpty);
+      expect(server.blobs.keys, ['index']);
+    });
+
+    test('com o cofre fechado lança StateError', () async {
+      repo.lock();
+      expect(
+        () => repo.addStream('a.bin', pieces(sample(5), 5), 5),
+        throwsStateError,
+      );
+    });
+  });
+
   group('VaultItem', () {
     test('toJson e fromJson fazem a ida e volta', () {
       final item = VaultItem(

@@ -57,8 +57,10 @@ O teu trabalho é ESCREVER TESTES. Não alteras o código da aplicação.
   `test('devolve null quando não há token guardado', ...)`.
 - Um comportamento por teste. Testa o caminho feliz E os casos de erro e limites.
 - Testes independentes entre si e determinísticos (sem depender de ordem, horas ou rede).
-- No fim, corre UMA vez a verificação completa: `/c/dev/meu-cloud/scripts/check.sh` (só as partes alteradas,
-  em paralelo). Tem de dar ✅ em tudo, exceto testes que deixaste a falhar de propósito por revelarem um bug.
+- No fim, NÃO corras a suite completa (quem te chamou corre-a uma vez antes do commit). Corre só:
+  os teus ficheiros de teste novos/alterados, mais `npx tsc --noEmit` e `npx eslint <os teus ficheiros>`
+  (backend) ou `flutter analyze <os teus ficheiros>` (frontend). Tem de dar ✅, exceto testes que
+  deixaste a falhar de propósito por revelarem um bug.
 
 ## 5. Se um teste revelar um bug
 
@@ -69,7 +71,7 @@ acontecer). Quem te chamou passa o problema ao agente `corrigir-erros`.
 ## Relatório final
 
 - Testes criados/alterados (ficheiro e o que cada grupo cobre), explicado de forma simples.
-- Resultado de `flutter test` / `npm test`: quantos passam.
+- Resultado dos ficheiros de teste que correste: quantos passam.
 - BUGS ENCONTRADOS (se houver), numa secção própria, bem visível.
 
 ## Armadilha no Windows (Vitest)

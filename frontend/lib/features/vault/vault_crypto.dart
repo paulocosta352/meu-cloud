@@ -275,6 +275,54 @@ class VaultCrypto {
     );
   }
 
+  /// Tamanho do ficheiro encriptado (cabeçalho + nonce e etiqueta por bocado + os dados).
+  int encryptedLength(int plainLength) {
+    final count = plainLength == 0
+        ? 1
+        : (plainLength + chunkSize - 1) ~/ chunkSize;
+    return 8 + count * _overhead + plainLength;
+  }
+
+  /// Encripta aos bocados à medida que [input] chega (formato "MCV2", igual a [encrypt]):
+  /// só um bocado de cada vez fica em memória, por isso o tamanho não está limitado pela
+  /// memória da app. [length] tem de ser o tamanho exato (para marcar o último bocado).
+  Stream<List<int>> encryptStream(
+    Stream<List<int>> input,
+    int length,
+    SecretKey key,
+  ) async* {
+    yield [
+      ..._magicV2,
+      ...(ByteData(4)..setUint32(0, chunkSize)).buffer.asUint8List(),
+    ];
+    final count = length == 0 ? 1 : (length + chunkSize - 1) ~/ chunkSize;
+    var index = 0;
+    var seen = 0;
+    final buffer = BytesBuilder(copy: false);
+    Future<List<int>> seal(List<int> plain) async => (await _aes.encrypt(
+      plain,
+      secretKey: key,
+      nonce: _randomBytes(12),
+      aad: _aad(index, last: index == count - 1),
+    )).concatenation();
+    await for (final piece in input) {
+      seen += piece.length;
+      if (seen > length) {
+        throw StateError('o ficheiro cresceu enquanto era lido');
+      }
+      buffer.add(piece);
+      while (buffer.length >= chunkSize && index < count - 1) {
+        final all = buffer.takeBytes();
+        yield await seal(all.sublist(0, chunkSize));
+        index++;
+        buffer.add(all.sublist(chunkSize));
+      }
+    }
+    if (seen != length) throw StateError('o ficheiro mudou enquanto era lido');
+    // O último bocado (num ficheiro vazio é o único, vazio).
+    yield await seal(buffer.takeBytes());
+  }
+
   /// Encripta [data] com a chave do cofre (formato "MCV2").
   Future<Uint8List> encrypt(List<int> data, SecretKey key) async {
     final out = BytesBuilder(copy: false)

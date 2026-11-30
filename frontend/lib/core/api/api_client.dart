@@ -99,6 +99,23 @@ class ApiClient {
     ),
   );
 
+  /// Envia bytes que vão sendo gerados (ex.: encriptados aos bocados), sem os juntar em
+  /// memória. [length] é o tamanho total exato.
+  Future<Map<String, dynamic>> putStream(
+    String path,
+    Stream<List<int>> data,
+    int length,
+  ) => _send(
+    () => _dio.put(
+      path,
+      data: data,
+      options: _options.copyWith(
+        contentType: 'application/octet-stream',
+        headers: {..._options.headers!, 'Content-Length': '$length'},
+      ),
+    ),
+  );
+
   Future<Map<String, dynamic>> put(String path, {Object? data}) =>
       _send(() => _dio.put(path, data: data, options: _options));
 

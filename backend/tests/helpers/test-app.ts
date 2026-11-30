@@ -53,6 +53,8 @@ export async function createTestApp(
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
     /** Tailscale e Let's Encrypt a fingir; por defeito: Tailscale "não instalada". */
     access?: { tailscale?: Tailscale; acme?: AcmeIssuer };
+    /** Limite do cofre (por defeito o de produção, 4 GB). */
+    vaultMaxBytes?: number;
     /** Discos a fingir; por defeito qualquer comando falha e o servidor não é admin. */
     disks?: {
       runner?: DisksRunner;
@@ -109,6 +111,7 @@ export async function createTestApp(
       },
       ...options.access,
     },
+    vaultMaxBytes: options.vaultMaxBytes,
     // SEGURANÇA: nenhum teste corre comandos de discos verdadeiros (lsblk, zpool, diskutil,
     // Clear-Disk...). Por defeito qualquer comando falha.
     disks: {

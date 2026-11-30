@@ -6,7 +6,7 @@ import { BackupService, type BackupDeps } from './modules/backup/backup.service.
 import { HealthService } from './modules/health/health.service.ts';
 import { systemProbes, type HealthProbes } from './modules/health/health.probes.ts';
 import { NetworkMonitor } from './modules/network/network.service.ts';
-import { VaultService } from './modules/vault/vault.service.ts';
+import { VAULT_MAX_BLOB_BYTES, VaultService } from './modules/vault/vault.service.ts';
 import { ContentSearchService } from './modules/content/content.service.ts';
 import { PhotosService } from './modules/photos/photos.service.ts';
 import { FileRequestsService } from './modules/requests/requests.service.ts';
@@ -90,6 +90,8 @@ export function createContainer(
   overrides: {
     mailer?: Mailer;
     healthProbes?: HealthProbes;
+    /** Testes: limite pequeno do cofre (para testar o "grande demais" sem 4 GB). */
+    vaultMaxBytes?: number;
     /** Testes: discos a fingir (NUNCA correr comandos de discos a sério nos testes). */
     disks?: {
       runner?: DisksRunner;
@@ -223,8 +225,7 @@ export function createContainer(
       probes: overrides.healthProbes ?? systemProbes(),
       extraProblems: () => backupService.problems(),
     }),
-    // Cada ficheiro do cofre é encriptado na memória da app: 100 MB no máximo.
-    vaultService: new VaultService(db, layout, 100 * 1024 * 1024 + 64 * 1024),
+    vaultService: new VaultService(db, layout, overrides.vaultMaxBytes ?? VAULT_MAX_BLOB_BYTES),
     fileRequestsService: new FileRequestsService({
       db,
       layout,

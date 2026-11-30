@@ -154,6 +154,29 @@ class VaultRepository {
   }
 
   /// Encripta e guarda um ficheiro.
+  /// Junta um ficheiro lido aos bocados ([data], com [length] bytes): é encriptado e
+  /// enviado à medida que se lê, sem o ficheiro inteiro em memória.
+  Future<VaultItem> addStream(
+    String name,
+    Stream<List<int>> data,
+    int length,
+  ) async {
+    final item = VaultItem(
+      id: VaultCrypto.randomId(),
+      name: name,
+      size: length,
+      addedAt: DateTime.now(),
+    );
+    await _api.putStream(
+      '/vault/blobs/${item.id}',
+      crypto.encryptStream(data, length, _openKey),
+      crypto.encryptedLength(length),
+    );
+    _items = [..._items, item];
+    await _saveIndex();
+    return item;
+  }
+
   Future<VaultItem> add(String name, Uint8List bytes) async {
     final item = VaultItem(
       id: VaultCrypto.randomId(),

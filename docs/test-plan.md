@@ -137,6 +137,8 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 - [ ] Menu ⋮ → "Mudar a password": a antiga deixa de servir, a nova serve
 - [ ] Menu ⋮ → "Nova chave de recuperação": a anterior deixa de servir
 - [ ] Um cofre criado antes desta versão: menu ⋮ → "Criar chave de recuperação"
+- [ ] Pôr no cofre um ficheiro de mais de 100 MB (ex.: um vídeo de 1 GB): entra sem a app ficar lenta nem sem memória
+- [ ] Botão 👁 numa foto e num `.txt` do cofre: abre dentro da app
 
 ## 5. Rede e acesso
 

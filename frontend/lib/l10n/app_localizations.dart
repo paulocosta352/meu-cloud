@@ -4522,6 +4522,18 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Ver discos e trocar'**
   String get disksPoolOpen;
+
+  /// No description provided for @vaultPreview.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver'**
+  String get vaultPreview;
+
+  /// No description provided for @vaultPreviewTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este ficheiro é grande demais para ver aqui: descarrega-o.'**
+  String get vaultPreviewTooBig;
 }
 
 class _AppLocalizationsDelegate

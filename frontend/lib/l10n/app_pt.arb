@@ -2068,5 +2068,7 @@
   "disksReplaceChoose": "Escolhe o disco novo (do mesmo tamanho ou maior):",
   "disksReplaceNoFree": "Não há discos livres: liga um disco novo e atualiza.",
   "disksReplaceStarted": "Troca começada: a reconstrução aparece aqui.",
-  "disksPoolOpen": "Ver discos e trocar"
+  "disksPoolOpen": "Ver discos e trocar",
+  "vaultPreview": "Ver",
+  "vaultPreviewTooBig": "Este ficheiro é grande demais para ver aqui: descarrega-o."
 }

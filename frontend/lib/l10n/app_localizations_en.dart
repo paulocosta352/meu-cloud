@@ -2825,4 +2825,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disksPoolOpen => 'See disks and replace';
+
+  @override
+  String get vaultPreview => 'View';
+
+  @override
+  String get vaultPreviewTooBig =>
+      'This file is too big to view here: download it.';
 }

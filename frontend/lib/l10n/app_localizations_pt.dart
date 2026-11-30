@@ -2717,4 +2717,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get disksPoolOpen => 'Ver discos e trocar';
+
+  @override
+  String get vaultPreview => 'Ver';
+
+  @override
+  String get vaultPreviewTooBig =>
+      'Este ficheiro é grande demais para ver aqui: descarrega-o.';
 }

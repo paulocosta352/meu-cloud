@@ -98,7 +98,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   Os nomes também vão encriptados. Fecha-se ao sair do ecrã. Ao criar o cofre a app dá uma
   **chave de recuperação** (32 caracteres, só aparece uma vez) que o abre se te esqueceres da
   password; com o cofre aberto pode-se **mudar a password** ou gerar uma chave nova (cofres antigos
-  também). Até 100 MB por ficheiro.
+  também). Até **4 GB por ficheiro** (encriptado e enviado aos bocados, sem o carregar todo para a
+  memória) e **pré-visualização** de fotos e texto dentro da app.
 - **Rede do servidor** (admin, em Armazenamento → Rede): tráfego em tempo real (a receber e a
   enviar, atualizado a cada segundo, gráfico dos últimos 60 s), teste de velocidade **entre a app
   e o servidor** (10 MB em cada sentido) e da **internet do servidor** (latência, descarga e

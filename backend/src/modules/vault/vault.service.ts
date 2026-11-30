@@ -25,6 +25,12 @@ export interface VaultMeta {
  * Os blocos ficam em `vaults/<id do utilizador>/`, fora dos espaços: não aparecem na lista,
  * na pesquisa, nas fotos nem na análise de espaço.
  */
+/**
+ * Tamanho máximo de um bloco do cofre: a app encripta e envia aos bocados, por isso o limite
+ * não é a memória. 4 GB de dados + nonce e etiqueta de cada bocado de 1 MB + o cabeçalho.
+ */
+export const VAULT_MAX_BLOB_BYTES = 4 * 1024 ** 3 + 4096 * 28 + 64 * 1024;
+
 export class VaultService {
   private readonly db: Database;
   private readonly layout: StorageLayout;

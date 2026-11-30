@@ -179,7 +179,7 @@ na pesquisa, nas fotos nem na análise). Apagar a conta apaga o cofre.
 | PUT | `/vault` | `{meta}` (JSON opaco da app, até 64 KB) | `{vault}` |
 | DELETE | `/vault` | — | `204` (apaga o cofre todo) |
 | GET | `/vault/blobs` | — | `{blobs: [{id, size}]}` |
-| PUT | `/vault/blobs/:id` | `application/octet-stream` | `201 {id, size}` (em stream; até ~100 MB) |
+| PUT | `/vault/blobs/:id` | `application/octet-stream` | `201 {id, size}` (em stream; até 4 GB + a encriptação; a app envia-o aos bocados) |
 | GET | `/vault/blobs/:id` | — | o bloco, tal como foi enviado |
 | DELETE | `/vault/blobs/:id` | — | `204` |
 

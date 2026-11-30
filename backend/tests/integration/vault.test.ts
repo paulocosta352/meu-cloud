@@ -1,3 +1,4 @@
+import { VAULT_MAX_BLOB_BYTES } from '../../src/modules/vault/vault.service.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -159,16 +160,34 @@ describe('cofre encriptado (rotas)', () => {
     });
 
     it('um bloco acima do limite dá 413 e não fica nada no disco', async () => {
-      const max = 100 * 1024 * 1024 + 64 * 1024;
-      const res = await t.app.inject({
-        method: 'PUT',
-        url: `${API}/vault/blobs/grande`,
-        headers: { ...ana.auth, 'content-type': 'application/octet-stream' },
-        payload: Buffer.alloc(max + 1),
-      });
-      expect(res.statusCode).toBe(413);
-      expect((await list(ana)).json().blobs).toEqual([]);
-    }, 30_000);
+      // Em produção o limite é de 4 GB; aqui um limite pequeno testa a mesma regra.
+      const max = 1024 * 1024;
+      const small = await createTestApp({}, { vaultMaxBytes: max });
+      try {
+        const eva = await small.createUser('eva');
+        await small.app.inject({
+          method: 'PUT',
+          url: `${API}/vault`,
+          headers: eva.auth,
+          payload: { meta: {} },
+        });
+        const res = await small.app.inject({
+          method: 'PUT',
+          url: `${API}/vault/blobs/grande`,
+          headers: { ...eva.auth, 'content-type': 'application/octet-stream' },
+          payload: Buffer.alloc(max + 1),
+        });
+        expect(res.statusCode).toBe(413);
+        const left = await small.app.inject({ url: `${API}/vault/blobs`, headers: eva.auth });
+        expect(left.json().blobs).toEqual([]);
+      } finally {
+        await small.close();
+      }
+    });
+
+    it('o limite de produção é de 4 GB por ficheiro (mais a encriptação)', () => {
+      expect(VAULT_MAX_BLOB_BYTES).toBeGreaterThan(4 * 1024 ** 3);
+    });
 
     it('uma pessoa não lê nem apaga os blocos de outra', async () => {
       await putMeta(rui, { meta: {} });

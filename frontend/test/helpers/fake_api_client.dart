@@ -87,6 +87,20 @@ class FakeApiClient implements ApiClient {
   Future<Map<String, dynamic>> putBytes(String path, Uint8List bytes) =>
       _record(RecordedRequest('PUT', path, data: bytes));
 
+  /// Junta a stream e regista como um PUT normal (os testes veem os bytes enviados).
+  @override
+  Future<Map<String, dynamic>> putStream(
+    String path,
+    Stream<List<int>> data,
+    int length,
+  ) async {
+    final all = BytesBuilder(copy: false);
+    await for (final piece in data) {
+      all.add(piece);
+    }
+    return _record(RecordedRequest('PUT', path, data: all.takeBytes()));
+  }
+
   @override
   Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) {
     final r = RecordedRequest('GET_BYTES', path, query: query);

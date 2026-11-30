@@ -734,5 +734,7 @@
   "disksReplaceChoose": "Choose the new disk (same size or bigger):",
   "disksReplaceNoFree": "No free disks: plug in a new disk and refresh.",
   "disksReplaceStarted": "Replacement started: the rebuild shows here.",
-  "disksPoolOpen": "See disks and replace"
+  "disksPoolOpen": "See disks and replace",
+  "vaultPreview": "View",
+  "vaultPreviewTooBig": "This file is too big to view here: download it."
 }

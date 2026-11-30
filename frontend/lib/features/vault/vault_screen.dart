@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
@@ -11,7 +13,21 @@ import 'vault_crypto.dart';
 import 'vault_repository.dart';
 
 /// Tamanho máximo de cada ficheiro no cofre (é encriptado na memória da app).
-const vaultMaxFileBytes = 100 * 1024 * 1024;
+/// Até 4 GB por ficheiro: é encriptado e enviado aos bocados (a memória não é o limite).
+const vaultMaxFileBytes = 4 * 1024 * 1024 * 1024;
+
+/// Ver dentro da app: fotos e texto até este tamanho (desencriptados só em memória).
+const vaultMaxPreviewBytes = 50 * 1024 * 1024;
+const _imageExts = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
+const _textExts = {'txt', 'md', 'csv', 'json', 'log', 'xml'};
+
+String _ext(String name) {
+  final dot = name.lastIndexOf('.');
+  return dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
+}
+
+bool vaultCanPreview(String name) =>
+    _imageExts.contains(_ext(name)) || _textExts.contains(_ext(name));
 
 /// "Cofre": ficheiros encriptados na app com uma password à parte. Nem o servidor os lê.
 /// Fecha-se sozinho ao sair do ecrã.
@@ -183,7 +199,11 @@ class _VaultScreenState extends State<VaultScreen> {
           setState(() => _error = l.vaultFileTooBig(f.name));
           continue;
         }
-        await widget.vault.add(f.name, await f.xFile.readAsBytes());
+        await widget.vault.addStream(
+          f.name,
+          f.readAsByteStream(),
+          (await f.length())!,
+        );
         if (mounted) setState(() {});
       }
     });
@@ -200,6 +220,50 @@ class _VaultScreenState extends State<VaultScreen> {
       await FilePicker.saveFile(fileName: item.name, bytes: bytes);
     }
   });
+
+  /// Fotos e texto vistos na própria app: desencriptados só em memória, nada fica no disco.
+  Future<void> _preview(VaultItem item) async {
+    final l = context.l10n;
+    if (item.size > vaultMaxPreviewBytes) {
+      setState(() => _error = l.vaultPreviewTooBig);
+      return;
+    }
+    Uint8List? bytes;
+    await _run(() async => bytes = await widget.vault.open(item));
+    final data = bytes;
+    if (data == null || !mounted) return;
+    final image = _imageExts.contains(_ext(item.name));
+    await showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppBar(
+              title: Text(item.name),
+              automaticallyImplyLeading: false,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+            Flexible(
+              child: image
+                  ? InteractiveViewer(child: Image.memory(data))
+                  : SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: SelectableText(
+                        utf8.decode(data, allowMalformed: true),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Future<void> _remove(VaultItem item) async {
     final ok = await _confirmDialog(
@@ -412,6 +476,12 @@ class _VaultScreenState extends State<VaultScreen> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (vaultCanPreview(item.name))
+                  IconButton(
+                    icon: const Icon(Icons.visibility_outlined),
+                    tooltip: l.vaultPreview,
+                    onPressed: _busy ? null : () => _preview(item),
+                  ),
                 IconButton(
                   icon: const Icon(Icons.download),
                   tooltip: l.download,

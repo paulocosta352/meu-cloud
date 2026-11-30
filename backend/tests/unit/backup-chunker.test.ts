@@ -53,7 +53,7 @@ describe('gearTable', () => {
   });
 });
 
-describe('cutPoint', () => {
+describe('cutPoint', { timeout: 60_000 }, () => {
   it('nunca corta antes do mínimo nem depois do máximo', () => {
     const data = noise(MAX_CHUNK + 10, 1);
     const cut = cutPoint(gear, data, 0, data.length);
@@ -66,7 +66,9 @@ describe('cutPoint', () => {
   });
 });
 
-describe('chunksOf', () => {
+// Ficheiros de dezenas de MB: com a cobertura do CI (instrumenta o ciclo byte a byte) passam
+// bem dos 5 s por defeito.
+describe('chunksOf', { timeout: 120_000 }, () => {
   it('ficheiro vazio não tem blocos', async () => {
     expect(await chunk(Buffer.alloc(0))).toHaveLength(0);
   });

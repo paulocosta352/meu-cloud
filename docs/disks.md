@@ -75,7 +75,11 @@ Em **Discos e redundância**, tocar num conjunto abre-o: o estado, cada disco (�
 Comandos: no Linux `zpool replace -f <conjunto> <disco antigo> <disco novo>` (o disco antigo
 pode ser o número interno que o ZFS mostra quando o disco desapareceu); no Windows
 `Add-PhysicalDisk` (novo), `Set-PhysicalDisk -Usage Retired` + `Repair-VirtualDisk` e
-`Remove-PhysicalDisk` (antigo). No macOS ainda se faz com `diskutil appleRAID repairMirror`.
+`Remove-PhysicalDisk` (antigo); no macOS `diskutil appleRAID repairMirror <conjunto> <disco novo>`
+(apaga o disco novo, junta-o ao espelho e reconstrói) e `diskutil appleRAID remove <disco antigo>
+<conjunto>`, usando os UUID que o `diskutil appleRAID list` mostra. No macOS só se troca um disco
+**avariado ou em falta**: tirar um disco bom de um espelho enquanto o novo reconstrói deixava os
+dados com uma cópia só.
 
 ## Experimentar antes, numa máquina virtual (recomendado)
 
@@ -92,8 +96,9 @@ discos com coisas tuas, experimenta numa VM com discos virtuais:
 
 ## Limitações
 
-- Ainda não se aumenta um conjunto pela app (juntar mais discos). Trocar um disco já se faz
-  pela app no Linux e no Windows; no macOS é com `diskutil appleRAID repairMirror`.
+- Ainda não se aumenta um conjunto pela app (juntar mais discos).
+- No macOS, a troca pela app é só para discos avariados ou em falta (um disco ainda bom
+  troca-se à mão: `diskutil appleRAID add member`, esperar a reconstrução, depois `remove`).
 - AppleRAID não tem paridade; Storage Spaces faz espelho de 2 cópias.
 - A identificação dos discos no macOS não tem número de série (usa o identificador, o modelo e o
   tamanho).

@@ -19,6 +19,7 @@ import {
 import {
   parseWindowsPool,
   parseZpoolStatus,
+  parseAppleRaidList,
   replaceSteps,
   windowsPoolScript,
   type PoolDetail,
@@ -399,6 +400,11 @@ export class DisksService {
       ]);
       return parseWindowsPool(name, stdout);
     }
+    if (this.platform === 'darwin') {
+      return parseAppleRaidList(
+        (await this.runner('diskutil', ['appleRAID', 'list', name])).stdout,
+      );
+    }
     throw new AppError('DISKS_INVALID_CHOICE');
   }
 
@@ -420,7 +426,8 @@ export class DisksService {
     if (disk.blocked) throw new AppError('DISKS_NOT_ALLOWED', { params: { disk: disk.model } });
     if (disk.hasData && !input.wipe)
       throw new AppError('DISKS_HAS_DATA', { params: { disk: disk.model } });
-    const steps = replaceSteps(this.platform, input.pool, member, disk);
+    const setId = 'setId' in detail ? (detail.setId as string | null) : null;
+    const steps = replaceSteps(this.platform, input.pool, member, disk, setId);
     if (steps.length === 0) throw new AppError('DISKS_INVALID_CHOICE');
     const planId = crypto.randomBytes(16).toString('hex');
     const plan: StoredPlan = {

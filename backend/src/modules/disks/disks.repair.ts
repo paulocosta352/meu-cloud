@@ -103,13 +103,90 @@ export function parseWindowsPool(pool: string, text: string): PoolDetail {
   };
 }
 
+/**
+ * Lê `diskutil appleRAID list <conjunto>` (macOS). Exemplo:
+ *
+ *   Name:                 Espelho
+ *   Unique ID:            9A3C…
+ *   Status:               Degraded
+ *   ------------------------------------------------
+ *   #  DevNode   UUID      Status            Size
+ *   ------------------------------------------------
+ *   0  disk2s2   7E0C…     Online            999860912128 Bytes
+ *   -  -none-    1F7B…     Missing/Damaged
+ *   1  disk4s2   C2D1…     38% (Rebuilding)  999860912128 Bytes
+ *
+ * Os discos identificam-se pelo UUID do membro (o único que existe quando o disco desapareceu).
+ * Devolve também o UUID do conjunto, que é o que o `diskutil` aceita nos comandos.
+ */
+export function parseAppleRaidList(text: string): PoolDetail & { setId: string | null } {
+  let name = '';
+  let state = '?';
+  let setId: string | null = null;
+  let resilver: PoolDetail['resilver'] = null;
+  const members: PoolMember[] = [];
+  const uuid = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
+  for (const raw of text.split('\n')) {
+    const t = raw.replace(/\r$/, '').trim();
+    const kv = /^([A-Za-z ]+):\s*(.*)$/.exec(t);
+    if (kv) {
+      const key = kv[1]!.trim();
+      const value = kv[2]!.trim();
+      if (key === 'Name' && !name) name = value;
+      else if (key === 'Unique ID' && !setId) setId = value;
+      else if (key === 'Status' && state === '?') state = value;
+      continue;
+    }
+    // Linha de um membro: "<#|-> <devnode|-none-> <UUID> <estado…> [tamanho]"
+    const cols = t.split(/\s+/);
+    if (cols.length < 4 || !uuid.test(cols[2]!)) continue;
+    const [, devNode, memberId] = cols as [string, string, string];
+    const status = cols
+      .slice(3)
+      .join(' ')
+      .replace(/\s*\d+ Bytes$/, '')
+      .trim();
+    const rebuilding = /(\d+(?:\.\d+)?)%\s*\(Rebuilding\)/i.exec(status);
+    if (rebuilding || /rebuild/i.test(status)) {
+      resilver = { active: true, percent: rebuilding ? Number(rebuilding[1]) : null, eta: null };
+    }
+    members.push({
+      id: memberId,
+      name: devNode === '-none-' ? memberId : `${devNode} (${memberId})`,
+      state: status || '?',
+      ok: status === 'Online',
+    });
+  }
+  return { name, state, members, resilver, setId };
+}
+
 /** Os comandos para trocar [member] por [disk] no conjunto [pool]. */
 export function replaceSteps(
   platform: NodeJS.Platform,
   pool: string,
   member: PoolMember,
   disk: PhysicalDisk,
+  /** macOS: o UUID do conjunto (o `diskutil` não aceita o nome). */
+  setId?: string | null,
 ): Step[] {
+  if (platform === 'darwin') {
+    // Só para um membro avariado ou em falta: tirar um disco bom de um espelho de 2 enquanto o
+    // novo ainda reconstrói deixava os dados com uma cópia só (ou nenhuma, se falhar a meio).
+    if (member.ok || !setId) return [];
+    return [
+      {
+        // Apaga o disco novo, junta-o ao espelho e reconstrói (sozinho, em segundo plano).
+        label: `Juntar ${disk.model} (${disk.id}) a "${pool}" e reconstruir`,
+        cmd: 'diskutil',
+        args: ['appleRAID', 'repairMirror', setId, disk.id],
+      },
+      {
+        label: `Retirar ${member.name} de "${pool}"`,
+        cmd: 'diskutil',
+        args: ['appleRAID', 'remove', member.id, setId],
+      },
+    ];
+  }
   if (platform === 'linux') {
     const steps: Step[] = [];
     if (disk.hasData) {

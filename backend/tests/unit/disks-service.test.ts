@@ -928,3 +928,332 @@ describe('DisksService.useForStorage', () => {
     expect(s.migrationStart).toHaveBeenCalledExactlyOnceWith(path.join('/srv/tank', 'MeuCloud'));
   });
 });
+
+// ------------------------------------------------------------------ troca de disco
+
+const OLD = '/dev/disk/by-id/ata-VELHO-part1';
+const ZPOOL_STATUS = [
+  '  pool: tank',
+  ' state: DEGRADED',
+  'config:',
+  '\tNAME        STATE     READ WRITE CKSUM',
+  '\ttank        DEGRADED     0     0     0',
+  '\t  mirror-0  DEGRADED     0     0     0',
+  '\t    /dev/disk/by-id/ata-BOM-part1  ONLINE       0     0     0',
+  `\t    ${OLD}  UNAVAIL      0     0     0  was /dev/sdc1`,
+  'errors: No known data errors',
+].join('\n');
+
+const DARWIN_SET = '9A3C1D2E-0000-4000-8000-ABCDEF012345';
+const DARWIN_MISSING = '1F7B1111-2222-4333-8444-555566667777';
+const DARWIN_GOOD = '7E0C1111-2222-4333-8444-555566667777';
+const DARWIN_RAID = [
+  'Name:                 Espelho',
+  `Unique ID:            ${DARWIN_SET}`,
+  'Status:               Degraded',
+  '#  DevNode   UUID                                  Status       Size',
+  `0  disk2s2   ${DARWIN_GOOD}  Online       999860912128 Bytes`,
+  `-  -none-    ${DARWIN_MISSING}  Missing/Damaged`,
+].join('\n');
+
+function replaceSetup(): Setup {
+  const s = setup();
+  s.runner
+    .on('zpool list', 'tank\t10\tDEGRADED\n')
+    .on('zfs get', '/srv/tank')
+    .on('zpool status', ZPOOL_STATUS)
+    .on('zpool replace', 'resilver começou');
+  return s;
+}
+
+function darwinSetup() {
+  const runner = new FakeRunner()
+    .on('diskutil', (args) => {
+      if (args[0] === 'appleRAID') return DARWIN_RAID;
+      if (args[0] === 'list') return 'L';
+      if (args[0] === 'info') return 'I';
+      return 'ok';
+    })
+    .on('plutil', (_a, input) =>
+      input === 'L'
+        ? JSON.stringify({
+            WholeDisks: ['disk5'],
+            AllDisksAndPartitions: [{ DeviceIdentifier: 'disk5', Size: GB }],
+          })
+        : JSON.stringify({ MediaName: 'Novo', BusProtocol: 'USB' }),
+    );
+  const service = new DisksService({
+    users: { findById: () => ({ id: 1, passwordHash: 'h' }) },
+    hasher: { verify: async (pw: string) => pw === PASSWORD },
+    migration: { start: vi.fn() },
+    runner: runner.run,
+    platform: 'darwin',
+    privileged: async () => true,
+  } as never);
+  return { runner, service };
+}
+
+const planReplaceInput = (over: object = {}) => ({
+  pool: 'tank',
+  member: OLD,
+  newDiskId: '/dev/sdb',
+  wipe: false,
+  ...over,
+});
+
+describe('DisksService.poolDetail', () => {
+  it('conjunto inexistente dá DISKS_POOL_NOT_FOUND e não pede o estado', async () => {
+    const s = replaceSetup();
+    await rejectsWith(s.service.poolDetail('outro'), 'DISKS_POOL_NOT_FOUND');
+    expect(s.runner.called('zpool').some((c) => c.args[0] === 'status')).toBe(false);
+  });
+
+  it('linux: corre "zpool status -P <nome>" e interpreta o resultado', async () => {
+    const s = replaceSetup();
+    const d = await s.service.poolDetail('tank');
+    expect(s.runner.called('zpool').find((c) => c.args[0] === 'status')!.args).toEqual([
+      'status',
+      '-P',
+      'tank',
+    ]);
+    expect(d.state).toBe('DEGRADED');
+    expect(d.members.map((m) => [m.id, m.ok])).toEqual([
+      ['/dev/disk/by-id/ata-BOM-part1', true],
+      [OLD, false],
+    ]);
+  });
+
+  it('win32: corre o PowerShell do conjunto e interpreta o JSON', async () => {
+    const runner = new FakeRunner().on('powershell.exe', (args) => {
+      const script = args.at(-1)!;
+      if (script.includes('Get-VirtualDisk | ForEach-Object')) {
+        return JSON.stringify({ Name: 'tank', Health: 'Warning', Size: 5, Letter: 'E' });
+      }
+      return JSON.stringify({
+        State: 'Warning',
+        Job: 12,
+        Disks: { Name: 'Disco A', Id: 'UID-A', Health: 'Unhealthy', Op: 'Lost Communication' },
+      });
+    });
+    const service = new DisksService({ runner: runner.run, platform: 'win32' } as never);
+    const d = await service.poolDetail('tank');
+    expect(runner.called('powershell.exe').at(-1)!.args.at(-1)).toContain("'tank'");
+    expect(d).toMatchObject({
+      name: 'tank',
+      state: 'Warning',
+      resilver: { active: true, percent: 12, eta: null },
+    });
+    expect(d.members).toEqual([
+      { id: 'UID-A', name: 'Disco A', state: 'Unhealthy (Lost Communication)', ok: false },
+    ]);
+  });
+
+  it('darwin: corre "diskutil appleRAID list <nome>" e devolve também o setId', async () => {
+    const runner = new FakeRunner().on('diskutil', DARWIN_RAID);
+    const service = new DisksService({ runner: runner.run, platform: 'darwin' } as never);
+    const d = (await service.poolDetail('Espelho')) as unknown as {
+      state: string;
+      setId: string;
+      members: unknown[];
+    };
+    expect(runner.called('diskutil').at(-1)!.args).toEqual(['appleRAID', 'list', 'Espelho']);
+    expect(d.state).toBe('Degraded');
+    expect(d.setId).toBe(DARWIN_SET);
+    expect(d.members).toHaveLength(2);
+  });
+});
+
+describe('DisksService.planReplace', () => {
+  it('devolve o plano da troca sem identities nem steps, com os comandos exatos', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput());
+    expect(p).toMatchObject({ name: 'tank', layout: 'single', mount: null, usableBytes: 0 });
+    expect(p.planId).toMatch(/^[0-9a-f]{32}$/);
+    expect(p.disks.map((d) => d.id)).toEqual(['/dev/sdb']);
+    expect(p.commands).toEqual([`zpool replace -f tank ${OLD} /dev/sdb`]);
+    expect(Date.parse(p.expiresAt)).toBeGreaterThan(Date.now());
+    expect(Object.keys(p)).not.toContain('identities');
+    expect(Object.keys(p)).not.toContain('steps');
+  });
+
+  it('só lê: nenhum comando que altere discos corre ao planear', async () => {
+    const s = replaceSetup();
+    await s.service.planReplace(planReplaceInput());
+    expect(s.runner.called('wipefs')).toEqual([]);
+    expect(s.runner.called('zpool').some((c) => c.args[0] === 'replace')).toBe(false);
+  });
+
+  it('conjunto inexistente dá DISKS_POOL_NOT_FOUND', async () => {
+    const s = replaceSetup();
+    await rejectsWith(
+      s.service.planReplace(planReplaceInput({ pool: 'outro' })),
+      'DISKS_POOL_NOT_FOUND',
+    );
+  });
+
+  it('membro inexistente dá DISKS_CHANGED', async () => {
+    const s = replaceSetup();
+    await rejectsWith(
+      s.service.planReplace(planReplaceInput({ member: 'nao-existe' })),
+      'DISKS_CHANGED',
+    );
+  });
+
+  it('disco novo inexistente dá DISKS_CHANGED', async () => {
+    const s = replaceSetup();
+    await rejectsWith(
+      s.service.planReplace(planReplaceInput({ newDiskId: '/dev/sdz' })),
+      'DISKS_CHANGED',
+    );
+  });
+
+  it.each(['/dev/sda', '/dev/sdf', '/dev/sdg'])(
+    'disco bloqueado %s dá DISKS_NOT_ALLOWED, mesmo com wipe',
+    async (id) => {
+      const s = replaceSetup();
+      await rejectsWith(
+        s.service.planReplace(planReplaceInput({ newDiskId: id, wipe: true })),
+        'DISKS_NOT_ALLOWED',
+      );
+    },
+  );
+
+  it('disco com dados sem wipe dá DISKS_HAS_DATA', async () => {
+    const s = replaceSetup();
+    await rejectsWith(
+      s.service.planReplace(planReplaceInput({ newDiskId: '/dev/sde' })),
+      'DISKS_HAS_DATA',
+    );
+  });
+
+  it('disco com dados com wipe entra no plano com o wipefs antes do replace', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput({ newDiskId: '/dev/sde', wipe: true }));
+    expect(p.commands).toEqual(['wipefs -a /dev/sde', `zpool replace -f tank ${OLD} /dev/sde`]);
+  });
+
+  it('darwin com o membro ok dá DISKS_INVALID_CHOICE', async () => {
+    const { service } = darwinSetup();
+    await rejectsWith(
+      service.planReplace({
+        pool: 'Espelho',
+        member: DARWIN_GOOD,
+        newDiskId: 'disk5',
+        wipe: false,
+      }),
+      'DISKS_INVALID_CHOICE',
+    );
+  });
+
+  it('darwin com o membro em falta usa o UUID do conjunto nos comandos', async () => {
+    const { service } = darwinSetup();
+    const p = await service.planReplace({
+      pool: 'Espelho',
+      member: DARWIN_MISSING,
+      newDiskId: 'disk5',
+      wipe: false,
+    });
+    expect(p.commands).toEqual([
+      `diskutil appleRAID repairMirror ${DARWIN_SET} disk5`,
+      `diskutil appleRAID remove ${DARWIN_MISSING} ${DARWIN_SET}`,
+    ]);
+  });
+
+  it('um plano de troca novo anula o anterior', async () => {
+    const s = replaceSetup();
+    const first = await s.service.planReplace(planReplaceInput());
+    await s.service.planReplace(planReplaceInput());
+    await rejectsWith(s.service.create(createInput(first.planId)), 'DISKS_PLAN_EXPIRED');
+  });
+});
+
+describe('DisksService.create a partir do plano de troca', () => {
+  it('corre os passos pela ordem, é do tipo "replace" e acaba "done" sem montagem', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput({ newDiskId: '/dev/sde', wipe: true }));
+    const started = await s.service.create(createInput(p.planId));
+    expect(started).toMatchObject({ kind: 'replace', state: 'running', name: 'tank' });
+    const job = await settle(s.service);
+    expect(job).toMatchObject({ kind: 'replace', state: 'done', mount: null, error: null });
+    expect(job!.log.map((l) => [l.ok, l.command])).toEqual([
+      [true, 'wipefs -a /dev/sde'],
+      [true, `zpool replace -f tank ${OLD} /dev/sde`],
+    ]);
+    expect(job!.log[1]!.output).toBe('resilver começou');
+    const ran = s.runner.calls
+      .filter((c) => c.cmd === 'wipefs' || (c.cmd === 'zpool' && c.args[0] === 'replace'))
+      .map((c) => c.cmd);
+    expect(ran).toEqual(['wipefs', 'zpool']);
+  });
+
+  it('não cria conjunto nem procura onde ficou montado', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput());
+    await s.service.create(createInput(p.planId));
+    await settle(s.service);
+    expect(s.runner.called('zpool').some((c) => c.args[0] === 'create')).toBe(false);
+    const replaceAt = s.runner.calls.findIndex((c) => c.cmd === 'zpool' && c.args[0] === 'replace');
+    expect(s.runner.calls.slice(replaceAt).some((c) => c.cmd === 'zfs')).toBe(false);
+  });
+
+  it('exige o nome do conjunto escrito à mão', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput());
+    await rejectsWith(
+      s.service.create(createInput(p.planId, { confirmName: 'outro' })),
+      'DISKS_CONFIRM_MISMATCH',
+    );
+    expect(s.runner.called('zpool').some((c) => c.args[0] === 'replace')).toBe(false);
+  });
+
+  it('exige a password do admin', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput());
+    await rejectsWith(
+      s.service.create(createInput(p.planId, { password: 'errada' })),
+      'DISKS_WRONG_PASSWORD',
+    );
+  });
+
+  it('disco novo trocado entretanto dá DISKS_CHANGED e não corre nada', async () => {
+    const s = replaceSetup();
+    const p = await s.service.planReplace(planReplaceInput());
+    s.disks.value = s.disks.value.map((d) => (d.name === 'sdb' ? { ...d, serial: 'OUTRO' } : d));
+    await rejectsWith(s.service.create(createInput(p.planId)), 'DISKS_CHANGED');
+    expect(s.runner.called('zpool').some((c) => c.args[0] === 'replace')).toBe(false);
+  });
+
+  it('falha no zpool replace: o trabalho fica em erro e o log tem o motivo', async () => {
+    const s = replaceSetup();
+    s.runner.on('zpool replace', () => {
+      throw Object.assign(new Error('x'), { stderr: ' disco demasiado pequeno \n' });
+    });
+    const p = await s.service.planReplace(planReplaceInput());
+    await s.service.create(createInput(p.planId));
+    const job = await settle(s.service);
+    expect(job).toMatchObject({
+      kind: 'replace',
+      state: 'error',
+      error: 'disco demasiado pequeno',
+    });
+    expect(job!.log[0]).toMatchObject({ ok: false });
+  });
+
+  it('darwin: corre o repairMirror e depois o remove, e acaba "done"', async () => {
+    const { runner, service } = darwinSetup();
+    const p = await service.planReplace({
+      pool: 'Espelho',
+      member: DARWIN_MISSING,
+      newDiskId: 'disk5',
+      wipe: false,
+    });
+    await service.create(createInput(p.planId, { confirmName: 'Espelho' }));
+    const job = await settle(service);
+    expect(job).toMatchObject({ kind: 'replace', state: 'done', mount: null });
+    const raid = runner
+      .called('diskutil')
+      .filter((c) => c.args[0] === 'appleRAID' && c.args[1] !== 'list')
+      .map((c) => c.args[1]);
+    expect(raid).toEqual(['repairMirror', 'remove']);
+  });
+});

@@ -40,6 +40,21 @@ const LSBLK = JSON.stringify({
   ],
 });
 
+const OLD_MEMBER = '/dev/disk/by-id/ata-VELHO-part1';
+const ZPOOL_STATUS = [
+  '  pool: tank',
+  ' state: DEGRADED',
+  '  scan: resilver in progress since Mon Nov 30 10:00:00 2026',
+  '	1G scanned, 20.0% done, 00:05:00 to go',
+  'config:',
+  '	NAME        STATE     READ WRITE CKSUM',
+  '	tank        DEGRADED     0     0     0',
+  '	  mirror-0  DEGRADED     0     0     0',
+  '	    /dev/sdb1  ONLINE       0     0     0',
+  `	    ${OLD_MEMBER}  UNAVAIL      0     0     0  was /dev/sdc1`,
+  'errors: No known data errors',
+].join(String.fromCharCode(10));
+
 class Recorder {
   readonly calls: { cmd: string; args: string[] }[] = [];
   readonly runner: Runner = async (cmd, args) => {
@@ -48,6 +63,8 @@ class Recorder {
     if (cmd === 'zpool' && args[0] === 'version') return { stdout: 'zfs', stderr: '' };
     if (cmd === 'zpool' && args[0] === 'create') return { stdout: 'criado', stderr: '' };
     if (cmd === 'zpool' && args[0] === 'list') return { stdout: 'tank\t10\tONLINE\n', stderr: '' };
+    if (cmd === 'zpool' && args[0] === 'status') return { stdout: ZPOOL_STATUS, stderr: '' };
+    if (cmd === 'zpool' && args[0] === 'replace') return { stdout: 'resilver', stderr: '' };
     if (cmd === 'zfs') return { stdout: '/srv/tank\n', stderr: '' };
     throw Object.assign(new Error(`${cmd}: não preparado`), { code: 'ENOENT' });
   };
@@ -342,6 +359,120 @@ describe('discos e redundância (rotas)', () => {
       expect(res.statusCode).toBe(202);
       expect(res.json()).toEqual({ state: 'running' });
       expect(start).toHaveBeenCalledExactlyOnceWith(path.join('/srv/tank', 'MeuCloud'));
+    });
+  });
+
+  describe('GET /pools/:name e POST /pools/:name/replace-plan', () => {
+    beforeEach(() => start());
+
+    const replaceBody = { member: OLD_MEMBER, newDiskId: '/dev/sdb' };
+    const replaces = () => rec.calls.filter((c) => c.cmd === 'zpool' && c.args[0] === 'replace');
+
+    it.each([
+      ['GET', '/pools/tank'],
+      ['POST', '/pools/tank/replace-plan'],
+    ] as const)('%s %s sem sessão dá 401', async (method, url) => {
+      expect(
+        (await req(null, method, url, method === 'POST' ? replaceBody : undefined)).statusCode,
+      ).toBe(401);
+    });
+
+    it.each([
+      ['GET', '/pools/tank'],
+      ['POST', '/pools/tank/replace-plan'],
+    ] as const)('%s %s com utilizador normal dá 403 e não corre comandos', async (method, url) => {
+      const before = rec.calls.length;
+      const res = await req(ana, method, url, method === 'POST' ? replaceBody : undefined);
+      expect(res.statusCode).toBe(403);
+      expect(rec.calls.length).toBe(before);
+    });
+
+    it('GET devolve os discos do conjunto e a reconstrução', async () => {
+      const res = await req(admin, 'GET', '/pools/tank');
+      expect(res.statusCode).toBe(200);
+      expect(res.json()).toMatchObject({
+        name: 'tank',
+        state: 'DEGRADED',
+        resilver: { active: true, percent: 20, eta: '00:05:00' },
+      });
+      expect(res.json().members).toEqual([
+        { id: '/dev/sdb1', name: '/dev/sdb1', state: 'ONLINE', ok: true },
+        { id: OLD_MEMBER, name: `${OLD_MEMBER} (/dev/sdc1)`, state: 'UNAVAIL', ok: false },
+      ]);
+    });
+
+    it('GET de um conjunto que não existe dá 404 DISKS_POOL_NOT_FOUND', async () => {
+      const res = await req(admin, 'GET', '/pools/outro');
+      expect(res.statusCode).toBe(404);
+      expect(res.json().error.code).toBe('DISKS_POOL_NOT_FOUND');
+    });
+
+    it('POST devolve o plano (sem identities nem steps) e não troca nada', async () => {
+      const res = await req(admin, 'POST', '/pools/tank/replace-plan', replaceBody);
+      expect(res.statusCode).toBe(200);
+      const body = res.json();
+      expect(body).toMatchObject({ name: 'tank', layout: 'single', mount: null });
+      expect(body.planId).toMatch(/^[0-9a-f]{32}$/);
+      expect(body.commands).toEqual([`zpool replace -f tank ${OLD_MEMBER} /dev/sdb`]);
+      expect(body.disks.map((d: { id: string }) => d.id)).toEqual(['/dev/sdb']);
+      expect(body).not.toHaveProperty('identities');
+      expect(body).not.toHaveProperty('steps');
+      expect(replaces()).toEqual([]);
+    });
+
+    it('POST de um conjunto que não existe dá 404', async () => {
+      const res = await req(admin, 'POST', '/pools/outro/replace-plan', replaceBody);
+      expect(res.statusCode).toBe(404);
+      expect(res.json().error.code).toBe('DISKS_POOL_NOT_FOUND');
+    });
+
+    it('POST com um membro que não existe dá 409 DISKS_CHANGED', async () => {
+      const res = await req(admin, 'POST', '/pools/tank/replace-plan', {
+        ...replaceBody,
+        member: 'nao-existe',
+      });
+      expect(res.statusCode).toBe(409);
+      expect(res.json().error.code).toBe('DISKS_CHANGED');
+    });
+
+    it('POST com o disco do sistema dá 409 DISKS_NOT_ALLOWED', async () => {
+      const res = await req(admin, 'POST', '/pools/tank/replace-plan', {
+        ...replaceBody,
+        newDiskId: '/dev/sda',
+        wipe: true,
+      });
+      expect(res.statusCode).toBe(409);
+      expect(res.json().error.code).toBe('DISKS_NOT_ALLOWED');
+    });
+
+    it.each([
+      ['sem member', { newDiskId: '/dev/sdb' }],
+      ['sem newDiskId', { member: OLD_MEMBER }],
+      ['member vazio', { member: '', newDiskId: '/dev/sdb' }],
+      [
+        'wipe que não é booleano',
+        { ...{ member: OLD_MEMBER, newDiskId: '/dev/sdb' }, wipe: 'sim' },
+      ],
+    ])('POST %s dá 400 de validação', async (_nome, payload) => {
+      const res = await req(admin, 'POST', '/pools/tank/replace-plan', payload);
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('o plano da troca serve no POST /create e a troca corre até ao fim', async () => {
+      const { planId } = (
+        await req(admin, 'POST', '/pools/tank/replace-plan', replaceBody)
+      ).json() as { planId: string };
+      const res = await req(admin, 'POST', '/create', {
+        planId,
+        confirmName: 'tank',
+        password: DEFAULT_PASSWORD,
+      });
+      expect(res.statusCode).toBe(202);
+      expect(res.json()).toMatchObject({ kind: 'replace', name: 'tank' });
+      const job = await settled();
+      expect(job).toMatchObject({ kind: 'replace', state: 'done', mount: null });
+      expect(replaces()).toHaveLength(1);
+      expect(rec.creates()).toEqual([]);
     });
   });
 

@@ -62,6 +62,14 @@ export async function createTestApp(
       privileged?: () => Promise<boolean>;
       byIdDir?: string;
     };
+    /** Disco de jogos a fingir; por defeito qualquer comando falha e o servidor não é admin. */
+    gameDisk?: {
+      runner?: DisksRunner;
+      platform?: NodeJS.Platform;
+      privileged?: () => Promise<boolean>;
+      saveConfigFile?: string;
+      configfs?: string;
+    };
   } = {},
 ): Promise<TestContext> {
   const storageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-test-'));
@@ -133,6 +141,7 @@ export async function createTestApp(
       privileged: async () => false,
       saveConfigFile: path.join(storageDir, 'sem-saveconfig.json'),
       configfs: path.join(storageDir, 'sem-configfs'),
+      ...options.gameDisk,
     },
   });
   const app = await buildApp(container);

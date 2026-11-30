@@ -60,3 +60,52 @@ export async function makeDocx(file: string, text: string): Promise<void> {
   await zip.finalize();
   await closed;
 }
+
+/** Escreve um zip com os ficheiros dados (nome → conteúdo). */
+export async function makeZip(file: string, entries: Record<string, string>): Promise<void> {
+  const { default: JSZip } = await import('jszip');
+  const zip = new JSZip();
+  for (const [name, content] of Object.entries(entries)) zip.file(name, content);
+  fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }));
+}
+
+/** .xlsx mínimo: textos partilhados e (opcionalmente) texto escrito na própria célula. */
+export async function makeXlsx(
+  file: string,
+  shared: string[],
+  inline: string[] = [],
+): Promise<void> {
+  const sst = shared.map((s) => `<si><t>${s}</t></si>`).join('');
+  const cells = inline
+    .map((s, i) => `<row><c r="A${i + 1}" t="inlineStr"><is><t>${s}</t></is></c></row>`)
+    .join('');
+  await makeZip(file, {
+    'xl/sharedStrings.xml': `<sst>${sst}</sst>`,
+    'xl/worksheets/sheet1.xml': `<worksheet><sheetData>${cells}</sheetData></worksheet>`,
+  });
+}
+
+/** .pptx mínimo: um diapositivo por texto (slide1, slide2…) e notas opcionais. */
+export async function makePptx(
+  file: string,
+  slides: string[],
+  notes: string[] = [],
+): Promise<void> {
+  const entries: Record<string, string> = {};
+  slides.forEach((s, i) => {
+    entries[`ppt/slides/slide${i + 1}.xml`] =
+      `<p:sld><a:p><a:r><a:t>${s}</a:t></a:r></a:p></p:sld>`;
+  });
+  notes.forEach((s, i) => {
+    entries[`ppt/notesSlides/notesSlide${i + 1}.xml`] =
+      `<p:notes><a:p><a:r><a:t>${s}</a:t></a:r></a:p></p:notes>`;
+  });
+  await makeZip(file, entries);
+}
+
+/** Documento OpenDocument mínimo (.odt/.ods/.odp): só o content.xml. */
+export async function makeOdf(file: string, text: string): Promise<void> {
+  await makeZip(file, {
+    'content.xml': `<office:document-content><text:p>${text}</text:p></office:document-content>`,
+  });
+}

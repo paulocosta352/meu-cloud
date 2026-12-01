@@ -346,3 +346,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Opcional: disco de jogos no servidor por iSCSI, criado pela app (servidor Linux; os
       jogos correm no teu PC) — ver [docs/games-disk.md](docs/games-disk.md)
 - [ ] iOS (Codemagic) e publicação nas lojas
+- Polimento da app:
+  - [ ] Modo escuro (dark mode)
+  - [ ] Animações nas mudanças de estado e nas transições entre ecrãs
+  - [ ] Haptics: vibração ao tocar em botões e quando alguma coisa está a acontecer
+  - [ ] Animações Lottie (por exemplo, do [LottieFiles](https://lottiefiles.com))

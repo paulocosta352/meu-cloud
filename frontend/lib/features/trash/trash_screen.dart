@@ -5,6 +5,7 @@ import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'trash_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 
 /// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim do prazo
 /// definido no servidor (TRASH_RETENTION_HOURS).
@@ -275,7 +276,19 @@ class _TrashScreenState extends State<TrashScreen> {
                 )
               : null,
         ),
-        body: RefreshIndicator(onRefresh: _load, child: body),
+        body: RefreshIndicator(
+          onRefresh: _load,
+          child: FadeSwitch(
+            state: items == null && _error == null
+                ? 'loading'
+                : _error != null
+                ? 'error'
+                : items!.isEmpty
+                ? 'empty'
+                : 'list',
+            child: body,
+          ),
+        ),
       ),
     );
   }

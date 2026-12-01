@@ -22,6 +22,7 @@ import 'server_settings_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 import '../../theme/app_theme.dart';
 
 const _gb = 1024 * 1024 * 1024;
@@ -311,7 +312,14 @@ class _StorageScreenState extends State<StorageScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => _load(refresh: true),
-              child: body,
+              child: FadeSwitch(
+                state: _status == null && _loading
+                    ? 'loading'
+                    : _error != null
+                    ? 'error'
+                    : 'status',
+                child: body,
+              ),
             ),
           ),
         ],

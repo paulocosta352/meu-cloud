@@ -51,6 +51,7 @@ import 'files_repository.dart';
 import 'media_viewer_screen.dart';
 import 'resumable_uploader.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 import '../../l10n/language_settings.dart';
 import '../../theme/theme_settings.dart';
 import '../../theme/app_theme.dart';
@@ -1829,7 +1830,7 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   /// Separador "Comigo": as pastas que outras pessoas partilharam comigo.
-  Widget _buildIncoming() => FutureBuilder<List<FolderShare>>(
+  Widget _buildIncoming() => FadeFutureBuilder<List<FolderShare>>(
     future: _incomingShares,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
@@ -1893,43 +1894,51 @@ class _FilesScreenState extends State<FilesScreen> {
       onRefresh: _refresh,
       child: FutureBuilder<List<FileEntry>>(
         future: _entries,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            final e = snapshot.error;
-            return _Message(e is ApiException ? e.message : '$e');
-          }
-          final entries = snapshot.data!;
-          final hits = _contentHits;
-          if (entries.isEmpty && hits != null) {
-            // Nada pelo nome, mas pode haver pelo texto lá dentro.
-            return ListView(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(context.l10n.noResults(_query)),
-                ),
-                ContentResults(hits: hits, onOpen: _openContentHit),
-              ],
-            );
-          }
-          if (entries.isEmpty) {
-            return _Message(
-              _showingResults
-                  ? context.l10n.noResults(_query)
-                  : _searchOpen
-                  ? context.l10n.searchHint
-                  : context.l10n.folderEmpty,
-            );
-          }
-
-          _visible = _sort.apply(entries);
-          return _buildEntries(context, _visible);
-        },
+        builder: (context, snapshot) => FadeSwitch(
+          state: snapshotState(snapshot),
+          child: _buildListState(context, snapshot),
+        ),
       ),
     );
+  }
+
+  Widget _buildListState(
+    BuildContext context,
+    AsyncSnapshot<List<FileEntry>> snapshot,
+  ) {
+    if (snapshot.connectionState != ConnectionState.done) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (snapshot.hasError) {
+      final e = snapshot.error;
+      return _Message(e is ApiException ? e.message : '$e');
+    }
+    final entries = snapshot.data!;
+    final hits = _contentHits;
+    if (entries.isEmpty && hits != null) {
+      // Nada pelo nome, mas pode haver pelo texto lá dentro.
+      return ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(context.l10n.noResults(_query)),
+          ),
+          ContentResults(hits: hits, onOpen: _openContentHit),
+        ],
+      );
+    }
+    if (entries.isEmpty) {
+      return _Message(
+        _showingResults
+            ? context.l10n.noResults(_query)
+            : _searchOpen
+            ? context.l10n.searchHint
+            : context.l10n.folderEmpty,
+      );
+    }
+
+    _visible = _sort.apply(entries);
+    return _buildEntries(context, _visible);
   }
 }
 

@@ -38,6 +38,8 @@ lib/
 ├── theme/                    temas claro e escuro (Material 3 a partir de uma cor-base),
 │                             app_colors.dart (único sítio com cores: context.appColors),
 │                             escolha guardada (ThemeSettings) e seletor (ThemePicker)
+│                             transições entre ecrãs (no tema) e fade_switch.dart (FadeSwitch e
+│                             FadeFutureBuilder: a carregar → conteúdo sem saltos)
 └── features/
     ├── analysis/             "Análise de espaço": por tipo, pastas, maiores, antigos e duplicados
     ├── auth/                 login, recuperar password, sessão (token guardado), "A minha conta" (apagar conta)

@@ -5,6 +5,7 @@ import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'favorites_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 
 /// "Recentes e favoritos". Tocar num item fecha o ecrã e devolve-o: o ecrã dos ficheiros
 /// abre a pasta (ou a pasta onde está o ficheiro).
@@ -59,7 +60,7 @@ class _EntryListState extends State<_EntryList> {
   late final Future<List<SpacedEntry>> _items = widget.load();
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<SpacedEntry>>(
+  Widget build(BuildContext context) => FadeFutureBuilder<List<SpacedEntry>>(
     future: _items,
     builder: (context, snapshot) {
       if (snapshot.hasError) {

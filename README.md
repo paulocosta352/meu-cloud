@@ -64,6 +64,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   O servidor responde aos erros na língua pedida (`Accept-Language`).
 - **Modo escuro**: tema claro, escuro ou o do dispositivo (por defeito), escolhido em "A minha
   conta" e guardado no aparelho.
+- **Animações**: os ecrãs entram e saem com a transição de cada sistema e o conteúdo aparece
+  suavemente depois de carregar (ficheiros, Lixo, Armazenamento, Fotos, links, favoritos).
 - **Mudar de disco** (admin, em Armazenamento): o servidor copia tudo para o disco novo,
   confirma ficheiro a ficheiro que nada falta e só depois passa a usá-lo, sem desligar. O disco
   antigo fica intacto. Enquanto copia, a cloud fica só de leitura.
@@ -350,6 +352,7 @@ scripts/check.sh --all    # backend + frontend completos
 - [ ] iOS (Codemagic) e publicação nas lojas
 - Polimento da app:
   - [x] Modo escuro: claro, escuro ou o do dispositivo (escolhe-se em "A minha conta")
-  - [ ] Animações nas mudanças de estado e nas transições entre ecrãs
+  - [x] Animações: transições nativas entre ecrãs (no Android, o gesto "voltar" mostra o ecrã
+        anterior) e passagem suave entre a carregar, erro e conteúdo nos ecrãs principais
   - [ ] Haptics: vibração ao tocar em botões e quando alguma coisa está a acontecer
   - [ ] Animações Lottie (por exemplo, do [LottieFiles](https://lottiefiles.com))

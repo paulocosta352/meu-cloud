@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 
 /// "Os meus links": os links públicos criados, para copiar ou revogar.
 class MyLinksScreen extends StatefulWidget {
@@ -94,7 +95,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
     final now = widget.now?.call() ?? DateTime.now();
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.myLinksTitle)),
-      body: FutureBuilder<List<ShareLink>>(
+      body: FadeFutureBuilder<List<ShareLink>>(
         future: _items,
         builder: (context, snapshot) {
           if (snapshot.hasError) {

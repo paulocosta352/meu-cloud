@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
 import '../files/file_entry.dart';
 import '../files/file_thumbnail.dart';
 import '../files/files_repository.dart';
@@ -205,7 +206,13 @@ class _PhotosScreenState extends State<PhotosScreen> {
             Expanded(
               child: TabBarView(
                 physics: const NeverScrollableScrollPhysics(),
-                children: [_timeline(l), _map(l)],
+                children: [
+                  FadeSwitch(
+                    state: _status == null && _error == null,
+                    child: _timeline(l),
+                  ),
+                  FadeSwitch(state: _places == null, child: _map(l)),
+                ],
               ),
             ),
           ],

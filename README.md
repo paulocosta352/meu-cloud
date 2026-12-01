@@ -281,6 +281,7 @@ testes em Ubuntu e Windows a cada push.
 | `npm run typecheck`     | Verifica os tipos TypeScript                    |
 | `npm run lint`          | ESLint                                          |
 | `npm run check`         | Tudo o que está acima (o mesmo que corre no CI) |
+| `npm run bench`         | Mede tempos e tamanhos das respostas e dos índices ([tests/bench](backend/tests/bench)) |
 
 No frontend: `flutter analyze`, `flutter test` e, para o código que só existe no browser,
 `dart test -p chrome` (ver o [README do frontend](frontend/README.md)).

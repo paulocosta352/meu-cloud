@@ -595,6 +595,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.vaultChangePassword),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -688,6 +689,7 @@ class _RecoverDialogState extends State<_RecoverDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.vaultRecoverTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

@@ -672,6 +672,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     final l = context.l10n;
     final matches = _typed.text.trim() == widget.name;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.disksConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

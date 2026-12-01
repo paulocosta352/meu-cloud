@@ -80,6 +80,7 @@ class _CreateRequestDialogState extends State<CreateRequestDialog> {
     final l = context.l10n;
     final created = _created;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.requestCreateTitle(widget.folderName)),
       content: SizedBox(
         width: 420,

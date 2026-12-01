@@ -293,6 +293,7 @@ class _AddFolderDialogState extends State<_AddFolderDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.externalAdd),
       content: Column(
         mainAxisSize: MainAxisSize.min,

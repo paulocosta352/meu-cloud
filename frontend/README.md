@@ -27,6 +27,10 @@ lib/
 ├── core/
 │   ├── api/                  ApiClient (Dio), ApiException, ServerSettings (endereço do servidor)
 │   ├── format/               tamanhos, velocidades, tempo restante (TransferStats)
+│   ├── errors/               friendlyError (mensagem para o utilizador; detalhe técnico só no registo)
+│   │                         e installErrorHandlers (erros não apanhados, no arranque)
+│   ├── ui/                   ActionLock (trinco por ação: nada corre duas vezes) e DraftGuard
+│   │                         ("Voltar" pergunta antes de descartar um formulário preenchido)
 │   └── platform/             código só do browser (download, localStorage, seletor de pastas,
 │                             arrastar-e-largar) com imports condicionais; local_files.dart tem a
 │                             parte que não depende do browser (testada na VM);
@@ -88,6 +92,12 @@ fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
 - **Nenhuma cor no código dos ecrãs**: usam o tema (`Theme.of(context).colorScheme`) ou
   `context.appColors`; cores novas vão para `lib/theme/app_colors.dart`, com a versão clara
   e a escura.
+- **Nenhum erro cru no ecrã**: mostra-se `friendlyError(e)` (a mensagem do servidor, ou uma
+  frase simples; o detalhe técnico vai para o registo), nunca `'$e'`.
+- **Ações que falam com o servidor** usam `runLocked` (mixin `ActionLock`): um segundo toque
+  enquanto a primeira corre é ignorado, e o botão pode desativar-se com `isRunning`.
+- **Diálogos com campos** têm `scrollable: true` (o teclado não tapa o campo nem o botão), e
+  formulários em ecrã inteiro ficam dentro de um `DraftGuard`.
 - A app comunica **apenas** com a API HTTP do backend (ver [docs/api.md](../docs/api.md)).
   Não decide permissões: confia nas respostas do servidor.
 - Os erros tratam-se pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)). A

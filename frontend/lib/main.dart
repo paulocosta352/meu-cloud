@@ -37,6 +37,7 @@ import 'l10n/l10n.dart';
 import 'l10n/language_settings.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_settings.dart';
+import 'core/errors/friendly_error.dart';
 
 /// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
 /// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
@@ -65,6 +66,7 @@ Locale _applyLocale(ApiClient api, String? chosen, List<Locale>? device) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
   final api = ApiClient(baseUrl: apiUrl);
   final language = LanguageSettings(LanguageStorage());
   final theme = ThemeSettings(ThemeStorage());

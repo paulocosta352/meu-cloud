@@ -569,6 +569,7 @@ class _QuotaDialogState extends State<_QuotaDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(widget.title),
       content: TextField(
         controller: _controller,

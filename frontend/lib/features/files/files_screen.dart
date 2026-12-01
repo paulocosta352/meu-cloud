@@ -55,6 +55,8 @@ import '../../theme/fade_switch.dart';
 import '../../l10n/language_settings.dart';
 import '../../theme/theme_settings.dart';
 import '../../theme/app_theme.dart';
+import '../../core/ui/action_lock.dart';
+import '../../core/errors/friendly_error.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -155,7 +157,7 @@ class FilesScreen extends StatefulWidget {
   State<FilesScreen> createState() => _FilesScreenState();
 }
 
-class _FilesScreenState extends State<FilesScreen> {
+class _FilesScreenState extends State<FilesScreen> with ActionLock {
   Space _space = Space.personal;
 
   /// Separador "Comigo": pastas que outras pessoas partilharam comigo.
@@ -425,7 +427,7 @@ class _FilesScreenState extends State<FilesScreen> {
     });
   }
 
-  Future<void> _paste() async {
+  Future<void> _paste() => runLocked('paste', () async {
     final clip = _clipboard;
     if (clip == null) return;
     setState(() => _pasting = true);
@@ -455,9 +457,9 @@ class _FilesScreenState extends State<FilesScreen> {
     } finally {
       if (mounted) setState(() => _pasting = false);
     }
-  }
+  });
 
-  Future<void> _rename(FileEntry entry) async {
+  Future<void> _rename(FileEntry entry) => runLocked('rename', () async {
     final name = await showDialog<String>(
       context: context,
       builder: (_) => _RenameDialog(entry: entry),
@@ -472,7 +474,7 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     }
-  }
+  });
 
   List<FileEntry> get _selectedEntries =>
       _visible.where((e) => _selected.contains(e.path)).toList();
@@ -534,32 +536,35 @@ class _FilesScreenState extends State<FilesScreen> {
     _load();
   });
 
-  Future<void> _leaveIncomingShare(FolderShare share) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.leaveFolderTitle),
-        content: Text(context.l10n.leaveFolderText(share.name, share.owner)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.leave),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await widget.shares!.remove(share.id);
-      setState(_load);
-    } on ApiException catch (e) {
-      _showError(e);
-    }
-  }
+  Future<void> _leaveIncomingShare(FolderShare share) => runLocked(
+    'leaveIncomingShare',
+    () async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.leaveFolderTitle),
+          content: Text(context.l10n.leaveFolderText(share.name, share.owner)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.l10n.leave),
+            ),
+          ],
+        ),
+      );
+      if (ok != true) return;
+      try {
+        await widget.shares!.remove(share.id);
+        setState(_load);
+      } on ApiException catch (e) {
+        _showError(e);
+      }
+    },
+  );
 
   void _switchSpace(Space space) => setState(() {
     _space = space;
@@ -569,12 +574,12 @@ class _FilesScreenState extends State<FilesScreen> {
   });
 
   void _showError(Object error) {
-    final message = error is ApiException ? error.message : '$error';
+    final message = friendlyError(error);
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _createFolder() async {
+  Future<void> _createFolder() => runLocked('createFolder', () async {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => const _NewFolderDialog(),
@@ -586,10 +591,10 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     }
-  }
+  });
 
   /// "Enviar": escolhe ficheiros e envia-os para a pasta atual.
-  Future<void> _upload() async {
+  Future<void> _upload() => runLocked('upload', () async {
     // Na web usa-se o seletor do próprio browser: lê os ficheiros aos bocados (o do
     // file_picker carregava cada ficheiro inteiro para a memória, até 2 GB).
     final browser = _browser;
@@ -606,29 +611,29 @@ class _FilesScreenState extends State<FilesScreen> {
       // XFile funciona no telemóvel e no browser (no browser não há caminhos).
       items = [for (final f in picked) await UploadItem.fromXFile(f.xFile)];
     } catch (e) {
-      _showError(strings.cantReadPicked('$e'));
+      _showError(strings.cantReadPicked(friendlyError(e)));
       return;
     }
     await _uploadItems(items);
-  }
+  });
 
   /// "Enviar pasta" (web e Android): a pasta escolhida vai com todas as subpastas.
-  Future<void> _uploadFolder() async {
+  Future<void> _uploadFolder() => runLocked('uploadFolder', () async {
     final FolderPick? pick;
     try {
       pick = await _folders!.pickFolder();
     } on PlatformException catch (e) {
-      _showError(strings.cantReadFolder('${e.message}'));
+      _showError(strings.cantReadFolder(friendlyError(e)));
       return;
     }
     if (pick == null || pick.isEmpty) return; // cancelou
     await _uploadPick(pick);
-  }
+  });
 
   static String _describeReadError(Object e) => switch (e) {
     LocalReadException(name: final String name) => strings.errorReadFile(name),
     LocalReadException() => strings.errorReadFolder,
-    _ => '$e',
+    _ => friendlyError(e),
   };
 
   /// O ecrã está visível (não há outro por cima, ex.: o Lixo).
@@ -763,7 +768,7 @@ class _FilesScreenState extends State<FilesScreen> {
     } on ApiException catch (e) {
       _showError(e);
     } catch (e) {
-      _showError(context.l10n.cantUpload('$e'));
+      _showError(context.l10n.cantUpload(friendlyError(e)));
     } finally {
       if (mounted) {
         setState(() {
@@ -991,59 +996,60 @@ class _FilesScreenState extends State<FilesScreen> {
   /// Descarrega para uma pasta temporária (com progresso) e abre o "Guardar como"
   /// do sistema, onde o utilizador escolhe a pasta (por defeito, Transferências).
   /// Descarrega [entries] (ficheiros e pastas) num só ZIP, gerado pelo servidor.
-  Future<void> _downloadZip(List<FileEntry> entries) async {
-    final paths = [for (final e in entries) e.path];
-    final name = FilesRepository.zipName(entries);
-    if (kIsWeb) {
-      try {
-        final access = await _files.zipAccess(_space, paths);
-        startBrowserDownload(
-          _files.zipUrl(_space, paths, access: access),
-          name,
-        );
-        if (_selecting) setState(_exitSelection);
-      } on ApiException catch (e) {
-        _showError(e);
-      }
-      return;
-    }
-    final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
-    final tempFile = File('${tempDir.path}/$name');
-    setState(() {
-      _downloadProgress = null;
-      _transfer = TransferStats();
-    });
-    try {
-      await _files.downloadZip(
-        space: _space,
-        paths: paths,
-        savePath: tempFile.path,
-        onBytes: (done, total) => _transfer?.update(done, total),
-      );
-      if (await tempFile.length() > _maxSaveBytes) {
-        _showError(strings.zipTooBig);
-        return;
-      }
-      final saved = await FilePicker.saveFile(
-        fileName: name,
-        bytes: await tempFile.readAsBytes(),
-        mimeType: 'application/zip',
-      );
-      if (saved != null && mounted) {
-        if (_selecting) setState(_exitSelection);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.savedNamed(name))));
-      }
-    } on ApiException catch (e) {
-      _showError(e);
-    } finally {
-      if (mounted) setState(() => _transfer = null);
-      await tempDir.delete(recursive: true).catchError((_) => tempDir);
-    }
-  }
+  Future<void> _downloadZip(List<FileEntry> entries) =>
+      runLocked('downloadZip', () async {
+        final paths = [for (final e in entries) e.path];
+        final name = FilesRepository.zipName(entries);
+        if (kIsWeb) {
+          try {
+            final access = await _files.zipAccess(_space, paths);
+            startBrowserDownload(
+              _files.zipUrl(_space, paths, access: access),
+              name,
+            );
+            if (_selecting) setState(_exitSelection);
+          } on ApiException catch (e) {
+            _showError(e);
+          }
+          return;
+        }
+        final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
+        final tempFile = File('${tempDir.path}/$name');
+        setState(() {
+          _downloadProgress = null;
+          _transfer = TransferStats();
+        });
+        try {
+          await _files.downloadZip(
+            space: _space,
+            paths: paths,
+            savePath: tempFile.path,
+            onBytes: (done, total) => _transfer?.update(done, total),
+          );
+          if (await tempFile.length() > _maxSaveBytes) {
+            _showError(strings.zipTooBig);
+            return;
+          }
+          final saved = await FilePicker.saveFile(
+            fileName: name,
+            bytes: await tempFile.readAsBytes(),
+            mimeType: 'application/zip',
+          );
+          if (saved != null && mounted) {
+            if (_selecting) setState(_exitSelection);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(context.l10n.savedNamed(name))),
+            );
+          }
+        } on ApiException catch (e) {
+          _showError(e);
+        } finally {
+          if (mounted) setState(() => _transfer = null);
+          await tempDir.delete(recursive: true).catchError((_) => tempDir);
+        }
+      });
 
-  Future<void> _download(FileEntry entry) async {
+  Future<void> _download(FileEntry entry) => runLocked('download', () async {
     // No browser é o próprio browser que descarrega (sem limite de tamanho).
     if (kIsWeb) {
       try {
@@ -1104,118 +1110,119 @@ class _FilesScreenState extends State<FilesScreen> {
       }
       await tempDir.delete(recursive: true).catchError((_) => tempDir);
     }
-  }
+  });
 
   /// Confirma e move [entries] para o Lixo. Avisa quando há pastas com conteúdo.
-  Future<void> _delete(List<FileEntry> entries) async {
-    if (entries.isEmpty) return;
-    final nonEmpty = entries.where((e) => e.isNonEmptyFolder).toList();
-    final forever = _share?.isDisk ?? false;
-    final String what;
-    if (entries.length == 1) {
-      final e = entries.single;
-      what = e.isFolder
-          ? (forever
-                ? context.l10n.folderWillBeDeleted(e.name)
-                : context.l10n.folderGoesToTrash(e.name))
-          : (forever
-                ? context.l10n.itemWillBeDeleted(e.name)
-                : context.l10n.itemGoesToTrash(e.name));
-    } else {
-      what = forever
-          ? context.l10n.itemsWillBeDeleted(entries.length)
-          : context.l10n.itemsGoToTrash(entries.length);
-    }
-    final warning = nonEmpty.isEmpty
-        ? null
-        : nonEmpty.length == 1
-        ? context.l10n.folderHasItems(
-            nonEmpty.single.name,
-            nonEmpty.single.itemCount ?? 0,
-          )
-        : context.l10n.foldersHaveItems(
-            nonEmpty.length,
-            nonEmpty.map((e) => e.name).join(', '),
-          );
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: warning == null
+  Future<void> _delete(List<FileEntry> entries) =>
+      runLocked('delete', () async {
+        if (entries.isEmpty) return;
+        final nonEmpty = entries.where((e) => e.isNonEmptyFolder).toList();
+        final forever = _share?.isDisk ?? false;
+        final String what;
+        if (entries.length == 1) {
+          final e = entries.single;
+          what = e.isFolder
+              ? (forever
+                    ? context.l10n.folderWillBeDeleted(e.name)
+                    : context.l10n.folderGoesToTrash(e.name))
+              : (forever
+                    ? context.l10n.itemWillBeDeleted(e.name)
+                    : context.l10n.itemGoesToTrash(e.name));
+        } else {
+          what = forever
+              ? context.l10n.itemsWillBeDeleted(entries.length)
+              : context.l10n.itemsGoToTrash(entries.length);
+        }
+        final warning = nonEmpty.isEmpty
             ? null
-            : Icon(
-                Icons.warning_amber_rounded,
-                color: Theme.of(context).colorScheme.error,
-              ),
-        title: Text(context.l10n.deleteConfirm),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(what),
-            if (warning != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                warning,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontWeight: FontWeight.w600,
+            : nonEmpty.length == 1
+            ? context.l10n.folderHasItems(
+                nonEmpty.single.name,
+                nonEmpty.single.itemCount ?? 0,
+              )
+            : context.l10n.foldersHaveItems(
+                nonEmpty.length,
+                nonEmpty.map((e) => e.name).join(', '),
+              );
+
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            icon: warning == null
+                ? null
+                : Icon(
+                    Icons.warning_amber_rounded,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+            title: Text(context.l10n.deleteConfirm),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(what),
+                if (warning != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    warning,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Text(
+                  _share?.isDisk ?? false
+                      ? context.l10n.deleteOnDiskForever
+                      : context.l10n.deleteGoesToTrash,
                 ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(context.l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(context.l10n.delete),
               ),
             ],
-            const SizedBox(height: 12),
-            Text(
-              _share?.isDisk ?? false
-                  ? context.l10n.deleteOnDiskForever
-                  : context.l10n.deleteGoesToTrash,
+          ),
+        );
+        if (confirmed != true) return;
+        try {
+          if (entries.length == 1) {
+            await _files.delete(_space, entries.single.path);
+          } else {
+            await _files.trashMany(_space, [for (final e in entries) e.path]);
+          }
+          setState(_exitSelection);
+          await _refresh();
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                _share?.isDisk ?? false
+                    ? (entries.length == 1
+                          ? context.l10n.itemDeletedForever(entries.single.name)
+                          : context.l10n.itemsDeletedForever(entries.length))
+                    : entries.length == 1
+                    ? context.l10n.itemWentToTrash(entries.single.name)
+                    : context.l10n.itemsWentToTrash(entries.length),
+              ),
+              action: widget.trash == null || (_share?.isDisk ?? false)
+                  ? null
+                  : SnackBarAction(
+                      label: context.l10n.viewTrash,
+                      onPressed: _openTrash,
+                    ),
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.delete),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      if (entries.length == 1) {
-        await _files.delete(_space, entries.single.path);
-      } else {
-        await _files.trashMany(_space, [for (final e in entries) e.path]);
-      }
-      setState(_exitSelection);
-      await _refresh();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _share?.isDisk ?? false
-                ? (entries.length == 1
-                      ? context.l10n.itemDeletedForever(entries.single.name)
-                      : context.l10n.itemsDeletedForever(entries.length))
-                : entries.length == 1
-                ? context.l10n.itemWentToTrash(entries.single.name)
-                : context.l10n.itemsWentToTrash(entries.length),
-          ),
-          action: widget.trash == null || (_share?.isDisk ?? false)
-              ? null
-              : SnackBarAction(
-                  label: context.l10n.viewTrash,
-                  onPressed: _openTrash,
-                ),
-        ),
-      );
-    } on ApiException catch (e) {
-      _showError(e);
-    }
-  }
+          );
+        } on ApiException catch (e) {
+          _showError(e);
+        }
+      });
 
   /// Ex.: "A enviar · 45% · 12,3 MB/s · faltam 20 s".
   static String _transferText(TransferStats t, {required bool upload}) {
@@ -1264,14 +1271,16 @@ class _FilesScreenState extends State<FilesScreen> {
       IconButton(
         icon: const Icon(Icons.archive_outlined),
         tooltip: context.l10n.downloadZipShort,
-        onPressed: _selected.isEmpty
+        onPressed: _selected.isEmpty || isRunning('downloadZip')
             ? null
             : () => _downloadZip(_selectedEntries),
       ),
       IconButton(
         icon: const Icon(Icons.delete_outline),
         tooltip: context.l10n.deleteSelected,
-        onPressed: _selected.isEmpty ? null : () => _delete(_selectedEntries),
+        onPressed: _selected.isEmpty || isRunning('delete')
+            ? null
+            : () => _delete(_selectedEntries),
       ),
     ];
   }
@@ -1403,7 +1412,9 @@ class _FilesScreenState extends State<FilesScreen> {
       IconButton(
         icon: const Icon(Icons.create_new_folder),
         tooltip: context.l10n.newFolder,
-        onPressed: _readOnly ? null : _createFolder,
+        onPressed: _readOnly || isRunning('createFolder')
+            ? null
+            : _createFolder,
       ),
       if (_folders != null && !narrow)
         IconButton(
@@ -1945,7 +1956,7 @@ class _FilesScreenState extends State<FilesScreen> {
     }
     if (snapshot.hasError) {
       final e = snapshot.error;
-      return _Message(e is ApiException ? e.message : '$e');
+      return _Message(friendlyError(e!));
     }
     final entries = snapshot.data!;
     final hits = _contentHits;
@@ -2414,6 +2425,7 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(context.l10n.rename),
       content: TextField(
         controller: _name,
@@ -2454,6 +2466,7 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(context.l10n.newFolder),
       content: TextField(
         controller: _name,

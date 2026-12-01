@@ -110,6 +110,30 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get cancel;
 
+  /// No description provided for @discardTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar o que escreveste?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se saíres agora, perdes o que preencheste neste formulário.'**
+  String get discardBody;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar a editar'**
+  String get keepEditing;
+
+  /// No description provided for @discard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descartar'**
+  String get discard;
+
   /// No description provided for @close.
   ///
   /// In pt, this message translates to:
@@ -187,6 +211,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Erro desconhecido'**
   String get errorUnknown;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In pt, this message translates to:
+  /// **'Algo correu mal. Tenta outra vez.'**
+  String get errorUnexpected;
 
   /// No description provided for @errorNetwork.
   ///

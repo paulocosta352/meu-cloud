@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
 import 'server_backup_repository.dart';
+import '../../core/ui/draft_guard.dart';
 
 /// Juntar um destino de backup: nuvem S3, pasta/disco ou SFTP, a password do backup e o
 /// horário. O servidor liga logo ao destino para confirmar que funciona.
@@ -37,6 +38,30 @@ class _AddServerBackupScreenState extends State<AddServerBackupScreen> {
   // Backup
   final _password = TextEditingController();
   final _password2 = TextEditingController();
+
+  /// Guardado com sucesso: o ecrã fecha-se sem perguntar.
+  bool _created = false;
+
+  /// Alguma coisa preenchida (o que vem preenchido de origem não conta).
+  bool get _isDirty =>
+      !_created &&
+      ([
+            _name,
+            _endpoint,
+            _region,
+            _bucket,
+            _accessKey,
+            _secretKey,
+            _path,
+            _host,
+            _user,
+            _sftpPassword,
+            _privateKey,
+            _password,
+            _password2,
+          ].any((c) => c.text.isNotEmpty) ||
+          _prefix.text != 'meu-cloud' ||
+          _port.text != '22');
   int? _hour = 3;
   bool _saved = false;
   bool _busy = false;
@@ -128,6 +153,7 @@ class _AddServerBackupScreenState extends State<AddServerBackupScreen> {
           ),
         );
       }
+      _created = true;
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -165,191 +191,199 @@ class _AddServerBackupScreenState extends State<AddServerBackupScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.serverBackupAdd)),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SegmentedButton<ServerBackupKind>(
-              segments: [
-                ButtonSegment(
-                  value: ServerBackupKind.s3,
-                  icon: const Icon(Icons.cloud_outlined),
-                  label: Text(l.serverBackupKindS3),
+    return DraftGuard(
+      isDirty: () => _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.serverBackupAdd)),
+        body: Form(
+          key: _form,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              SegmentedButton<ServerBackupKind>(
+                segments: [
+                  ButtonSegment(
+                    value: ServerBackupKind.s3,
+                    icon: const Icon(Icons.cloud_outlined),
+                    label: Text(l.serverBackupKindS3),
+                  ),
+                  ButtonSegment(
+                    value: ServerBackupKind.folder,
+                    icon: const Icon(Icons.usb),
+                    label: Text(l.serverBackupKindFolder),
+                  ),
+                  ButtonSegment(
+                    value: ServerBackupKind.sftp,
+                    icon: const Icon(Icons.dns_outlined),
+                    label: Text(l.serverBackupKindSftp),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (s) => setState(() => _kind = s.first),
+              ),
+              const SizedBox(height: 8),
+              Text(switch (_kind) {
+                ServerBackupKind.s3 => l.serverBackupS3Help,
+                ServerBackupKind.folder => l.serverBackupFolderHelp,
+                ServerBackupKind.sftp => l.serverBackupSftpHelp,
+              }, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 16),
+              _field(
+                _name,
+                l.serverBackupName,
+                hint: l.serverBackupNameHint,
+                required: true,
+              ),
+              ...switch (_kind) {
+                ServerBackupKind.s3 => [
+                  _field(
+                    _endpoint,
+                    l.serverBackupEndpoint,
+                    hint: 'https://s3.eu-central-003.backblazeb2.com',
+                    keyboard: TextInputType.url,
+                  ),
+                  _field(_region, l.serverBackupRegion, hint: 'eu-central-003'),
+                  _field(_bucket, l.serverBackupBucket, required: true),
+                  _field(_prefix, l.serverBackupPrefix),
+                  _field(_accessKey, l.serverBackupAccessKey, required: true),
+                  _field(
+                    _secretKey,
+                    l.serverBackupSecretKey,
+                    required: true,
+                    obscure: true,
+                  ),
+                ],
+                ServerBackupKind.folder => [
+                  _field(
+                    _path,
+                    l.serverBackupFolderPath,
+                    hint: 'E:\\meu-cloud-backup  ·  /mnt/usb/meu-cloud-backup',
+                    required: true,
+                  ),
+                ],
+                ServerBackupKind.sftp => [
+                  _field(
+                    _host,
+                    l.serverBackupHost,
+                    required: true,
+                    keyboard: TextInputType.url,
+                  ),
+                  _field(
+                    _port,
+                    l.serverBackupPort,
+                    keyboard: TextInputType.number,
+                  ),
+                  _field(_user, l.serverBackupUser, required: true),
+                  _field(
+                    _sftpPassword,
+                    l.serverBackupSftpPassword,
+                    obscure: true,
+                  ),
+                  _field(
+                    _privateKey,
+                    l.serverBackupPrivateKey,
+                    hint: '-----BEGIN OPENSSH PRIVATE KEY-----',
+                    maxLines: 4,
+                  ),
+                  _field(
+                    _path,
+                    l.serverBackupRemotePath,
+                    hint: 'backups/meu-cloud',
+                  ),
+                ],
+              },
+              const Divider(height: 24),
+              Text(
+                l.serverBackupPasswordTitle,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l.serverBackupPasswordHelp,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  controller: _password,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: l.serverBackupPassword,
+                    border: const OutlineInputBorder(),
+                  ),
+                  validator: (v) => (v ?? '').length < 10
+                      ? l.serverBackupPasswordShort
+                      : null,
                 ),
-                ButtonSegment(
-                  value: ServerBackupKind.folder,
-                  icon: const Icon(Icons.usb),
-                  label: Text(l.serverBackupKindFolder),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextFormField(
+                  controller: _password2,
+                  obscureText: true,
+                  decoration: InputDecoration(
+                    labelText: l.serverBackupPasswordRepeat,
+                    border: const OutlineInputBorder(),
+                  ),
+                  validator: (v) => v != _password.text
+                      ? l.serverBackupPasswordMismatch
+                      : null,
                 ),
-                ButtonSegment(
-                  value: ServerBackupKind.sftp,
-                  icon: const Icon(Icons.dns_outlined),
-                  label: Text(l.serverBackupKindSftp),
-                ),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (s) => setState(() => _kind = s.first),
-            ),
-            const SizedBox(height: 8),
-            Text(switch (_kind) {
-              ServerBackupKind.s3 => l.serverBackupS3Help,
-              ServerBackupKind.folder => l.serverBackupFolderHelp,
-              ServerBackupKind.sftp => l.serverBackupSftpHelp,
-            }, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 16),
-            _field(
-              _name,
-              l.serverBackupName,
-              hint: l.serverBackupNameHint,
-              required: true,
-            ),
-            ...switch (_kind) {
-              ServerBackupKind.s3 => [
-                _field(
-                  _endpoint,
-                  l.serverBackupEndpoint,
-                  hint: 'https://s3.eu-central-003.backblazeb2.com',
-                  keyboard: TextInputType.url,
-                ),
-                _field(_region, l.serverBackupRegion, hint: 'eu-central-003'),
-                _field(_bucket, l.serverBackupBucket, required: true),
-                _field(_prefix, l.serverBackupPrefix),
-                _field(_accessKey, l.serverBackupAccessKey, required: true),
-                _field(
-                  _secretKey,
-                  l.serverBackupSecretKey,
-                  required: true,
-                  obscure: true,
-                ),
-              ],
-              ServerBackupKind.folder => [
-                _field(
-                  _path,
-                  l.serverBackupFolderPath,
-                  hint: 'E:\\meu-cloud-backup  ·  /mnt/usb/meu-cloud-backup',
-                  required: true,
-                ),
-              ],
-              ServerBackupKind.sftp => [
-                _field(
-                  _host,
-                  l.serverBackupHost,
-                  required: true,
-                  keyboard: TextInputType.url,
-                ),
-                _field(
-                  _port,
-                  l.serverBackupPort,
-                  keyboard: TextInputType.number,
-                ),
-                _field(_user, l.serverBackupUser, required: true),
-                _field(
-                  _sftpPassword,
-                  l.serverBackupSftpPassword,
-                  obscure: true,
-                ),
-                _field(
-                  _privateKey,
-                  l.serverBackupPrivateKey,
-                  hint: '-----BEGIN OPENSSH PRIVATE KEY-----',
-                  maxLines: 4,
-                ),
-                _field(
-                  _path,
-                  l.serverBackupRemotePath,
-                  hint: 'backups/meu-cloud',
-                ),
-              ],
-            },
-            const Divider(height: 24),
-            Text(
-              l.serverBackupPasswordTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(l.serverBackupPasswordHelp, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: TextFormField(
-                controller: _password,
-                obscureText: true,
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _saved,
+                onChanged: (v) => setState(() => _saved = v ?? false),
+                title: Text(l.serverBackupSavedPassword),
+              ),
+              const Divider(height: 24),
+              DropdownButtonFormField<int?>(
+                initialValue: _hour,
                 decoration: InputDecoration(
-                  labelText: l.serverBackupPassword,
+                  labelText: l.serverBackupSchedule,
                   border: const OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v ?? '').length < 10 ? l.serverBackupPasswordShort : null,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: TextFormField(
-                controller: _password2,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l.serverBackupPasswordRepeat,
-                  border: const OutlineInputBorder(),
-                ),
-                validator: (v) =>
-                    v != _password.text ? l.serverBackupPasswordMismatch : null,
-              ),
-            ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _saved,
-              onChanged: (v) => setState(() => _saved = v ?? false),
-              title: Text(l.serverBackupSavedPassword),
-            ),
-            const Divider(height: 24),
-            DropdownButtonFormField<int?>(
-              initialValue: _hour,
-              decoration: InputDecoration(
-                labelText: l.serverBackupSchedule,
-                border: const OutlineInputBorder(),
-              ),
-              items: [
-                DropdownMenuItem(
-                  value: null,
-                  child: Text(l.serverBackupManualOnly),
-                ),
-                for (var h = 0; h < 24; h++)
+                items: [
                   DropdownMenuItem(
-                    value: h,
-                    child: Text(
-                      l.serverBackupDailyAt(
-                        '${h.toString().padLeft(2, '0')}:00',
+                    value: null,
+                    child: Text(l.serverBackupManualOnly),
+                  ),
+                  for (var h = 0; h < 24; h++)
+                    DropdownMenuItem(
+                      value: h,
+                      child: Text(
+                        l.serverBackupDailyAt(
+                          '${h.toString().padLeft(2, '0')}:00',
+                        ),
                       ),
                     ),
+                ],
+                onChanged: (v) => setState(() => _hour = v),
+              ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    _error!,
+                    style: TextStyle(color: theme.colorScheme.error),
                   ),
-              ],
-              onChanged: (v) => setState(() => _hour = v),
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _busy ? null : _submit,
+                icon: _busy
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.check),
+                label: Text(
+                  _busy ? l.serverBackupConnecting : l.serverBackupConnect,
                 ),
               ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _busy ? null : _submit,
-              icon: _busy
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.check),
-              label: Text(
-                _busy ? l.serverBackupConnecting : l.serverBackupConnect,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import 'server_backup_repository.dart';
 import 'server_backup_screen.dart';
+import '../../core/ui/action_lock.dart';
 
 /// Os backups de um destino, do mais recente para o mais antigo.
 class ServerSnapshotsScreen extends StatefulWidget {
@@ -102,7 +103,8 @@ class ServerBackupBrowseScreen extends StatefulWidget {
       _ServerBackupBrowseScreenState();
 }
 
-class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen> {
+class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen>
+    with ActionLock {
   List<ServerBackupItem>? _items;
   String? _error;
 
@@ -148,7 +150,7 @@ class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen> {
   bool _restorable(ServerBackupItem i) =>
       i.path.startsWith('cloud/') || i.path.startsWith('external/');
 
-  Future<void> _restore(ServerBackupItem i) async {
+  Future<void> _restore(ServerBackupItem i) => runLocked('restore', () async {
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -185,7 +187,7 @@ class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen> {
             .showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
-  }
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -212,6 +212,7 @@ class _CreateDialogState extends State<_CreateDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.gameDiskNew),
       content: SingleChildScrollView(
         child: Column(
@@ -359,6 +360,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     final l = context.l10n;
     final ok = _typed.text.trim() == widget.name && _password.text.isNotEmpty;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.gameDiskDeleteTitle(widget.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,

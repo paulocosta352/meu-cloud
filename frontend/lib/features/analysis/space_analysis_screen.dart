@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 import '../files/files_repository.dart';
 import 'analysis_models.dart';
+import '../../core/ui/action_lock.dart';
 
 /// "Análise de espaço": o que ocupa mais, por tipo, os maiores e os mais antigos, e os
 /// ficheiros duplicados (com "manter um e apagar os outros").
@@ -36,7 +37,8 @@ class SpaceAnalysisScreen extends StatefulWidget {
   State<SpaceAnalysisScreen> createState() => _SpaceAnalysisScreenState();
 }
 
-class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen> {
+class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
+    with ActionLock {
   AnalysisStatus? _status;
   String? _error;
   Timer? _timer;
@@ -97,7 +99,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen> {
     });
   }
 
-  Future<void> _restart() async {
+  Future<void> _restart() => runLocked('restart', () async {
     setState(() {
       _error = null;
       _deleted.clear();
@@ -112,7 +114,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
-  }
+  });
 
   Future<void> _loadFolders() async {
     final path = _folderPath.isEmpty ? '' : _folderPath.last;
@@ -137,7 +139,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen> {
   }
 
   /// Apaga [paths] (para o Lixo, ou de vez numa pasta de disco) depois de confirmar.
-  Future<void> _delete(List<String> paths) async {
+  Future<void> _delete(List<String> paths) => runLocked('delete', () async {
     if (paths.isEmpty) return;
     final l = context.l10n;
     final ok = await showDialog<bool>(
@@ -180,7 +182,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
-  }
+  });
 
   @override
   Widget build(BuildContext context) {

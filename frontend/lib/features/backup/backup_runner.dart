@@ -9,6 +9,7 @@ import '../files/resumable_uploader.dart';
 import 'backup_settings.dart';
 import 'backup_store.dart';
 import 'media_library.dart';
+import '../../core/errors/friendly_error.dart';
 
 /// Como acabou uma execução do backup.
 enum BackupOutcome {
@@ -91,7 +92,10 @@ class BackupRunner {
       return await _run(settings);
     } on Object catch (e) {
       // Erro inesperado (ex.: a galeria do Android falhou): fica registado no ecrã.
-      return await _stop(BackupPhase.error, strings.backupUnexpected('$e'));
+      return await _stop(
+        BackupPhase.error,
+        strings.backupUnexpected(friendlyError(e)),
+      );
     } finally {
       beat.cancel();
       await store.unlock();
@@ -220,7 +224,10 @@ class BackupRunner {
         if (!_perFileErrors.contains(e.code)) return _stopFor(e);
         _addFailure(failures, strings.backupFileError(asset.name, e.message));
       } on FileSystemException catch (e) {
-        _addFailure(failures, strings.backupCantRead(asset.name, e.message));
+        _addFailure(
+          failures,
+          strings.backupCantRead(asset.name, friendlyError(e)),
+        );
       }
     }
     return _finish(

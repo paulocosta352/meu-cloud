@@ -110,7 +110,7 @@ void main() {
     expect(api.requests.where((r) => r.path == '/files/folders'), isEmpty);
   });
 
-  testWidgets('erro do lado nativo (PlatformException) aparece numa mensagem', (
+  testWidgets('erro do lado nativo (PlatformException) aparece numa mensagem amigável', (
     tester,
   ) async {
     await pump(tester);
@@ -118,7 +118,7 @@ void main() {
     await tester.tap(find.byTooltip('Enviar pasta'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Não foi possível ler a pasta: sem permissão'),
+      find.text('Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.'),
       findsOneWidget,
     );
     expect(uploadsCreated(), isEmpty);
@@ -134,7 +134,7 @@ void main() {
     await tester.tap(find.text('Enviar pasta'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Não foi possível ler a pasta: sem permissão'),
+      find.text('Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.'),
       findsOneWidget,
     );
   });

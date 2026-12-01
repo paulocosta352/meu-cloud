@@ -120,6 +120,7 @@ class _ConfirmDeleteDialogState extends State<_ConfirmDeleteDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    scrollable: true, // com o teclado aberto, o diálogo faz scroll
     title: Text(context.l10n.accountDeleteConfirm),
     content: Column(
       mainAxisSize: MainAxisSize.min,

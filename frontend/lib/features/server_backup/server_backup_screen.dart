@@ -13,6 +13,7 @@ import 'add_server_backup_screen.dart';
 import 'server_backup_browse_screen.dart';
 import 'server_backup_repository.dart';
 import '../../theme/app_theme.dart';
+import '../../core/ui/action_lock.dart';
 
 String serverBackupWhen(DateTime d) {
   final l = d.toLocal();
@@ -49,7 +50,8 @@ class ServerBackupScreen extends StatefulWidget {
   State<ServerBackupScreen> createState() => _ServerBackupScreenState();
 }
 
-class _ServerBackupScreenState extends State<ServerBackupScreen> {
+class _ServerBackupScreenState extends State<ServerBackupScreen>
+    with ActionLock {
   List<ServerBackupTarget>? _targets;
   ServerBackupJob? _job;
   ServerBackupResult? _last;
@@ -109,7 +111,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
   void _snack(String text) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
-  Future<void> _run(ServerBackupTarget t) async {
+  Future<void> _run(ServerBackupTarget t) => runLocked('run', () async {
     try {
       await widget.backup.run(t.id);
       final status = await widget.backup.status();
@@ -119,82 +121,84 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
     } on ApiException catch (e) {
       _snack(e.message);
     }
-  }
+  });
 
-  Future<void> _add() async {
+  Future<void> _add() => runLocked('add', () async {
     final added = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AddServerBackupScreen(backup: widget.backup),
       ),
     );
     if (added == true) _load();
-  }
+  });
 
   /// Kit de recuperação: explica, pede a password da conta e grava o ficheiro.
-  Future<void> _recoveryKit(ServerBackupTarget t) async {
-    final l = context.l10n;
-    final controller = TextEditingController();
-    final password = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.medical_services_outlined),
-        title: Text(l.serverBackupKitTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.serverBackupKitExplain),
-              const SizedBox(height: 16),
-              TextField(
-                controller: controller,
-                obscureText: true,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: l.serverBackupKitAccountPassword,
-                ),
-                onSubmitted: (v) => Navigator.pop(context, v),
+  Future<void> _recoveryKit(ServerBackupTarget t) =>
+      runLocked('recoveryKit', () async {
+        final l = context.l10n;
+        final controller = TextEditingController();
+        final password = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true, // com o teclado aberto, o diálogo faz scroll
+            icon: const Icon(Icons.medical_services_outlined),
+            title: Text(l.serverBackupKitTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.serverBackupKitExplain),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: controller,
+                    obscureText: true,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      labelText: l.serverBackupKitAccountPassword,
+                    ),
+                    onSubmitted: (v) => Navigator.pop(context, v),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, controller.text),
+                child: Text(l.serverBackupKitDownload),
               ),
             ],
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(l.serverBackupKitDownload),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (password == null || password.isEmpty || !mounted) return;
-    try {
-      final kit = await widget.backup.recoveryKit(t.id, password);
-      final bytes = utf8.encode(kit.json);
-      final save = widget.saveFile;
-      if (save != null) {
-        await save(kit.fileName, bytes);
-      } else if (kIsWeb) {
-        saveBytesInBrowser(bytes, kit.fileName);
-      } else {
-        final saved = await FilePicker.saveFile(
-          fileName: kit.fileName,
-          bytes: bytes,
-          mimeType: 'application/json',
         );
-        if (saved == null) return;
-      }
-      if (mounted) _snack(l.savedNamed(kit.fileName));
-    } on ApiException catch (e) {
-      _snack(e.message);
-    }
-  }
+        controller.dispose();
+        if (password == null || password.isEmpty || !mounted) return;
+        try {
+          final kit = await widget.backup.recoveryKit(t.id, password);
+          final bytes = utf8.encode(kit.json);
+          final save = widget.saveFile;
+          if (save != null) {
+            await save(kit.fileName, bytes);
+          } else if (kIsWeb) {
+            saveBytesInBrowser(bytes, kit.fileName);
+          } else {
+            final saved = await FilePicker.saveFile(
+              fileName: kit.fileName,
+              bytes: bytes,
+              mimeType: 'application/json',
+            );
+            if (saved == null) return;
+          }
+          if (mounted) _snack(l.savedNamed(kit.fileName));
+        } on ApiException catch (e) {
+          _snack(e.message);
+        }
+      });
 
-  Future<void> _verify(ServerBackupTarget t) async {
+  Future<void> _verify(ServerBackupTarget t) => runLocked('verify', () async {
     final l = context.l10n;
     _snack(l.serverBackupVerifying);
     try {
@@ -232,43 +236,44 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       _snack(e.message);
     }
-  }
+  });
 
-  Future<void> _schedule(ServerBackupTarget t) async {
-    final l = context.l10n;
-    final hour = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l.serverBackupSchedule),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, -1),
-            child: Text(l.serverBackupManualOnly),
-          ),
-          for (var h = 0; h < 24; h++)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, h),
-              child: Text(
-                l.serverBackupDailyAt('${h.toString().padLeft(2, '0')}:00'),
+  Future<void> _schedule(ServerBackupTarget t) =>
+      runLocked('schedule', () async {
+        final l = context.l10n;
+        final hour = await showDialog<int>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l.serverBackupSchedule),
+            children: [
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(context, -1),
+                child: Text(l.serverBackupManualOnly),
               ),
-            ),
-        ],
-      ),
-    );
-    if (hour == null) return;
-    try {
-      await widget.backup.update(
-        t.id,
-        scheduleHour: hour < 0 ? null : hour,
-        manualOnly: hour < 0,
-      );
-      _load();
-    } on ApiException catch (e) {
-      _snack(e.message);
-    }
-  }
+              for (var h = 0; h < 24; h++)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, h),
+                  child: Text(
+                    l.serverBackupDailyAt('${h.toString().padLeft(2, '0')}:00'),
+                  ),
+                ),
+            ],
+          ),
+        );
+        if (hour == null) return;
+        try {
+          await widget.backup.update(
+            t.id,
+            scheduleHour: hour < 0 ? null : hour,
+            manualOnly: hour < 0,
+          );
+          _load();
+        } on ApiException catch (e) {
+          _snack(e.message);
+        }
+      });
 
-  Future<void> _remove(ServerBackupTarget t) async {
+  Future<void> _remove(ServerBackupTarget t) => runLocked('remove', () async {
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -294,7 +299,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
     } on ApiException catch (e) {
       _snack(e.message);
     }
-  }
+  });
 
   @override
   Widget build(BuildContext context) {

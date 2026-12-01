@@ -16,6 +16,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get discardTitle => 'Discard what you entered?';
+
+  @override
+  String get discardBody =>
+      'If you leave now, you lose what you filled in on this form.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
   String get close => 'Close';
 
   @override
@@ -69,6 +82,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Unknown error';
+
+  @override
+  String get errorUnexpected => 'Something went wrong. Please try again.';
 
   @override
   String get errorNetwork =>

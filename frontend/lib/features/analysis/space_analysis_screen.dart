@@ -9,6 +9,7 @@ import '../files/file_entry.dart';
 import '../files/files_repository.dart';
 import 'analysis_models.dart';
 import '../../core/ui/action_lock.dart';
+import '../../theme/app_theme.dart';
 
 /// "Análise de espaço": o que ocupa mais, por tipo, os maiores e os mais antigos, e os
 /// ficheiros duplicados (com "manter um e apagar os outros").
@@ -157,6 +158,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(context.l10n.delete),
           ),

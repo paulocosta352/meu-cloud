@@ -34,3 +34,13 @@ extension AppColorsContext on BuildContext {
   AppColors get appColors =>
       Theme.of(this).extension<AppColors>() ?? AppColors.light;
 }
+
+/// Estilo do botão que confirma uma ação perigosa (apagar, revogar, remover):
+/// vermelho, para se distinguir das ações normais.
+ButtonStyle destructiveButtonStyle(BuildContext context) {
+  final colors = Theme.of(context).colorScheme;
+  return FilledButton.styleFrom(
+    backgroundColor: colors.error,
+    foregroundColor: colors.onError,
+  );
+}

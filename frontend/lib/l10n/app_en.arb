@@ -172,6 +172,7 @@
   "backupNoAccessSnack": "Without access to your photos, backup can't be turned on.",
   "settings": "Settings",
   "backupTitle": "Photo backup",
+  "backupIndicator": "Photo backup: {count} left",
   "backupAuto": "Automatic backup",
   "backupAppNoAccess": "The app doesn't have access to your photos",
   "backupGrantAccess": "Allow access",

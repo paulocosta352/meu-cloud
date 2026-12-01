@@ -624,6 +624,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupTitle => 'Photo backup';
 
   @override
+  String backupIndicator(int count) {
+    return 'Photo backup: $count left';
+  }
+
+  @override
   String get backupAuto => 'Automatic backup';
 
   @override

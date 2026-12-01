@@ -351,6 +351,14 @@
   "backupNoAccessSnack": "Sem acesso às fotos, o backup não pode ser ligado.",
   "settings": "Definições",
   "backupTitle": "Backup de fotos",
+  "backupIndicator": "Backup de fotos: faltam {count}",
+  "@backupIndicator": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupAuto": "Backup automático",
   "backupAppNoAccess": "A app não tem acesso às fotos",
   "backupGrantAccess": "Dar acesso",

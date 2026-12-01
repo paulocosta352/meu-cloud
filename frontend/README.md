@@ -50,7 +50,8 @@ lib/
     ├── backup/               backup automático de fotos (Android): galeria (photo_manager),
     │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),
     │                         estado em ficheiros partilhados com o segundo plano (com trinco),
-    │                         agendamento com o WorkManager e o ecrã "Backup de fotos"
+    │                         agendamento com o WorkManager, o ecrã "Backup de fotos" e o
+    │                         BackupIndicator (fotos por enviar, na barra da lista de ficheiros)
     ├── files/                lista estilo Explorador (e a pesquisa, também dentro dos ficheiros): vistas, ordenação, miniaturas, seleção,
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em
@@ -98,6 +99,8 @@ fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
   enquanto a primeira corre é ignorado, e o botão pode desativar-se com `isRunning`.
 - **Diálogos com campos** têm `scrollable: true` (o teclado não tapa o campo nem o botão), e
   formulários em ecrã inteiro ficam dentro de um `DraftGuard`.
+- **Ações perigosas** (apagar, revogar, remover) ficam no fim dos menus, separadas e a
+  vermelho, e o botão que as confirma usa `destructiveButtonStyle(context)`.
 - A app comunica **apenas** com a API HTTP do backend (ver [docs/api.md](../docs/api.md)).
   Não decide permissões: confia nas respostas do servidor.
 - Os erros tratam-se pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)). A

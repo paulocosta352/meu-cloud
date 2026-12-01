@@ -1130,6 +1130,12 @@ abstract class AppLocalizations {
   /// **'Backup de fotos'**
   String get backupTitle;
 
+  /// No description provided for @backupIndicator.
+  ///
+  /// In pt, this message translates to:
+  /// **'Backup de fotos: faltam {count}'**
+  String backupIndicator(int count);
+
   /// No description provided for @backupAuto.
   ///
   /// In pt, this message translates to:

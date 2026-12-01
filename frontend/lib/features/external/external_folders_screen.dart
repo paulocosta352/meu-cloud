@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import 'external_repository.dart';
+import '../../theme/app_theme.dart';
 
 /// "Pastas dos discos" (admin): juntar à cloud pastas que já existem nos discos do servidor,
 /// sem as copiar nem apagar, e escolher quem as vê.
@@ -431,6 +432,7 @@ class _ExternalFolderScreenState extends State<ExternalFolderScreen> {
             child: Text(l.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.externalRemove),
           ),

@@ -11,6 +11,7 @@ import '../../core/platform/browser_download.dart';
 import '../../l10n/l10n.dart';
 import 'vault_crypto.dart';
 import 'vault_repository.dart';
+import '../../theme/app_theme.dart';
 
 /// Tamanho máximo de cada ficheiro no cofre (é encriptado na memória da app).
 /// Até 4 GB por ficheiro: é encriptado e enviado aos bocados (a memória não é o limite).
@@ -299,6 +300,7 @@ class _VaultScreenState extends State<VaultScreen> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
+              style: destructiveButtonStyle(context),
               onPressed: () => Navigator.pop(context, true),
               child: Text(action),
             ),

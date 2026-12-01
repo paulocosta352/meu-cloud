@@ -7,6 +7,7 @@ import 'links_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/fade_switch.dart';
 import '../../core/ui/action_lock.dart';
+import '../../theme/app_theme.dart';
 
 /// "Os meus links": os links públicos criados, para copiar ou revogar.
 class MyLinksScreen extends StatefulWidget {
@@ -53,6 +54,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> with ActionLock {
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(context.l10n.linkRevoke),
           ),

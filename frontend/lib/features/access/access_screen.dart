@@ -106,6 +106,7 @@ class _AccessScreenState extends State<AccessScreen> with ActionLock {
             child: Text(l.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.accessRemoveDomain),
           ),

@@ -6,6 +6,7 @@ import '../files/file_entry.dart';
 import 'trash_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/fade_switch.dart';
+import '../../theme/app_theme.dart';
 
 /// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim do prazo
 /// definido no servidor (TRASH_RETENTION_HOURS).
@@ -114,6 +115,7 @@ class _TrashScreenState extends State<TrashScreen> {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
+              style: destructiveButtonStyle(context),
               onPressed: () => Navigator.pop(context, true),
               child: Text(context.l10n.trashDeleteForever),
             ),

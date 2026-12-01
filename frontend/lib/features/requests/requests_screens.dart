@@ -7,6 +7,7 @@ import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 import '../links/links_repository.dart';
 import 'requests_repository.dart';
+import '../../theme/app_theme.dart';
 
 /// "Pedir ficheiros": criar o link para a pasta [path] e mostrá-lo para copiar.
 class CreateRequestDialog extends StatefulWidget {
@@ -221,6 +222,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(context.l10n.requestRevoke),
           ),

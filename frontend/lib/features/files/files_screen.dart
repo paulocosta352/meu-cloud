@@ -57,6 +57,7 @@ import '../../theme/theme_settings.dart';
 import '../../theme/app_theme.dart';
 import '../../core/ui/action_lock.dart';
 import '../../core/errors/friendly_error.dart';
+import '../backup/backup_indicator.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -550,6 +551,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
               child: Text(context.l10n.cancel),
             ),
             FilledButton(
+              style: destructiveButtonStyle(context),
               onPressed: () => Navigator.pop(context, true),
               child: Text(context.l10n.leave),
             ),
@@ -866,11 +868,6 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
                   title: Text(context.l10n.downloadNamed(entry.name)),
                   onTap: () => Navigator.pop(context, 'download'),
                 ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline),
-                title: Text(context.l10n.deleteNamed(entry.name)),
-                onTap: () => Navigator.pop(context, 'delete'),
-              ),
               if (widget.favorites != null && !_incoming)
                 ListTile(
                   leading: Icon(
@@ -929,6 +926,15 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
                 leading: const Icon(Icons.check_box_outlined),
                 title: Text(context.l10n.select),
                 onTap: () => Navigator.pop(context, 'select'),
+              ),
+              // A ação perigosa fica à parte, no fim e a vermelho.
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.delete_outline),
+                iconColor: Theme.of(context).colorScheme.error,
+                textColor: Theme.of(context).colorScheme.error,
+                title: Text(context.l10n.deleteNamed(entry.name)),
+                onTap: () => Navigator.pop(context, 'delete'),
               ),
             ],
           ),
@@ -1184,6 +1190,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
                 child: Text(context.l10n.cancel),
               ),
               FilledButton(
+                style: destructiveButtonStyle(context),
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(context.l10n.delete),
               ),
@@ -1441,6 +1448,13 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       sortMenu,
       viewMenu,
     ];
+    // Fotos por enviar ficam à vista (só aparece enquanto há trabalho por acabar).
+    if (widget.backup != null) {
+      actions.insert(
+        0,
+        BackupIndicator(backup: widget.backup!, onOpen: openBackup),
+      );
+    }
     if (narrow) {
       actions.add(
         PopupMenuButton<String>(

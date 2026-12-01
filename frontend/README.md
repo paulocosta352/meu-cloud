@@ -35,6 +35,9 @@ lib/
 ├── l10n/                     línguas: app_pt.arb e app_en.arb (frases), l10n.dart (context.l10n,
 │                             `strings` para código sem ecrã, língua do dispositivo por defeito),
 │                             escolha guardada e seletor; app_localizations*.dart são gerados
+├── theme/                    temas claro e escuro (Material 3 a partir de uma cor-base),
+│                             app_colors.dart (único sítio com cores: context.appColors),
+│                             escolha guardada (ThemeSettings) e seletor (ThemePicker)
 └── features/
     ├── analysis/             "Análise de espaço": por tipo, pastas, maiores, antigos e duplicados
     ├── auth/                 login, recuperar password, sessão (token guardado), "A minha conta" (apagar conta)
@@ -80,6 +83,9 @@ fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
   `app_en.arb` (o teste `test/l10n` falha se faltar alguma). Para juntar uma língua: copiar
   `app_en.arb` para `app_<código>.arb` e traduzir; o resto é gerado (`flutter gen-l10n`).
 
+- **Nenhuma cor no código dos ecrãs**: usam o tema (`Theme.of(context).colorScheme`) ou
+  `context.appColors`; cores novas vão para `lib/theme/app_colors.dart`, com a versão clara
+  e a escura.
 - A app comunica **apenas** com a API HTTP do backend (ver [docs/api.md](../docs/api.md)).
   Não decide permissões: confia nas respostas do servidor.
 - Os erros tratam-se pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)). A

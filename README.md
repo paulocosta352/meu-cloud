@@ -62,6 +62,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros por língua (`app_pt.arb`, `app_en.arb` na app; `pt.json`, `en.json` no servidor) e o
   código usa só a chave de cada frase, por isso acrescentar uma língua é juntar um ficheiro.
   O servidor responde aos erros na língua pedida (`Accept-Language`).
+- **Modo escuro**: tema claro, escuro ou o do dispositivo (por defeito), escolhido em "A minha
+  conta" e guardado no aparelho.
 - **Mudar de disco** (admin, em Armazenamento): o servidor copia tudo para o disco novo,
   confirma ficheiro a ficheiro que nada falta e só depois passa a usá-lo, sem desligar. O disco
   antigo fica intacto. Enquanto copia, a cloud fica só de leitura.

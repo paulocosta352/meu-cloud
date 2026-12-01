@@ -52,6 +52,8 @@ import 'media_viewer_screen.dart';
 import 'resumable_uploader.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/language_settings.dart';
+import '../../theme/theme_settings.dart';
+import '../../theme/app_theme.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -69,6 +71,7 @@ class FilesScreen extends StatefulWidget {
     this.favorites,
     this.onDeleteAccount,
     this.language,
+    this.theme,
     this.external,
     this.requests,
     this.vault,
@@ -116,6 +119,9 @@ class FilesScreen extends StatefulWidget {
 
   /// Língua escolhida (para o seletor em "A minha conta").
   final LanguageSettings? language;
+
+  /// Tema escolhido em "A minha conta".
+  final ThemeSettings? theme;
 
   /// Pastas dos discos (admin), no ecrã Armazenamento.
   final ExternalRepository? external;
@@ -1306,6 +1312,7 @@ class _FilesScreenState extends State<FilesScreen> {
           user: widget.user,
           onDeleteAccount: widget.onDeleteAccount!,
           language: widget.language,
+          theme: widget.theme,
         ),
       ),
     );
@@ -2172,7 +2179,7 @@ class _EntryRow extends StatelessWidget {
               Icon(
                 Icons.star,
                 size: 16,
-                color: Colors.amber,
+                color: context.appColors.folder,
                 semanticLabel: context.l10n.favorite,
               ),
             ],

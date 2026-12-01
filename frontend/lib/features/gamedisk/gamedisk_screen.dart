@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import 'gamedisk_repository.dart';
+import '../../theme/app_theme.dart';
 
 /// "Disco de jogos" (admin): um disco no servidor que o PC vê como seu pela rede (iSCSI),
 /// para instalar jogos. O jogo corre no PC; o servidor só guarda os ficheiros.
@@ -118,7 +119,7 @@ class _GameDiskScreenState extends State<GameDiskScreen> {
                       child: ListTile(
                         leading: Icon(
                           Icons.sports_esports,
-                          color: d.connected ? Colors.green.shade600 : null,
+                          color: d.connected ? context.appColors.success : null,
                         ),
                         title: Text(d.name),
                         subtitle: Text(

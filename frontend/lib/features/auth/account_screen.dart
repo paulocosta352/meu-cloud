@@ -4,21 +4,27 @@ import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
+import '../../theme/theme_picker.dart';
+import '../../theme/theme_settings.dart';
 import 'auth_repository.dart';
 
-/// "A minha conta": quem está com sessão iniciada, a língua e "Apagar conta".
+/// "A minha conta": quem está com sessão iniciada, a língua, o tema e "Apagar conta".
 class AccountScreen extends StatelessWidget {
   const AccountScreen({
     super.key,
     required this.user,
     required this.onDeleteAccount,
     this.language,
+    this.theme,
   });
 
   final User user;
 
   /// Se definido, mostra o seletor de língua.
   final LanguageSettings? language;
+
+  /// Se definido, mostra o seletor de tema.
+  final ThemeSettings? theme;
 
   /// Apaga a conta com a password indicada (e termina a sessão). Lança
   /// [ApiException] se a password estiver errada ou se for o último admin.
@@ -39,6 +45,7 @@ class AccountScreen extends StatelessWidget {
             subtitle: Text(user.isAdmin ? l.roleAdmin : l.roleUser),
           ),
           if (language != null) LanguagePicker(settings: language!),
+          if (theme != null) ThemePicker(settings: theme!),
           const Divider(height: 32),
           Text(
             l.accountDeleteSection,

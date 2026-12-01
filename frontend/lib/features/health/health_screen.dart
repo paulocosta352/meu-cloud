@@ -4,6 +4,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import 'health_repository.dart';
+import '../../theme/app_theme.dart';
 
 String _when(DateTime d) {
   final l = d.toLocal();
@@ -12,12 +13,16 @@ String _when(DateTime d) {
 }
 
 /// Cor e ícone de cada estado.
-(IconData, Color) _look(HealthStatus s, ColorScheme c) => switch (s) {
-  HealthStatus.ok => (Icons.check_circle, Colors.green.shade600),
-  HealthStatus.warning => (Icons.warning_amber_rounded, Colors.orange.shade700),
-  HealthStatus.critical => (Icons.error, c.error),
-  HealthStatus.unknown => (Icons.help_outline, c.outline),
-};
+(IconData, Color) _look(HealthStatus s, BuildContext context) {
+  final c = Theme.of(context).colorScheme;
+  final app = context.appColors;
+  return switch (s) {
+    HealthStatus.ok => (Icons.check_circle, app.success),
+    HealthStatus.warning => (Icons.warning_amber_rounded, app.warning),
+    HealthStatus.critical => (Icons.error, c.error),
+    HealthStatus.unknown => (Icons.help_outline, c.outline),
+  };
+}
 
 /// "Saúde dos discos" (admin): alertas, discos (SMART), pools ZFS e espaço livre.
 /// O servidor verifica sozinho de tempos a tempos e manda email aos admins com problemas novos.
@@ -110,7 +115,7 @@ class _ReportView extends StatelessWidget {
         : critical
         ? HealthStatus.critical
         : HealthStatus.warning;
-    final (icon, color) = _look(overall, colors);
+    final (icon, color) = _look(overall, context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -152,7 +157,7 @@ class _ReportView extends StatelessWidget {
                 Icons.layers,
                 color: _look(
                   p.state == 'ONLINE' ? HealthStatus.ok : HealthStatus.critical,
-                  colors,
+                  context,
                 ).$2,
               ),
               title: Text(p.name),
@@ -194,7 +199,7 @@ class _AlertTile extends StatelessWidget {
           : alert.critical
           ? HealthStatus.critical
           : HealthStatus.warning,
-      Theme.of(context).colorScheme,
+      context,
     );
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -218,7 +223,7 @@ class _DiskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final d = disk;
-    final (icon, color) = _look(d.status, Theme.of(context).colorScheme);
+    final (icon, color) = _look(d.status, context);
     final details = [
       switch (d.kind) {
         'hdd' => 'HDD',
@@ -252,7 +257,7 @@ class _SpaceTile extends StatelessWidget {
     final l = context.l10n;
     final s = space;
     final used = s.totalBytes <= 0 ? 0.0 : 1 - s.freeBytes / s.totalBytes;
-    final (_, color) = _look(s.status, Theme.of(context).colorScheme);
+    final (_, color) = _look(s.status, context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(

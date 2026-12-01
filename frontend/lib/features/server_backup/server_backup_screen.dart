@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import 'add_server_backup_screen.dart';
 import 'server_backup_browse_screen.dart';
 import 'server_backup_repository.dart';
+import '../../theme/app_theme.dart';
 
 String serverBackupWhen(DateTime d) {
   final l = d.toLocal();
@@ -206,7 +207,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen> {
           icon: Icon(
             r.ok ? Icons.verified : Icons.error,
             color: r.ok
-                ? Colors.green.shade600
+                ? context.appColors.success
                 : Theme.of(context).colorScheme.error,
           ),
           title: Text(r.ok ? l.serverBackupVerifyOk : l.serverBackupVerifyBad),
@@ -442,7 +443,7 @@ class _LastResult extends StatelessWidget {
       child: ListTile(
         leading: Icon(
           r.ok ? Icons.check_circle : Icons.error,
-          color: r.ok ? Colors.green.shade600 : colors.error,
+          color: r.ok ? context.appColors.success : colors.error,
         ),
         title: Text(text),
         subtitle: Text(serverBackupWhen(r.finishedAt)),

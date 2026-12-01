@@ -120,6 +120,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageDevice => 'Same as device';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeDevice => 'Same as device';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get loginServerError => 'Couldn\'t connect to the server';
 
   @override

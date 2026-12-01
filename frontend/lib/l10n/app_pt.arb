@@ -54,6 +54,10 @@
   "linkNoExpiry": "Sem fim",
   "language": "Língua",
   "languageDevice": "A do dispositivo",
+  "theme": "Tema",
+  "themeDevice": "O do dispositivo",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
   "loginServerError": "Não foi possível ligar ao servidor",
   "loginFailed": "Não foi possível iniciar sessão ({error})",
   "@loginFailed": {

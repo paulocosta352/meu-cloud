@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'file_entry.dart';
 import 'files_repository.dart';
+import '../../theme/app_theme.dart';
 
 /// Ícone de um ficheiro ou pasta (sem miniatura).
 IconData iconFor(FileEntry entry) {
@@ -41,7 +42,9 @@ class FileThumbnail extends StatelessWidget {
     final icon = Icon(
       iconFor(entry),
       size: size * 0.6,
-      color: entry.isFolder ? Colors.amber.shade700 : colors.onSurfaceVariant,
+      color: entry.isFolder
+          ? context.appColors.folder
+          : colors.onSurfaceVariant,
     );
     if (!entry.hasPreview) {
       return SizedBox.square(

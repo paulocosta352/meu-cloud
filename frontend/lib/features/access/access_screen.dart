@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 import 'access_repository.dart';
 
 String _day(DateTime d) {
@@ -178,7 +179,9 @@ class _AccessScreenState extends State<AccessScreen> {
           ListTile(
             leading: Icon(
               s.httpsListening ? Icons.lock : Icons.lock_open,
-              color: s.httpsListening ? Colors.green.shade600 : colors.outline,
+              color: s.httpsListening
+                  ? context.appColors.success
+                  : colors.outline,
             ),
             title: Text(
               s.httpsListening

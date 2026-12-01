@@ -278,6 +278,30 @@ abstract class AppLocalizations {
   /// **'A do dispositivo'**
   String get languageDevice;
 
+  /// No description provided for @theme.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tema'**
+  String get theme;
+
+  /// No description provided for @themeDevice.
+  ///
+  /// In pt, this message translates to:
+  /// **'O do dispositivo'**
+  String get themeDevice;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Claro'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escuro'**
+  String get themeDark;
+
   /// No description provided for @loginServerError.
   ///
   /// In pt, this message translates to:

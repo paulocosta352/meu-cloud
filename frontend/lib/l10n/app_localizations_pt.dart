@@ -120,6 +120,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageDevice => 'A do dispositivo';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeDevice => 'O do dispositivo';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
   String get loginServerError => 'Não foi possível ligar ao servidor';
 
   @override

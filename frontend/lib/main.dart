@@ -67,9 +67,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final api = ApiClient(baseUrl: apiUrl);
   final language = LanguageSettings(LanguageStorage());
-  await language.load();
   final theme = ThemeSettings(ThemeStorage());
-  await theme.load();
+  await Future.wait([
+    language.load(),
+    theme.load(),
+  ]); // independentes: ao mesmo tempo
   _applyLocale(
     api,
     language.value,
@@ -233,11 +235,15 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
 
   /// Primeiro: o servidor já está configurado? Depois: há uma sessão guardada?
   Future<void> _start() async {
+    // As duas perguntas ao servidor vão ao mesmo tempo (uma ida e volta em vez de
+    // duas); a sessão só se usa se o servidor não precisar do assistente.
+    final session = widget.auth.restoreSession();
     if (await _checkSetup()) {
+      session.ignore();
       setState(() => _restoring = false);
       return;
     }
-    widget.auth.restoreSession().then((user) {
+    session.then((user) {
       setState(() {
         _user = user;
         _restoring = false;

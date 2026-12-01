@@ -30,7 +30,8 @@ export function sendFile(
   reply
     .header('Accept-Ranges', 'bytes')
     .header('Last-Modified', file.modifiedAt.toUTCString())
-    .header('Cache-Control', 'private, max-age=0, must-revalidate')
+    // no-transform: o ficheiro vai tal e qual (a compressão das respostas não lhe toca).
+    .header('Cache-Control', 'private, max-age=0, must-revalidate, no-transform')
     .header('Content-Type', textual ? `${contentType}; charset=utf-8` : contentType)
     .header('Content-Disposition', contentDisposition(disposition, file.name))
     // Impede que o browser "adivinhe" o tipo e que HTML/SVG enviados corram scripts.

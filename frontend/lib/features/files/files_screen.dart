@@ -168,6 +168,16 @@ class _FilesScreenState extends State<FilesScreen> {
 
   FilesRepository get _files => _shareFiles ?? widget.files;
 
+  /// Última lista vista de cada pasta: ao voltar a uma pasta mostra-se logo esta,
+  /// enquanto a lista nova chega em segundo plano (em vez do círculo a rodar).
+  final Map<String, List<FileEntry>> _folderCache = {};
+
+  String get _folderKey => '${_space.name}|${_share?.id}|$_path';
+
+  /// A pasta da lista que está no ecrã. Só se usa a cache ao mudar de pasta: ao
+  /// recarregar a mesma (depois de apagar, mudar o nome...) espera-se pela nova.
+  String? _shownKey;
+
   /// Favoritos ("espaço:caminho"), para mostrar a estrela na lista.
   Set<String> _favoriteKeys = {};
 
@@ -189,6 +199,9 @@ class _FilesScreenState extends State<FilesScreen> {
   Future<void> _toggleFavorite(FileEntry e) async {
     final repo = widget.favorites!;
     final was = _isFavorite(e);
+    final key = favoriteKey(_space, e.path);
+    // A estrela muda já (sem esperar pelo servidor); volta atrás se o pedido falhar.
+    setState(() => was ? _favoriteKeys.remove(key) : _favoriteKeys.add(key));
     try {
       if (was) {
         await repo.remove(_space, e.path);
@@ -196,10 +209,6 @@ class _FilesScreenState extends State<FilesScreen> {
         await repo.add(_space, e.path);
       }
       if (!mounted) return;
-      setState(() {
-        final key = favoriteKey(_space, e.path);
-        was ? _favoriteKeys.remove(key) : _favoriteKeys.add(key);
-      });
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
@@ -212,6 +221,11 @@ class _FilesScreenState extends State<FilesScreen> {
           ),
         );
     } on ApiException catch (err) {
+      if (mounted) {
+        setState(
+          () => was ? _favoriteKeys.add(key) : _favoriteKeys.remove(key),
+        );
+      }
       _showError(err);
     }
   }
@@ -356,7 +370,11 @@ class _FilesScreenState extends State<FilesScreen> {
       });
     } else {
       _truncated = false;
-      _entries = _files.list(_space, _path);
+      final key = _folderKey;
+      _entries = _files.list(_space, _path).then((entries) {
+        _folderCache[key] = entries;
+        return entries;
+      });
     }
     // O erro é mostrado pelo FutureBuilder; isto só evita que, se o pedido falhar
     // antes do próximo desenho, o Flutter o trate como "erro não apanhado".
@@ -1894,10 +1912,26 @@ class _FilesScreenState extends State<FilesScreen> {
       onRefresh: _refresh,
       child: FutureBuilder<List<FileEntry>>(
         future: _entries,
-        builder: (context, snapshot) => FadeSwitch(
-          state: snapshotState(snapshot),
-          child: _buildListState(context, snapshot),
-        ),
+        builder: (context, snapshot) {
+          // A carregar uma pasta já vista: mostra a lista que já temos.
+          final cached =
+              snapshot.connectionState != ConnectionState.done &&
+                  !_showingResults &&
+                  !_incoming &&
+                  _folderKey != _shownKey
+              ? _folderCache[_folderKey]
+              : null;
+          if (snapshot.connectionState == ConnectionState.done) {
+            _shownKey = _folderKey;
+          }
+          if (cached != null) {
+            snapshot = AsyncSnapshot.withData(ConnectionState.done, cached);
+          }
+          return FadeSwitch(
+            state: snapshotState(snapshot),
+            child: _buildListState(context, snapshot),
+          );
+        },
       ),
     );
   }

@@ -180,6 +180,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
                                                            └───────────────────────────────┘
 ```
 
+**Performance**: as respostas JSON e a interface web vão comprimidas (brotli/gzip; a app
+web já vem pré-comprimida nos instaladores), os ficheiros dos utilizadores vão tal e qual
+(com Range). Os índices de fotos e de texto gravam em lotes numa transação, e a app mostra
+logo a última lista de uma pasta já vista enquanto pede a nova.
+
 Detalhes e decisões em [docs/architecture.md](docs/architecture.md).
 
 ## Estrutura do repositório

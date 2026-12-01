@@ -1,9 +1,12 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import type { Database } from '../../database/database.ts';
+import { transaction, type Database } from '../../database/database.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 import { isOcrImage, MAX_OCR_BYTES, type Ocr } from './ocr.ts';
+
+/** Ficheiros gravados por transação ao indexar. */
+const WRITE_BATCH = 100;
 
 /** Ficheiros maiores do que isto não são lidos (o texto útil de um documento é pequeno). */
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -213,6 +216,17 @@ export class ContentSearchService {
         known.set(r.path, { size: r.size, mtime: r.mtime });
       }
       const seen = new Set<string>();
+      // Gravado em lotes, cada lote numa transação (um commit por lote, não por ficheiro).
+      type Pending = { rel: string; size: number; mtime: string; text: string };
+      let pending: Pending[] = [];
+      const flush = () => {
+        if (pending.length === 0) return;
+        const batch = pending;
+        pending = [];
+        transaction(this.db, () => {
+          for (const f of batch) this.put(ctx.space, owner, f.rel, f.size, f.mtime, f.text);
+        });
+      };
       const walk = async (dir: string): Promise<void> => {
         const entries = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
         for (const entry of entries) {
@@ -238,11 +252,15 @@ export class ContentSearchService {
             0,
             MAX_TEXT_CHARS,
           );
-          this.put(ctx.space, owner, rel, stat.size, mtime, text);
+          pending.push({ rel, size: stat.size, mtime, text });
+          if (pending.length >= WRITE_BATCH) flush();
         }
       };
       await walk(base);
-      for (const p of known.keys()) if (!seen.has(p)) this.drop(ctx.space, owner, p);
+      flush();
+      transaction(this.db, () => {
+        for (const p of known.keys()) if (!seen.has(p)) this.drop(ctx.space, owner, p);
+      });
       status.indexed = this.count(ctx);
       status.state = 'done';
     } catch (err) {

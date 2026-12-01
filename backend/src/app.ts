@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import jwt from '@fastify/jwt';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
+import compress from '@fastify/compress';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.ts';
@@ -63,11 +64,21 @@ export async function buildApp(
     reply.header('X-Request-Id', request.id);
   });
 
+  // Respostas comprimidas (brotli ou gzip, conforme o Accept-Encoding) a partir de 1 KB:
+  // listas JSON e a interface web ficam 5-15x mais pequenas. Os ficheiros dos
+  // utilizadores não (sendFile marca-os com no-transform: Range e progresso intactos).
+  await app.register(compress, { encodings: ['br', 'gzip'], respectNoTransform: true });
+
   // Interface web (Flutter Web compilado), servida pelo próprio servidor na raiz "/".
   const serveWebApp = fs.existsSync(path.join(config.webDir, 'index.html'));
   registerErrorHandling(app, { serveWebApp });
   if (serveWebApp) {
-    await app.register(fastifyStatic, { root: config.webDir, wildcard: false });
+    // preCompressed: se o instalador deixou main.dart.js.br/.gz, envia-os tal e qual.
+    await app.register(fastifyStatic, {
+      root: config.webDir,
+      wildcard: false,
+      preCompressed: true,
+    });
   }
 
   await app.register(rateLimit, {

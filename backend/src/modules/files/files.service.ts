@@ -239,7 +239,7 @@ export class FilesService {
     const terms = normalizeForSearch(query).split(/\s+/).filter(Boolean);
     if (terms.length === 0) return { entries: [], truncated: false };
 
-    const entries: FileEntry[] = [];
+    const found: string[] = [];
     let truncated = false;
     // Percorre em largura: os resultados mais perto da pasta atual aparecem primeiro.
     const queue = [start];
@@ -252,15 +252,16 @@ export class FilesService {
         if (d.isDirectory()) queue.push(full);
         const name = normalizeForSearch(d.name);
         if (!terms.every((t) => name.includes(t))) continue;
-        if (entries.length >= limit) {
+        if (found.length >= limit) {
           truncated = true;
           break;
         }
-        const entry = await this.describe(base, full);
-        if (entry) entries.push(entry);
+        found.push(full);
       }
     }
-    return { entries, truncated };
+    // Descreve os resultados todos de uma vez (em paralelo), pela mesma ordem.
+    const described = await Promise.all(found.map((f) => this.describe(base, f)));
+    return { entries: described.filter((e): e is FileEntry => e !== null), truncated };
   }
 
   /**
@@ -436,15 +437,18 @@ export class FilesService {
     while (queue.length > 0 && files.length < RECENT_MAX_SCANNED) {
       const dir = queue.shift()!;
       const dirents = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
+      const inDir: string[] = [];
       for (const d of dirents) {
         if (d.name.endsWith(TEMP_SUFFIX)) continue;
         const full = path.join(dir, d.name);
         if (d.isDirectory()) queue.push(full);
-        else if (d.isFile()) {
-          const stat = await fsp.stat(full).catch(() => null);
-          if (stat) files.push({ full, mtime: stat.mtimeMs });
-        }
+        else if (d.isFile()) inDir.push(full);
       }
+      // As datas dos ficheiros de uma pasta leem-se em paralelo (não um a um).
+      const stats = await Promise.all(inDir.map((f) => fsp.stat(f).catch(() => null)));
+      stats.forEach((stat, i) => {
+        if (stat) files.push({ full: inDir[i]!, mtime: stat.mtimeMs });
+      });
     }
     files.sort((a, b) => b.mtime - a.mtime);
     const entries = await Promise.all(

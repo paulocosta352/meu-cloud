@@ -358,6 +358,8 @@ scripts/check.sh --all    # backend + frontend completos
 - [ ] iOS (Codemagic) e publicação nas lojas
 - Polimento da app:
   - [x] Modo escuro: claro, escuro ou o do dispositivo (escolhe-se em "A minha conta")
+  - [x] Navegação principal: barra em baixo no telemóvel e lateral no ecrã largo (Ficheiros ·
+        Fotos · Recentes · Mais), com o resto da app arrumado em grupos no "Mais"
   - [x] Animações: transições nativas entre ecrãs (no Android, o gesto "voltar" mostra o ecrã
         anterior) e passagem suave entre a carregar, erro e conteúdo nos ecrãs principais
   - [ ] Haptics: vibração ao tocar em botões e quando alguma coisa está a acontecer

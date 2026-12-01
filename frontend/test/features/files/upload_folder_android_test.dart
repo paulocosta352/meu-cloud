@@ -110,19 +110,22 @@ void main() {
     expect(api.requests.where((r) => r.path == '/files/folders'), isEmpty);
   });
 
-  testWidgets('erro do lado nativo (PlatformException) aparece numa mensagem amigável', (
-    tester,
-  ) async {
-    await pump(tester);
-    folders.error = PlatformException(code: 'saf', message: 'sem permissão');
-    await tester.tap(find.byTooltip('Enviar pasta'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.'),
-      findsOneWidget,
-    );
-    expect(uploadsCreated(), isEmpty);
-  });
+  testWidgets(
+    'erro do lado nativo (PlatformException) aparece numa mensagem amigável',
+    (tester) async {
+      await pump(tester);
+      folders.error = PlatformException(code: 'saf', message: 'sem permissão');
+      await tester.tap(find.byTooltip('Enviar pasta'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.',
+        ),
+        findsOneWidget,
+      );
+      expect(uploadsCreated(), isEmpty);
+    },
+  );
 
   testWidgets('erro nativo também aparece quando se usa o menu estreito', (
     tester,
@@ -134,7 +137,9 @@ void main() {
     await tester.tap(find.text('Enviar pasta'));
     await tester.pumpAndSettle();
     expect(
-      find.text('Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.'),
+      find.text(
+        'Não foi possível ler a pasta: Algo correu mal. Tenta outra vez.',
+      ),
       findsOneWidget,
     );
   });

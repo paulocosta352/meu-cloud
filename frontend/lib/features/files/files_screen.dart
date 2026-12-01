@@ -58,6 +58,7 @@ import '../../theme/app_theme.dart';
 import '../../core/ui/action_lock.dart';
 import '../../core/errors/friendly_error.dart';
 import '../backup/backup_indicator.dart';
+import '../home/more_screen.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -159,6 +160,15 @@ class FilesScreen extends StatefulWidget {
 }
 
 class _FilesScreenState extends State<FilesScreen> with ActionLock {
+  /// Separador da navegação principal (barra em baixo / barra lateral).
+  _HomeTab _tab = _HomeTab.files;
+
+  /// Separadores já abertos: os outros só se constroem quando se abrem.
+  final Set<_HomeTab> _visited = {_HomeTab.files};
+
+  /// Cada vez que se abre "Recentes", a lista volta a ser pedida.
+  int _recentRound = 0;
+
   Space _space = Space.personal;
 
   /// Separador "Comigo": pastas que outras pessoas partilharam comigo.
@@ -234,15 +244,12 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   }
 
   /// "Acesso rápido": recentes e favoritos. Ao escolher um, abre a pasta onde está.
-  Future<void> _openQuickAccess() async {
-    final item = await Navigator.of(context).push<SpacedEntry>(
-      MaterialPageRoute(
-        builder: (_) => QuickAccessScreen(favorites: widget.favorites!),
-      ),
-    );
-    await _loadFavorites();
-    if (item == null || !mounted) return;
+  /// Um item tocado no separador "Recentes": volta a Ficheiros e abre a pasta
+  /// (ou a pasta onde está o ficheiro).
+  void _openSpacedEntry(SpacedEntry item) {
+    _loadFavorites();
     setState(() {
+      _tab = _HomeTab.files;
       _incoming = false;
       _share = null;
       _shareFiles = null;
@@ -1292,84 +1299,74 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     ];
   }
 
+  void _openStorage() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => StorageScreen(
+        storage: widget.storage!,
+        isAdmin: widget.user.isAdmin,
+        external: widget.external,
+        network: widget.network,
+        health: widget.health,
+        serverBackup: widget.serverBackup,
+        access: widget.access,
+        disks: widget.disks,
+        games: widget.games,
+      ),
+    ),
+  );
+
+  // Análise do sítio onde se está (espaço, pasta partilhada ou pasta de disco).
+  bool get _canAnalyse => !(_incoming && _share == null);
+  void _openAnalysis() => Navigator.of(context)
+      .push(
+        MaterialPageRoute<void>(
+          builder: (_) => SpaceAnalysisScreen(
+            files: _files,
+            space: _space,
+            permanentDelete: _share?.isDisk ?? false,
+            readOnly: _readOnly,
+          ),
+        ),
+      )
+      .then((_) => _refresh());
+
+  void _openVault() => Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => VaultScreen(vault: widget.vault!)),
+  );
+
+  void _openAccount() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => AccountScreen(
+        user: widget.user,
+        onDeleteAccount: widget.onDeleteAccount!,
+        language: widget.language,
+        theme: widget.theme,
+      ),
+    ),
+  );
+
+  void _openRequests() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MyRequestsScreen(requests: widget.requests!),
+    ),
+  );
+
+  void _openLinks() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MyLinksScreen(links: widget.links!),
+    ),
+  );
+
+  void _openBackup() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => BackupScreen(backup: widget.backup!),
+    ),
+  );
+
   /// Ações normais da barra. Em ecrãs estreitos (telemóvel), as menos usadas vão
   /// para um menu "Mais opções" para não ficarem cortadas.
   List<Widget> _normalActions(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 600;
-    void openStorage() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => StorageScreen(
-          storage: widget.storage!,
-          isAdmin: widget.user.isAdmin,
-          external: widget.external,
-          network: widget.network,
-          health: widget.health,
-          serverBackup: widget.serverBackup,
-          access: widget.access,
-          disks: widget.disks,
-          games: widget.games,
-        ),
-      ),
-    );
-
-    // Análise do sítio onde se está (espaço, pasta partilhada ou pasta de disco).
-    final canAnalyse = !(_incoming && _share == null);
-    void openAnalysis() => Navigator.of(context)
-        .push(
-          MaterialPageRoute<void>(
-            builder: (_) => SpaceAnalysisScreen(
-              files: _files,
-              space: _space,
-              permanentDelete: _share?.isDisk ?? false,
-              readOnly: _readOnly,
-            ),
-          ),
-        )
-        .then((_) => _refresh());
-
-    // Fotos do espaço pessoal ou do partilhado (não de pastas partilhadas nem de discos).
-    final canPhotos = !_incoming;
-    void openPhotos() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PhotosScreen(files: widget.files, space: _space),
-      ),
-    );
-
-    void openVault() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => VaultScreen(vault: widget.vault!),
-      ),
-    );
-
-    void openAccount() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AccountScreen(
-          user: widget.user,
-          onDeleteAccount: widget.onDeleteAccount!,
-          language: widget.language,
-          theme: widget.theme,
-        ),
-      ),
-    );
-
-    void openRequests() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MyRequestsScreen(requests: widget.requests!),
-      ),
-    );
-
-    void openLinks() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => MyLinksScreen(links: widget.links!),
-      ),
-    );
-
-    void openBackup() => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => BackupScreen(backup: widget.backup!),
-      ),
-    );
-
     final sortMenu = PopupMenuButton<Object>(
       icon: const Icon(Icons.sort),
       tooltip: context.l10n.sort,
@@ -1415,14 +1412,20 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       ],
     );
 
+    // Só as ações da pasta: o resto da app está na navegação (Fotos, Recentes, Mais).
+    // No telemóvel, as menos usadas vão para "Mais opções" (Lei de Hick).
     final actions = <Widget>[
-      IconButton(
-        icon: const Icon(Icons.create_new_folder),
-        tooltip: context.l10n.newFolder,
-        onPressed: _readOnly || isRunning('createFolder')
-            ? null
-            : _createFolder,
-      ),
+      // Fotos por enviar ficam à vista (só aparece enquanto há trabalho por acabar).
+      if (widget.backup != null)
+        BackupIndicator(backup: widget.backup!, onOpen: _openBackup),
+      if (!narrow)
+        IconButton(
+          icon: const Icon(Icons.create_new_folder),
+          tooltip: context.l10n.newFolder,
+          onPressed: _readOnly || isRunning('createFolder')
+              ? null
+              : _createFolder,
+        ),
       if (_folders != null && !narrow)
         IconButton(
           icon: const Icon(Icons.drive_folder_upload),
@@ -1434,182 +1437,50 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         tooltip: context.l10n.search,
         onPressed: _openSearch,
       ),
-      if (widget.favorites != null)
+      if (!narrow)
         IconButton(
-          icon: const Icon(Icons.history),
-          tooltip: context.l10n.recentAndFavorites,
-          onPressed: _openQuickAccess,
+          icon: const Icon(Icons.checklist),
+          tooltip: context.l10n.select,
+          onPressed: () => setState(() => _selecting = true),
         ),
-      IconButton(
-        icon: const Icon(Icons.checklist),
-        tooltip: context.l10n.select,
-        onPressed: () => setState(() => _selecting = true),
-      ),
       sortMenu,
       viewMenu,
-    ];
-    // Fotos por enviar ficam à vista (só aparece enquanto há trabalho por acabar).
-    if (widget.backup != null) {
-      actions.insert(
-        0,
-        BackupIndicator(backup: widget.backup!, onOpen: openBackup),
-      );
-    }
-    if (narrow) {
-      actions.add(
+      if (narrow)
         PopupMenuButton<String>(
           tooltip: context.l10n.moreOptions,
           onSelected: (v) {
+            if (v == 'new-folder') _createFolder();
             if (v == 'upload-folder') _uploadFolder();
-            if (v == 'trash') _openTrash();
-            if (v == 'storage') openStorage();
-            if (v == 'backup') openBackup();
-            if (v == 'links') openLinks();
-            if (v == 'requests') openRequests();
-            if (v == 'account') openAccount();
-            if (v == 'analysis') openAnalysis();
-            if (v == 'photos') openPhotos();
-            if (v == 'vault') openVault();
-            if (v == 'logout') widget.onLogout();
+            if (v == 'select') setState(() => _selecting = true);
           },
           itemBuilder: (_) => [
+            PopupMenuItem(
+              value: 'new-folder',
+              enabled: !_readOnly && !isRunning('createFolder'),
+              child: ListTile(
+                leading: const Icon(Icons.create_new_folder),
+                title: Text(context.l10n.newFolder),
+              ),
+            ),
             if (_folders != null)
               PopupMenuItem(
                 value: 'upload-folder',
                 enabled: _uploadProgress == null,
-                child: Text(context.l10n.uploadFolder),
-              ),
-            if (widget.trash != null)
-              PopupMenuItem(value: 'trash', child: Text(context.l10n.trash)),
-            if (widget.storage != null)
-              PopupMenuItem(
-                value: 'storage',
-                child: Text(context.l10n.storageTitle),
-              ),
-            if (widget.requests != null)
-              PopupMenuItem(
-                value: 'requests',
-                child: Text(context.l10n.myRequestsTitle),
-              ),
-            if (widget.links != null)
-              PopupMenuItem(
-                value: 'links',
-                child: Text(context.l10n.myLinksTitle),
-              ),
-            if (widget.backup != null)
-              PopupMenuItem(
-                value: 'backup',
-                child: Text(context.l10n.backupTitle),
-              ),
-            if (widget.vault != null)
-              PopupMenuItem(
-                value: 'vault',
-                child: Text(context.l10n.vaultTitle),
-              ),
-            if (canPhotos)
-              PopupMenuItem(
-                value: 'photos',
-                child: Text(context.l10n.photosTitle),
-              ),
-            if (canAnalyse)
-              PopupMenuItem(
-                value: 'analysis',
-                child: Text(context.l10n.analysisOpen),
-              ),
-            if (widget.onDeleteAccount != null)
-              PopupMenuItem(
-                value: 'account',
-                child: Text(context.l10n.accountTitle),
+                child: ListTile(
+                  leading: const Icon(Icons.drive_folder_upload),
+                  title: Text(context.l10n.uploadFolder),
+                ),
               ),
             PopupMenuItem(
-              value: 'logout',
-              child: Text(context.l10n.logout(widget.user.username)),
+              value: 'select',
+              child: ListTile(
+                leading: const Icon(Icons.checklist),
+                title: Text(context.l10n.select),
+              ),
             ),
           ],
         ),
-      );
-    } else {
-      actions.addAll([
-        if (widget.trash != null)
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            tooltip: context.l10n.trash,
-            onPressed: _openTrash,
-          ),
-        if (widget.storage != null)
-          IconButton(
-            icon: const Icon(Icons.pie_chart),
-            tooltip: context.l10n.storageTitle,
-            onPressed: openStorage,
-          ),
-        if (widget.requests != null)
-          IconButton(
-            icon: const Icon(Icons.move_to_inbox),
-            tooltip: context.l10n.myRequestsTitle,
-            onPressed: openRequests,
-          ),
-        if (widget.links != null)
-          IconButton(
-            icon: const Icon(Icons.link),
-            tooltip: context.l10n.myLinksTitle,
-            onPressed: openLinks,
-          ),
-        if (widget.backup != null)
-          IconButton(
-            icon: const Icon(Icons.backup),
-            tooltip: context.l10n.backupTitle,
-            onPressed: openBackup,
-          ),
-        if (widget.vault != null)
-          IconButton(
-            icon: const Icon(Icons.enhanced_encryption),
-            tooltip: context.l10n.vaultTitle,
-            onPressed: openVault,
-          ),
-        if (canPhotos)
-          IconButton(
-            icon: const Icon(Icons.photo_library),
-            tooltip: context.l10n.photosTitle,
-            onPressed: openPhotos,
-          ),
-        if (canAnalyse)
-          IconButton(
-            icon: const Icon(Icons.donut_small),
-            tooltip: context.l10n.analysisOpen,
-            onPressed: openAnalysis,
-          ),
-        if (widget.user.isAdmin && widget.storage != null)
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: context.l10n.serverSettingsTitle,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ServerSettingsScreen(
-                  storage: widget.storage!,
-                  disks: widget.disks,
-                  external: widget.external,
-                  health: widget.health,
-                  serverBackup: widget.serverBackup,
-                  access: widget.access,
-                  network: widget.network,
-                  games: widget.games,
-                ),
-              ),
-            ),
-          ),
-        if (widget.onDeleteAccount != null)
-          IconButton(
-            icon: const Icon(Icons.manage_accounts),
-            tooltip: context.l10n.accountTitle,
-            onPressed: openAccount,
-          ),
-        IconButton(
-          icon: const Icon(Icons.logout),
-          tooltip: context.l10n.logout(widget.user.username),
-          onPressed: widget.onLogout,
-        ),
-      ]);
-    }
+    ];
     return actions;
   }
 
@@ -1703,11 +1574,14 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      // Botão "voltar" do Android: sobe uma pasta em vez de fechar a app.
-      canPop: _atTop && !_selecting && !_searchOpen,
+      // Botão "voltar" do Android: noutro separador volta a Ficheiros; em
+      // Ficheiros sobe uma pasta em vez de fechar a app.
+      canPop: _tab == _HomeTab.files && _atTop && !_selecting && !_searchOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        if (_selecting) {
+        if (_tab != _HomeTab.files) {
+          setState(() => _tab = _HomeTab.files);
+        } else if (_selecting) {
           setState(_exitSelection);
         } else if (_searchOpen) {
           _closeSearch();
@@ -1715,159 +1589,335 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
           _goUp();
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: _selecting
-              ? IconButton(
-                  icon: const Icon(Icons.close),
-                  tooltip: context.l10n.cancelSelection,
-                  onPressed: () => setState(_exitSelection),
-                )
-              : _searchOpen
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  tooltip: context.l10n.closeSearch,
-                  onPressed: _closeSearch,
-                )
-              : _atTop
-              ? null
-              : IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: _goUp,
-                ),
-          title: _searchOpen && !_selecting
-              ? TextField(
-                  controller: _searchText,
-                  autofocus: true,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: _path.isEmpty
-                        ? context.l10n.searchEverywhere
-                        : context.l10n.searchIn(_path.split('/').last),
-                    border: InputBorder.none,
-                  ),
-                  onChanged: _onSearchChanged,
-                  onSubmitted: (_) {
-                    _searchDebounce?.cancel();
-                    setState(_load);
-                  },
-                )
-              : Text(
-                  _selecting
-                      ? context.l10n.selectedCount(_selected.length)
-                      : _path.isEmpty
-                      ? (_share?.name ?? context.l10n.appTitle)
-                      : _path.split('/').last,
-                ),
-          actions: _selecting
-              ? _selectionActions()
-              : _searchOpen
-              ? [
-                  if (_query.isNotEmpty)
-                    IconButton(
-                      icon: const Icon(Icons.clear),
-                      tooltip: context.l10n.clear,
-                      onPressed: () => setState(() {
-                        _searchText.clear();
-                        _load();
-                      }),
-                    ),
-                  IconButton(
-                    icon: const Icon(Icons.checklist),
-                    tooltip: context.l10n.select,
-                    onPressed: () => setState(() => _selecting = true),
-                  ),
-                ]
-              : _normalActions(context),
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(_transfer == null ? 60 : 80),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: SegmentedButton<String>(
-                    segments: [
-                      ButtonSegment(
-                        value: 'personal',
-                        label: Text(context.l10n.spacePersonal),
-                        icon: Icon(Icons.person),
-                      ),
-                      ButtonSegment(
-                        value: 'shared',
-                        label: Text(context.l10n.spaceShared),
-                        icon: Icon(Icons.group),
-                      ),
-                      if (widget.shares != null)
-                        ButtonSegment(
-                          value: 'incoming',
-                          label: Text(context.l10n.spaceIncoming),
-                          icon: Icon(Icons.folder_shared),
-                        ),
-                    ],
-                    selected: {
-                      _incoming
-                          ? 'incoming'
-                          : (_space == Space.shared ? 'shared' : 'personal'),
-                    },
-                    onSelectionChanged: (s) => _selectTab(s.first),
-                  ),
-                ),
-                if (_uploadProgress != null)
-                  LinearProgressIndicator(value: _uploadProgress)
-                else if (_downloadProgress != null)
-                  LinearProgressIndicator(value: _downloadProgress),
-                if (_transfer != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2),
-                    child: Text(
-                      _transferText(
-                        _transfer!,
-                        upload: _uploadProgress != null,
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+      child: _buildNavigation(context),
+    );
+  }
+
+  List<_HomeTab> get _tabs => [
+    _HomeTab.files,
+    _HomeTab.photos,
+    if (widget.favorites != null) _HomeTab.recent,
+    _HomeTab.more,
+  ];
+
+  void _selectHomeTab(_HomeTab tab) => setState(() {
+    if (tab == _HomeTab.recent) _recentRound++;
+    _tab = tab;
+    _visited.add(tab);
+  });
+
+  /// Barra de navegação em baixo (telemóvel) ou lateral (ecrã largo, ≥ 600 px),
+  /// com Ficheiros · Fotos · Recentes · Mais. Cada separador guarda o seu estado.
+  Widget _buildNavigation(BuildContext context) {
+    final l = context.l10n;
+    final tabs = _tabs;
+    final index = tabs.indexOf(_tab).clamp(0, tabs.length - 1);
+    (IconData, IconData, String) look(_HomeTab t) => switch (t) {
+      _HomeTab.files => (Icons.folder_outlined, Icons.folder, l.navFiles),
+      _HomeTab.photos => (
+        Icons.photo_library_outlined,
+        Icons.photo_library,
+        l.photosTitle,
+      ),
+      _HomeTab.recent => (Icons.history, Icons.history, l.quickRecent),
+      _HomeTab.more => (Icons.menu, Icons.menu, l.navMore),
+    };
+    final body = IndexedStack(
+      index: index,
+      children: [
+        for (final t in tabs)
+          _visited.contains(t)
+              ? _buildTab(context, t)
+              : const SizedBox.shrink(),
+      ],
+    );
+
+    if (MediaQuery.sizeOf(context).width >= 600) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: index,
+              labelType: NavigationRailLabelType.all,
+              onDestinationSelected: (i) => _selectHomeTab(tabs[i]),
+              destinations: [
+                for (final t in tabs)
+                  NavigationRailDestination(
+                    icon: Icon(look(t).$1),
+                    selectedIcon: Icon(look(t).$2),
+                    label: Text(look(t).$3),
                   ),
               ],
             ),
-          ),
-        ),
-        bottomNavigationBar: _clipboard == null
-            ? null
-            : _ClipboardBar(
-                clipboard: _clipboard!,
-                busy: _pasting,
-                onPaste: _paste,
-                onCancel: () => setState(() => _clipboard = null),
-              ),
-        floatingActionButton: _readOnly
-            ? null
-            : FloatingActionButton.extended(
-                onPressed: _uploadProgress == null ? _upload : null,
-                icon: const Icon(Icons.upload),
-                label: Text(context.l10n.upload),
-              ),
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: _incoming && _share == null
-                  ? _buildIncoming()
-                  : _buildList(context),
-            ),
-            if (_dragOver)
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: _DropOverlay(
-                    target: _path.isNotEmpty
-                        ? _path.split('/').last
-                        : (_share?.name ??
-                              (_space == Space.shared
-                                  ? context.l10n.spaceShared
-                                  : context.l10n.spacePersonal)),
-                  ),
-                ),
-              ),
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
           ],
         ),
+      );
+    }
+    return Scaffold(
+      body: body,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (i) => _selectHomeTab(tabs[i]),
+        destinations: [
+          for (final t in tabs)
+            NavigationDestination(
+              icon: Icon(look(t).$1),
+              selectedIcon: Icon(look(t).$2),
+              label: look(t).$3,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab(BuildContext context, _HomeTab tab) => switch (tab) {
+    _HomeTab.files => _buildFilesTab(context),
+    // Fotos do espaço aberto (pessoal ou partilhado; em "Comigo", as pessoais).
+    _HomeTab.photos => PhotosScreen(
+      key: ValueKey(_photosSpace),
+      files: widget.files,
+      space: _photosSpace,
+    ),
+    _HomeTab.recent => QuickAccessScreen(
+      key: ValueKey(_recentRound),
+      favorites: widget.favorites!,
+      onOpen: _openSpacedEntry,
+    ),
+    _HomeTab.more => _buildMore(context),
+  };
+
+  Space get _photosSpace => _incoming ? Space.personal : _space;
+
+  /// Separador "Mais": o resto da app, em grupos (Partilha, Ferramentas, Conta).
+  Widget _buildMore(BuildContext context) {
+    final l = context.l10n;
+    return MoreScreen(
+      user: widget.user,
+      sharing: [
+        if (widget.links != null)
+          MoreItem(icon: Icons.link, label: l.myLinksTitle, onTap: _openLinks),
+        if (widget.requests != null)
+          MoreItem(
+            icon: Icons.move_to_inbox,
+            label: l.myRequestsTitle,
+            onTap: _openRequests,
+          ),
+      ],
+      tools: [
+        if (widget.backup != null)
+          MoreItem(
+            icon: Icons.backup,
+            label: l.backupTitle,
+            onTap: _openBackup,
+          ),
+        if (widget.vault != null)
+          MoreItem(
+            icon: Icons.enhanced_encryption,
+            label: l.vaultTitle,
+            onTap: _openVault,
+          ),
+        if (widget.trash != null)
+          MoreItem(
+            icon: Icons.delete_outline,
+            label: l.trash,
+            onTap: _openTrash,
+          ),
+        if (_canAnalyse)
+          MoreItem(
+            icon: Icons.donut_small,
+            label: l.analysisOpen,
+            onTap: _openAnalysis,
+          ),
+        if (widget.storage != null)
+          MoreItem(
+            icon: Icons.pie_chart,
+            label: l.storageTitle,
+            onTap: _openStorage,
+          ),
+      ],
+      account: [
+        if (widget.onDeleteAccount != null)
+          MoreItem(
+            icon: Icons.manage_accounts,
+            label: l.accountTitle,
+            onTap: _openAccount,
+          ),
+        if (widget.user.isAdmin && widget.storage != null)
+          MoreItem(
+            icon: Icons.settings,
+            label: l.serverSettingsTitle,
+            onTap: _openServerSettings,
+          ),
+      ],
+      onLogout: widget.onLogout,
+    );
+  }
+
+  void _openServerSettings() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ServerSettingsScreen(
+        storage: widget.storage!,
+        disks: widget.disks,
+        external: widget.external,
+        health: widget.health,
+        serverBackup: widget.serverBackup,
+        access: widget.access,
+        network: widget.network,
+        games: widget.games,
+      ),
+    ),
+  );
+
+  /// O separador Ficheiros: a lista estilo Explorador, como sempre.
+  Widget _buildFilesTab(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: _selecting
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: context.l10n.cancelSelection,
+                onPressed: () => setState(_exitSelection),
+              )
+            : _searchOpen
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: context.l10n.closeSearch,
+                onPressed: _closeSearch,
+              )
+            : _atTop
+            ? null
+            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: _goUp),
+        title: _searchOpen && !_selecting
+            ? TextField(
+                controller: _searchText,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: _path.isEmpty
+                      ? context.l10n.searchEverywhere
+                      : context.l10n.searchIn(_path.split('/').last),
+                  border: InputBorder.none,
+                ),
+                onChanged: _onSearchChanged,
+                onSubmitted: (_) {
+                  _searchDebounce?.cancel();
+                  setState(_load);
+                },
+              )
+            : Text(
+                _selecting
+                    ? context.l10n.selectedCount(_selected.length)
+                    : _path.isEmpty
+                    ? (_share?.name ?? context.l10n.appTitle)
+                    : _path.split('/').last,
+              ),
+        actions: _selecting
+            ? _selectionActions()
+            : _searchOpen
+            ? [
+                if (_query.isNotEmpty)
+                  IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: context.l10n.clear,
+                    onPressed: () => setState(() {
+                      _searchText.clear();
+                      _load();
+                    }),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.checklist),
+                  tooltip: context.l10n.select,
+                  onPressed: () => setState(() => _selecting = true),
+                ),
+              ]
+            : _normalActions(context),
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(_transfer == null ? 60 : 80),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: SegmentedButton<String>(
+                  segments: [
+                    ButtonSegment(
+                      value: 'personal',
+                      label: Text(context.l10n.spacePersonal),
+                      icon: Icon(Icons.person),
+                    ),
+                    ButtonSegment(
+                      value: 'shared',
+                      label: Text(context.l10n.spaceShared),
+                      icon: Icon(Icons.group),
+                    ),
+                    if (widget.shares != null)
+                      ButtonSegment(
+                        value: 'incoming',
+                        label: Text(context.l10n.spaceIncoming),
+                        icon: Icon(Icons.folder_shared),
+                      ),
+                  ],
+                  selected: {
+                    _incoming
+                        ? 'incoming'
+                        : (_space == Space.shared ? 'shared' : 'personal'),
+                  },
+                  onSelectionChanged: (s) => _selectTab(s.first),
+                ),
+              ),
+              if (_uploadProgress != null)
+                LinearProgressIndicator(value: _uploadProgress)
+              else if (_downloadProgress != null)
+                LinearProgressIndicator(value: _downloadProgress),
+              if (_transfer != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    _transferText(_transfer!, upload: _uploadProgress != null),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _clipboard == null
+          ? null
+          : _ClipboardBar(
+              clipboard: _clipboard!,
+              busy: _pasting,
+              onPaste: _paste,
+              onCancel: () => setState(() => _clipboard = null),
+            ),
+      floatingActionButton: _readOnly
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _uploadProgress == null ? _upload : null,
+              icon: const Icon(Icons.upload),
+              label: Text(context.l10n.upload),
+            ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: _incoming && _share == null
+                ? _buildIncoming()
+                : _buildList(context),
+          ),
+          if (_dragOver)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: _DropOverlay(
+                  target: _path.isNotEmpty
+                      ? _path.split('/').last
+                      : (_share?.name ??
+                            (_space == Space.shared
+                                ? context.l10n.spaceShared
+                                : context.l10n.spacePersonal)),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -2501,3 +2551,6 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
     );
   }
 }
+
+/// Os separadores da navegação principal.
+enum _HomeTab { files, photos, recent, more }

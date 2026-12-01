@@ -8,6 +8,7 @@ import 'package:meu_cloud/features/trash/trash_repository.dart';
 
 import '../../helpers/analysis_json.dart';
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/home_navigation.dart';
 
 const _wide = Size(1200, 900);
 const _narrow = Size(420, 900);
@@ -100,7 +101,7 @@ void main() {
   }
 
   Future<void> openMenu(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Mais opções'));
+    await tapHomeTab(tester, 'Mais');
     await tester.pumpAndSettle();
   }
 
@@ -108,16 +109,17 @@ void main() {
       .where((r) => r.method == 'GET' && r.path == '/analysis')
       .toList();
 
-  group('ecrã largo (ícone na barra)', () {
+  group('ecrã largo (barra lateral, separador Mais)', () {
     testWidgets('no topo do espaço pessoal o ícone existe', (tester) async {
       await pump(tester, size: _wide);
-      expect(find.byTooltip('Análise de espaço'), findsOneWidget);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Análise de espaço'), findsOneWidget);
       expect(find.byIcon(Icons.donut_small), findsOneWidget);
     });
 
     testWidgets('tocar abre a análise do espaço atual', (tester) async {
       await pump(tester, size: _wide);
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       expect(find.text('Duplicados'), findsOneWidget);
       expect(analysisGets().single.query, {'space': 'personal'});
@@ -127,7 +129,7 @@ void main() {
       await pump(tester, size: _wide);
       await tester.tap(find.text('Partilhado'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       expect(analysisGets().single.query, {'space': 'shared'});
     });
@@ -138,7 +140,8 @@ void main() {
       await pump(tester, size: _wide);
       await tester.tap(find.text('Docs'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Análise de espaço'), findsOneWidget);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Análise de espaço'), findsOneWidget);
     });
 
     testWidgets('na lista do separador Comigo o ícone está escondido', (
@@ -147,7 +150,8 @@ void main() {
       await pump(tester, size: _wide);
       await openComigo(tester);
       expect(find.text('Família'), findsOneWidget);
-      expect(find.byTooltip('Análise de espaço'), findsNothing);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Análise de espaço'), findsNothing);
     });
 
     testWidgets('dentro de uma pasta partilhada pede ?share=', (tester) async {
@@ -155,7 +159,7 @@ void main() {
       await openComigo(tester);
       await tester.tap(find.text('Família'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       final q = analysisGets().single.query!;
       expect(q['share'], '7');
@@ -167,7 +171,7 @@ void main() {
       await openComigo(tester);
       await tester.tap(find.text('Fotos antigas'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       final q = analysisGets().single.query!;
       expect(q['external'], '3');
@@ -179,10 +183,12 @@ void main() {
     ) async {
       await pump(tester, size: _wide);
       final before = api.requests.where((r) => r.path == '/files').length;
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
+      // Volta-se ao separador "Mais"; a lista de ficheiros já foi pedida de novo.
+      await tapHomeTab(tester, 'Ficheiros');
       expect(find.text('Docs'), findsOneWidget);
       expect(
         api.requests.where((r) => r.path == '/files').length,
@@ -197,7 +203,7 @@ void main() {
       await openComigo(tester);
       await tester.tap(find.text(folder));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(Tab, 'Duplicados'));
       await tester.pumpAndSettle();
@@ -255,7 +261,7 @@ void main() {
 
     testWidgets('no espaço pessoal pode apagar', (tester) async {
       await pump(tester, size: _wide);
-      await tester.tap(find.byTooltip('Análise de espaço'));
+      await openFromMore(tester, 'Análise de espaço');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(Tab, 'Duplicados'));
       await tester.pumpAndSettle();
@@ -263,7 +269,7 @@ void main() {
     });
   });
 
-  group('ecrã estreito (menu "Mais opções")', () {
+  group('ecrã estreito (barra em baixo, separador Mais)', () {
     testWidgets('o menu tem "Análise de espaço" no topo do espaço pessoal', (
       tester,
     ) async {

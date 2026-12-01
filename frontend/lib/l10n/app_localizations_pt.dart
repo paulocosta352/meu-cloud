@@ -859,6 +859,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get moreOptions => 'Mais opções';
 
   @override
+  String get navFiles => 'Ficheiros';
+
+  @override
+  String get navMore => 'Mais';
+
+  @override
+  String get moreSharing => 'Partilha';
+
+  @override
+  String get moreTools => 'Ferramentas';
+
+  @override
+  String get moreAccount => 'Conta';
+
+  @override
   String get trash => 'Lixo';
 
   @override

@@ -52,6 +52,9 @@ lib/
     │                         estado em ficheiros partilhados com o segundo plano (com trinco),
     │                         agendamento com o WorkManager, o ecrã "Backup de fotos" e o
     │                         BackupIndicator (fotos por enviar, na barra da lista de ficheiros)
+    ├── home/                 separador "Mais" (MoreScreen: Partilha, Ferramentas, Conta). A navegação
+    │                         principal (Ficheiros · Fotos · Recentes · Mais; barra em baixo no telemóvel,
+    │                         lateral a partir de 600 px) vive no FilesScreen, que tem as ligações a tudo
     ├── files/                lista estilo Explorador (e a pesquisa, também dentro dos ficheiros): vistas, ordenação, miniaturas, seleção,
     │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
     │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em

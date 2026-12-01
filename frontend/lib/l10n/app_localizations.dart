@@ -1562,6 +1562,36 @@ abstract class AppLocalizations {
   /// **'Mais opções'**
   String get moreOptions;
 
+  /// No description provided for @navFiles.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficheiros'**
+  String get navFiles;
+
+  /// No description provided for @navMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mais'**
+  String get navMore;
+
+  /// No description provided for @moreSharing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilha'**
+  String get moreSharing;
+
+  /// No description provided for @moreTools.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferramentas'**
+  String get moreTools;
+
+  /// No description provided for @moreAccount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conta'**
+  String get moreAccount;
+
   /// No description provided for @trash.
   ///
   /// In pt, this message translates to:

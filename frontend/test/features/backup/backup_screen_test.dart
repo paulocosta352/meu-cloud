@@ -10,6 +10,7 @@ import 'package:meu_cloud/features/files/files_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_backup.dart';
+import '../../helpers/home_navigation.dart';
 
 void main() {
   late MemoryBackupStore store;
@@ -266,7 +267,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Mais opções'));
+      await tapHomeTab(tester, 'Mais');
       await tester.pumpAndSettle();
     }
 

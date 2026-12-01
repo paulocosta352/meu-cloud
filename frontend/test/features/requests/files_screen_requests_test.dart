@@ -9,6 +9,7 @@ import 'package:meu_cloud/features/shares/shares_repository.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/request_json.dart';
+import '../../helpers/home_navigation.dart';
 
 Map<String, dynamic> _file(String name) => {
   'name': name,
@@ -179,7 +180,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      await tester.tap(find.byTooltip('Mais opções'));
+      await tapHomeTab(tester, 'Mais');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Os meus pedidos'));
       await tester.pumpAndSettle();
@@ -196,7 +197,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, width: 1200);
-      await tester.tap(find.byTooltip('Os meus pedidos'));
+      await openFromMore(tester, 'Os meus pedidos');
       await tester.pumpAndSettle();
       expect(find.byType(MyRequestsScreen), findsOneWidget);
     });
@@ -205,7 +206,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, withRequests: false);
-      await tester.tap(find.byTooltip('Mais opções'));
+      await tapHomeTab(tester, 'Mais');
       await tester.pumpAndSettle();
       expect(find.text('Os meus pedidos'), findsNothing);
     });
@@ -214,7 +215,8 @@ void main() {
       tester,
     ) async {
       await pump(tester, withRequests: false, width: 1200);
-      expect(find.byTooltip('Os meus pedidos'), findsNothing);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Os meus pedidos'), findsNothing);
     });
   });
 }

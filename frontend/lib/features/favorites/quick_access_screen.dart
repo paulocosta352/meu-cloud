@@ -14,10 +14,14 @@ class QuickAccessScreen extends StatelessWidget {
     super.key,
     required this.favorites,
     this.initialTab = 0,
+    this.onOpen,
   });
 
   final FavoritesRepository favorites;
   final int initialTab;
+
+  /// Como separador da navegação: tocar num item chama isto em vez de fechar o ecrã.
+  final ValueChanged<SpacedEntry>? onOpen;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
@@ -35,10 +39,15 @@ class QuickAccessScreen extends StatelessWidget {
       ),
       body: TabBarView(
         children: [
-          _EntryList(load: favorites.recent, empty: context.l10n.quickNoFiles),
+          _EntryList(
+            load: favorites.recent,
+            empty: context.l10n.quickNoFiles,
+            onOpen: onOpen,
+          ),
           _EntryList(
             load: favorites.favorites,
             empty: context.l10n.quickNoFavorites,
+            onOpen: onOpen,
           ),
         ],
       ),
@@ -47,10 +56,11 @@ class QuickAccessScreen extends StatelessWidget {
 }
 
 class _EntryList extends StatefulWidget {
-  const _EntryList({required this.load, required this.empty});
+  const _EntryList({required this.load, required this.empty, this.onOpen});
 
   final Future<List<SpacedEntry>> Function() load;
   final String empty;
+  final ValueChanged<SpacedEntry>? onOpen;
 
   @override
   State<_EntryList> createState() => _EntryListState();
@@ -96,7 +106,9 @@ class _EntryListState extends State<_EntryList> {
               ),
               title: Text(item.entry.name),
               subtitle: Text(_where(item)),
-              onTap: () => Navigator.of(context).pop(item),
+              onTap: () => widget.onOpen != null
+                  ? widget.onOpen!(item)
+                  : Navigator.of(context).pop(item),
             ),
         ],
       );

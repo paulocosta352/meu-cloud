@@ -898,6 +898,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More options';
 
   @override
+  String get navFiles => 'Files';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get moreSharing => 'Sharing';
+
+  @override
+  String get moreTools => 'Tools';
+
+  @override
+  String get moreAccount => 'Account';
+
+  @override
   String get trash => 'Trash';
 
   @override

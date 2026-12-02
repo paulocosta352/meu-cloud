@@ -41,7 +41,13 @@ class _InvitesScreenState extends State<InvitesScreen>
         _error = null;
       });
     } catch (e, s) {
-      if (mounted) setState(() => _error = friendlyError(e, s));
+      if (!mounted) return;
+      // Com a lista já à vista, uma falha ao atualizar não a esconde: só avisa.
+      if (_items != null) {
+        _snack(friendlyError(e, s));
+      } else {
+        setState(() => _error = friendlyError(e, s));
+      }
     }
   }
 
@@ -251,10 +257,21 @@ class _NewInviteDialogState extends State<_NewInviteDialog> {
 }
 
 /// Mostra o código acabado de criar, com Copiar e Partilhar.
-class _InviteCodeDialog extends StatelessWidget {
+class _InviteCodeDialog extends StatefulWidget {
   const _InviteCodeDialog({required this.code});
 
   final String code;
+
+  @override
+  State<_InviteCodeDialog> createState() => _InviteCodeDialogState();
+}
+
+class _InviteCodeDialogState extends State<_InviteCodeDialog> {
+  /// O aviso de "copiado" fica no próprio botão: uma SnackBar ficaria por
+  /// baixo da barreira escura do diálogo.
+  bool _copied = false;
+
+  String get code => widget.code;
 
   @override
   Widget build(BuildContext context) {
@@ -281,14 +298,11 @@ class _InviteCodeDialog extends StatelessWidget {
             alignment: WrapAlignment.center,
             children: [
               OutlinedButton.icon(
-                icon: const Icon(Icons.copy),
-                label: Text(l.copy),
+                icon: Icon(_copied ? Icons.check : Icons.copy),
+                label: Text(_copied ? l.invitesCopied : l.copy),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code));
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(SnackBar(content: Text(l.invitesCopied)));
-                  }
+                  if (mounted) setState(() => _copied = true);
                 },
               ),
               OutlinedButton.icon(

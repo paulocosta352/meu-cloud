@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
@@ -146,6 +147,55 @@ void main() {
       '/invites/5',
     );
     expect(find.text('Ainda não há convites.'), findsOneWidget);
+  });
+
+  testWidgets('falha ao atualizar mantém a lista e só avisa', (tester) async {
+    invites = [_invite(5, 'active')];
+    await pump(tester);
+    api.responder = (_) async =>
+        throw const ApiException(code: 'X', message: 'Sem ligação');
+    await tester.drag(find.byType(ListView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Por usar'), findsOneWidget);
+    expect(find.text('Tentar outra vez'), findsNothing);
+    expect(find.text('Sem ligação'), findsOneWidget); // na SnackBar
+  });
+
+  testWidgets('Copiar mostra "Código copiado" no próprio diálogo', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pump(tester);
+    await tester.tap(find.text('Novo convite'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Criar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copiar'));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Código copiado'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+    expect(copied, 'K7RM-2XQP-9HTA');
   });
 
   testWidgets('erro ao carregar mostra a mensagem e "Tentar outra vez"', (

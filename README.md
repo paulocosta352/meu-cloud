@@ -55,7 +55,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   redundância entre discos é feita pelo sistema de ficheiros (ZFS).
 
 **Contas e segurança**
-- **Registo só por convite** (códigos de uso único com validade) e recuperação de password
+- **Registo só por convite** (códigos de uso único com validade, criados e revogados na app em
+  Mais → Convites; "Tenho um convite" no ecrã de entrada), mudar password/email em "A minha
+  conta" e recuperação de password
   por código enviado por email.
 - **Português e inglês**: a app usa a língua do dispositivo (português se não for nenhuma
   das duas) e pode mudar-se em "A minha conta" ou no ecrã de login. As frases estão em

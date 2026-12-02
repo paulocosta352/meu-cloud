@@ -18,6 +18,8 @@ import '../photos/photos_screen.dart';
 import '../versions/versions_screen.dart';
 import '../vault/vault_repository.dart';
 import '../vault/vault_screen.dart';
+import '../invites/invites_repository.dart';
+import '../invites/invites_screen.dart';
 import '../auth/account_screen.dart';
 import '../auth/auth_repository.dart';
 import '../backup/backup_screen.dart';
@@ -87,6 +89,9 @@ class FilesScreen extends StatefulWidget {
     this.access,
     this.disks,
     this.games,
+    this.invites,
+    this.onChangePassword,
+    this.onChangeEmail,
   });
 
   final FilesRepository files;
@@ -155,6 +160,14 @@ class FilesScreen extends StatefulWidget {
 
   /// Disco de jogos (admin), no ecrã Armazenamento.
   final GameDiskRepository? games;
+
+  /// Convites para novas contas (admin), no separador Mais.
+  final InvitesRepository? invites;
+
+  /// Mudar a password / o email da conta, em "A minha conta".
+  final Future<void> Function(String current, String newPassword)?
+  onChangePassword;
+  final Future<void> Function(String current, String email)? onChangeEmail;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1340,9 +1353,17 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       builder: (_) => AccountScreen(
         user: widget.user,
         onDeleteAccount: widget.onDeleteAccount!,
+        onChangePassword: widget.onChangePassword,
+        onChangeEmail: widget.onChangeEmail,
         language: widget.language,
         theme: widget.theme,
       ),
+    ),
+  );
+
+  void _openInvites() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => InvitesScreen(invites: widget.invites!),
     ),
   );
 
@@ -1749,6 +1770,12 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
             icon: Icons.manage_accounts,
             label: l.accountTitle,
             onTap: _openAccount,
+          ),
+        if (widget.user.isAdmin && widget.invites != null)
+          MoreItem(
+            icon: Icons.person_add,
+            label: l.invitesTitle,
+            onTap: _openInvites,
           ),
         if (widget.user.isAdmin && widget.storage != null)
           MoreItem(

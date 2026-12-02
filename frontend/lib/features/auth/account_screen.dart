@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
+import '../../core/errors/friendly_error.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
@@ -8,12 +9,15 @@ import '../../theme/theme_picker.dart';
 import '../../theme/theme_settings.dart';
 import 'auth_repository.dart';
 
-/// "A minha conta": quem está com sessão iniciada, a língua, o tema e "Apagar conta".
+/// "A minha conta": quem está com sessão iniciada, a língua, o tema, mudar a
+/// password e o email, e "Apagar conta".
 class AccountScreen extends StatelessWidget {
   const AccountScreen({
     super.key,
     required this.user,
     required this.onDeleteAccount,
+    this.onChangePassword,
+    this.onChangeEmail,
     this.language,
     this.theme,
   });
@@ -29,6 +33,13 @@ class AccountScreen extends StatelessWidget {
   /// Apaga a conta com a password indicada (e termina a sessão). Lança
   /// [ApiException] se a password estiver errada ou se for o último admin.
   final Future<void> Function(String password) onDeleteAccount;
+
+  /// Se definido, mostra "Mudar password" (password atual, nova).
+  final Future<void> Function(String current, String newPassword)?
+  onChangePassword;
+
+  /// Se definido, mostra "Mudar email" (password atual, novo email).
+  final Future<void> Function(String current, String email)? onChangeEmail;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +57,32 @@ class AccountScreen extends StatelessWidget {
           ),
           if (language != null) LanguagePicker(settings: language!),
           if (theme != null) ThemePicker(settings: theme!),
+          if (onChangePassword != null)
+            ListTile(
+              leading: const Icon(Icons.password),
+              title: Text(l.accountChangePassword),
+              onTap: () => _changeCredential(
+                context,
+                title: l.accountChangePassword,
+                newLabel: l.forgotNewPassword,
+                isPassword: true,
+                done: l.accountPasswordChanged,
+                action: onChangePassword!,
+              ),
+            ),
+          if (onChangeEmail != null)
+            ListTile(
+              leading: const Icon(Icons.alternate_email),
+              title: Text(l.accountChangeEmail),
+              onTap: () => _changeCredential(
+                context,
+                title: l.accountChangeEmail,
+                newLabel: l.accountNewEmail,
+                isPassword: false,
+                done: l.accountEmailChanged,
+                action: onChangeEmail!,
+              ),
+            ),
           const Divider(height: 32),
           Text(
             l.accountDeleteSection,
@@ -69,6 +106,157 @@ class AccountScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Abre o diálogo de mudar password/email e, se correu bem, avisa.
+Future<void> _changeCredential(
+  BuildContext context, {
+  required String title,
+  required String newLabel,
+  required bool isPassword,
+  required String done,
+  required Future<void> Function(String current, String value) action,
+}) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    // Um toque fora por engano não deita fora as passwords escritas.
+    barrierDismissible: false,
+    builder: (_) => _ChangeCredentialDialog(
+      title: title,
+      newLabel: newLabel,
+      isPassword: isPassword,
+      action: action,
+    ),
+  );
+  if (ok == true && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
+  }
+}
+
+/// Password atual + novo valor (password com confirmação, ou email). Os erros
+/// (password errada, email já usado) aparecem no próprio diálogo.
+class _ChangeCredentialDialog extends StatefulWidget {
+  const _ChangeCredentialDialog({
+    required this.title,
+    required this.newLabel,
+    required this.isPassword,
+    required this.action,
+  });
+
+  final String title;
+  final String newLabel;
+  final bool isPassword;
+  final Future<void> Function(String current, String value) action;
+
+  @override
+  State<_ChangeCredentialDialog> createState() =>
+      _ChangeCredentialDialogState();
+}
+
+class _ChangeCredentialDialogState extends State<_ChangeCredentialDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _current = TextEditingController();
+  final _value = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _value.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final value = widget.isPassword ? _value.text : _value.text.trim();
+      await widget.action(_current.text, value);
+      if (mounted) Navigator.pop(context, true);
+    } catch (e, s) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = friendlyError(e, s);
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(widget.title),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _current,
+              obscureText: true,
+              autofocus: true,
+              enabled: !_busy,
+              decoration: InputDecoration(labelText: l.accountCurrentPassword),
+              validator: (v) => (v == null || v.isEmpty) ? l.required : null,
+            ),
+            const SizedBox(height: 8),
+            TextFormField(
+              controller: _value,
+              obscureText: widget.isPassword,
+              enabled: !_busy,
+              keyboardType: widget.isPassword
+                  ? TextInputType.visiblePassword
+                  : TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: InputDecoration(
+                labelText: widget.newLabel,
+                helperText: widget.isPassword ? l.passwordMinLength : null,
+              ),
+              validator: widget.isPassword
+                  ? (v) =>
+                        (v == null || v.length < 8) ? l.passwordMinLength : null
+                  : (v) => (v ?? '').trim().contains('@')
+                        ? null
+                        : l.registerEmailInvalid,
+            ),
+            if (widget.isPassword) ...[
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _confirm,
+                obscureText: true,
+                enabled: !_busy,
+                decoration: InputDecoration(labelText: l.forgotRepeat),
+                validator: (v) => v != _value.text ? l.forgotMismatch : null,
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
+      ],
     );
   }
 }

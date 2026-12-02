@@ -2844,4 +2844,131 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get vaultPreviewTooBig =>
       'Este ficheiro é grande demais para ver aqui: descarrega-o.';
+
+  @override
+  String get tryAgain => 'Tentar outra vez';
+
+  @override
+  String get invitesTitle => 'Convites';
+
+  @override
+  String get invitesIntro =>
+      'Para criar a conta de alguém da família, cria um convite e envia-lhe o código. Na app, a pessoa toca em \"Tenho um convite\" no ecrã de entrada.';
+
+  @override
+  String get invitesEmpty => 'Ainda não há convites.';
+
+  @override
+  String get invitesNew => 'Novo convite';
+
+  @override
+  String get invitesCreate => 'Criar';
+
+  @override
+  String get invitesValidity => 'Válido durante:';
+
+  @override
+  String invitesDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invitesRole => 'A nova conta será:';
+
+  @override
+  String get invitesAdminWarning =>
+      'Um administrador pode gerir o servidor, os discos e as outras contas.';
+
+  @override
+  String invitesActive(String date) {
+    return 'Por usar · válido até $date';
+  }
+
+  @override
+  String get invitesUsed => 'Usado';
+
+  @override
+  String get invitesExpired => 'Expirado';
+
+  @override
+  String invitesCreated(String date) {
+    return 'criado a $date';
+  }
+
+  @override
+  String get invitesRevoke => 'Revogar';
+
+  @override
+  String get invitesRevokeConfirm => 'Revogar este convite?';
+
+  @override
+  String get invitesRevokeText => 'O código deixa de servir para criar conta.';
+
+  @override
+  String get invitesCodeTitle => 'Convite criado';
+
+  @override
+  String get invitesCodeOnce =>
+      'Copia ou partilha o código agora: por segurança, não volta a aparecer.';
+
+  @override
+  String get invitesCopied => 'Código copiado';
+
+  @override
+  String invitesShareText(String code) {
+    return 'Convite para o meu-cloud. Na app, toca em \"Tenho um convite\" e usa o código: $code';
+  }
+
+  @override
+  String get loginHaveInvite => 'Tenho um convite';
+
+  @override
+  String get registerTitle => 'Criar conta';
+
+  @override
+  String get registerIntro =>
+      'Escreve o código do convite que recebeste e escolhe o teu nome de utilizador e password.';
+
+  @override
+  String get registerCode => 'Código do convite';
+
+  @override
+  String get registerEmail => 'Email';
+
+  @override
+  String get registerEmailHelp => 'Serve para recuperar a password.';
+
+  @override
+  String get registerEmailInvalid => 'Email inválido';
+
+  @override
+  String get registerSubmit => 'Criar conta';
+
+  @override
+  String get accountChangePassword => 'Mudar password';
+
+  @override
+  String get accountChangeEmail => 'Mudar email';
+
+  @override
+  String get accountCurrentPassword => 'Password atual';
+
+  @override
+  String get accountNewEmail => 'Novo email';
+
+  @override
+  String get accountPasswordChanged =>
+      'Password mudada. As outras sessões foram terminadas.';
+
+  @override
+  String get accountEmailChanged => 'Email mudado.';
+
+  @override
+  String get registerRepeat => 'Repetir password';
 }

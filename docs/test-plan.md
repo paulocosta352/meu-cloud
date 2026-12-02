@@ -276,6 +276,28 @@ e depois no **S8**. Cada linha diz o que fazer e, depois da seta, o que deve aco
 - [ ] Tudo passou → merge do PR #1 no GitHub
 - [ ] O que falhou: anotar aqui (passos + print) e pedir a correção
 
+## 6c. Convites e "A minha conta" (ramo `feat/account-invites`)
+
+Depois do merge do PR #1. Usar a conta **admin** e um browser/aparelho sem sessão para a conta nova.
+
+- [ ] Conta normal → Mais **não** mostra "Convites"
+- [ ] Admin → Mais → **Convites** → lista vazia com a explicação
+- [ ] **Novo convite** → 7 dias, Utilizador → aparece o código com o aviso "não volta a aparecer"
+- [ ] Tocar fora do diálogo → **não fecha**; **Copiar** → "Código copiado" e colar noutro sítio bate certo
+- [ ] S8: **Partilhar** → abre a folha de partilha com a mensagem e o código
+- [ ] Fechar → a lista mostra "Por usar · válido até …"
+- [ ] Escolher **Administrador** no novo convite → aparece o aviso a vermelho
+- [ ] Ecrã de entrada → **Tenho um convite** → código em minúsculas e com espaços → conta criada e entra
+- [ ] Usar o mesmo código outra vez → erro claro, os campos mantêm-se
+- [ ] Na lista do admin, o convite passa a **Usado**
+- [ ] Revogar um convite por usar → pede confirmação (botão vermelho) → desaparece dos ativos; usar
+      esse código → erro
+- [ ] Conta nova → Mais → A minha conta → **Mudar password** com a atual errada → erro no diálogo
+- [ ] Mudar password a sério → "Password mudada"; continua com sessão aqui; noutro aparelho a sessão
+      termina; entrar com a nova funciona
+- [ ] **Mudar email** → "Email mudado."; "Esqueci-me da password" envia o código para o email novo
+- [ ] App em inglês → todos estes ecrãs em inglês
+
 ## 7. Antes de vender
 
 - [ ] Assinar o instalador do Windows (certificado de assinatura de código)

@@ -2952,4 +2952,132 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vaultPreviewTooBig =>
       'This file is too big to view here: download it.';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get invitesTitle => 'Invites';
+
+  @override
+  String get invitesIntro =>
+      'To create an account for a family member, create an invite and send them the code. In the app, they tap \"I have an invite\" on the sign-in screen.';
+
+  @override
+  String get invitesEmpty => 'No invites yet.';
+
+  @override
+  String get invitesNew => 'New invite';
+
+  @override
+  String get invitesCreate => 'Create';
+
+  @override
+  String get invitesValidity => 'Valid for:';
+
+  @override
+  String invitesDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get invitesRole => 'The new account will be:';
+
+  @override
+  String get invitesAdminWarning =>
+      'An administrator can manage the server, the disks and the other accounts.';
+
+  @override
+  String invitesActive(String date) {
+    return 'Unused · valid until $date';
+  }
+
+  @override
+  String get invitesUsed => 'Used';
+
+  @override
+  String get invitesExpired => 'Expired';
+
+  @override
+  String invitesCreated(String date) {
+    return 'created on $date';
+  }
+
+  @override
+  String get invitesRevoke => 'Revoke';
+
+  @override
+  String get invitesRevokeConfirm => 'Revoke this invite?';
+
+  @override
+  String get invitesRevokeText =>
+      'The code will no longer work to create an account.';
+
+  @override
+  String get invitesCodeTitle => 'Invite created';
+
+  @override
+  String get invitesCodeOnce =>
+      'Copy or share the code now: for security, it won\'t be shown again.';
+
+  @override
+  String get invitesCopied => 'Code copied';
+
+  @override
+  String invitesShareText(String code) {
+    return 'Invite to meu-cloud. In the app, tap \"I have an invite\" and use the code: $code';
+  }
+
+  @override
+  String get loginHaveInvite => 'I have an invite';
+
+  @override
+  String get registerTitle => 'Create account';
+
+  @override
+  String get registerIntro =>
+      'Enter the invite code you received and choose your username and password.';
+
+  @override
+  String get registerCode => 'Invite code';
+
+  @override
+  String get registerEmail => 'Email';
+
+  @override
+  String get registerEmailHelp => 'Used to recover your password.';
+
+  @override
+  String get registerEmailInvalid => 'Invalid email';
+
+  @override
+  String get registerSubmit => 'Create account';
+
+  @override
+  String get accountChangePassword => 'Change password';
+
+  @override
+  String get accountChangeEmail => 'Change email';
+
+  @override
+  String get accountCurrentPassword => 'Current password';
+
+  @override
+  String get accountNewEmail => 'New email';
+
+  @override
+  String get accountPasswordChanged =>
+      'Password changed. Other sessions were signed out.';
+
+  @override
+  String get accountEmailChanged => 'Email changed.';
+
+  @override
+  String get registerRepeat => 'Repeat password';
 }

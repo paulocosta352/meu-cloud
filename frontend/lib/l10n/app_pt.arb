@@ -2123,5 +2123,69 @@
   "disksReplaceStarted": "Troca começada: a reconstrução aparece aqui.",
   "disksPoolOpen": "Ver discos e trocar",
   "vaultPreview": "Ver",
-  "vaultPreviewTooBig": "Este ficheiro é grande demais para ver aqui: descarrega-o."
+  "vaultPreviewTooBig": "Este ficheiro é grande demais para ver aqui: descarrega-o.",
+  "tryAgain": "Tentar outra vez",
+  "invitesTitle": "Convites",
+  "invitesIntro": "Para criar a conta de alguém da família, cria um convite e envia-lhe o código. Na app, a pessoa toca em \"Tenho um convite\" no ecrã de entrada.",
+  "invitesEmpty": "Ainda não há convites.",
+  "invitesNew": "Novo convite",
+  "invitesCreate": "Criar",
+  "invitesValidity": "Válido durante:",
+  "invitesDays": "{count, plural, =1{1 dia} other{{count} dias}}",
+  "@invitesDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitesRole": "A nova conta será:",
+  "invitesAdminWarning": "Um administrador pode gerir o servidor, os discos e as outras contas.",
+  "invitesActive": "Por usar · válido até {date}",
+  "@invitesActive": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesUsed": "Usado",
+  "invitesExpired": "Expirado",
+  "invitesCreated": "criado a {date}",
+  "@invitesCreated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitesRevoke": "Revogar",
+  "invitesRevokeConfirm": "Revogar este convite?",
+  "invitesRevokeText": "O código deixa de servir para criar conta.",
+  "invitesCodeTitle": "Convite criado",
+  "invitesCodeOnce": "Copia ou partilha o código agora: por segurança, não volta a aparecer.",
+  "invitesCopied": "Código copiado",
+  "invitesShareText": "Convite para o meu-cloud. Na app, toca em \"Tenho um convite\" e usa o código: {code}",
+  "@invitesShareText": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "loginHaveInvite": "Tenho um convite",
+  "registerTitle": "Criar conta",
+  "registerIntro": "Escreve o código do convite que recebeste e escolhe o teu nome de utilizador e password.",
+  "registerCode": "Código do convite",
+  "registerEmail": "Email",
+  "registerEmailHelp": "Serve para recuperar a password.",
+  "registerEmailInvalid": "Email inválido",
+  "registerSubmit": "Criar conta",
+  "accountChangePassword": "Mudar password",
+  "accountChangeEmail": "Mudar email",
+  "accountCurrentPassword": "Password atual",
+  "accountNewEmail": "Novo email",
+  "accountPasswordChanged": "Password mudada. As outras sessões foram terminadas.",
+  "accountEmailChanged": "Email mudado.",
+  "registerRepeat": "Repetir password"
 }

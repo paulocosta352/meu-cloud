@@ -59,6 +59,7 @@ import '../../core/ui/action_lock.dart';
 import '../../core/errors/friendly_error.dart';
 import '../backup/backup_indicator.dart';
 import '../home/more_screen.dart';
+import '../onboarding/onboarding_screen.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -1738,6 +1739,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
           ),
       ],
       account: [
+        MoreItem(
+          icon: Icons.help_outline,
+          label: l.onboardingHelp,
+          onTap: _openTutorial,
+        ),
         if (widget.onDeleteAccount != null)
           MoreItem(
             icon: Icons.manage_accounts,
@@ -1754,6 +1760,18 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       onLogout: widget.onLogout,
     );
   }
+
+  /// Rever o tutorial de boas-vindas.
+  void _openTutorial() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (context) => OnboardingScreen(
+        isAdmin: widget.user.isAdmin,
+        photoBackup: widget.backup != null,
+        onDone: () => Navigator.of(context).pop(),
+      ),
+    ),
+  );
 
   void _openServerSettings() => Navigator.of(context).push(
     MaterialPageRoute<void>(

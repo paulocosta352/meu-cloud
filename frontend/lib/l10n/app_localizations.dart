@@ -1574,6 +1574,102 @@ abstract class AppLocalizations {
   /// **'Mais'**
   String get navMore;
 
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saltar'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seguinte'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In pt, this message translates to:
+  /// **'Começar'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como usar a Meu Cloud'**
+  String get onboardingHelp;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passo {current} de {total}'**
+  String onboardingStep(int current, int total);
+
+  /// No description provided for @onboardingWelcomeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Bem-vindo à Meu Cloud'**
+  String get onboardingWelcomeTitle;
+
+  /// No description provided for @onboardingWelcomeBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os teus ficheiros ficam no teu servidor, em tua casa, e não na nuvem de outra empresa. Chegas-lhes daqui, do telemóvel ou do browser.'**
+  String get onboardingWelcomeBody;
+
+  /// No description provided for @onboardingFilesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enviar e organizar'**
+  String get onboardingFilesTitle;
+
+  /// No description provided for @onboardingFilesBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toca em «Enviar» para guardar ficheiros e cria pastas para os arrumar. Em cima escolhes o espaço: Pessoal (só teu), Partilhado (de todos na cloud) ou Comigo (o que partilharam contigo).'**
+  String get onboardingFilesBody;
+
+  /// No description provided for @onboardingPhotosTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'As tuas fotos'**
+  String get onboardingPhotosTitle;
+
+  /// No description provided for @onboardingPhotosBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'No separador «Fotos» vês as tuas fotos e vídeos por data e num mapa, pelo sítio onde foram tiradas.'**
+  String get onboardingPhotosBody;
+
+  /// No description provided for @onboardingPhotosBackup.
+  ///
+  /// In pt, this message translates to:
+  /// **'Neste telemóvel, as fotos novas podem ir sozinhas para a cloud: liga em Mais → Backup de fotos.'**
+  String get onboardingPhotosBackup;
+
+  /// No description provided for @onboardingShareTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Partilhar'**
+  String get onboardingShareTitle;
+
+  /// No description provided for @onboardingShareBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'No menu de um ficheiro ou pasta (toque longo ou ⋮): cria um link para quem não tem conta, com validade e password, pede ficheiros a alguém, ou partilha uma pasta com pessoas da cloud.'**
+  String get onboardingShareBody;
+
+  /// No description provided for @onboardingAdminTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tu geres o servidor'**
+  String get onboardingAdminTitle;
+
+  /// No description provided for @onboardingAdminBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Em Mais → Definições do servidor vês o espaço e a saúde dos discos, configuras o backup para fora de casa e o acesso pela internet. Tudo pela app.'**
+  String get onboardingAdminBody;
+
   /// No description provided for @moreSharing.
   ///
   /// In pt, this message translates to:

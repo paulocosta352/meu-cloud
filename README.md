@@ -295,6 +295,7 @@ scripts/check.sh --all    # backend + frontend completos
 
 ## Documentação
 
+- **[Guia de utilização](docs/guia-utilizador.md)** — para quem usa a app (começar aqui)
 - [Arquitetura e decisões](docs/architecture.md)
 - [Referência da API](docs/api.md) (inclui partilhas, links públicos, envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)
@@ -360,6 +361,8 @@ scripts/check.sh --all    # backend + frontend completos
   - [x] Modo escuro: claro, escuro ou o do dispositivo (escolhe-se em "A minha conta")
   - [x] Navegação principal: barra em baixo no telemóvel e lateral no ecrã largo (Ficheiros ·
         Fotos · Recentes · Mais), com o resto da app arrumado em grupos no "Mais"
+  - [x] Tutorial de boas-vindas na app (primeira vez; revê-se em Mais) e
+        [guia de utilização](docs/guia-utilizador.md)
   - [x] Animações: transições nativas entre ecrãs (no Android, o gesto "voltar" mostra o ecrã
         anterior) e passagem suave entre a carregar, erro e conteúdo nos ecrãs principais
   - [ ] Haptics: vibração ao tocar em botões e quando alguma coisa está a acontecer

@@ -566,6 +566,32 @@
   "moreOptions": "Mais opções",
   "navFiles": "Ficheiros",
   "navMore": "Mais",
+  "onboardingSkip": "Saltar",
+  "onboardingNext": "Seguinte",
+  "onboardingStart": "Começar",
+  "onboardingHelp": "Como usar a Meu Cloud",
+  "onboardingStep": "Passo {current} de {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "Bem-vindo à Meu Cloud",
+  "onboardingWelcomeBody": "Os teus ficheiros ficam no teu servidor, em tua casa, e não na nuvem de outra empresa. Chegas-lhes daqui, do telemóvel ou do browser.",
+  "onboardingFilesTitle": "Enviar e organizar",
+  "onboardingFilesBody": "Toca em «Enviar» para guardar ficheiros e cria pastas para os arrumar. Em cima escolhes o espaço: Pessoal (só teu), Partilhado (de todos na cloud) ou Comigo (o que partilharam contigo).",
+  "onboardingPhotosTitle": "As tuas fotos",
+  "onboardingPhotosBody": "No separador «Fotos» vês as tuas fotos e vídeos por data e num mapa, pelo sítio onde foram tiradas.",
+  "onboardingPhotosBackup": "Neste telemóvel, as fotos novas podem ir sozinhas para a cloud: liga em Mais → Backup de fotos.",
+  "onboardingShareTitle": "Partilhar",
+  "onboardingShareBody": "No menu de um ficheiro ou pasta (toque longo ou ⋮): cria um link para quem não tem conta, com validade e password, pede ficheiros a alguém, ou partilha uma pasta com pessoas da cloud.",
+  "onboardingAdminTitle": "Tu geres o servidor",
+  "onboardingAdminBody": "Em Mais → Definições do servidor vês o espaço e a saúde dos discos, configuras o backup para fora de casa e o acesso pela internet. Tudo pela app.",
   "moreSharing": "Partilha",
   "moreTools": "Ferramentas",
   "moreAccount": "Conta",

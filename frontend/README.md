@@ -52,6 +52,8 @@ lib/
     │                         estado em ficheiros partilhados com o segundo plano (com trinco),
     │                         agendamento com o WorkManager, o ecrã "Backup de fotos" e o
     │                         BackupIndicator (fotos por enviar, na barra da lista de ficheiros)
+    ├── onboarding/           tutorial de boas-vindas (OnboardingScreen, 4-5 ecrãs a deslizar) e
+    │                         OnboardingSettings (já visto neste aparelho; como o tema)
     ├── home/                 separador "Mais" (MoreScreen: Partilha, Ferramentas, Conta). A navegação
     │                         principal (Ficheiros · Fotos · Recentes · Mais; barra em baixo no telemóvel,
     │                         lateral a partir de 600 px) vive no FilesScreen, que tem as ligações a tudo

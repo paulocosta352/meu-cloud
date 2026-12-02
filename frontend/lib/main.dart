@@ -38,6 +38,8 @@ import 'l10n/language_settings.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_settings.dart';
 import 'core/errors/friendly_error.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_settings.dart';
 
 /// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
 /// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
@@ -70,9 +72,11 @@ Future<void> main() async {
   final api = ApiClient(baseUrl: apiUrl);
   final language = LanguageSettings(LanguageStorage());
   final theme = ThemeSettings(ThemeStorage());
+  final onboarding = OnboardingSettings(OnboardingStorage());
   await Future.wait([
     language.load(),
     theme.load(),
+    onboarding.load(),
   ]); // independentes: ao mesmo tempo
   _applyLocale(
     api,
@@ -152,6 +156,7 @@ Future<void> main() async {
       setup: SetupRepository(api),
       language: language,
       theme: theme,
+      onboarding: onboarding,
       auth: auth,
       files: files,
       storage: storage,
@@ -173,6 +178,7 @@ class MeuCloudApp extends StatefulWidget {
     this.setup,
     this.language,
     this.theme,
+    this.onboarding,
     required this.files,
     this.storage,
     this.trash,
@@ -195,6 +201,9 @@ class MeuCloudApp extends StatefulWidget {
 
   /// Tema escolhido em "A minha conta" (null nos testes: o do dispositivo).
   final ThemeSettings? theme;
+
+  /// Tutorial de boas-vindas já visto neste aparelho (null nos testes: não aparece).
+  final OnboardingSettings? onboarding;
   final StorageRepository? storage;
   final TrashRepository? trash;
 
@@ -332,6 +341,13 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLoggedIn: _loggedIn,
         onServerReady: _checkSetup,
       );
+    } else if (widget.onboarding?.value == false) {
+      // Primeira vez neste aparelho: o tutorial antes da lista de ficheiros.
+      screen = OnboardingScreen(
+        isAdmin: _user!.isAdmin,
+        photoBackup: widget.backup != null,
+        onDone: widget.onboarding!.markSeen,
+      );
     } else {
       screen = FilesScreen(
         files: widget.files,
@@ -362,7 +378,11 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     // ... e de tema, também sem reiniciar.
     final language = widget.language ?? _deviceLanguage;
     return ListenableBuilder(
-      listenable: Listenable.merge([language, widget.theme ?? _deviceTheme]),
+      listenable: Listenable.merge([
+        language,
+        widget.theme ?? _deviceTheme,
+        ?widget.onboarding,
+      ]),
       builder: (context, _) => _app(language.value, screen),
     );
   }

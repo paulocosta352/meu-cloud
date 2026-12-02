@@ -904,6 +904,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingHelp => 'How to use Meu Cloud';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Meu Cloud';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Your files live on your own server, at home, not in another company\'s cloud. Reach them from here, your phone or the browser.';
+
+  @override
+  String get onboardingFilesTitle => 'Upload and organise';
+
+  @override
+  String get onboardingFilesBody =>
+      'Tap \"Upload\" to store files and create folders to keep them tidy. At the top you pick the space: Personal (just yours), Shared (everyone in the cloud) or With me (what others shared with you).';
+
+  @override
+  String get onboardingPhotosTitle => 'Your photos';
+
+  @override
+  String get onboardingPhotosBody =>
+      'In the \"Photos\" tab you see your photos and videos by date and on a map, by where they were taken.';
+
+  @override
+  String get onboardingPhotosBackup =>
+      'On this phone, new photos can go to the cloud on their own: turn it on in More → Photo backup.';
+
+  @override
+  String get onboardingShareTitle => 'Share';
+
+  @override
+  String get onboardingShareBody =>
+      'From a file or folder menu (long press or ⋮): create a link for people without an account, with expiry and password, request files from someone, or share a folder with people in the cloud.';
+
+  @override
+  String get onboardingAdminTitle => 'You run the server';
+
+  @override
+  String get onboardingAdminBody =>
+      'In More → Server settings you see disk space and health, set up the off-site backup and internet access. All from the app.';
+
+  @override
   String get moreSharing => 'Sharing';
 
   @override

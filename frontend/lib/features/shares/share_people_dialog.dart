@@ -92,6 +92,7 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
   Widget build(BuildContext context) {
     final current = _current;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(context.l10n.shareTitle(widget.folder.name)),
       content: SizedBox(
         width: 440,

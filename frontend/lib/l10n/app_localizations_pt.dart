@@ -16,6 +16,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get cancel => 'Cancelar';
 
   @override
+  String get discardTitle => 'Descartar o que escreveste?';
+
+  @override
+  String get discardBody =>
+      'Se saíres agora, perdes o que preencheste neste formulário.';
+
+  @override
+  String get keepEditing => 'Continuar a editar';
+
+  @override
+  String get discard => 'Descartar';
+
+  @override
   String get close => 'Fechar';
 
   @override
@@ -71,6 +84,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errorUnknown => 'Erro desconhecido';
 
   @override
+  String get errorUnexpected => 'Algo correu mal. Tenta outra vez.';
+
+  @override
   String get errorNetwork =>
       'Não foi possível contactar o servidor. Verifica a tua ligação.';
 
@@ -118,6 +134,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get languageDevice => 'A do dispositivo';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeDevice => 'O do dispositivo';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
 
   @override
   String get loginServerError => 'Não foi possível ligar ao servidor';
@@ -572,6 +600,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get backupTitle => 'Backup de fotos';
 
   @override
+  String backupIndicator(int count) {
+    return 'Backup de fotos: faltam $count';
+  }
+
+  @override
   String get backupAuto => 'Backup automático';
 
   @override
@@ -824,6 +857,77 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moreOptions => 'Mais opções';
+
+  @override
+  String get navFiles => 'Ficheiros';
+
+  @override
+  String get navMore => 'Mais';
+
+  @override
+  String get onboardingSkip => 'Saltar';
+
+  @override
+  String get onboardingNext => 'Seguinte';
+
+  @override
+  String get onboardingStart => 'Começar';
+
+  @override
+  String get onboardingHelp => 'Como usar a Meu Cloud';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Passo $current de $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Bem-vindo à Meu Cloud';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Os teus ficheiros ficam no teu servidor, em tua casa, e não na nuvem de outra empresa. Chegas-lhes daqui, do telemóvel ou do browser.';
+
+  @override
+  String get onboardingFilesTitle => 'Enviar e organizar';
+
+  @override
+  String get onboardingFilesBody =>
+      'Toca em «Enviar» para guardar ficheiros e cria pastas para os arrumar. Em cima escolhes o espaço: Pessoal (só teu), Partilhado (de todos na cloud) ou Comigo (o que partilharam contigo).';
+
+  @override
+  String get onboardingPhotosTitle => 'As tuas fotos';
+
+  @override
+  String get onboardingPhotosBody =>
+      'No separador «Fotos» vês as tuas fotos e vídeos por data e num mapa, pelo sítio onde foram tiradas.';
+
+  @override
+  String get onboardingPhotosBackup =>
+      'Neste telemóvel, as fotos novas podem ir sozinhas para a cloud: liga em Mais → Backup de fotos.';
+
+  @override
+  String get onboardingShareTitle => 'Partilhar';
+
+  @override
+  String get onboardingShareBody =>
+      'No menu de um ficheiro ou pasta (toque longo ou ⋮): cria um link para quem não tem conta, com validade e password, pede ficheiros a alguém, ou partilha uma pasta com pessoas da cloud.';
+
+  @override
+  String get onboardingAdminTitle => 'Tu geres o servidor';
+
+  @override
+  String get onboardingAdminBody =>
+      'Em Mais → Definições do servidor vês o espaço e a saúde dos discos, configuras o backup para fora de casa e o acesso pela internet. Tudo pela app.';
+
+  @override
+  String get moreSharing => 'Partilha';
+
+  @override
+  String get moreTools => 'Ferramentas';
+
+  @override
+  String get moreAccount => 'Conta';
 
   @override
   String get trash => 'Lixo';

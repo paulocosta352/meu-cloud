@@ -12,6 +12,7 @@ import 'package:meu_cloud/features/trash/trash_repository.dart';
 import 'package:meu_cloud/features/trash/trash_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/home_navigation.dart';
 
 /// Testes das funcionalidades "tipo Explorador": seleção, apagar vários,
 /// ordenação, vistas, miniaturas e Lixo.
@@ -291,14 +292,14 @@ void main() {
     });
 
     testWidgets(
-      'ecrã estreito: Lixo, Armazenamento e Sair vão para "Mais opções"',
+      'ecrã estreito: Lixo e Sair estão no separador "Mais", não na barra de cima',
       (tester) async {
         await pump(tester, size: const Size(400, 800));
         expect(find.byTooltip('Lixo'), findsNothing);
-        await tester.tap(find.byTooltip('Mais opções'));
-        await tester.pumpAndSettle();
-        expect(find.text('Lixo'), findsOneWidget);
-        expect(find.text('Sair (paulo)'), findsOneWidget);
+        expect(find.byType(NavigationBar), findsOneWidget);
+        await tapHomeTab(tester, 'Mais');
+        expect(moreItem('Lixo'), findsOneWidget);
+        expect(moreItem('Sair (paulo)'), findsOneWidget);
       },
     );
 
@@ -542,7 +543,7 @@ void main() {
       await pump(tester);
       await tester.tap(find.text('Partilhado'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Lixo'));
+      await openFromMore(tester, 'Lixo');
       await tester.pumpAndSettle();
       expect(find.byType(TrashScreen), findsOneWidget);
       expect(find.text('Lixo (partilhado)'), findsOneWidget);

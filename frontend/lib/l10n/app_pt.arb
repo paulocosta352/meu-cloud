@@ -2,6 +2,10 @@
   "@@locale": "pt",
   "appTitle": "Meu Cloud",
   "cancel": "Cancelar",
+  "discardTitle": "Descartar o que escreveste?",
+  "discardBody": "Se saíres agora, perdes o que preencheste neste formulário.",
+  "keepEditing": "Continuar a editar",
+  "discard": "Descartar",
   "close": "Fechar",
   "ok": "OK",
   "password": "Password",
@@ -32,6 +36,7 @@
   },
   "errorUnexpectedResponse": "Resposta inesperada do servidor",
   "errorUnknown": "Erro desconhecido",
+  "errorUnexpected": "Algo correu mal. Tenta outra vez.",
   "errorNetwork": "Não foi possível contactar o servidor. Verifica a tua ligação.",
   "errorFileShorter": "O ficheiro acabou antes do esperado (mudou entretanto?)",
   "errorReadFile": "Não foi possível ler \"{name}\"",
@@ -54,6 +59,10 @@
   "linkNoExpiry": "Sem fim",
   "language": "Língua",
   "languageDevice": "A do dispositivo",
+  "theme": "Tema",
+  "themeDevice": "O do dispositivo",
+  "themeLight": "Claro",
+  "themeDark": "Escuro",
   "loginServerError": "Não foi possível ligar ao servidor",
   "loginFailed": "Não foi possível iniciar sessão ({error})",
   "@loginFailed": {
@@ -342,6 +351,14 @@
   "backupNoAccessSnack": "Sem acesso às fotos, o backup não pode ser ligado.",
   "settings": "Definições",
   "backupTitle": "Backup de fotos",
+  "backupIndicator": "Backup de fotos: faltam {count}",
+  "@backupIndicator": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backupAuto": "Backup automático",
   "backupAppNoAccess": "A app não tem acesso às fotos",
   "backupGrantAccess": "Dar acesso",
@@ -547,6 +564,37 @@
   "search": "Pesquisar",
   "recentAndFavorites": "Recentes e favoritos",
   "moreOptions": "Mais opções",
+  "navFiles": "Ficheiros",
+  "navMore": "Mais",
+  "onboardingSkip": "Saltar",
+  "onboardingNext": "Seguinte",
+  "onboardingStart": "Começar",
+  "onboardingHelp": "Como usar a Meu Cloud",
+  "onboardingStep": "Passo {current} de {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "Bem-vindo à Meu Cloud",
+  "onboardingWelcomeBody": "Os teus ficheiros ficam no teu servidor, em tua casa, e não na nuvem de outra empresa. Chegas-lhes daqui, do telemóvel ou do browser.",
+  "onboardingFilesTitle": "Enviar e organizar",
+  "onboardingFilesBody": "Toca em «Enviar» para guardar ficheiros e cria pastas para os arrumar. Em cima escolhes o espaço: Pessoal (só teu), Partilhado (de todos na cloud) ou Comigo (o que partilharam contigo).",
+  "onboardingPhotosTitle": "As tuas fotos",
+  "onboardingPhotosBody": "No separador «Fotos» vês as tuas fotos e vídeos por data e num mapa, pelo sítio onde foram tiradas.",
+  "onboardingPhotosBackup": "Neste telemóvel, as fotos novas podem ir sozinhas para a cloud: liga em Mais → Backup de fotos.",
+  "onboardingShareTitle": "Partilhar",
+  "onboardingShareBody": "No menu de um ficheiro ou pasta (toque longo ou ⋮): cria um link para quem não tem conta, com validade e password, pede ficheiros a alguém, ou partilha uma pasta com pessoas da cloud.",
+  "onboardingAdminTitle": "Tu geres o servidor",
+  "onboardingAdminBody": "Em Mais → Definições do servidor vês o espaço e a saúde dos discos, configuras o backup para fora de casa e o acesso pela internet. Tudo pela app.",
+  "moreSharing": "Partilha",
+  "moreTools": "Ferramentas",
+  "moreAccount": "Conta",
   "trash": "Lixo",
   "searchMoreResults": "Há mais resultados. Escreve mais palavras para afinar a pesquisa.",
   "cancelSelection": "Cancelar seleção",

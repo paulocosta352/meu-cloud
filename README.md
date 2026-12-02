@@ -62,6 +62,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   ficheiros por língua (`app_pt.arb`, `app_en.arb` na app; `pt.json`, `en.json` no servidor) e o
   código usa só a chave de cada frase, por isso acrescentar uma língua é juntar um ficheiro.
   O servidor responde aos erros na língua pedida (`Accept-Language`).
+- **Modo escuro**: tema claro, escuro ou o do dispositivo (por defeito), escolhido em "A minha
+  conta" e guardado no aparelho.
+- **Animações**: os ecrãs entram e saem com a transição de cada sistema e o conteúdo aparece
+  suavemente depois de carregar (ficheiros, Lixo, Armazenamento, Fotos, links, favoritos).
 - **Mudar de disco** (admin, em Armazenamento): o servidor copia tudo para o disco novo,
   confirma ficheiro a ficheiro que nada falta e só depois passa a usá-lo, sem desligar. O disco
   antigo fica intacto. Enquanto copia, a cloud fica só de leitura.
@@ -176,6 +180,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
                                                            └───────────────────────────────┘
 ```
 
+**Performance**: as respostas JSON e a interface web vão comprimidas (brotli/gzip; a app
+web já vem pré-comprimida nos instaladores), os ficheiros dos utilizadores vão tal e qual
+(com Range). Os índices de fotos e de texto gravam em lotes numa transação, e a app mostra
+logo a última lista de uma pasta já vista enquanto pede a nova.
+
 Detalhes e decisões em [docs/architecture.md](docs/architecture.md).
 
 ## Estrutura do repositório
@@ -272,6 +281,7 @@ testes em Ubuntu e Windows a cada push.
 | `npm run typecheck`     | Verifica os tipos TypeScript                    |
 | `npm run lint`          | ESLint                                          |
 | `npm run check`         | Tudo o que está acima (o mesmo que corre no CI) |
+| `npm run bench`         | Mede tempos e tamanhos das respostas e dos índices ([tests/bench](backend/tests/bench)) |
 
 No frontend: `flutter analyze`, `flutter test` e, para o código que só existe no browser,
 `dart test -p chrome` (ver o [README do frontend](frontend/README.md)).
@@ -285,6 +295,7 @@ scripts/check.sh --all    # backend + frontend completos
 
 ## Documentação
 
+- **[Guia de utilização](docs/guia-utilizador.md)** — para quem usa a app (começar aqui)
 - [Arquitetura e decisões](docs/architecture.md)
 - [Referência da API](docs/api.md) (inclui partilhas, links públicos, envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)
@@ -346,3 +357,13 @@ scripts/check.sh --all    # backend + frontend completos
 - [x] Opcional: disco de jogos no servidor por iSCSI, criado pela app (servidor Linux; os
       jogos correm no teu PC) — ver [docs/games-disk.md](docs/games-disk.md)
 - [ ] iOS (Codemagic) e publicação nas lojas
+- Polimento da app:
+  - [x] Modo escuro: claro, escuro ou o do dispositivo (escolhe-se em "A minha conta")
+  - [x] Navegação principal: barra em baixo no telemóvel e lateral no ecrã largo (Ficheiros ·
+        Fotos · Recentes · Mais), com o resto da app arrumado em grupos no "Mais"
+  - [x] Tutorial de boas-vindas na app (primeira vez; revê-se em Mais) e
+        [guia de utilização](docs/guia-utilizador.md)
+  - [x] Animações: transições nativas entre ecrãs (no Android, o gesto "voltar" mostra o ecrã
+        anterior) e passagem suave entre a carregar, erro e conteúdo nos ecrãs principais
+  - [ ] Haptics: vibração ao tocar em botões e quando alguma coisa está a acontecer
+  - [ ] Animações Lottie (por exemplo, do [LottieFiles](https://lottiefiles.com))

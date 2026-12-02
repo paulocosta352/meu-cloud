@@ -7,6 +7,7 @@ import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
 import 'auth_repository.dart';
 import 'forgot_password_screen.dart';
+import '../../core/errors/friendly_error.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
@@ -111,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = e.message);
     } catch (e) {
       // Ex.: falha ao guardar a sessão no dispositivo. Nunca falhar em silêncio.
-      setState(() => _error = context.l10n.loginFailed('$e'));
+      setState(() => _error = context.l10n.loginFailed(friendlyError(e)));
     } finally {
       if (mounted) setState(() => _loading = false);
     }

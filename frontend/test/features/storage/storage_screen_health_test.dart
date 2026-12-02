@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_cloud/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 import 'package:meu_cloud/features/health/health_repository.dart';
@@ -104,7 +105,7 @@ void main() {
     await pumpWith(tester);
     expect(
       tester.widget<Badge>(badge()).backgroundColor,
-      Colors.orange.shade700,
+      AppColors.light.warning,
     );
   });
 

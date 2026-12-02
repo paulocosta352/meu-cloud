@@ -8,6 +8,7 @@ import 'package:meu_cloud/features/files/files_repository.dart';
 import 'package:meu_cloud/features/files/files_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/home_navigation.dart';
 
 Map<String, dynamic> _file(
   String path,
@@ -193,8 +194,7 @@ void main() {
 
     testWidgets('escolher um recente abre a pasta onde está', (tester) async {
       await pump(tester);
-      await tester.tap(find.byTooltip('Recentes e favoritos'));
-      await tester.pumpAndSettle();
+      await tapHomeTab(tester, 'Recentes');
       await tester.tap(find.text('novo.txt'));
       await tester.pumpAndSettle();
       final last = api.requests.lastWhere((r) => r.path == '/files');

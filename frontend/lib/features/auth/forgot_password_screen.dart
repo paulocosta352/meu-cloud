@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
+import '../../core/ui/draft_guard.dart';
 
 /// Recuperar a password em 2 passos:
 ///  1. o utilizador indica o nome ou email e o servidor envia um código por email;
@@ -28,6 +29,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _code = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+
+  /// Password mudada: o ecrã fecha-se sem perguntar.
+  bool _done = false;
+
+  bool get _isDirty =>
+      !_done && [_code, _password, _confirm].any((c) => c.text.isNotEmpty);
 
   bool _codeSent = false;
   bool _loading = false;
@@ -79,6 +86,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       code: _code.text.trim(),
       newPassword: _password.text,
     );
+    _done = true;
     if (mounted) Navigator.of(context).pop(user);
   });
 
@@ -88,98 +96,101 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.forgotTitle)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(_codeSent ? l.forgotCodeSent : l.forgotIntro),
-                const SizedBox(height: 24),
-                TextFormField(
-                  controller: _login,
-                  enabled: !_codeSent,
-                  decoration: InputDecoration(labelText: l.forgotLogin),
-                  autocorrect: false,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _required,
-                ),
-                if (_codeSent) ...[
-                  const SizedBox(height: 16),
+    return DraftGuard(
+      isDirty: () => _isDirty,
+      child: Scaffold(
+        appBar: AppBar(title: Text(l.forgotTitle)),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(_codeSent ? l.forgotCodeSent : l.forgotIntro),
+                  const SizedBox(height: 24),
                   TextFormField(
-                    controller: _code,
-                    decoration: InputDecoration(labelText: l.forgotCode),
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    validator: (v) =>
-                        RegExp(r'^\d{6}$').hasMatch(v?.trim() ?? '')
-                        ? null
-                        : l.forgotCodeInvalid,
+                    controller: _login,
+                    enabled: !_codeSent,
+                    decoration: InputDecoration(labelText: l.forgotLogin),
+                    autocorrect: false,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: _required,
                   ),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _password,
-                    obscureText: !_showPassword,
-                    decoration: InputDecoration(
-                      labelText: l.forgotNewPassword,
-                      helperText: l.passwordMinLength,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _showPassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                  if (_codeSent) ...[
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _code,
+                      decoration: InputDecoration(labelText: l.forgotCode),
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      validator: (v) =>
+                          RegExp(r'^\d{6}$').hasMatch(v?.trim() ?? '')
+                          ? null
+                          : l.forgotCodeInvalid,
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      controller: _password,
+                      obscureText: !_showPassword,
+                      decoration: InputDecoration(
+                        labelText: l.forgotNewPassword,
+                        helperText: l.passwordMinLength,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                          tooltip: _showPassword
+                              ? l.passwordHide
+                              : l.passwordShow,
+                          onPressed: () =>
+                              setState(() => _showPassword = !_showPassword),
                         ),
-                        tooltip: _showPassword
-                            ? l.passwordHide
-                            : l.passwordShow,
-                        onPressed: () =>
-                            setState(() => _showPassword = !_showPassword),
+                      ),
+                      validator: (v) => (v == null || v.length < 8)
+                          ? l.passwordMinLength
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _confirm,
+                      obscureText: !_showPassword,
+                      decoration: InputDecoration(labelText: l.forgotRepeat),
+                      validator: (v) =>
+                          v != _password.text ? l.forgotMismatch : null,
+                    ),
+                  ],
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
                       ),
                     ),
-                    validator: (v) => (v == null || v.length < 8)
-                        ? l.passwordMinLength
-                        : null,
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: _loading
+                        ? null
+                        : (_codeSent ? _resetPassword : _sendCode),
+                    child: _loading
+                        ? const SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(_codeSent ? l.forgotSave : l.forgotSend),
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _confirm,
-                    obscureText: !_showPassword,
-                    decoration: InputDecoration(labelText: l.forgotRepeat),
-                    validator: (v) =>
-                        v != _password.text ? l.forgotMismatch : null,
-                  ),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _error!,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                  if (_codeSent)
+                    TextButton(
+                      onPressed: _loading ? null : _resendCode,
+                      child: Text(l.forgotResend),
                     ),
-                  ),
                 ],
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: _loading
-                      ? null
-                      : (_codeSent ? _resetPassword : _sendCode),
-                  child: _loading
-                      ? const SizedBox.square(
-                          dimension: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(_codeSent ? l.forgotSave : l.forgotSend),
-                ),
-                if (_codeSent)
-                  TextButton(
-                    onPressed: _loading ? null : _resendCode,
-                    child: Text(l.forgotResend),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

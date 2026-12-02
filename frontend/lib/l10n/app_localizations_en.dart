@@ -16,6 +16,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get discardTitle => 'Discard what you entered?';
+
+  @override
+  String get discardBody =>
+      'If you leave now, you lose what you filled in on this form.';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
   String get close => 'Close';
 
   @override
@@ -71,6 +84,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Unknown error';
 
   @override
+  String get errorUnexpected => 'Something went wrong. Please try again.';
+
+  @override
   String get errorNetwork =>
       'Couldn\'t reach the server. Check your connection.';
 
@@ -118,6 +134,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageDevice => 'Same as device';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeDevice => 'Same as device';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 
   @override
   String get loginServerError => 'Couldn\'t connect to the server';
@@ -596,6 +624,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupTitle => 'Photo backup';
 
   @override
+  String backupIndicator(int count) {
+    return 'Photo backup: $count left';
+  }
+
+  @override
   String get backupAuto => 'Automatic backup';
 
   @override
@@ -863,6 +896,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOptions => 'More options';
+
+  @override
+  String get navFiles => 'Files';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingHelp => 'How to use Meu Cloud';
+
+  @override
+  String onboardingStep(int current, int total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get onboardingWelcomeTitle => 'Welcome to Meu Cloud';
+
+  @override
+  String get onboardingWelcomeBody =>
+      'Your files live on your own server, at home, not in another company\'s cloud. Reach them from here, your phone or the browser.';
+
+  @override
+  String get onboardingFilesTitle => 'Upload and organise';
+
+  @override
+  String get onboardingFilesBody =>
+      'Tap \"Upload\" to store files and create folders to keep them tidy. At the top you pick the space: Personal (just yours), Shared (everyone in the cloud) or With me (what others shared with you).';
+
+  @override
+  String get onboardingPhotosTitle => 'Your photos';
+
+  @override
+  String get onboardingPhotosBody =>
+      'In the \"Photos\" tab you see your photos and videos by date and on a map, by where they were taken.';
+
+  @override
+  String get onboardingPhotosBackup =>
+      'On this phone, new photos can go to the cloud on their own: turn it on in More → Photo backup.';
+
+  @override
+  String get onboardingShareTitle => 'Share';
+
+  @override
+  String get onboardingShareBody =>
+      'From a file or folder menu (long press or ⋮): create a link for people without an account, with expiry and password, request files from someone, or share a folder with people in the cloud.';
+
+  @override
+  String get onboardingAdminTitle => 'You run the server';
+
+  @override
+  String get onboardingAdminBody =>
+      'In More → Server settings you see disk space and health, set up the off-site backup and internet access. All from the app.';
+
+  @override
+  String get moreSharing => 'Sharing';
+
+  @override
+  String get moreTools => 'Tools';
+
+  @override
+  String get moreAccount => 'Account';
 
   @override
   String get trash => 'Trash';

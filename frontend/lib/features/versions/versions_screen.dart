@@ -5,6 +5,7 @@ import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 import '../files/files_repository.dart';
+import '../../core/ui/action_lock.dart';
 
 /// Uma versão anterior de um ficheiro (espelha a API `/versions`).
 class FileVersion {
@@ -53,7 +54,7 @@ class VersionsScreen extends StatefulWidget {
   State<VersionsScreen> createState() => _VersionsScreenState();
 }
 
-class _VersionsScreenState extends State<VersionsScreen> {
+class _VersionsScreenState extends State<VersionsScreen> with ActionLock {
   List<FileVersion>? _versions;
   String? _error;
   bool _changed = false;
@@ -76,7 +77,7 @@ class _VersionsScreenState extends State<VersionsScreen> {
     }
   }
 
-  Future<void> _restore(FileVersion v) async {
+  Future<void> _restore(FileVersion v) => runLocked('restore', () async {
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -107,7 +108,7 @@ class _VersionsScreenState extends State<VersionsScreen> {
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     }
-  }
+  });
 
   static String _date(DateTime d) {
     final l = d.toLocal();

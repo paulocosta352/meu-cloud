@@ -13,6 +13,7 @@ import 'package:meu_cloud/features/files/video_viewer_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_file_picker.dart';
+import '../../helpers/home_navigation.dart';
 
 Map<String, dynamic> _folder(String path) => {
   'name': path.split('/').last,
@@ -116,7 +117,14 @@ void main() {
     expect(find.text('1,5 KB'), findsOneWidget);
     expect(find.text('2,0 MB'), findsOneWidget);
     expect(find.text('10 B'), findsOneWidget);
-    expect(find.byIcon(Icons.folder), findsOneWidget);
+    // A pasta da lista (a barra de navegação tem outro ícone de pasta).
+    expect(
+      find.descendant(
+        of: find.byType(ListView),
+        matching: find.byIcon(Icons.folder),
+      ),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.image), findsOneWidget);
     expect(find.byIcon(Icons.movie), findsOneWidget);
     expect(find.byIcon(Icons.insert_drive_file), findsOneWidget);
@@ -218,7 +226,7 @@ void main() {
 
   testWidgets('botão sair chama onLogout', (tester) async {
     await pumpScreen(tester);
-    await tester.tap(find.byTooltip('Sair (paulo)'));
+    await openFromMore(tester, 'Sair (paulo)');
     expect(logouts, 1);
   });
 

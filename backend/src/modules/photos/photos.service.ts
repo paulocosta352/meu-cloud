@@ -1,11 +1,14 @@
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import exifr from 'exifr';
-import type { Database } from '../../database/database.ts';
+import { transaction, type Database } from '../../database/database.ts';
 import { mimeTypeFor } from '../../storage/mime-types.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 import { kindOf } from '../analysis/analysis.service.ts';
+
+/** Linhas gravadas por transação ao indexar. */
+const WRITE_BATCH = 200;
 
 /** Uma foto ou vídeo do índice. */
 export interface PhotoItem {
@@ -219,6 +222,28 @@ export class PhotosService {
            kind = excluded.kind, size = excluded.size, mtime = excluded.mtime,
            taken_at = excluded.taken_at, lat = excluded.lat, lon = excluded.lon`,
       );
+      // As linhas gravam-se em lotes, cada lote numa transação (um commit por lote, não
+      // por foto). A transação é síncrona: nenhum outro pedido escreve a meio dela.
+      type Pending = [
+        string,
+        number,
+        string,
+        string,
+        number,
+        string,
+        string,
+        number | null,
+        number | null,
+      ];
+      let pending: Pending[] = [];
+      const flush = () => {
+        if (pending.length === 0) return;
+        const batch = pending;
+        pending = [];
+        transaction(this.db, () => {
+          for (const row of batch) upsert.run(...row);
+        });
+      };
       const walk = async (dir: string): Promise<void> => {
         const entries = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
         for (const entry of entries) {
@@ -239,7 +264,7 @@ export class PhotosService {
           const before = known.get(rel);
           if (before && before.size === stat.size && before.mtime === mtime) continue;
           const exif = kind === 'image' ? await readExif(full) : {};
-          upsert.run(
+          pending.push([
             ctx.space,
             owner,
             rel,
@@ -249,16 +274,20 @@ export class PhotosService {
             (exif.takenAt ?? stat.mtime).toISOString(),
             exif.lat ?? null,
             exif.lon ?? null,
-          );
+          ]);
+          if (pending.length >= WRITE_BATCH) flush();
         }
       };
       await walk(base);
+      flush();
 
       // O que desapareceu (apagado, mudou de nome) sai do índice.
       const remove = this.db.prepare(
         'DELETE FROM photo_index WHERE space = ? AND owner_id = ? AND path = ?',
       );
-      for (const p of known.keys()) if (!seen.has(p)) remove.run(ctx.space, owner, p);
+      transaction(this.db, () => {
+        for (const p of known.keys()) if (!seen.has(p)) remove.run(ctx.space, owner, p);
+      });
 
       status.indexed = this.count(ctx);
       status.state = 'done';

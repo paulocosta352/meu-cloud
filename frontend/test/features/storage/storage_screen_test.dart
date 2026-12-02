@@ -17,6 +17,7 @@ import 'package:meu_cloud/features/storage/storage_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/storage_json.dart';
+import '../../helpers/home_navigation.dart';
 
 void main() {
   late FakeApiClient api;
@@ -215,7 +216,8 @@ void main() {
       api.responder = (_) async => {'entries': <dynamic>[]};
       await tester.pumpWidget(files());
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Armazenamento'), findsNothing);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Armazenamento'), findsNothing);
     });
 
     testWidgets('abre o ecrã de armazenamento', (tester) async {
@@ -223,7 +225,7 @@ void main() {
           r.path == '/storage' ? storageJson() : {'entries': <dynamic>[]};
       await tester.pumpWidget(files(storage: StorageRepository(api)));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Armazenamento'));
+      await openFromMore(tester, 'Armazenamento');
       await tester.pumpAndSettle();
       expect(find.text('Disco do servidor'), findsOneWidget);
     });
@@ -406,7 +408,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Definições do servidor'));
+      await openFromMore(tester, 'Definições do servidor');
       await tester.pumpAndSettle();
       expect(find.byType(ServerSettingsScreen), findsOneWidget);
       expect(find.text('Discos e redundância'), findsOneWidget);
@@ -419,13 +421,15 @@ void main() {
         files(role: 'user', storage: StorageRepository(api)),
       );
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Definições do servidor'), findsNothing);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Definições do servidor'), findsNothing);
     });
 
     testWidgets('admin sem armazenamento: não aparece', (tester) async {
       await tester.pumpWidget(files(role: 'admin'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Definições do servidor'), findsNothing);
+      await tapHomeTab(tester, 'Mais');
+      expect(moreItem('Definições do servidor'), findsNothing);
     });
   });
 }

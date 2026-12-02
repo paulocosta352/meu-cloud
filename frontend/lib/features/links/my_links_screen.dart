@@ -5,6 +5,9 @@ import '../../core/api/api_exception.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
+import '../../core/ui/action_lock.dart';
+import '../../theme/app_theme.dart';
 
 /// "Os meus links": os links públicos criados, para copiar ou revogar.
 class MyLinksScreen extends StatefulWidget {
@@ -17,7 +20,7 @@ class MyLinksScreen extends StatefulWidget {
   State<MyLinksScreen> createState() => _MyLinksScreenState();
 }
 
-class _MyLinksScreenState extends State<MyLinksScreen> {
+class _MyLinksScreenState extends State<MyLinksScreen> with ActionLock {
   late Future<List<ShareLink>> _items;
 
   @override
@@ -39,7 +42,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
     if (mounted) _message(context.l10n.linkCopied);
   }
 
-  Future<void> _revoke(ShareLink link) async {
+  Future<void> _revoke(ShareLink link) => runLocked('revoke', () async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -51,6 +54,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(context.l10n.linkRevoke),
           ),
@@ -66,7 +70,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
     } on ApiException catch (e) {
       _message(e.message);
     }
-  }
+  });
 
   String _subtitle(ShareLink link, DateTime now) {
     final l = context.l10n;
@@ -94,7 +98,7 @@ class _MyLinksScreenState extends State<MyLinksScreen> {
     final now = widget.now?.call() ?? DateTime.now();
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.myLinksTitle)),
-      body: FutureBuilder<List<ShareLink>>(
+      body: FadeFutureBuilder<List<ShareLink>>(
         future: _items,
         builder: (context, snapshot) {
           if (snapshot.hasError) {

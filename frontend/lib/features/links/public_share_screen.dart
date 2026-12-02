@@ -5,6 +5,7 @@ import '../../core/format/format.dart';
 import '../files/file_entry.dart';
 import 'links_repository.dart';
 import '../../l10n/l10n.dart';
+import '../../core/ui/action_lock.dart';
 
 /// Página de um link público (`/s/<token>` na versão web): sem conta nem login.
 /// Pede a password se for preciso; mostra o ficheiro ou navega na pasta partilhada.
@@ -24,7 +25,7 @@ class PublicShareScreen extends StatefulWidget {
   State<PublicShareScreen> createState() => _PublicShareScreenState();
 }
 
-class _PublicShareScreenState extends State<PublicShareScreen> {
+class _PublicShareScreenState extends State<PublicShareScreen> with ActionLock {
   PublicItem? _item;
   String? _error;
   String _path = '';
@@ -61,7 +62,7 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
     }
   }
 
-  Future<void> _unlock() async {
+  Future<void> _unlock() => runLocked('unlock', () async {
     try {
       await _client.unlock(_password.text);
       setState(() => _passwordError = null);
@@ -69,7 +70,7 @@ class _PublicShareScreenState extends State<PublicShareScreen> {
     } on ApiException catch (e) {
       setState(() => _passwordError = e.message);
     }
-  }
+  });
 
   void _open(String path) => setState(() {
     _path = path;

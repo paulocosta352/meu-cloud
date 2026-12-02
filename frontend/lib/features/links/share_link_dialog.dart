@@ -78,6 +78,7 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
   Widget build(BuildContext context) {
     final created = _created;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(context.l10n.shareTitle(widget.entry.name)),
       content: SizedBox(
         width: 420,

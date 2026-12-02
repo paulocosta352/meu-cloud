@@ -22,6 +22,8 @@ import 'server_settings_screen.dart';
 import 'storage_repository.dart';
 import 'storage_status.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/fade_switch.dart';
+import '../../theme/app_theme.dart';
 
 const _gb = 1024 * 1024 * 1024;
 
@@ -225,7 +227,7 @@ class _StorageScreenState extends State<StorageScreen> {
                 label: Text('${_alerts?.total ?? 0}'),
                 backgroundColor: (_alerts?.critical ?? 0) > 0
                     ? Theme.of(context).colorScheme.error
-                    : Colors.orange.shade700,
+                    : context.appColors.warning,
                 child: const Icon(Icons.monitor_heart_outlined),
               ),
               tooltip: context.l10n.healthTitle,
@@ -310,7 +312,14 @@ class _StorageScreenState extends State<StorageScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => _load(refresh: true),
-              child: body,
+              child: FadeSwitch(
+                state: _status == null && _loading
+                    ? 'loading'
+                    : _error != null
+                    ? 'error'
+                    : 'status',
+                child: body,
+              ),
             ),
           ),
         ],
@@ -560,6 +569,7 @@ class _QuotaDialogState extends State<_QuotaDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(widget.title),
       content: TextField(
         controller: _controller,
@@ -649,7 +659,7 @@ class _Row extends StatelessWidget {
         children: [
           Expanded(child: Text(label)),
           if (icon != null) ...[
-            Icon(icon, size: 16, color: Colors.green),
+            Icon(icon, size: 16, color: context.appColors.success),
             const SizedBox(width: 4),
           ],
           Flexible(

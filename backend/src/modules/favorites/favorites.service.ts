@@ -1,4 +1,4 @@
-import type { Database } from '../../database/database.ts';
+import { transaction, type Database } from '../../database/database.ts';
 import { AppError } from '../../errors/app-error.ts';
 import type { Space } from '../../storage/storage-layout.ts';
 import type { FileEntry, FilesService } from '../files/files.service.ts';
@@ -57,11 +57,22 @@ export class FavoritesService {
         'SELECT space, path, created_at FROM favorites WHERE user_id = ? ORDER BY created_at DESC',
       )
       .all(userId) as unknown as Row[];
+    // Confirma todos no disco ao mesmo tempo (não um a um).
+    const entries = await Promise.all(
+      rows.map((row) => this.files.find({ userId, space: row.space }, row.path).catch(() => null)),
+    );
     const result: Favorite[] = [];
-    for (const row of rows) {
-      const entry = await this.files.find({ userId, space: row.space }, row.path).catch(() => null);
+    const gone: Row[] = [];
+    rows.forEach((row, i) => {
+      const entry = entries[i];
       if (entry) result.push({ space: row.space, entry, createdAt: row.created_at });
-      else this.remove(userId, row.space, row.path);
+      else gone.push(row);
+    });
+    // Os que já não existem saem todos numa só transação.
+    if (gone.length > 0) {
+      transaction(this.db, () => {
+        for (const row of gone) this.remove(userId, row.space, row.path);
+      });
     }
     return result;
   }

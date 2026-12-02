@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../l10n/l10n.dart';
+import '../../theme/app_theme.dart';
 import 'access_repository.dart';
+import '../../core/ui/action_lock.dart';
 
 String _day(DateTime d) {
   final l = d.toLocal();
@@ -30,7 +32,7 @@ class AccessScreen extends StatefulWidget {
   State<AccessScreen> createState() => _AccessScreenState();
 }
 
-class _AccessScreenState extends State<AccessScreen> {
+class _AccessScreenState extends State<AccessScreen> with ActionLock {
   AccessStatus? _status;
   String? _error;
   Timer? _poll;
@@ -52,29 +54,30 @@ class _AccessScreenState extends State<AccessScreen> {
     super.dispose();
   }
 
-  Future<void> _run(Future<AccessStatus> Function() action) async {
-    try {
-      final s = await action();
-      if (!mounted) return;
-      setState(() {
-        _status = s;
-        _error = null;
+  Future<void> _run(Future<AccessStatus> Function() action) =>
+      runLocked('run', () async {
+        try {
+          final s = await action();
+          if (!mounted) return;
+          setState(() {
+            _status = s;
+            _error = null;
+          });
+          // Enquanto um certificado está a ser pedido, vai perguntando.
+          if (s.busy) {
+            _poll ??= Timer.periodic(widget.pollEvery, (_) => _refresh());
+          } else {
+            _poll?.cancel();
+            _poll = null;
+          }
+        } on ApiException catch (e) {
+          if (mounted) setState(() => _error = e.message);
+        }
       });
-      // Enquanto um certificado está a ser pedido, vai perguntando.
-      if (s.busy) {
-        _poll ??= Timer.periodic(widget.pollEvery, (_) => _refresh());
-      } else {
-        _poll?.cancel();
-        _poll = null;
-      }
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    }
-  }
 
   Future<void> _refresh() => _run(widget.access.status);
 
-  Future<void> _saveDomain() async {
+  Future<void> _saveDomain() => runLocked('saveDomain', () async {
     final domain = _domain.text.trim();
     final email = _email.text.trim();
     if (domain.isEmpty || email.isEmpty) {
@@ -88,9 +91,9 @@ class _AccessScreenState extends State<AccessScreen> {
         publicOnly: _publicOnly,
       ),
     );
-  }
+  });
 
-  Future<void> _removeDomain() async {
+  Future<void> _removeDomain() => runLocked('removeDomain', () async {
     final l = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
@@ -103,6 +106,7 @@ class _AccessScreenState extends State<AccessScreen> {
             child: Text(l.cancel),
           ),
           FilledButton(
+            style: destructiveButtonStyle(context),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l.accessRemoveDomain),
           ),
@@ -110,9 +114,9 @@ class _AccessScreenState extends State<AccessScreen> {
       ),
     );
     if (ok == true) await _run(widget.access.removeDomain);
-  }
+  });
 
-  Future<void> _editPort(AccessStatus s) async {
+  Future<void> _editPort(AccessStatus s) => runLocked('editPort', () async {
     final port = await showDialog<int>(
       context: context,
       builder: (_) => _PortDialog(current: s.httpsPort),
@@ -120,7 +124,7 @@ class _AccessScreenState extends State<AccessScreen> {
     if (port != null && port > 0 && port < 65536) {
       await _run(() => widget.access.update(httpsPort: port));
     }
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +182,9 @@ class _AccessScreenState extends State<AccessScreen> {
           ListTile(
             leading: Icon(
               s.httpsListening ? Icons.lock : Icons.lock_open,
-              color: s.httpsListening ? Colors.green.shade600 : colors.outline,
+              color: s.httpsListening
+                  ? context.appColors.success
+                  : colors.outline,
             ),
             title: Text(
               s.httpsListening
@@ -432,6 +438,7 @@ class _PortDialogState extends State<_PortDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.accessHttpsPort),
       content: TextField(
         controller: _port,

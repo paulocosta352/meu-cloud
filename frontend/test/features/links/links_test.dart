@@ -12,6 +12,7 @@ import 'package:meu_cloud/features/links/public_share_screen.dart';
 import 'package:meu_cloud/features/links/share_link_dialog.dart';
 
 import '../../helpers/fake_api_client.dart';
+import '../../helpers/home_navigation.dart';
 
 Map<String, dynamic> linkJson({
   int id = 1,
@@ -406,7 +407,7 @@ void main() {
 
     testWidgets('"Os meus links" em "Mais opções"', (tester) async {
       await pumpFiles(tester);
-      await tester.tap(find.byTooltip('Mais opções'));
+      await tapHomeTab(tester, 'Mais');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Os meus links'));
       await tester.pumpAndSettle();

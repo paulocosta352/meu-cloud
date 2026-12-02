@@ -27,6 +27,9 @@ compras. Cada linha aponta para a secção com os passos.
 - [ ] VM Ubuntu como servidor + o teu PC: secção 3 (disco de jogos)
 - [ ] Tirar um **snapshot** da VM antes de cada teste que apaga discos
 
+**Amanhã (2026-12-02)**
+- [ ] Road test da app do PR #1 (navegação, modo escuro, animações, erros...) → secção 6b
+
 **Esta semana**
 - [ ] Criar uma **VM Windows 11** (ISO da Microsoft, sem chave) e fazer a parte Windows da
       secção 1 (o `.exe`)
@@ -171,6 +174,107 @@ Preparar: rede da VM em **"Placa em ponte"**; `sudo apt install targetcli-fb`.
 - [ ] "Enviar pasta" com muitos ficheiros
 - [ ] Abrir um link público e enviar para um pedido de ficheiros sem conta
 - [ ] Cofre: criar, enviar, abrir, fechar
+
+## 6b. Road test da app (ramo `feat/dark-mode`, PR #1)
+
+Tudo o que mudou no PR #1, para testar de ponta a ponta antes do merge. Faz primeiro na **web** (PC)
+e depois no **S8**. Cada linha diz o que fazer e, depois da seta, o que deve acontecer.
+
+**Preparar**
+- [ ] Parar o servidor e arrancá-lo de novo com o código do ramo:
+      `cd backend && node --env-file=.env src/server.ts`
+- [ ] Compilar a web: `cd frontend && flutter build web --release --no-web-resources-cdn`
+- [ ] Instalar a app no S8: `flutter build apk --release` → copiar e instalar o APK
+- [ ] Ter uma conta **admin** e uma conta **normal**, e algumas pastas com fotos, PDFs e uma
+      pasta com muitos ficheiros (100+)
+
+**Navegação (Ficheiros · Fotos · Recentes · Mais)**
+- [ ] Web com a janela larga → barra **lateral** à esquerda com os 4 separadores
+- [ ] Estreitar a janela para menos de 600 px → passa a barra **em baixo**
+- [ ] S8 → barra em baixo; os 4 separadores cabem e lê-se o nome de cada um
+- [ ] Abrir uma pasta → ir a Fotos → voltar a Ficheiros → **continua na mesma pasta**
+- [ ] Fotos com o espaço **Partilhado** aberto → mostra as fotos do partilhado
+- [ ] Fotos com **Comigo** aberto → mostra as fotos pessoais
+- [ ] Recentes → tocar num ficheiro → volta a Ficheiros, **na pasta do ficheiro**
+- [ ] Recentes → separador Favoritos → tocar numa pasta favorita → abre-a
+- [ ] S8: em Fotos, Recentes ou Mais, botão **"Voltar"** → regressa a Ficheiros (não fecha a app)
+- [ ] S8: em Ficheiros, dentro de uma pasta, "Voltar" → sobe uma pasta; na raiz → fecha a app
+
+**Separador Mais**
+- [ ] Conta normal → grupos Partilha, Ferramentas e Conta, cada opção com ícone;
+      **não aparece** "Definições do servidor"
+- [ ] Conta admin → aparece "Definições do servidor" e abre o ecrã
+- [ ] Abrir cada opção (Os meus links, Pedidos, Backup de fotos (S8), Cofre, Lixo, Análise,
+      Armazenamento, A minha conta) → abre o ecrã certo; "voltar" regressa ao Mais
+- [ ] "Terminar sessão" está no fim, **a vermelho**, e termina a sessão
+- [ ] Barra de cima de Ficheiros no S8: só backup (quando há), Pesquisar, Ordenar, Vista e
+      "Mais opções" (Nova pasta, Enviar pasta, Selecionar)
+
+**Modo escuro**
+- [ ] Mais → A minha conta → **Escuro** → a app muda logo, sem reiniciar
+- [ ] Percorrer em escuro: Ficheiros, Fotos, Recentes, Mais, Lixo, Cofre, Armazenamento,
+      Saúde dos discos, Backup para fora, Discos → **todo o texto se lê**, sem fundos brancos
+- [ ] Ícones de pasta (amarelos), estados verde/laranja e botões vermelhos legíveis em escuro
+- [ ] "Do dispositivo" → segue o tema do sistema (mudar o tema do Windows/Android e ver)
+- [ ] Fechar e abrir a app → **o tema escolhido mantém-se**
+
+**Animações**
+- [ ] Abrir um ecrã (ex.: Lixo) → entra com transição suave (no S8, a do Android)
+- [ ] S8: gesto "voltar" a meio → vê-se o ecrã anterior por trás (pré-visualização)
+- [ ] Entrar numa pasta → o conteúdo **aparece suavemente** depois do carregamento, sem saltos
+- [ ] Voltar a uma pasta já vista → a lista aparece **logo**, sem círculo a rodar
+- [ ] Apagar um ficheiro → **não** volta a aparecer por instantes depois de apagado
+
+**Ações perigosas e erros**
+- [ ] Menu de um ficheiro → "Apagar" está **no fim, separado e a vermelho**
+- [ ] Confirmar apagar → o botão de confirmar é **vermelho** (também: esvaziar/apagar de vez no
+      Lixo, revogar link, revogar pedido, remover destino de backup, sair de uma partilha)
+- [ ] Restaurar uma versão → o botão **não** é vermelho (não apaga nada)
+- [ ] Desligar o servidor → tentar abrir uma pasta → mensagem clara ("Não foi possível contactar
+      o servidor…"), **nunca** texto técnico (Exception, stack, SQL)
+- [ ] Com o servidor desligado, tocar na **estrela** → muda logo e **volta atrás** com uma mensagem
+
+**Toque duplo e formulários**
+- [ ] Tocar 2-3 vezes muito depressa em "Nova pasta" → criar → só aparece **uma** pasta
+- [ ] Selecionar ficheiros → tocar duas vezes em apagar → só **um** pedido de confirmação
+- [ ] Criar link público e tocar duas vezes em "Criar" → só **um** link em "Os meus links"
+- [ ] S8: diálogo "Nova pasta" com o teclado aberto → o campo e o botão **ficam visíveis**
+- [ ] S8: diálogo "Partilhar com pessoas" com o teclado aberto → dá para fazer scroll
+- [ ] Recuperar password (login) → escrever o código → "Voltar" → pergunta **"Descartar o que
+      escreveste?"**; "Continuar a editar" mantém o texto
+- [ ] Admin → Backup para fora → Adicionar → preencher um campo → "Voltar" → pergunta o mesmo;
+      sem nada preenchido sai logo
+- [ ] Guardar um destino de backup com sucesso → o ecrã fecha **sem** perguntar
+
+**Tutorial de boas-vindas e guia**
+- [ ] Navegador em janela privada (ou limpar os dados do site) → entrar → aparece o **tutorial**
+      antes da lista de ficheiros
+- [ ] Deslizar e "Seguinte" → 4 ecrãs (conta normal) ou **5** (admin); os pontos acompanham
+- [ ] S8 → o ecrã das fotos fala do **backup automático**; na web **não**
+- [ ] "Saltar" ou "Começar" → vai para a lista; fechar e voltar a entrar → **não aparece outra vez**
+- [ ] Mais → **Como usar a Meu Cloud** → abre o tutorial; "Começar" fecha e volta ao Mais
+- [ ] App em inglês → o tutorial está em inglês
+- [ ] Modo escuro → o tutorial lê-se bem
+- [ ] Ler o [guia de utilização](guia-utilizador.md) do início ao fim com a app aberta → cada passo
+      bate certo com o que se vê (nomes dos botões, sítios)
+
+**Backup de fotos (S8)**
+- [ ] Com fotos por enviar → aparece o **indicador** na barra de Ficheiros com o número das que faltam
+- [ ] Tocar no indicador → abre "Backup de fotos"
+- [ ] Desligar o Wi-Fi a meio (backup só com Wi-Fi) → o indicador passa a **nuvem riscada**
+- [ ] Backup terminado → o indicador **desaparece**
+
+**Performance**
+- [ ] Web, F12 → Rede → abrir uma pasta → a resposta de `/files` tem `content-encoding: br` (ou gzip)
+- [ ] Rede → descarregar um ficheiro → **sem** `content-encoding` e com a barra de progresso normal
+- [ ] Vídeo grande → avançar para o meio → começa logo (pedidos com `Range` continuam a funcionar)
+- [ ] Recentes com muitos ficheiros → abre em menos de 1 s
+- [ ] Abrir a app (S8, com sessão) → a lista aparece mais depressa do que antes (impressão geral)
+- [ ] `cd backend && npm run bench` → os tempos batem com os do PR (Recentes ~85 ms, índices ~1,6 s)
+
+**Fim**
+- [ ] Tudo passou → merge do PR #1 no GitHub
+- [ ] O que falhou: anotar aqui (passos + print) e pedir a correção
 
 ## 7. Antes de vender
 

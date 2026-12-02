@@ -8,6 +8,7 @@ import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import '../storage/migration_screen.dart';
 import '../storage/storage_repository.dart';
+import '../../theme/app_theme.dart';
 import 'disks_repository.dart';
 
 /// Espaço útil e avarias aguentadas (as mesmas contas do servidor; é só uma previsão).
@@ -369,7 +370,7 @@ class _DisksScreenState extends State<DisksScreen> {
                         )
                         .join(', '),
                   ),
-                  style: TextStyle(color: Colors.orange.shade800),
+                  style: TextStyle(color: context.appColors.warning),
                 ),
             ],
           ),
@@ -440,7 +441,7 @@ class _DisksScreenState extends State<DisksScreen> {
               if (tolerates == 0)
                 Text(
                   l.disksNoRedundancy,
-                  style: TextStyle(color: Colors.orange.shade800),
+                  style: TextStyle(color: context.appColors.warning),
                 ),
               if (mixed)
                 Text(
@@ -538,7 +539,7 @@ class _JobCard extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
                   e.ok ? Icons.check : Icons.close,
-                  color: e.ok ? Colors.green.shade600 : colors.error,
+                  color: e.ok ? context.appColors.success : colors.error,
                 ),
                 title: Text(e.label),
                 subtitle: SelectableText(
@@ -671,6 +672,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     final l = context.l10n;
     final matches = _typed.text.trim() == widget.name;
     return AlertDialog(
+      scrollable: true, // com o teclado aberto, o diálogo faz scroll
       title: Text(l.disksConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -873,7 +875,7 @@ class _PoolScreenState extends State<PoolScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
                       m.ok ? Icons.check_circle : Icons.error,
-                      color: m.ok ? Colors.green.shade600 : colors.error,
+                      color: m.ok ? context.appColors.success : colors.error,
                     ),
                     title: Text(m.name),
                     subtitle: Text(m.state),

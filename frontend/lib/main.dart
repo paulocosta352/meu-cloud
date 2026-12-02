@@ -35,6 +35,11 @@ import 'features/storage/storage_repository.dart';
 import 'features/trash/trash_repository.dart';
 import 'l10n/l10n.dart';
 import 'l10n/language_settings.dart';
+import 'theme/app_theme.dart';
+import 'theme/theme_settings.dart';
+import 'core/errors/friendly_error.dart';
+import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_settings.dart';
 
 /// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
 /// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
@@ -63,9 +68,16 @@ Locale _applyLocale(ApiClient api, String? chosen, List<Locale>? device) {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
   final api = ApiClient(baseUrl: apiUrl);
   final language = LanguageSettings(LanguageStorage());
-  await language.load();
+  final theme = ThemeSettings(ThemeStorage());
+  final onboarding = OnboardingSettings(OnboardingStorage());
+  await Future.wait([
+    language.load(),
+    theme.load(),
+    onboarding.load(),
+  ]); // independentes: ao mesmo tempo
   _applyLocale(
     api,
     language.value,
@@ -84,7 +96,8 @@ Future<void> main() async {
     runApp(
       MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         localizationsDelegates: _localizationsDelegates,
         supportedLocales: _supportedLocales,
         localeListResolutionCallback: (device, _) =>
@@ -100,7 +113,8 @@ Future<void> main() async {
     runApp(
       MaterialApp(
         onGenerateTitle: (context) => context.l10n.appTitle,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         localizationsDelegates: _localizationsDelegates,
         supportedLocales: _supportedLocales,
         localeListResolutionCallback: (device, _) =>
@@ -141,6 +155,8 @@ Future<void> main() async {
       api: api,
       setup: SetupRepository(api),
       language: language,
+      theme: theme,
+      onboarding: onboarding,
       auth: auth,
       files: files,
       storage: storage,
@@ -161,6 +177,8 @@ class MeuCloudApp extends StatefulWidget {
     required this.auth,
     this.setup,
     this.language,
+    this.theme,
+    this.onboarding,
     required this.files,
     this.storage,
     this.trash,
@@ -180,6 +198,12 @@ class MeuCloudApp extends StatefulWidget {
 
   /// Língua escolhida em "A minha conta" (null nos testes: a do dispositivo).
   final LanguageSettings? language;
+
+  /// Tema escolhido em "A minha conta" (null nos testes: o do dispositivo).
+  final ThemeSettings? theme;
+
+  /// Tutorial de boas-vindas já visto neste aparelho (null nos testes: não aparece).
+  final OnboardingSettings? onboarding;
   final StorageRepository? storage;
   final TrashRepository? trash;
 
@@ -202,6 +226,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
 
   /// Sem [MeuCloudApp.language] (testes): sempre a língua do dispositivo.
   final _deviceLanguage = ValueNotifier<String?>(null);
+  final _deviceTheme = ThemeSettings();
   User? _user;
   bool _restoring = true;
 
@@ -221,11 +246,15 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
 
   /// Primeiro: o servidor já está configurado? Depois: há uma sessão guardada?
   Future<void> _start() async {
+    // As duas perguntas ao servidor vão ao mesmo tempo (uma ida e volta em vez de
+    // duas); a sessão só se usa se o servidor não precisar do assistente.
+    final session = widget.auth.restoreSession();
     if (await _checkSetup()) {
+      session.ignore();
       setState(() => _restoring = false);
       return;
     }
-    widget.auth.restoreSession().then((user) {
+    session.then((user) {
       setState(() {
         _user = user;
         _restoring = false;
@@ -292,8 +321,9 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     await _logout();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// O ecrã a mostrar agora. É chamado DENTRO do ListenableBuilder: assim,
+  /// quando o tutorial é marcado como visto, a app passa logo para os ficheiros.
+  Widget _currentScreen() {
     final Widget screen;
     if (_restoring) {
       screen = const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -312,6 +342,14 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLoggedIn: _loggedIn,
         onServerReady: _checkSetup,
       );
+    } else if (widget.onboarding?.value == false) {
+      // Primeira vez neste aparelho: o tutorial antes da lista de ficheiros.
+      screen = OnboardingScreen(
+        isAdmin: _user!.isAdmin,
+        photoBackup: widget.backup != null,
+        onDone: widget.onboarding!.markSeen,
+        language: widget.language,
+      );
     } else {
       screen = FilesScreen(
         files: widget.files,
@@ -325,6 +363,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLogout: _logout,
         onDeleteAccount: _deleteAccount,
         language: widget.language,
+        theme: widget.theme,
         external: ExternalRepository(widget.api),
         requests: FileRequestsRepository(widget.api),
         vault: _vault,
@@ -337,20 +376,35 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       );
     }
 
+    return screen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Muda de língua sem reiniciar: a app é reconstruída com a nova.
-    return ValueListenableBuilder<String?>(
-      valueListenable: widget.language ?? _deviceLanguage,
-      builder: (context, chosen, _) => MaterialApp(
-        onGenerateTitle: (context) => context.l10n.appTitle,
-        theme: ThemeData(colorSchemeSeed: Colors.indigo),
-        localizationsDelegates: _localizationsDelegates,
-        supportedLocales: _supportedLocales,
-        // Escolhida em "A minha conta" ou, por defeito, a do dispositivo.
-        locale: chosen == null ? null : Locale(chosen),
-        localeListResolutionCallback: (preferred, _) =>
-            _applyLocale(widget.api, null, preferred),
-        home: screen,
-      ),
+    // ... e de tema, também sem reiniciar.
+    final language = widget.language ?? _deviceLanguage;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        language,
+        widget.theme ?? _deviceTheme,
+        ?widget.onboarding,
+      ]),
+      builder: (context, _) => _app(language.value, _currentScreen()),
     );
   }
+
+  Widget _app(String? chosen, Widget screen) => MaterialApp(
+    onGenerateTitle: (context) => context.l10n.appTitle,
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
+    themeMode: (widget.theme ?? _deviceTheme).value,
+    localizationsDelegates: _localizationsDelegates,
+    supportedLocales: _supportedLocales,
+    // Escolhida em "A minha conta" ou, por defeito, a do dispositivo.
+    locale: chosen == null ? null : Locale(chosen),
+    localeListResolutionCallback: (preferred, _) =>
+        _applyLocale(widget.api, null, preferred),
+    home: screen,
+  );
 }

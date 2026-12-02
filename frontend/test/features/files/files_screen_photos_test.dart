@@ -9,6 +9,7 @@ import 'package:meu_cloud/features/trash/trash_repository.dart';
 
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/photos_json.dart';
+import '../../helpers/home_navigation.dart';
 
 const _wide = Size(1200, 900);
 const _narrow = Size(420, 900);
@@ -66,98 +67,69 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openMenu(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('Mais opções'));
-    await tester.pumpAndSettle();
-  }
-
   List<String> photoSpaces() => [
     for (final r in api.requests)
       if (r.path == '/photos/scan') r.query!['space'] as String,
   ];
 
-  group('ecrã largo (ícone na barra)', () {
-    testWidgets('no espaço pessoal o ícone existe', (tester) async {
-      await pump(tester, size: _wide);
-      expect(find.byTooltip('Fotos'), findsOneWidget);
-      expect(find.byIcon(Icons.photo_library), findsOneWidget);
-    });
+  // As Fotos são um separador da navegação principal: barra lateral no ecrã
+  // largo, barra em baixo no telemóvel. Os testes correm nos dois tamanhos.
+  for (final (name, size) in [
+    ('ecrã largo', _wide),
+    ('ecrã estreito', _narrow),
+  ]) {
+    group('$name (separador Fotos)', () {
+      testWidgets('o separador existe', (tester) async {
+        await pump(tester, size: size);
+        expect(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (w) => w is NavigationBar || w is NavigationRail,
+            ),
+            matching: find.text('Fotos'),
+          ),
+          findsOneWidget,
+        );
+      });
 
-    testWidgets('tocar abre as fotos do espaço pessoal', (tester) async {
-      await pump(tester, size: _wide);
-      await tester.tap(find.byTooltip('Fotos'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PhotosScreen), findsOneWidget);
-      expect(photoSpaces(), ['personal']);
-    });
+      testWidgets('só carrega as fotos quando se abre o separador', (
+        tester,
+      ) async {
+        await pump(tester, size: size);
+        expect(photoSpaces(), isEmpty);
+        await tapHomeTab(tester, 'Fotos');
+        expect(find.byType(PhotosScreen), findsOneWidget);
+        expect(photoSpaces(), ['personal']);
+      });
 
-    testWidgets('no espaço partilhado abre as fotos do partilhado', (
-      tester,
-    ) async {
-      await pump(tester, size: _wide);
-      await tester.tap(find.text('Partilhado'));
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Fotos'), findsOneWidget);
-      await tester.tap(find.byTooltip('Fotos'));
-      await tester.pumpAndSettle();
-      expect(photoSpaces(), ['shared']);
-    });
+      testWidgets('no espaço partilhado mostra as fotos do partilhado', (
+        tester,
+      ) async {
+        await pump(tester, size: size);
+        await tester.tap(find.text('Partilhado'));
+        await tester.pumpAndSettle();
+        await tapHomeTab(tester, 'Fotos');
+        expect(photoSpaces(), ['shared']);
+      });
 
-    testWidgets('no separador Comigo o ícone está escondido', (tester) async {
-      await pump(tester, size: _wide);
-      await tester.tap(find.text('Comigo'));
-      await tester.pumpAndSettle();
-      expect(find.text('Família'), findsOneWidget);
-      expect(find.byTooltip('Fotos'), findsNothing);
-    });
+      testWidgets('no separador Comigo mostra as fotos pessoais', (
+        tester,
+      ) async {
+        await pump(tester, size: size);
+        await tester.tap(find.text('Comigo'));
+        await tester.pumpAndSettle();
+        await tapHomeTab(tester, 'Fotos');
+        expect(photoSpaces(), ['personal']);
+      });
 
-    testWidgets('voltar do ecrã das fotos regressa aos ficheiros', (
-      tester,
-    ) async {
-      await pump(tester, size: _wide);
-      await tester.tap(find.byTooltip('Fotos'));
-      await tester.pumpAndSettle();
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-      expect(find.byType(PhotosScreen), findsNothing);
-      expect(find.byTooltip('Fotos'), findsOneWidget);
+      testWidgets('"voltar" nas Fotos regressa aos ficheiros', (tester) async {
+        await pump(tester, size: size);
+        await tapHomeTab(tester, 'Fotos');
+        final popped = await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(popped, isTrue); // a app não fechou
+        expect(find.text('Comigo'), findsOneWidget); // a lista está à vista
+      });
     });
-  });
-
-  group('ecrã estreito (menu)', () {
-    testWidgets('o menu tem a entrada Fotos', (tester) async {
-      await pump(tester, size: _narrow);
-      await openMenu(tester);
-      expect(find.text('Fotos'), findsOneWidget);
-    });
-
-    testWidgets('escolher Fotos no menu abre o ecrã das fotos', (tester) async {
-      await pump(tester, size: _narrow);
-      await openMenu(tester);
-      await tester.tap(find.text('Fotos'));
-      await tester.pumpAndSettle();
-      expect(find.byType(PhotosScreen), findsOneWidget);
-      expect(photoSpaces(), ['personal']);
-    });
-
-    testWidgets('no espaço partilhado o menu abre as fotos do partilhado', (
-      tester,
-    ) async {
-      await pump(tester, size: _narrow);
-      await tester.tap(find.text('Partilhado'));
-      await tester.pumpAndSettle();
-      await openMenu(tester);
-      await tester.tap(find.text('Fotos'));
-      await tester.pumpAndSettle();
-      expect(photoSpaces(), ['shared']);
-    });
-
-    testWidgets('no separador Comigo o menu não tem Fotos', (tester) async {
-      await pump(tester, size: _narrow);
-      await tester.tap(find.text('Comigo'));
-      await tester.pumpAndSettle();
-      await openMenu(tester);
-      expect(find.text('Fotos'), findsNothing);
-    });
-  });
+  }
 }

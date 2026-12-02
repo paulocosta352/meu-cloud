@@ -19,7 +19,7 @@ compras. Cada linha aponta para a secção com os passos.
 **Já**
 - [x] GitHub → Actions → **Release → Run workflow** (2026-11-30): instaladores e testes verdes em
       Windows x64, Linux x64, Linux arm64 e macOS Intel (o .pkg passou; só o upload falhou por timeout do GitHub)
-- [ ] macOS Apple Silicon: "Re-run failed jobs" (o GitHub não arranjou máquina — falta de capacidade)
+- [x] macOS Apple Silicon: passou na nova execução do Release (2026-11-30, 23:00)
 - [ ] VM Ubuntu: ligar a rede em **"Placa em ponte"** (VirtualBox → Definições → Rede)
 - [ ] VM Ubuntu: `sudo apt install zfsutils-linux smartmontools targetcli-fb`
 - [ ] VM Ubuntu: juntar **3 discos virtuais de 8 GB** (VM desligada → Definições →
@@ -27,8 +27,8 @@ compras. Cada linha aponta para a secção com os passos.
 - [ ] VM Ubuntu como servidor + o teu PC: secção 3 (disco de jogos)
 - [ ] Tirar um **snapshot** da VM antes de cada teste que apaga discos
 
-**Amanhã (2026-12-02)**
-- [ ] Road test da app do PR #1 (navegação, modo escuro, animações, erros...) → secção 6b
+**Feito em 2026-12-02**
+- [x] Road test da app do PR #1 e #2 (navegação, modo escuro, tutorial, convites...) → secções 6b e 6c
 
 **Esta semana**
 - [ ] Criar uma **VM Windows 11** (ISO da Microsoft, sem chave) e fazer a parte Windows da

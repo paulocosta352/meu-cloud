@@ -1,0 +1,31 @@
+# Integração contínua da app: a cada push/pull request que mexa no frontend,
+# o GitHub corre a análise estática, os testes do Flutter e os testes que só
+# correm no browser (num Chrome sem janela), como o scripts/check.sh faz em casa.
+name: Frontend CI
+
+on:
+  push:
+    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+  pull_request:
+    paths: ['frontend/**', '.github/workflows/frontend-ci.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: testes no browser
+        run: |
+          files=$(grep -rl "@TestOn('browser')" test || true)
+          if [ -n "$files" ]; then dart test -p chrome $files; fi

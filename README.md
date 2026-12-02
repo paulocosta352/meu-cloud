@@ -273,8 +273,9 @@ Para ligar um aparelho novo (ex.: o telemóvel de outro utilizador):
 
 ## Qualidade
 
-Cerca de 600 testes automáticos (backend e frontend). O CI corre tipos, lint, formatação e
-testes em Ubuntu e Windows a cada push.
+Perto de 4000 testes automáticos (cerca de 2200 no backend e 1750 no frontend). A cada push, o CI
+do backend corre tipos, lint, formatação e testes em Ubuntu e Windows. O CI da app corre
+`flutter analyze`, `flutter test` e os testes no browser.
 
 | Comando (em `backend/`) | O que faz                                       |
 | ----------------------- | ----------------------------------------------- |

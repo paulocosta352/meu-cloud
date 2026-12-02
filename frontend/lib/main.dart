@@ -321,8 +321,9 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     await _logout();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// O ecrã a mostrar agora. É chamado DENTRO do ListenableBuilder: assim,
+  /// quando o tutorial é marcado como visto, a app passa logo para os ficheiros.
+  Widget _currentScreen() {
     final Widget screen;
     if (_restoring) {
       screen = const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -347,6 +348,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         isAdmin: _user!.isAdmin,
         photoBackup: widget.backup != null,
         onDone: widget.onboarding!.markSeen,
+        language: widget.language,
       );
     } else {
       screen = FilesScreen(
@@ -374,6 +376,11 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
       );
     }
 
+    return screen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Muda de língua sem reiniciar: a app é reconstruída com a nova.
     // ... e de tema, também sem reiniciar.
     final language = widget.language ?? _deviceLanguage;
@@ -383,7 +390,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         widget.theme ?? _deviceTheme,
         ?widget.onboarding,
       ]),
-      builder: (context, _) => _app(language.value, screen),
+      builder: (context, _) => _app(language.value, _currentScreen()),
     );
   }
 

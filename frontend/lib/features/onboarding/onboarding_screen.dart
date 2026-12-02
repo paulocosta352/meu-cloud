@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../l10n/language_picker.dart';
+import '../../l10n/language_settings.dart';
 import '../../theme/fade_switch.dart';
 
 /// Tutorial de boas-vindas: poucos ecrãs a deslizar com o essencial da app.
@@ -12,6 +14,7 @@ class OnboardingScreen extends StatefulWidget {
     required this.isAdmin,
     required this.photoBackup,
     required this.onDone,
+    this.language,
   });
 
   /// Mostra também o ecrã para quem gere o servidor.
@@ -20,6 +23,9 @@ class OnboardingScreen extends StatefulWidget {
   /// O aparelho faz backup de fotos (telemóvel): explica onde se liga.
   final bool photoBackup;
   final VoidCallback onDone;
+
+  /// Se definido, mostra a escolha da língua no topo.
+  final LanguageSettings? language;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -74,16 +80,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: last
-                    ? const SizedBox(height: 48)
-                    : TextButton(
-                        onPressed: widget.onDone,
-                        child: Text(l.onboardingSkip),
-                      ),
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                children: [
+                  if (widget.language != null)
+                    LanguagePicker(settings: widget.language!, compact: true),
+                  const Spacer(),
+                  last
+                      ? const SizedBox(height: 48)
+                      : TextButton(
+                          onPressed: widget.onDone,
+                          child: Text(l.onboardingSkip),
+                        ),
+                ],
               ),
             ),
             Expanded(

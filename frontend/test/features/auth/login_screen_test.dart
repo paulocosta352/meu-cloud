@@ -295,6 +295,24 @@ void main() {
       expect(loggedIn, isEmpty);
     },
   );
+
+  testWidgets('"Tenho um convite" cria a conta e entra na app', (tester) async {
+    api.responder = (r) async => r.path == '/auth/register'
+        ? {'token': 't', 'user': _userJson}
+        : <String, dynamic>{};
+    await pumpLogin(tester);
+    await tester.tap(find.text('Tenho um convite'));
+    await tester.pumpAndSettle();
+    expect(find.text('Código do convite'), findsOneWidget);
+    await tester.enterText(field('Código do convite'), 'K7RM-2XQP-9HTA');
+    await tester.enterText(field('Utilizador'), 'paulo');
+    await tester.enterText(field('Email'), 'p@exemplo.pt');
+    await tester.enterText(field('Password'), 'segredo123');
+    await tester.enterText(field('Repetir password'), 'segredo123');
+    await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
+    await tester.pumpAndSettle();
+    expect(loggedIn.single.username, 'paulo');
+  });
 }
 
 /// Simula o browser sem WebCrypto: guardar o token falha.

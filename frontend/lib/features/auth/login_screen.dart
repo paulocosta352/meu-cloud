@@ -7,6 +7,7 @@ import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
 import 'auth_repository.dart';
 import 'forgot_password_screen.dart';
+import 'register_screen.dart';
 import '../../core/errors/friendly_error.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -60,7 +61,19 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _forgotPassword() async {
+  Future<void> _forgotPassword() => _openAuthScreen(
+    (_) => ForgotPasswordScreen(
+      auth: widget.auth,
+      initialLogin: _username.text.trim(),
+    ),
+  );
+
+  Future<void> _register() =>
+      _openAuthScreen((_) => RegisterScreen(auth: widget.auth));
+
+  /// Abre "Esqueci-me" ou "Criar conta" (primeiro liga ao servidor, se for
+  /// preciso). Se o ecrã devolver um utilizador, já tem sessão: entra na app.
+  Future<void> _openAuthScreen(WidgetBuilder builder) async {
     if (widget.server != null) {
       if (ServerSettings.normalize(_server.text) == null) {
         _formKey.currentState!.validate();
@@ -75,15 +88,8 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _loading = false);
       if (!ok) return;
     }
-    final user = await Navigator.of(context).push<User>(
-      MaterialPageRoute(
-        builder: (_) => ForgotPasswordScreen(
-          auth: widget.auth,
-          initialLogin: _username.text.trim(),
-        ),
-      ),
-    );
-    // Se definiu uma nova password, já entrou: segue diretamente para a app.
+    final user = await Navigator.of(context)
+        .push<User>(MaterialPageRoute(builder: builder));
     if (user != null) widget.onLoggedIn(user);
   }
 
@@ -210,6 +216,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: _loading ? null : _forgotPassword,
                     child: Text(l.loginForgot),
+                  ),
+                  TextButton(
+                    onPressed: _loading ? null : _register,
+                    child: Text(l.loginHaveInvite),
                   ),
                   if (widget.language != null) ...[
                     const SizedBox(height: 16),

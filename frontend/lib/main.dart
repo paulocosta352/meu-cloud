@@ -9,6 +9,7 @@ import 'core/platform/browser_download.dart';
 import 'features/auth/auth_repository.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/token_storage.dart';
+import 'features/invites/invites_repository.dart';
 import 'features/backup/backup_store.dart';
 import 'features/backup/backup_worker.dart';
 import 'features/backup/media_library.dart';
@@ -373,6 +374,9 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         access: AccessRepository(widget.api),
         disks: DisksRepository(widget.api),
         games: GameDiskRepository(widget.api),
+        invites: InvitesRepository(widget.api),
+        onChangePassword: widget.auth.changePassword,
+        onChangeEmail: widget.auth.changeEmail,
       );
     }
 

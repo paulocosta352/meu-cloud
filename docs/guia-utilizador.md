@@ -26,8 +26,18 @@ Este guia é para quem a vai usar no dia a dia. Se és tu que geres o servidor, 
 
 ## 1. Entrar
 
-**Precisas de:** o endereço do servidor, o teu nome de utilizador e a tua password. Pede-os a quem
-gere o servidor.
+**Precisas de:** o endereço do servidor e uma conta. Para a conta, quem gere o servidor envia-te
+um **código de convite** (ver abaixo).
+
+**Primeira vez: criar a conta com o convite**
+1. No ecrã de entrada (com o endereço do servidor preenchido, no telemóvel), toca em
+   **Tenho um convite**.
+2. Escreve o código do convite (ex.: `K7RM-2XQP-9HTA`; maiúsculas, espaços e hífens não importam),
+   escolhe o teu nome de utilizador, o teu email (serve para recuperar a password) e a password
+   (duas vezes).
+3. Toca em **Criar conta**: entras logo na app.
+
+> Cada convite só serve uma vez e tem validade. Se disser que é inválido ou expirou, pede outro.
 
 **No telemóvel**
 1. Abre a app.
@@ -235,11 +245,11 @@ Em **Mais → A minha conta**:
 
 - **Tema**: claro, escuro ou o do aparelho.
 - **Língua**: português ou inglês (por defeito, a do aparelho).
+- **Mudar password**: pede a password atual e a nova (duas vezes). As sessões noutros aparelhos
+  terminam; neste continuas com sessão.
+- **Mudar email**: pede a password atual e o novo email (usado para recuperar a password).
 - **Apagar a conta**: apaga de vez os teus ficheiros pessoais. O que está no espaço Partilhado
   fica.
-
-Para mudar a password, usa **Esqueci-me da password** no ecrã de entrada (precisa de email na
-conta) ou pede a quem gere o servidor.
 
 Para sair: **Mais → Sair**, no fim da lista.
 
@@ -260,7 +270,15 @@ Se és administrador, além de tudo o que está acima tens **Mais → Definiçõ
 - **Pastas dos discos**: juntar à cloud pastas que já existem nos discos, sem as copiar.
 - **Rede**: tráfego em tempo real e testes de velocidade.
 
-**Contas e passwords** (por agora, na linha de comandos do servidor, em `backend/`):
+**Convidar alguém (Mais → Convites)**
+1. Toca em **Novo convite**, escolhe a validade (1, 7 ou 30 dias) e se a conta será
+   **Utilizador** ou **Administrador**.
+2. Aparece o código: **copia-o ou partilha-o já** (por mensagem, por exemplo). Por segurança, não
+   volta a aparecer.
+3. A lista mostra cada convite: por usar (com a validade), usado ou expirado. Um convite por usar
+   pode ser **revogado** (deixa de servir).
+
+**Pela linha de comandos** (no servidor, em `backend/`), para recuperar acessos:
 
 ```
 npm run cli -- list-users                 # ver as contas

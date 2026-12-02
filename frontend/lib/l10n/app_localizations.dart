@@ -4750,6 +4750,222 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Este ficheiro é grande demais para ver aqui: descarrega-o.'**
   String get vaultPreviewTooBig;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentar outra vez'**
+  String get tryAgain;
+
+  /// No description provided for @invitesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convites'**
+  String get invitesTitle;
+
+  /// No description provided for @invitesIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para criar a conta de alguém da família, cria um convite e envia-lhe o código. Na app, a pessoa toca em \"Tenho um convite\" no ecrã de entrada.'**
+  String get invitesIntro;
+
+  /// No description provided for @invitesEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não há convites.'**
+  String get invitesEmpty;
+
+  /// No description provided for @invitesNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo convite'**
+  String get invitesNew;
+
+  /// No description provided for @invitesCreate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar'**
+  String get invitesCreate;
+
+  /// No description provided for @invitesValidity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Válido durante:'**
+  String get invitesValidity;
+
+  /// No description provided for @invitesDays.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 dia} other{{count} dias}}'**
+  String invitesDays(int count);
+
+  /// No description provided for @invitesRole.
+  ///
+  /// In pt, this message translates to:
+  /// **'A nova conta será:'**
+  String get invitesRole;
+
+  /// No description provided for @invitesAdminWarning.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um administrador pode gerir o servidor, os discos e as outras contas.'**
+  String get invitesAdminWarning;
+
+  /// No description provided for @invitesActive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por usar · válido até {date}'**
+  String invitesActive(String date);
+
+  /// No description provided for @invitesUsed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Usado'**
+  String get invitesUsed;
+
+  /// No description provided for @invitesExpired.
+  ///
+  /// In pt, this message translates to:
+  /// **'Expirado'**
+  String get invitesExpired;
+
+  /// No description provided for @invitesCreated.
+  ///
+  /// In pt, this message translates to:
+  /// **'criado a {date}'**
+  String invitesCreated(String date);
+
+  /// No description provided for @invitesRevoke.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar'**
+  String get invitesRevoke;
+
+  /// No description provided for @invitesRevokeConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Revogar este convite?'**
+  String get invitesRevokeConfirm;
+
+  /// No description provided for @invitesRevokeText.
+  ///
+  /// In pt, this message translates to:
+  /// **'O código deixa de servir para criar conta.'**
+  String get invitesRevokeText;
+
+  /// No description provided for @invitesCodeTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite criado'**
+  String get invitesCodeTitle;
+
+  /// No description provided for @invitesCodeOnce.
+  ///
+  /// In pt, this message translates to:
+  /// **'Copia ou partilha o código agora: por segurança, não volta a aparecer.'**
+  String get invitesCodeOnce;
+
+  /// No description provided for @invitesCopied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código copiado'**
+  String get invitesCopied;
+
+  /// No description provided for @invitesShareText.
+  ///
+  /// In pt, this message translates to:
+  /// **'Convite para o meu-cloud. Na app, toca em \"Tenho um convite\" e usa o código: {code}'**
+  String invitesShareText(String code);
+
+  /// No description provided for @loginHaveInvite.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tenho um convite'**
+  String get loginHaveInvite;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta'**
+  String get registerTitle;
+
+  /// No description provided for @registerIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Escreve o código do convite que recebeste e escolhe o teu nome de utilizador e password.'**
+  String get registerIntro;
+
+  /// No description provided for @registerCode.
+  ///
+  /// In pt, this message translates to:
+  /// **'Código do convite'**
+  String get registerCode;
+
+  /// No description provided for @registerEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email'**
+  String get registerEmail;
+
+  /// No description provided for @registerEmailHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Serve para recuperar a password.'**
+  String get registerEmailHelp;
+
+  /// No description provided for @registerEmailInvalid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email inválido'**
+  String get registerEmailInvalid;
+
+  /// No description provided for @registerSubmit.
+  ///
+  /// In pt, this message translates to:
+  /// **'Criar conta'**
+  String get registerSubmit;
+
+  /// No description provided for @accountChangePassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar password'**
+  String get accountChangePassword;
+
+  /// No description provided for @accountChangeEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mudar email'**
+  String get accountChangeEmail;
+
+  /// No description provided for @accountCurrentPassword.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password atual'**
+  String get accountCurrentPassword;
+
+  /// No description provided for @accountNewEmail.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo email'**
+  String get accountNewEmail;
+
+  /// No description provided for @accountPasswordChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Password mudada. As outras sessões foram terminadas.'**
+  String get accountPasswordChanged;
+
+  /// No description provided for @accountEmailChanged.
+  ///
+  /// In pt, this message translates to:
+  /// **'Email mudado.'**
+  String get accountEmailChanged;
+
+  /// No description provided for @registerRepeat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Repetir password'**
+  String get registerRepeat;
 }
 
 class _AppLocalizationsDelegate

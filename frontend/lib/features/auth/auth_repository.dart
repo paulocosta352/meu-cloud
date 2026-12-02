@@ -84,6 +84,29 @@ class AuthRepository {
     }
   }
 
+  /// Muda a password da conta. O servidor termina as outras sessões e devolve
+  /// um token novo para esta, que fica guardado.
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final data = await _api.post(
+      '/auth/change-password',
+      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    );
+    final token = data['token'] as String;
+    _api.token = token;
+    await _tokens.save(token);
+  }
+
+  /// Muda o email da conta (usado para recuperar a password).
+  Future<void> changeEmail(String currentPassword, String email) async {
+    await _api.post(
+      '/auth/change-email',
+      data: {'currentPassword': currentPassword, 'email': email},
+    );
+  }
+
   /// Apaga a própria conta (exige a password) e esquece a sessão.
   Future<void> deleteAccount(String password) async {
     await _api.post(

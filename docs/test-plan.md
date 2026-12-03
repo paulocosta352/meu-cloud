@@ -27,6 +27,12 @@ compras. Cada linha aponta para a secção com os passos.
 - [ ] VM Ubuntu como servidor + o teu PC: secção 3 (disco de jogos)
 - [ ] Tirar um **snapshot** da VM antes de cada teste que apaga discos
 
+**Atualizações (2026-12-03)** → secção 1b
+- [x] Repositório público `meu-cloud-releases`, segredos `RELEASES_TOKEN` e `UPDATE_SIGNING_KEY`
+- [ ] Lembrete: renovar o `RELEASES_TOKEN` antes de **2027-12-03**
+- [ ] Criar a próxima tag `v*` e confirmar que a versão aparece no `meu-cloud-releases` com o
+      `latest.json` e o `latest.json.sig`
+
 **Feito em 2026-12-02**
 - [x] Road test da app do PR #1 e #2 (navegação, modo escuro, tutorial, convites...) → secções 6b e 6c
 
@@ -92,6 +98,16 @@ Antes de cada teste destrutivo na VM: **Máquina → Tirar snapshot**, para pode
 - [ ] O `.pkg` instala (botão direito → Abrir), mostra o código e abre o browser
 - [ ] Reiniciar: o serviço volta (`sudo launchctl print system/pt.meucloud.server`)
 - [ ] `sudo /usr/local/meu-cloud/uninstall.sh` remove o programa e mantém os dados
+
+## 1b. Atualizações pela app (VM Ubuntu com o `.deb`; depois VM Windows)
+- [ ] Com a versão anterior instalada: Mais → Definições do servidor → Atualizações mostra
+      "Há uma versão nova" e as Novidades
+- [ ] **Atualizar agora**: o servidor para 1–2 min, volta sozinho e mostra a versão nova; conta e
+      ficheiros mantêm-se (`journalctl -u meu-cloud-update` mostra o `dpkg`)
+- [ ] Windows: o mesmo com o `.exe` (tarefa agendada `MeuCloudUpdate`)
+- [ ] Ligar **Instalar sozinho de madrugada** e confirmar que fica ligado depois de reiniciar
+- [ ] Servidor instalado pelo `.tar.gz` ou em desenvolvimento: só avisa, botão desligado
+- [ ] Sem internet: aparece "A última tentativa falhou" e nada se instala
 
 ## 2. Discos e redundância (VM Ubuntu com 3 discos virtuais de 8 GB)
 

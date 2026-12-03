@@ -2,6 +2,11 @@ import { GameDiskService } from './modules/gamedisk/gamedisk.service.ts';
 import { DisksService } from './modules/disks/disks.service.ts';
 import type { Runner as DisksRunner } from './modules/disks/disks.inventory.ts';
 import { AccessService } from './modules/access/access.service.ts';
+import {
+  DEFAULT_DOWNLOAD_DIR,
+  UpdatesService,
+  type UpdatesServiceOptions,
+} from './modules/updates/updates.service.ts';
 import { BackupService, type BackupDeps } from './modules/backup/backup.service.ts';
 import { HealthService } from './modules/health/health.service.ts';
 import { systemProbes, type HealthProbes } from './modules/health/health.probes.ts';
@@ -83,6 +88,7 @@ export interface Container {
   accessService: AccessService;
   disksService: DisksService;
   gameDiskService: GameDiskService;
+  updatesService: UpdatesService;
   close(): void;
 }
 
@@ -112,6 +118,8 @@ export function createContainer(
     access?: Pick<ConstructorParameters<typeof AccessService>[0], 'tailscale' | 'acme'>;
     /** Testes: scrypt mais leve e destinos inventados. */
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
+    /** Testes: manifesto, rede e instalador a fingir (NUNCA instalar a sério nos testes). */
+    updates?: Partial<Omit<UpdatesServiceOptions, 'settings'>>;
   } = {},
 ): Container {
   const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
@@ -254,6 +262,11 @@ export function createContainer(
       settings: new SettingsFile(config.configDir),
       certDir: path.join(config.configDir, 'certs'),
       ...overrides.access,
+    }),
+    updatesService: new UpdatesService({
+      settings: new SettingsFile(config.configDir),
+      downloadDir: DEFAULT_DOWNLOAD_DIR(config.configDir),
+      ...overrides.updates,
     }),
     close: () => db.close(),
   };

@@ -125,5 +125,11 @@
   "error.GAMEDISK_FAILED": "Não foi possível criar o disco de jogos: {reason}",
   "error.DISKS_POOL_NOT_FOUND": "Esse conjunto de discos não existe neste servidor",
   "email.reset.subject": "Meu Cloud — código para recuperar a password",
-  "email.reset.body": "Olá {username},\n\nO teu código para definir uma nova password é: {code}\n\nÉ válido durante {minutes} minutos e só pode ser usado uma vez.\nSe não foste tu a pedir, ignora este email: a tua password não muda.\n"
+  "email.reset.body": "Olá {username},\n\nO teu código para definir uma nova password é: {code}\n\nÉ válido durante {minutes} minutos e só pode ser usado uma vez.\nSe não foste tu a pedir, ignora este email: a tua password não muda.\n",
+  "error.UPDATE_NOT_SUPPORTED": "Este servidor não foi instalado por um instalador oficial: atualiza-o à mão",
+  "error.UPDATE_IN_PROGRESS": "Já está uma atualização em curso",
+  "error.UPDATE_NONE": "Não há nenhuma versão mais recente",
+  "error.UPDATE_CHECK_FAILED": "O servidor não conseguiu procurar atualizações (sem internet?)",
+  "error.UPDATE_BAD_SIGNATURE": "A atualização não tem uma assinatura válida e foi recusada",
+  "error.UPDATE_INSTALL_FAILED": "Não foi possível arrancar o instalador da atualização"
 }

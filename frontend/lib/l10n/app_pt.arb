@@ -2187,5 +2187,51 @@
   "accountNewEmail": "Novo email",
   "accountPasswordChanged": "Password mudada. As outras sessões foram terminadas.",
   "accountEmailChanged": "Email mudado.",
-  "registerRepeat": "Repetir password"
+  "registerRepeat": "Repetir password",
+  "updatesTitle": "Atualizações",
+  "serverSettingsUpdatesHelp": "Versão instalada e versões novas do servidor",
+  "updatesCheckNow": "Procurar atualizações",
+  "updatesCurrent": "Versão instalada: {version}",
+  "@updatesCurrent": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesAvailable": "Há uma versão nova: {version}",
+  "@updatesAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesUpToDate": "O servidor está atualizado",
+  "updatesInstalling": "A instalar a atualização… O servidor reinicia sozinho dentro de 1 ou 2 minutos.",
+  "updatesNeverChecked": "Ainda não foi verificado",
+  "updatesCheckedAt": "Verificado em {when}",
+  "@updatesCheckedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesLastFailed": "A última tentativa falhou. Tenta outra vez mais tarde.",
+  "updatesInstall": "Atualizar agora",
+  "updatesInstallConfirmTitle": "Atualizar para a versão {version}?",
+  "@updatesInstallConfirmTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updatesInstallConfirmBody": "O servidor vai parar durante 1 ou 2 minutos enquanto instala, e quem estiver a usar a cloud perde a ligação até ele voltar. Os ficheiros e as definições não mudam.",
+  "updatesManual": "Este servidor não foi instalado por um instalador oficial: descarrega a versão nova na página de instaladores e instala-a à mão.",
+  "updatesNotes": "Novidades",
+  "updatesAuto": "Instalar sozinho de madrugada",
+  "updatesAutoHelp": "Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.",
+  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada."
 }

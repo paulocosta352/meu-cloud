@@ -26,6 +26,7 @@ import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
 import '../external/external_repository.dart';
 import '../health/health_repository.dart';
+import '../updates/updates_repository.dart';
 import '../access/access_repository.dart';
 import '../disks/disks_repository.dart';
 import '../gamedisk/gamedisk_repository.dart';
@@ -85,6 +86,7 @@ class FilesScreen extends StatefulWidget {
     this.vault,
     this.network,
     this.health,
+    this.updates,
     this.serverBackup,
     this.access,
     this.disks,
@@ -148,6 +150,7 @@ class FilesScreen extends StatefulWidget {
 
   /// Saúde dos discos (admin), no ecrã Armazenamento.
   final HealthRepository? health;
+  final UpdatesRepository? updates;
 
   /// Backup do servidor para fora (admin), no ecrã Armazenamento.
   final ServerBackupRepository? serverBackup;
@@ -1811,6 +1814,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         access: widget.access,
         network: widget.network,
         games: widget.games,
+        updates: widget.updates,
       ),
     ),
   );

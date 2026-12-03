@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { AccessSettings } from '../modules/access/access.service.ts';
+import type { UpdatesSettings } from '../modules/updates/updates.service.ts';
 
 /** O que o servidor guarda sozinho (não é preciso escrever nada num .env). */
 export interface SavedSettings {
@@ -14,6 +15,8 @@ export interface SavedSettings {
   migratedAt?: string | null;
   /** Acesso de fora de casa (Tailscale, domínio público, porta HTTPS). */
   access?: Partial<AccessSettings>;
+  /** Atualizações do servidor (instalar sozinho de madrugada ou só avisar). */
+  updates?: Partial<UpdatesSettings>;
 }
 
 /**

@@ -125,5 +125,11 @@
   "error.GAMEDISK_FAILED": "Couldn't create the game disk: {reason}",
   "error.DISKS_POOL_NOT_FOUND": "That disk set doesn't exist on this server",
   "email.reset.subject": "Meu Cloud — code to reset your password",
-  "email.reset.body": "Hi {username},\n\nYour code to set a new password is: {code}\n\nIt is valid for {minutes} minutes and can only be used once.\nIf you didn't ask for it, ignore this email: your password doesn't change.\n"
+  "email.reset.body": "Hi {username},\n\nYour code to set a new password is: {code}\n\nIt is valid for {minutes} minutes and can only be used once.\nIf you didn't ask for it, ignore this email: your password doesn't change.\n",
+  "error.UPDATE_NOT_SUPPORTED": "This server wasn't installed with an official installer: update it manually",
+  "error.UPDATE_IN_PROGRESS": "An update is already in progress",
+  "error.UPDATE_NONE": "There is no newer version",
+  "error.UPDATE_CHECK_FAILED": "The server couldn't check for updates (no internet?)",
+  "error.UPDATE_BAD_SIGNATURE": "The update doesn't have a valid signature and was rejected",
+  "error.UPDATE_INSTALL_FAILED": "The update installer couldn't be started"
 }

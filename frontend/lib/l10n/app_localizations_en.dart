@@ -3080,4 +3080,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get registerRepeat => 'Repeat password';
+
+  @override
+  String get updatesTitle => 'Updates';
+
+  @override
+  String get serverSettingsUpdatesHelp =>
+      'Installed version and new server versions';
+
+  @override
+  String get updatesCheckNow => 'Check for updates';
+
+  @override
+  String updatesCurrent(String version) {
+    return 'Installed version: $version';
+  }
+
+  @override
+  String updatesAvailable(String version) {
+    return 'A new version is available: $version';
+  }
+
+  @override
+  String get updatesUpToDate => 'The server is up to date';
+
+  @override
+  String get updatesInstalling =>
+      'Installing the update… The server restarts on its own within 1 or 2 minutes.';
+
+  @override
+  String get updatesNeverChecked => 'Not checked yet';
+
+  @override
+  String updatesCheckedAt(String when) {
+    return 'Checked on $when';
+  }
+
+  @override
+  String get updatesLastFailed => 'The last attempt failed. Try again later.';
+
+  @override
+  String get updatesInstall => 'Update now';
+
+  @override
+  String updatesInstallConfirmTitle(String version) {
+    return 'Update to version $version?';
+  }
+
+  @override
+  String get updatesInstallConfirmBody =>
+      'The server will stop for 1 or 2 minutes while it installs, and anyone using the cloud loses the connection until it is back. Files and settings are not changed.';
+
+  @override
+  String get updatesManual =>
+      'This server wasn\'t installed with an official installer: download the new version from the installers page and install it manually.';
+
+  @override
+  String get updatesNotes => 'What\'s new';
+
+  @override
+  String get updatesAuto => 'Install automatically at night';
+
+  @override
+  String get updatesAutoHelp =>
+      'Between 04:00 and 05:00 (server time). When off, the server only lets you know.';
+
+  @override
+  String get updatesSignedNote =>
+      'Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.';
 }

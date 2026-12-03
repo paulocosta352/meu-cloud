@@ -4966,6 +4966,114 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Repetir password'**
   String get registerRepeat;
+
+  /// No description provided for @updatesTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizações'**
+  String get updatesTitle;
+
+  /// No description provided for @serverSettingsUpdatesHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão instalada e versões novas do servidor'**
+  String get serverSettingsUpdatesHelp;
+
+  /// No description provided for @updatesCheckNow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurar atualizações'**
+  String get updatesCheckNow;
+
+  /// No description provided for @updatesCurrent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Versão instalada: {version}'**
+  String updatesCurrent(String version);
+
+  /// No description provided for @updatesAvailable.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há uma versão nova: {version}'**
+  String updatesAvailable(String version);
+
+  /// No description provided for @updatesUpToDate.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor está atualizado'**
+  String get updatesUpToDate;
+
+  /// No description provided for @updatesInstalling.
+  ///
+  /// In pt, this message translates to:
+  /// **'A instalar a atualização… O servidor reinicia sozinho dentro de 1 ou 2 minutos.'**
+  String get updatesInstalling;
+
+  /// No description provided for @updatesNeverChecked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não foi verificado'**
+  String get updatesNeverChecked;
+
+  /// No description provided for @updatesCheckedAt.
+  ///
+  /// In pt, this message translates to:
+  /// **'Verificado em {when}'**
+  String updatesCheckedAt(String when);
+
+  /// No description provided for @updatesLastFailed.
+  ///
+  /// In pt, this message translates to:
+  /// **'A última tentativa falhou. Tenta outra vez mais tarde.'**
+  String get updatesLastFailed;
+
+  /// No description provided for @updatesInstall.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar agora'**
+  String get updatesInstall;
+
+  /// No description provided for @updatesInstallConfirmTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar para a versão {version}?'**
+  String updatesInstallConfirmTitle(String version);
+
+  /// No description provided for @updatesInstallConfirmBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor vai parar durante 1 ou 2 minutos enquanto instala, e quem estiver a usar a cloud perde a ligação até ele voltar. Os ficheiros e as definições não mudam.'**
+  String get updatesInstallConfirmBody;
+
+  /// No description provided for @updatesManual.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este servidor não foi instalado por um instalador oficial: descarrega a versão nova na página de instaladores e instala-a à mão.'**
+  String get updatesManual;
+
+  /// No description provided for @updatesNotes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novidades'**
+  String get updatesNotes;
+
+  /// No description provided for @updatesAuto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Instalar sozinho de madrugada'**
+  String get updatesAuto;
+
+  /// No description provided for @updatesAutoHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.'**
+  String get updatesAutoHelp;
+
+  /// No description provided for @updatesSignedNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.'**
+  String get updatesSignedNote;
 }
 
 class _AppLocalizationsDelegate

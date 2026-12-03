@@ -245,3 +245,28 @@ jobs:
         with:
           files: out/*
           generate_release_notes: true
+
+      # Atualizações: o repositório do código é privado, por isso os instaladores e o manifesto
+      # assinado vão também para um repositório PÚBLICO só de instaladores. Os servidores instalados
+      # leem .../releases/latest/download/latest.json (sem token) e confirmam a assinatura Ed25519
+      # com a chave pública embutida (backend). Chave privada: segredo UPDATE_SIGNING_KEY.
+      - uses: actions/checkout@v4
+        with:
+          path: src
+          sparse-checkout: packaging
+      - name: Manifesto assinado (latest.json)
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body -q .body > notes.md || true
+          node src/packaging/release-manifest.mjs --dir out --version "$TAG" --notes-file notes.md \
+            --base-url "https://github.com/${{ github.repository_owner }}/meu-cloud-releases/releases/download/$TAG"
+      - name: Publicar no repositório público de instaladores
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          gh release create "$TAG" out/* -R "${{ github.repository_owner }}/meu-cloud-releases" \
+            --title "Meu Cloud $TAG" --notes-file notes.md --latest

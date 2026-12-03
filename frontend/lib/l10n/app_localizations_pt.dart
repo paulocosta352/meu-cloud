@@ -2971,4 +2971,73 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get registerRepeat => 'Repetir password';
+
+  @override
+  String get updatesTitle => 'Atualizações';
+
+  @override
+  String get serverSettingsUpdatesHelp =>
+      'Versão instalada e versões novas do servidor';
+
+  @override
+  String get updatesCheckNow => 'Procurar atualizações';
+
+  @override
+  String updatesCurrent(String version) {
+    return 'Versão instalada: $version';
+  }
+
+  @override
+  String updatesAvailable(String version) {
+    return 'Há uma versão nova: $version';
+  }
+
+  @override
+  String get updatesUpToDate => 'O servidor está atualizado';
+
+  @override
+  String get updatesInstalling =>
+      'A instalar a atualização… O servidor reinicia sozinho dentro de 1 ou 2 minutos.';
+
+  @override
+  String get updatesNeverChecked => 'Ainda não foi verificado';
+
+  @override
+  String updatesCheckedAt(String when) {
+    return 'Verificado em $when';
+  }
+
+  @override
+  String get updatesLastFailed =>
+      'A última tentativa falhou. Tenta outra vez mais tarde.';
+
+  @override
+  String get updatesInstall => 'Atualizar agora';
+
+  @override
+  String updatesInstallConfirmTitle(String version) {
+    return 'Atualizar para a versão $version?';
+  }
+
+  @override
+  String get updatesInstallConfirmBody =>
+      'O servidor vai parar durante 1 ou 2 minutos enquanto instala, e quem estiver a usar a cloud perde a ligação até ele voltar. Os ficheiros e as definições não mudam.';
+
+  @override
+  String get updatesManual =>
+      'Este servidor não foi instalado por um instalador oficial: descarrega a versão nova na página de instaladores e instala-a à mão.';
+
+  @override
+  String get updatesNotes => 'Novidades';
+
+  @override
+  String get updatesAuto => 'Instalar sozinho de madrugada';
+
+  @override
+  String get updatesAutoHelp =>
+      'Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.';
+
+  @override
+  String get updatesSignedNote =>
+      'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.';
 }

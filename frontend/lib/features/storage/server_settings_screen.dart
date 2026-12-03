@@ -15,6 +15,8 @@ import '../network/network_repository.dart';
 import '../network/network_screen.dart';
 import '../server_backup/server_backup_repository.dart';
 import '../server_backup/server_backup_screen.dart';
+import '../updates/updates_repository.dart';
+import '../updates/updates_screen.dart';
 import 'migration_screen.dart';
 import 'storage_repository.dart';
 
@@ -31,6 +33,7 @@ class ServerSettingsScreen extends StatelessWidget {
     this.access,
     this.network,
     this.games,
+    this.updates,
   });
 
   final StorageRepository storage;
@@ -41,6 +44,7 @@ class ServerSettingsScreen extends StatelessWidget {
   final AccessRepository? access;
   final NetworkRepository? network;
   final GameDiskRepository? games;
+  final UpdatesRepository? updates;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +140,15 @@ class ServerSettingsScreen extends StatelessWidget {
               l.serverSettingsNetworkHelp,
               () => open(NetworkScreen(network: network!)),
             ),
+          if (updates != null) ...[
+            section(l.updatesTitle),
+            tile(
+              Icons.system_update_alt,
+              l.updatesTitle,
+              l.serverSettingsUpdatesHelp,
+              () => open(UpdatesScreen(updates: updates!)),
+            ),
+          ],
         ],
       ),
     );

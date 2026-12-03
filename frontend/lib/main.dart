@@ -22,6 +22,7 @@ import 'features/requests/requests_repository.dart';
 import 'features/vault/vault_repository.dart';
 import 'features/network/network_repository.dart';
 import 'features/health/health_repository.dart';
+import 'features/updates/updates_repository.dart';
 import 'features/server_backup/server_backup_repository.dart';
 import 'features/access/access_repository.dart';
 import 'features/disks/disks_repository.dart';
@@ -370,6 +371,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         vault: _vault,
         network: NetworkRepository(widget.api),
         health: HealthRepository(widget.api),
+        updates: UpdatesRepository(widget.api),
         serverBackup: ServerBackupRepository(widget.api),
         access: AccessRepository(widget.api),
         disks: DisksRepository(widget.api),

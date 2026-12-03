@@ -26,7 +26,9 @@ import '../backup/backup_screen.dart';
 import '../backup/photo_backup.dart';
 import '../external/external_repository.dart';
 import '../health/health_repository.dart';
+import '../updates/update_indicator.dart';
 import '../updates/updates_repository.dart';
+import '../updates/updates_screen.dart';
 import '../access/access_repository.dart';
 import '../disks/disks_repository.dart';
 import '../gamedisk/gamedisk_repository.dart';
@@ -1443,6 +1445,13 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       // Fotos por enviar ficam à vista (só aparece enquanto há trabalho por acabar).
       if (widget.backup != null)
         BackupIndicator(backup: widget.backup!, onOpen: _openBackup),
+      // Admin: há uma versão nova do servidor (o servidor procura sozinho uma vez por dia).
+      if (widget.user.isAdmin && widget.updates != null)
+        UpdateIndicator(
+          key: _updateIndicator,
+          updates: widget.updates!,
+          onOpen: _openUpdates,
+        ),
       if (!narrow)
         IconButton(
           icon: const Icon(Icons.create_new_folder),
@@ -1802,6 +1811,19 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       ),
     ),
   );
+
+  final _updateIndicator = GlobalKey<UpdateIndicatorState>();
+
+  /// Do aviso na barra: abre "Atualizações" e, ao voltar, relê o estado (o aviso some se já
+  /// se atualizou).
+  Future<void> _openUpdates() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => UpdatesScreen(updates: widget.updates!),
+      ),
+    );
+    await _updateIndicator.currentState?.refresh();
+  }
 
   void _openServerSettings() => Navigator.of(context).push(
     MaterialPageRoute<void>(

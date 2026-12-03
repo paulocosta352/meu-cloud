@@ -269,6 +269,8 @@ Se és administrador, além de tudo o que está acima tens **Mais → Definiçõ
 - **Acesso de fora de casa**: Tailscale ou um domínio próprio com HTTPS.
 - **Pastas dos discos**: juntar à cloud pastas que já existem nos discos, sem as copiar.
 - **Rede**: tráfego em tempo real e testes de velocidade.
+- **Atualizações**: a versão instalada e se há uma nova. Toca em **Atualizar agora** (o servidor
+  para 1 ou 2 minutos; os ficheiros não mudam) ou liga **Instalar sozinho de madrugada**.
 
 **Convidar alguém (Mais → Convites)**
 1. Toca em **Novo convite**, escolhe a validade (1, 7 ou 30 dias) e se a conta será

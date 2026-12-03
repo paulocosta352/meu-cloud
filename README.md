@@ -131,6 +131,11 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   a app web incluídos: o meu-cloud fica a correr como serviço e o instalador mostra o código do
   assistente e abre o browser. Gerados no GitHub Actions a cada versão (`v*`), com o SHA-256 de
   cada ficheiro. Ver [docs/install.md](docs/install.md).
+- **Atualizações pela app** (admin, Definições do servidor → Atualizações): o servidor procura uma
+  versão nova uma vez por dia, avisa e instala-a com um toque (ou sozinho de madrugada, se o
+  admin ligar). Só aceita versões com **assinatura Ed25519** válida e SHA-256 certo; os
+  instaladores são publicados num repositório público só de instaladores. Ver
+  [docs/install.md](docs/install.md#como-funcionam-as-atualizações).
 - **Discos e redundância** (admin, em Armazenamento → Discos): os discos físicos e os conjuntos
   existentes; escolhe-se **quantos e quais** discos e o tipo (**um disco, espelho, paridade,
   paridade dupla**), com o espaço útil e quantas avarias aguenta. O servidor cria o conjunto com
@@ -357,6 +362,7 @@ scripts/check.sh --all    # backend + frontend completos
         (macOS, launchd), com o Node incluído, gerados no GitHub Actions — ver
         [docs/install.md](docs/install.md)
   - [ ] Experimentar os instaladores em máquinas reais/VMs e assinar (Windows e Apple)
+  - [x] Atualizações pela app, com versões assinadas (repositório público de instaladores)
 - [x] Opcional: disco de jogos no servidor por iSCSI, criado pela app (servidor Linux; os
       jogos correm no teu PC) — ver [docs/games-disk.md](docs/games-disk.md)
 - [ ] iOS (Codemagic) e publicação nas lojas

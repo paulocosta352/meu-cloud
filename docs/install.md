@@ -64,12 +64,37 @@ portas 80 e 443 (HTTPS). O serviço é: LocalSystem no Windows, root no Linux e 
 
 ## Atualizar e desinstalar
 
-- **Atualizar:** instalar a versão nova por cima. O serviço para, os ficheiros do programa são
+- **Atualizar pela app** (admin): **Mais → Definições do servidor → Atualizações**. O servidor
+  procura uma versão nova uma vez por dia e avisa; **Atualizar agora** instala-a (o servidor para
+  1–2 minutos). Opção **Instalar sozinho de madrugada** (04:00–05:00). Só funciona em servidores
+  instalados pelo `.exe`, `.deb` ou `.pkg`; com o `.tar.gz` ou em desenvolvimento só avisa.
+- **Atualizar à mão:** instalar a versão nova por cima. O serviço para, os ficheiros do programa são
   trocados e o serviço volta a arrancar; definições e ficheiros ficam.
 - **Desinstalar** nunca apaga os teus ficheiros, as definições nem o armazenamento:
   - Windows: Definições → Aplicações → meu-cloud → Desinstalar;
   - `.deb`: `sudo apt remove meu-cloud`; `.tar.gz`: `sudo /opt/meu-cloud/uninstall.sh`;
   - macOS: `sudo /usr/local/meu-cloud/uninstall.sh`.
+
+## Como funcionam as atualizações
+
+O código é privado, por isso os instaladores são publicados também num repositório **público só
+de instaladores**: [meu-cloud-releases](https://github.com/paulocosta352/meu-cloud-releases).
+
+1. Na tag `v*`, o workflow Release corre `packaging/release-manifest.mjs`: gera o `latest.json`
+   (versão, notas e, por plataforma, ficheiro, tamanho e SHA-256) e assina-o com **Ed25519**
+   (`latest.json.sig`). A chave privada só existe no segredo `UPDATE_SIGNING_KEY` do GitHub.
+2. Publica os instaladores, o `latest.json` e a assinatura no repositório público (segredo
+   `RELEASES_TOKEN`: token só com *Contents: write* nesse repositório, válido até 2027-12-03).
+3. O servidor lê `.../releases/latest/download/latest.json`, **confirma a assinatura** com a chave
+   pública embutida (`backend/src/modules/updates/updates.service.ts`) e, ao atualizar, confirma o
+   tamanho e o SHA-256 do instalador. Quem conseguisse escrever no repositório público não
+   conseguia fazer instalar uma versão falsa.
+4. O instalador corre **fora do serviço** (senão o serviço, ao reiniciar, matava-o a meio):
+   `systemd-run … dpkg -i` (Linux), tarefa agendada como SYSTEM com `/VERYSILENT` (Windows),
+   `launchctl submit … installer -pkg` (macOS).
+
+Se o segredo `UPDATE_SIGNING_KEY` se perder, os servidores já instalados só se atualizam à mão
+(uma chave nova precisa de uma versão com a nova chave pública).
 
 ## Avisos de "aplicação não verificada"
 

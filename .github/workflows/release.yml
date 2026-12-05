@@ -40,6 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: web
+          retention-days: 1
           path: frontend/build/web
 
   package:
@@ -218,6 +219,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
+          retention-days: 1
           path: |
             dist/*.exe
             dist/*.deb

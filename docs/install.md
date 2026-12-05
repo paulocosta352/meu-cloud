@@ -85,6 +85,8 @@ de instaladores**: [meu-cloud-releases](https://github.com/paulocosta352/meu-clo
    (`latest.json.sig`). A chave privada só existe no segredo `UPDATE_SIGNING_KEY` do GitHub.
 2. Publica os instaladores, o `latest.json` e a assinatura no repositório público (segredo
    `RELEASES_TOKEN`: token só com *Contents: write* nesse repositório, válido até 2027-12-03).
+   Se o GitHub não conseguir fazer um dos instaladores (ex.: sem Mac ARM livre), publica-se
+   na mesma o resto: essa plataforma só não vê a atualização até à versão seguinte.
 3. O servidor lê `.../releases/latest/download/latest.json`, **confirma a assinatura** com a chave
    pública embutida (`backend/src/modules/updates/updates.service.ts`) e, ao atualizar, confirma o
    tamanho e o SHA-256 do instalador. Quem conseguisse escrever no repositório público não

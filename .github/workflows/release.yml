@@ -40,6 +40,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: web
+          retention-days: 1
           path: frontend/build/web
 
   package:
@@ -218,6 +219,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
+          retention-days: 1
           path: |
             dist/*.exe
             dist/*.deb
@@ -227,7 +229,10 @@ jobs:
 
   publish:
     name: Publicar a versão
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Publica mesmo que falte uma plataforma (ex.: o GitHub sem Mac ARM livre): o latest.json só
+    # lista as que têm instalador, e essas máquinas apenas não veem a atualização. O job falha se
+    # não houver nenhum instalador (o manifesto recusa).
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.package.result != 'skipped'
     needs: package
     runs-on: ubuntu-latest
     permissions:
@@ -238,6 +243,9 @@ jobs:
           pattern: installer-*
           path: out
           merge-multiple: true
+      - name: Plataformas em falta
+        if: needs.package.result != 'success'
+        run: echo "::warning::Nem todos os instaladores foram feitos; publica-se só o que existe."
       - name: SHA-256 de cada instalador
         working-directory: out
         run: sha256sum * > SHA256SUMS.txt

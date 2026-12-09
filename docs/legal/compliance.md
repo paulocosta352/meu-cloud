@@ -33,7 +33,7 @@ Aplica-se a todo o software com elementos digitais vendido na UE.
 | 11-12-2027 | Avaliação de riscos documentada | ✅ Começada: [auditoria de segurança](../security-audit.md) |
 | 11-12-2027 | Gestão de vulnerabilidades: contacto público, política de divulgação, correções sem custo | ✅ [`SECURITY.md`](../../SECURITY.md) e atualizações gratuitas; ⚠️ falta o email real |
 | 11-12-2027 | **Período de suporte** declarado (em regra ≥ 5 anos) | ✅ Na Licença: 5 anos (`backend/src/legal/vendor.ts`) |
-| 11-12-2027 | **SBOM** (lista de componentes) | ❌ Falta gerar em cada release (ex.: `npm sbom` + dependências Flutter) |
+| 11-12-2027 | **SBOM** (lista de componentes) | ✅ Cada Release publica `meu-cloud-<versão>-sbom.cdx.json` (CycloneDX 1.5: pacotes npm com licenças + pacotes Dart) |
 | 11-12-2027 | Atualizações de segurança separadas das funcionais quando possível | ⚠️ Hoje só há um canal: decidir |
 | 11-12-2027 | Documentação técnica, declaração UE de conformidade, **marcação CE** | ❌ Falta (produto "por defeito": autoavaliação, sem organismo notificado) |
 | 11-12-2027 | Instruções de utilização seguras para o cliente | ⚠️ `docs/install.md` e guia; juntar uma secção "Usar com segurança" |
@@ -90,9 +90,11 @@ ilegais. ✅
 
 ## Open source
 - ✅ A app tem "Licenças de código aberto" (gerada pelo Flutter com todas as dependências).
-- ⚠️ Servidor: os instaladores levam o Node.js e as dependências com as licenças de cada uma
-  (`node_modules/*/LICENSE`); falta um ficheiro `THIRD-PARTY-NOTICES` juntado no instalador.
-- Nenhuma dependência GPL/AGPL que obrigue a abrir o código (verificar em cada release).
+- ✅ Servidor: cada instalador leva `THIRD-PARTY-NOTICES.txt` (Node.js e cada pacote npm, com o
+  texto da licença), gerado por `packaging/third-party.mjs`.
+- ✅ O Release **falha** se entrar uma dependência com copyleft forte (GPL/AGPL/SSPL) que
+  obrigasse a abrir o código. Aceites: permissivas, MPL-2.0 e LGPL (o libvips do `sharp` é uma
+  biblioteca à parte que o cliente pode substituir; o texto da LGPL vai nos avisos).
 
 ## O que foi feito nesta fase
 - Textos da **Licença** e dos **Termos e privacidade** (PT e EN) em `backend/src/legal/`.
@@ -106,7 +108,7 @@ ilegais. ✅
    emails) e decidir o **período de suporte**.
 2. **Advogado** revê a Licença, os Termos e este levantamento.
 3. Registar a empresa/atividade e a conta na plataforma de reporte da ENISA.
-4. SBOM e `THIRD-PARTY-NOTICES` automáticos no workflow de Release.
+4. ~~SBOM e `THIRD-PARTY-NOTICES` automáticos no workflow de Release~~ (feito).
 5. Página de venda: identificação, preço, 14 dias, Livro de Reclamações, privacidade.
 6. Documentação técnica + declaração UE de conformidade + marcação CE (até 11-12-2027).
 7. Exportar dados de uma conta num pacote (portabilidade).

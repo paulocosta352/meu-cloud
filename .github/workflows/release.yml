@@ -42,6 +42,22 @@ jobs:
           name: web
           retention-days: 1
           path: frontend/build/web
+      # Lista de componentes (SBOM, Cyber Resilience Act): pacotes npm do servidor e pacotes
+      # Dart da app, em CycloneDX. Vai publicada junto aos instaladores.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: SBOM (CycloneDX)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          (cd backend && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+          node packaging/third-party.mjs sbom --backend backend --pubspec-lock frontend/pubspec.lock \
+            --version "$VERSION" --out "meu-cloud-$VERSION-sbom.cdx.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-sbom
+          retention-days: 1
+          path: meu-cloud-*-sbom.cdx.json
 
   package:
     name: ${{ matrix.name }}

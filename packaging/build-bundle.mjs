@@ -23,6 +23,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { writeNotices } from './third-party.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -162,6 +163,18 @@ async function main() {
     cwd: backend,
     stdio: 'inherit',
   });
+
+  // Licenças de cada componente (obrigatório para distribuir) e verificação de que nenhum
+  // obriga a abrir o código do meu-cloud.
+  log('Licenças de terceiros');
+  const blocked = writeNotices({
+    backend,
+    node: path.join(out, 'node'),
+    out: path.join(out, 'THIRD-PARTY-NOTICES.txt'),
+  });
+  if (blocked.length > 0) {
+    throw new Error(`Licenças não aceites (obrigariam a abrir o código): ${blocked.join(', ')}`);
+  }
 
   log('App web');
   copyDir(webDir, path.join(out, 'app', 'web'));

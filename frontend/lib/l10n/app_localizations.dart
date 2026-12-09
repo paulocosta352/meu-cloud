@@ -5074,6 +5074,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.'**
   String get updatesSignedNote;
+
+  /// No description provided for @legalLicense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licença'**
+  String get legalLicense;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos e privacidade'**
+  String get legalTerms;
+
+  /// No description provided for @legalOpenSource.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licenças de código aberto'**
+  String get legalOpenSource;
+
+  /// No description provided for @legalLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o texto.'**
+  String get legalLoadError;
+
+  /// No description provided for @legalAcceptPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e aceito '**
+  String get legalAcceptPrefix;
+
+  /// No description provided for @legalAnd.
+  ///
+  /// In pt, this message translates to:
+  /// **' e '**
+  String get legalAnd;
+
+  /// No description provided for @legalMustAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para continuar tens de aceitar.'**
+  String get legalMustAccept;
+
+  /// No description provided for @legalGateExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.'**
+  String get legalGateExplain;
+
+  /// No description provided for @legalRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler os Termos'**
+  String get legalRead;
+
+  /// No description provided for @legalAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceito'**
+  String get legalAccept;
+
+  /// No description provided for @legalDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aceito (sair)'**
+  String get legalDecline;
 }
 
 class _AppLocalizationsDelegate

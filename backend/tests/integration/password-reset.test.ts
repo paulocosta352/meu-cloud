@@ -35,6 +35,7 @@ describe('email e recuperação de password', () => {
   describe('registo com email', () => {
     it('guarda o email normalizado e devolve-o no utilizador público', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         email: ' Ana@Exemplo.PT ',
@@ -46,6 +47,7 @@ describe('email e recuperação de password', () => {
 
     it('exige o campo email', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         password: 'password-ok',
@@ -56,6 +58,7 @@ describe('email e recuperação de password', () => {
 
     it('recusa email inválido indicando o campo', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         email: 'nao-e-email',
@@ -70,6 +73,7 @@ describe('email e recuperação de password', () => {
       await anaWithEmail();
       const code = newInvite();
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'ANA@exemplo.pt',
@@ -79,6 +83,7 @@ describe('email e recuperação de password', () => {
       expect(res.json().error.code).toBe('EMAIL_TAKEN');
 
       const retry = await post('register', {
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',

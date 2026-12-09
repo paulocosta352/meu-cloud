@@ -10,7 +10,11 @@ describe('autenticação', () => {
   afterEach(() => t.close());
 
   const register = (body: object) =>
-    t.app.inject({ method: 'POST', url: `${API}/auth/register`, payload: body });
+    t.app.inject({
+      method: 'POST',
+      url: `${API}/auth/register`,
+      payload: { acceptTerms: true, ...body },
+    });
   const login = (username: string, password: string) =>
     t.app.inject({ method: 'POST', url: `${API}/auth/login`, payload: { username, password } });
   const newInvite = (role: 'user' | 'admin' = 'user') =>
@@ -19,6 +23,7 @@ describe('autenticação', () => {
   describe('registo com convite', () => {
     it('cria a conta, gasta o convite e devolve um token que funciona', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'Ana',
         email: 'ana@exemplo.pt',
@@ -39,6 +44,7 @@ describe('autenticação', () => {
 
     it('o convite dá o papel definido pelo admin', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite('admin'),
         username: 'chefe',
         email: 'chefe@exemplo.pt',
@@ -50,6 +56,7 @@ describe('autenticação', () => {
     it('aceita o código em minúsculas e sem hífens', async () => {
       const code = newInvite().toLowerCase().replaceAll('-', '');
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
@@ -61,12 +68,14 @@ describe('autenticação', () => {
     it('o convite só pode ser usado uma vez', async () => {
       const code = newInvite();
       await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
         password: 'password-ok',
       });
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',
@@ -98,6 +107,7 @@ describe('autenticação', () => {
       await t.createUser('ana');
       const code = newInvite();
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
@@ -107,6 +117,7 @@ describe('autenticação', () => {
       expect(res.json().error.code).toBe('USERNAME_TAKEN');
 
       const retry = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',
@@ -117,6 +128,7 @@ describe('autenticação', () => {
 
     it('valida o nome e a password, indicando os campos com problemas', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'a b',
         email: 'ab@exemplo.pt',
@@ -221,6 +233,47 @@ describe('autenticação', () => {
 
       expect((await login('ana', 'nova-password')).statusCode).toBe(200);
       expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(401);
+    });
+  });
+
+  describe('Licença e Termos', () => {
+    it('o registo exige aceitar os Termos e guarda a aceitação', async () => {
+      const body = {
+        inviteCode: newInvite(),
+        username: 'rui',
+        email: 'rui@exemplo.pt',
+        password: 'uma-password-boa',
+      };
+      const refused = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/register`,
+        payload: body,
+      });
+      expect(refused.statusCode).toBe(400);
+      const ok = await register({ ...body, acceptTerms: true });
+      expect(ok.statusCode).toBe(201);
+      expect(ok.json().user.legalAccepted).toBe(true);
+    });
+
+    it('conta antiga sem aceitação: /me diz que falta e /accept-legal resolve', async () => {
+      const { auth } = await t.createUser('ana');
+      const before = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(before.json().user.legalAccepted).toBe(false);
+      const res = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/accept-legal`,
+        headers: auth,
+      });
+      expect(res.json().user.legalAccepted).toBe(true);
+    });
+
+    it('serve os textos sem sessão, com os dados do vendedor no lugar', async () => {
+      const res = await t.app.inject({ url: `${API}/legal/license?lang=en` });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().text).toContain('licence agreement');
+      expect(res.json().text).not.toContain('{{');
+      const pt = await t.app.inject({ url: `${API}/legal/terms?lang=pt` });
+      expect(pt.json().text).toContain('Termos de utilização');
     });
   });
 });

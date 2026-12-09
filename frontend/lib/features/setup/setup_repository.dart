@@ -1,5 +1,6 @@
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
+import '../legal/legal.dart';
 
 /// Em que ponto está a configuração inicial do servidor.
 class SetupStatus {
@@ -93,6 +94,10 @@ class SetupRepository {
     );
   }
 
+  /// Texto da Licença ou dos Termos (o assistente também os serve).
+  Future<String> legalText(LegalDoc doc, String lang) =>
+      loadLegal(_api, doc, lang);
+
   /// Cria o administrador. Devolve `{token, user}` (a sessão já começa).
   Future<Map<String, dynamic>> createAdmin({
     required String username,
@@ -104,6 +109,7 @@ class SetupRepository {
       'username': username.trim(),
       'password': password,
       if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+      'acceptTerms': true,
     },
     headers: _headers,
   );

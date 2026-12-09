@@ -79,6 +79,7 @@ void main() {
           'username': 'paulo',
           'email': 'paulo@exemplo.pt',
           'password': 'segredo',
+          'acceptTerms': true,
         });
       },
     );

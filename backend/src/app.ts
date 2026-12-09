@@ -37,6 +37,7 @@ import { filesRoutes } from './modules/files/files.routes.ts';
 import { invitesRoutes } from './modules/invites/invites.routes.ts';
 import { systemRoutes } from './modules/system/system.routes.ts';
 import { usersRoutes } from './modules/users/users.routes.ts';
+import { legalRoutes } from './legal/legal.routes.ts';
 
 export const API_PREFIX = '/api/v1';
 const MAX_FILES_PER_UPLOAD = 50;
@@ -155,6 +156,8 @@ export async function buildApp(
   });
   // A app pergunta isto ao arrancar: com o servidor já configurado, não há assistente.
   app.get(`${API_PREFIX}/setup/status`, async () => ({ setup: false }));
+  // Sem sessão: a Licença e os Termos (para ler antes de aceitar).
+  await app.register(legalRoutes(), { prefix: `${API_PREFIX}/legal` });
   // Sem sessão: o que vê quem abre um link público.
   await app.register(publicRoutes(container), { prefix: `${API_PREFIX}/public` });
 

@@ -289,6 +289,12 @@ const MIGRATIONS: string[] = [
   `
   ALTER TABLE users ADD COLUMN language TEXT;
   `,
+
+  // 18 — que versão da Licença/Termos cada conta aceitou, e quando
+  `
+  ALTER TABLE users ADD COLUMN legal_version TEXT;
+  ALTER TABLE users ADD COLUMN legal_accepted_at TEXT;
+  `,
 ];
 
 export function runMigrations(db: DatabaseSync): void {

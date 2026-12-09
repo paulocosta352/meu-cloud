@@ -4,6 +4,7 @@ import '../../core/errors/friendly_error.dart';
 import '../../core/ui/action_lock.dart';
 import '../../core/ui/draft_guard.dart';
 import '../../l10n/l10n.dart';
+import '../legal/legal.dart';
 import 'auth_repository.dart';
 
 /// "Criar conta" com o código de um convite. Se correr bem, o ecrã fecha
@@ -149,6 +150,11 @@ class _RegisterScreenState extends State<RegisterScreen>
                     validator: (v) =>
                         v != _password.text ? l.forgotMismatch : null,
                     onFieldSubmitted: (_) => _submit(),
+                  ),
+                  const SizedBox(height: 16),
+                  LegalAcceptField(
+                    load: widget.auth.legalText,
+                    docs: const [LegalDoc.terms],
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),

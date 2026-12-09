@@ -1,13 +1,22 @@
 import '../../core/api/api_client.dart';
+import '../legal/legal.dart';
 import 'token_storage.dart';
 
 /// Utilizador autenticado (espelha o `user` da API).
 class User {
-  const User({required this.id, required this.username, required this.role});
+  const User({
+    required this.id,
+    required this.username,
+    required this.role,
+    this.legalAccepted = true,
+  });
 
   final int id;
   final String username;
   final String role;
+
+  /// Já aceitou a versão atual dos Termos? (servidores antigos não dizem: sim)
+  final bool legalAccepted;
 
   bool get isAdmin => role == 'admin';
 
@@ -15,6 +24,7 @@ class User {
     id: json['id'] as int,
     username: json['username'] as String,
     role: json['role'] as String,
+    legalAccepted: json['legalAccepted'] as bool? ?? true,
   );
 }
 
@@ -46,6 +56,7 @@ class AuthRepository {
         'username': username,
         'email': email,
         'password': password,
+        'acceptTerms': true,
       },
     );
     return _startSession(data);
@@ -97,6 +108,16 @@ class AuthRepository {
     final token = data['token'] as String;
     _api.token = token;
     await _tokens.save(token);
+  }
+
+  /// Texto da Licença ou dos Termos (não precisa de sessão).
+  Future<String> legalText(LegalDoc doc, String lang) =>
+      loadLegal(_api, doc, lang);
+
+  /// Aceita a versão atual dos Termos. Devolve o utilizador atualizado.
+  Future<User> acceptLegal() async {
+    final data = await _api.post('/auth/accept-legal');
+    return User.fromJson(data['user'] as Map<String, dynamic>);
   }
 
   /// Muda o email da conta (usado para recuperar a password).

@@ -2233,5 +2233,16 @@
   "updatesNotes": "Novidades",
   "updatesAuto": "Instalar sozinho de madrugada",
   "updatesAutoHelp": "Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.",
-  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada."
+  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.",
+  "legalLicense": "Licença",
+  "legalTerms": "Termos e privacidade",
+  "legalOpenSource": "Licenças de código aberto",
+  "legalLoadError": "Não foi possível carregar o texto.",
+  "legalAcceptPrefix": "Li e aceito ",
+  "legalAnd": " e ",
+  "legalMustAccept": "Para continuar tens de aceitar.",
+  "legalGateExplain": "Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.",
+  "legalRead": "Ler os Termos",
+  "legalAccept": "Aceito",
+  "legalDecline": "Não aceito (sair)"
 }

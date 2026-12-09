@@ -826,5 +826,16 @@
   "updatesNotes": "What's new",
   "updatesAuto": "Install automatically at night",
   "updatesAutoHelp": "Between 04:00 and 05:00 (server time). When off, the server only lets you know.",
-  "updatesSignedNote": "Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected."
+  "updatesSignedNote": "Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.",
+  "legalLicense": "Licence",
+  "legalTerms": "Terms and privacy",
+  "legalOpenSource": "Open-source licences",
+  "legalLoadError": "Could not load the text.",
+  "legalAcceptPrefix": "I have read and accept the ",
+  "legalAnd": " and the ",
+  "legalMustAccept": "You must accept to continue.",
+  "legalGateExplain": "The Terms of use and privacy of this server are new or have changed. Read them and accept to continue.",
+  "legalRead": "Read the Terms",
+  "legalAccept": "I accept",
+  "legalDecline": "I don't accept (sign out)"
 }

@@ -174,6 +174,7 @@ void main() {
         'username': 'ana',
         'password': ' segredo123 ',
         'email': 'ana@x.pt',
+        'acceptTerms': true,
       });
       expect(req.headers, {'x-setup-code': 'K7QP-2M9X'});
     });
@@ -187,6 +188,7 @@ void main() {
       expect(api.requests.last.data, {
         'username': 'ana',
         'password': 'segredo123',
+        'acceptTerms': true,
       });
     });
 

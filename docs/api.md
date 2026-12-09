@@ -50,7 +50,7 @@ Depois, `GET /setup/status` responde `{setup: false}` e as outras rotas deixam d
 | POST | `/setup/verify` | no corpo | `{code}` | `204` ou `SETUP_CODE_INVALID` |
 | GET | `/setup/disks` | `X-Setup-Code` | — | `{disks: [{mount, suggestedPath, totalBytes, freeBytes, isSystem, isNetwork, recommended}]}` |
 | POST | `/setup/storage` | `X-Setup-Code` | `{path}` | `{path, existing, needsAdmin}`; `STORAGE_PATH_INVALID` (relativa, com outros ficheiros, sem permissão) |
-| POST | `/setup/admin` | `X-Setup-Code` | `{username, password, email?}` | `201 {token, user}` |
+| POST | `/setup/admin` | `X-Setup-Code` | `{username, password, email?, acceptTerms: true}` | `201 {token, user}` |
 
 Limite de 10 pedidos por minuto em cada rota com código. Durante o assistente, `GET /health`
 responde `{status: "setup"}`.
@@ -300,10 +300,12 @@ pedidos vazios; 25 MB a descarregar e 10 MB a enviar) e está limitado a 3 por m
 
 | Método | Rota | Acesso | Corpo | Resposta |
 | --- | --- | --- | --- | --- |
-| POST | `/auth/register` | público | `{inviteCode, username, password}` | `201 {token, user}` |
+| POST | `/auth/register` | público | `{inviteCode, username, email, password, acceptTerms: true}` | `201 {token, user}` |
 | POST | `/auth/login` | público | `{username, password}` | `200 {token, user}` |
 | GET | `/auth/me` | sessão | — | `{user, spaces}` |
 | POST | `/auth/change-password` | sessão | `{currentPassword, newPassword}` | `{token}` (as outras sessões terminam) |
+| POST | `/auth/accept-legal` | sessão | — | `{user}` (aceita a versão atual dos Termos) |
+| GET | `/legal/license` · `/legal/terms` | — | `?lang=pt\|en` | `{version, text}` (Markdown) |
 | POST | `/auth/delete-account` | sessão | `{currentPassword}` | `204`. Apaga a conta e os ficheiros pessoais; `LAST_ADMIN` se for o único admin |
 
 Regras: nome com 3–32 caracteres `a-z 0-9 - _` (é convertido para minúsculas);

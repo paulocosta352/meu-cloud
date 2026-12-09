@@ -3148,4 +3148,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updatesSignedNote =>
       'Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.';
+
+  @override
+  String get legalLicense => 'Licence';
+
+  @override
+  String get legalTerms => 'Terms and privacy';
+
+  @override
+  String get legalOpenSource => 'Open-source licences';
+
+  @override
+  String get legalLoadError => 'Could not load the text.';
+
+  @override
+  String get legalAcceptPrefix => 'I have read and accept the ';
+
+  @override
+  String get legalAnd => ' and the ';
+
+  @override
+  String get legalMustAccept => 'You must accept to continue.';
+
+  @override
+  String get legalGateExplain =>
+      'The Terms of use and privacy of this server are new or have changed. Read them and accept to continue.';
+
+  @override
+  String get legalRead => 'Read the Terms';
+
+  @override
+  String get legalAccept => 'I accept';
+
+  @override
+  String get legalDecline => 'I don\'t accept (sign out)';
 }

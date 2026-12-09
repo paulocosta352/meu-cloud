@@ -65,6 +65,7 @@ import '../../core/errors/friendly_error.dart';
 import '../backup/backup_indicator.dart';
 import '../home/more_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../legal/legal.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -96,6 +97,7 @@ class FilesScreen extends StatefulWidget {
     this.invites,
     this.onChangePassword,
     this.onChangeEmail,
+    this.legal,
   });
 
   final FilesRepository files;
@@ -173,6 +175,7 @@ class FilesScreen extends StatefulWidget {
   final Future<void> Function(String current, String newPassword)?
   onChangePassword;
   final Future<void> Function(String current, String email)? onChangeEmail;
+  final LegalLoader? legal;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1360,6 +1363,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         onDeleteAccount: widget.onDeleteAccount!,
         onChangePassword: widget.onChangePassword,
         onChangeEmail: widget.onChangeEmail,
+        legal: widget.legal,
         language: widget.language,
         theme: widget.theme,
       ),

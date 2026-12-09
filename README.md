@@ -55,6 +55,10 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   redundância entre discos é feita pelo sistema de ficheiros (ZFS).
 
 **Contas e segurança**
+- **Licença e Termos**: o administrador aceita a Licença e os Termos no assistente; cada
+  conta aceita os Termos e privacidade ao registar-se (ou no login, se forem novos), com a
+  versão e a data guardadas. Textos em PT/EN em `backend/src/legal/`; ver
+  [conformidade legal](docs/legal/compliance.md) e [segurança](SECURITY.md).
 - **Registo só por convite** (códigos de uso único com validade, criados e revogados na app em
   Mais → Convites; "Tenho um convite" no ecrã de entrada), mudar password/email em "A minha
   conta" e recuperação de password

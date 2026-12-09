@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '../../legal/vendor.ts';
 import type { FastifyPluginAsync } from 'fastify';
 import { pickLanguage, t } from '../../i18n/i18n.ts';
 import type { Container } from '../../container.ts';
@@ -11,6 +12,7 @@ interface RegisterBody {
   username: string;
   email: string;
   password: string;
+  acceptTerms: true;
 }
 interface LoginBody {
   username: string;
@@ -41,13 +43,15 @@ const text = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength }
 const registerSchema = {
   body: {
     type: 'object',
-    required: ['inviteCode', 'username', 'email', 'password'],
+    // Criar conta = aceitar os Termos deste servidor.
+    required: ['inviteCode', 'username', 'email', 'password', 'acceptTerms'],
     additionalProperties: false,
     properties: {
       inviteCode: text(64),
       username: text(64),
       email: text(EMAIL_MAX_LENGTH),
       password: text(PASSWORD_MAX_LENGTH),
+      acceptTerms: { type: 'boolean', const: true },
     },
   },
 } as const;
@@ -129,7 +133,9 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       '/register',
       { schema: registerSchema, config: rateLimited },
       async (request, reply) => {
-        const user = await authService.register(request.body);
+        // acceptTerms já foi exigido pelo schema (só aceita true).
+        const registered = await authService.register(request.body);
+        const user = container.usersRepository.acceptLegal(registered.id, LEGAL_VERSION)!;
         return reply.status(201).send({ token: issueToken(app, user), user: toPublicUser(user) });
       },
     );
@@ -192,6 +198,12 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
         return { token: issueToken(app, user) };
       },
     );
+
+    // Contas que ainda não aceitaram a versão atual (contas antigas ou Termos novos).
+    app.post('/accept-legal', { onRequest: guards.authenticate }, async (request) => {
+      const user = container.usersRepository.acceptLegal(currentUser(request).id, LEGAL_VERSION)!;
+      return { user: toPublicUser(user) };
+    });
 
     app.post<{ Body: ChangeEmailBody }>(
       '/change-email',

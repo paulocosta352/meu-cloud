@@ -51,7 +51,8 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
     }
   }
 
-  Future<void> _check() => runLocked('check', () => _load(widget.updates.check));
+  Future<void> _check() =>
+      runLocked('check', () => _load(widget.updates.check));
 
   Future<void> _setAuto(bool v) =>
       runLocked('auto', () => _load(() => widget.updates.setAuto(v)));
@@ -62,7 +63,9 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l.updatesInstallConfirmTitle(_status!.latestVersion ?? '')),
-        content: SingleChildScrollView(child: Text(l.updatesInstallConfirmBody)),
+        content: SingleChildScrollView(
+          child: Text(l.updatesInstallConfirmBody),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -90,7 +93,9 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l.updatesCheckNow,
-            onPressed: isRunning('check') || (s?.installing ?? false) ? null : _check,
+            onPressed: isRunning('check') || (s?.installing ?? false)
+                ? null
+                : _check,
           ),
         ],
       ),
@@ -114,7 +119,11 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
     final (icon, color, headline) = s.installing
         ? (Icons.downloading, theme.colorScheme.primary, l.updatesInstalling)
         : s.updateAvailable
-        ? (Icons.new_releases_outlined, app.warning, l.updatesAvailable(s.latestVersion ?? ''))
+        ? (
+            Icons.new_releases_outlined,
+            app.warning,
+            l.updatesAvailable(s.latestVersion ?? ''),
+          )
         : (Icons.check_circle, app.success, l.updatesUpToDate);
 
     return ListView(

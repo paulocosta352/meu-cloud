@@ -7,6 +7,7 @@ import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
 import '../../theme/theme_picker.dart';
 import '../../theme/theme_settings.dart';
+import '../legal/legal.dart';
 import 'auth_repository.dart';
 
 /// "A minha conta": quem está com sessão iniciada, a língua, o tema, mudar a
@@ -18,6 +19,7 @@ class AccountScreen extends StatelessWidget {
     required this.onDeleteAccount,
     this.onChangePassword,
     this.onChangeEmail,
+    this.legal,
     this.language,
     this.theme,
   });
@@ -40,6 +42,9 @@ class AccountScreen extends StatelessWidget {
 
   /// Se definido, mostra "Mudar email" (password atual, novo email).
   final Future<void> Function(String current, String email)? onChangeEmail;
+
+  /// Se definido, mostra "Termos e privacidade" e "Licença".
+  final LegalLoader? legal;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +88,25 @@ class AccountScreen extends StatelessWidget {
                 action: onChangeEmail!,
               ),
             ),
+          if (legal != null) ...[
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l.legalTerms),
+              onTap: () => showLegalDocument(context, legal!, LegalDoc.terms),
+            ),
+            ListTile(
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(l.legalLicense),
+              onTap: () => showLegalDocument(context, legal!, LegalDoc.license),
+            ),
+          ],
+          // Créditos das licenças de código aberto (o Flutter junta-as sozinho).
+          ListTile(
+            leading: const Icon(Icons.code),
+            title: Text(l.legalOpenSource),
+            onTap: () =>
+                showLicensePage(context: context, applicationName: 'meu-cloud'),
+          ),
           const Divider(height: 32),
           Text(
             l.accountDeleteSection,

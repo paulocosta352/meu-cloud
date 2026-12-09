@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '../../legal/vendor.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -117,6 +118,7 @@ export class SetupService {
     const container = this.current;
     if (!container || !this.needsAdmin) throw new AppError('SETUP_DONE');
     const user = await container.usersService.create(username, password, 'admin');
+    container.usersRepository.acceptLegal(user.id, LEGAL_VERSION);
     return email?.trim() ? container.usersService.setEmail(user.username, email) : user;
   }
 }

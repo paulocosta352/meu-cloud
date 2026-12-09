@@ -79,19 +79,23 @@ export function setupRoutes(setup: SetupService, onDone: () => void): FastifyPlu
       },
     );
 
-    app.post<{ Body: { username: string; password: string; email?: string } }>(
+    app.post<{
+      Body: { username: string; password: string; email?: string; acceptTerms: true };
+    }>(
       '/admin',
       {
         config: limited,
         schema: {
           body: {
             type: 'object',
-            required: ['username', 'password'],
+            // Sem aceitar a Licença e os Termos não se cria o administrador.
+            required: ['username', 'password', 'acceptTerms'],
             additionalProperties: false,
             properties: {
               username: text(64),
               password: text(PASSWORD_MAX_LENGTH),
               email: { type: 'string', maxLength: EMAIL_MAX_LENGTH },
+              acceptTerms: { type: 'boolean', const: true },
             },
           },
         },

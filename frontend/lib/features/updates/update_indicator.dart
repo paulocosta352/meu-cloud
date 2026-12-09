@@ -60,9 +60,7 @@ class UpdateIndicatorState extends State<UpdateIndicator> {
       onPressed: widget.onOpen,
       icon: Badge(
         smallSize: 8,
-        child: Icon(
-          s.installing ? Icons.downloading : Icons.system_update_alt,
-        ),
+        child: Icon(s.installing ? Icons.downloading : Icons.system_update_alt),
       ),
     );
   }

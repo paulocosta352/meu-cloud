@@ -92,7 +92,7 @@ describe('assistente inicial (HTTP)', () => {
       const res = await app.inject({
         method: 'POST',
         url: `${BASE}/admin`,
-        payload: { username: 'ana', password: 'password-de-teste' },
+        payload: { acceptTerms: true, username: 'ana', password: 'password-de-teste' },
       });
       expect(res.statusCode).toBe(401);
     });
@@ -131,7 +131,7 @@ describe('assistente inicial (HTTP)', () => {
       method: 'POST',
       url: `${BASE}/admin`,
       headers: withCode,
-      payload: { username: 'ana', password: 'password-de-teste' },
+      payload: { acceptTerms: true, username: 'ana', password: 'password-de-teste' },
     });
     expect(res.statusCode).toBe(409);
     expect(res.json().error.code).toBe('SETUP_DONE');
@@ -158,7 +158,12 @@ describe('assistente inicial (HTTP)', () => {
       method: 'POST',
       url: `${BASE}/admin`,
       headers: withCode,
-      payload: { username: 'ana', password: 'password-de-teste', email: 'ana@exemplo.pt' },
+      payload: {
+        acceptTerms: true,
+        username: 'ana',
+        password: 'password-de-teste',
+        email: 'ana@exemplo.pt',
+      },
     });
     expect(admin.statusCode).toBe(201);
     const body = admin.json();
@@ -181,7 +186,7 @@ describe('assistente inicial (HTTP)', () => {
       method: 'POST',
       url: `${BASE}/admin`,
       headers: withCode,
-      payload: { username: 'ana', password: 'password-de-teste' },
+      payload: { acceptTerms: true, username: 'ana', password: 'password-de-teste' },
     });
     expect(admin.statusCode).toBe(201);
   });
@@ -193,7 +198,7 @@ describe('assistente inicial (HTTP)', () => {
       headers: withCode,
       payload: { path: env.newDir() },
     });
-    const payload = { username: 'ana', password: 'password-de-teste' };
+    const payload = { acceptTerms: true, username: 'ana', password: 'password-de-teste' };
     await app.inject({ method: 'POST', url: `${BASE}/admin`, headers: withCode, payload });
     const again = await app.inject({
       method: 'POST',

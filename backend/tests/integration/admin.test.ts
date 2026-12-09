@@ -60,6 +60,7 @@ describe('administração (convites e utilizadores)', () => {
         method: 'POST',
         url: `${API}/auth/register`,
         payload: {
+          acceptTerms: true,
           inviteCode: invite.code,
           username: 'rui',
           email: 'rui@exemplo.pt',
@@ -75,6 +76,7 @@ describe('administração (convites e utilizadores)', () => {
         method: 'POST',
         url: `${API}/auth/register`,
         payload: {
+          acceptTerms: true,
           inviteCode: code,
           username: 'rui',
           email: 'rui@exemplo.pt',

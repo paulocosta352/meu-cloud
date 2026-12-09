@@ -309,6 +309,9 @@ void main() {
     await tester.enterText(field('Email'), 'p@exemplo.pt');
     await tester.enterText(field('Password'), 'segredo123');
     await tester.enterText(field('Repetir password'), 'segredo123');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
     await tester.pumpAndSettle();
     expect(loggedIn.single.username, 'paulo');

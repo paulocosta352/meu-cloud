@@ -3040,4 +3040,38 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get updatesSignedNote =>
       'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.';
+
+  @override
+  String get legalLicense => 'Licença';
+
+  @override
+  String get legalTerms => 'Termos e privacidade';
+
+  @override
+  String get legalOpenSource => 'Licenças de código aberto';
+
+  @override
+  String get legalLoadError => 'Não foi possível carregar o texto.';
+
+  @override
+  String get legalAcceptPrefix => 'Li e aceito ';
+
+  @override
+  String get legalAnd => ' e ';
+
+  @override
+  String get legalMustAccept => 'Para continuar tens de aceitar.';
+
+  @override
+  String get legalGateExplain =>
+      'Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.';
+
+  @override
+  String get legalRead => 'Ler os Termos';
+
+  @override
+  String get legalAccept => 'Aceito';
+
+  @override
+  String get legalDecline => 'Não aceito (sair)';
 }

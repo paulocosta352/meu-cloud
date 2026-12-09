@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import '../auth/auth_repository.dart';
+import '../legal/legal.dart';
 import 'setup_repository.dart';
 
 /// Assistente da primeira vez: código do servidor → onde guardar os ficheiros →
@@ -319,6 +320,11 @@ class _SetupScreenState extends State<SetupScreen> {
             decoration: InputDecoration(labelText: l.forgotRepeat),
             validator: (v) => v != _password.text ? l.forgotMismatch : null,
             onFieldSubmitted: (_) => _createAdmin(),
+          ),
+          const SizedBox(height: 12),
+          LegalAcceptField(
+            load: widget.setup.legalText,
+            docs: const [LegalDoc.license, LegalDoc.terms],
           ),
         ],
       ),

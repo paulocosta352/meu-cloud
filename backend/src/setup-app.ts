@@ -1,3 +1,4 @@
+import { legalRoutes } from './legal/legal.routes.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,5 +48,6 @@ export async function buildSetupApp(
     time: new Date().toISOString(),
   }));
   await app.register(setupRoutes(setup, options.onDone), { prefix: `${API_PREFIX}/setup` });
+  await app.register(legalRoutes(), { prefix: `${API_PREFIX}/legal` });
   return app;
 }

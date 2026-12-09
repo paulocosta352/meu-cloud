@@ -40,6 +40,7 @@ import 'l10n/language_settings.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_settings.dart';
 import 'core/errors/friendly_error.dart';
+import 'features/legal/legal.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/onboarding_settings.dart';
 
@@ -344,6 +345,16 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLoggedIn: _loggedIn,
         onServerReady: _checkSetup,
       );
+    } else if (!_user!.legalAccepted) {
+      // Conta antiga ou Termos novos: aceitar antes de continuar.
+      screen = LegalGateScreen(
+        load: widget.auth.legalText,
+        onAccept: () async {
+          final user = await widget.auth.acceptLegal();
+          if (mounted) setState(() => _user = user);
+        },
+        onLogout: _logout,
+      );
     } else if (widget.onboarding?.value == false) {
       // Primeira vez neste aparelho: o tutorial antes da lista de ficheiros.
       screen = OnboardingScreen(
@@ -379,6 +390,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         invites: InvitesRepository(widget.api),
         onChangePassword: widget.auth.changePassword,
         onChangeEmail: widget.auth.changeEmail,
+        legal: widget.auth.legalText,
       );
     }
 

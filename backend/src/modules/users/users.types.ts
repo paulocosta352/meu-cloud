@@ -1,3 +1,5 @@
+import { LEGAL_VERSION } from '../../legal/vendor.ts';
+
 export const ROLES = ['user', 'admin'] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -15,6 +17,8 @@ export interface User {
   createdAt: string;
   /** Língua da app desta pessoa (pt, en…), guardada ao entrar; `null` = ainda não se sabe. */
   language: string | null;
+  /** Versão da Licença/Termos que aceitou (`null` = ainda nenhuma). */
+  legalVersion: string | null;
 }
 
 /** O que é seguro mostrar ao cliente. */
@@ -25,6 +29,8 @@ export interface PublicUser {
   role: Role;
   quotaBytes: number | null;
   createdAt: string;
+  /** Já aceitou a versão atual dos Termos? (senão a app pede antes de continuar) */
+  legalAccepted: boolean;
 }
 
 /** O utilizador autenticado num pedido. */
@@ -42,5 +48,6 @@ export function toPublicUser(user: User): PublicUser {
     role: user.role,
     quotaBytes: user.quotaBytes,
     createdAt: user.createdAt,
+    legalAccepted: user.legalVersion === LEGAL_VERSION,
   };
 }

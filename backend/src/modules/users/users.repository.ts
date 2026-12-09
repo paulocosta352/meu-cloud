@@ -11,6 +11,7 @@ interface UserRow {
   quota_bytes: number | null;
   created_at: string;
   language: string | null;
+  legal_version: string | null;
 }
 
 function toUser(row: UserRow): User {
@@ -24,6 +25,7 @@ function toUser(row: UserRow): User {
     quotaBytes: row.quota_bytes,
     createdAt: row.created_at,
     language: row.language ?? null,
+    legalVersion: row.legal_version ?? null,
   };
 }
 
@@ -95,6 +97,14 @@ export class UsersRepository {
     this.db
       .prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?')
       .run(passwordHash, id);
+    return this.findById(id);
+  }
+
+  /** Regista que aceitou esta versão da Licença/Termos (agora). */
+  acceptLegal(id: number, version: string): User | undefined {
+    this.db
+      .prepare('UPDATE users SET legal_version = ?, legal_accepted_at = ? WHERE id = ?')
+      .run(version, new Date().toISOString(), id);
     return this.findById(id);
   }
 

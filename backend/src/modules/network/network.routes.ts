@@ -39,9 +39,13 @@ export function networkRoutes(container: Container, guards: AuthGuards): Fastify
     });
 
     // A app descarrega isto e mede quanto tempo demorou.
+    // Sem limite, uma conta podia repetir o teste sem parar e ocupar a ligação toda.
+    const speedtestLimit = { rateLimit: { max: 20, timeWindow: '1 minute' } };
+
     app.get<{ Querystring: { bytes: number } }>(
       '/speedtest/download',
       {
+        config: speedtestLimit,
         schema: {
           querystring: {
             type: 'object',
@@ -61,7 +65,7 @@ export function networkRoutes(container: Container, guards: AuthGuards): Fastify
     );
 
     // A app envia isto; o servidor conta os bytes e diz quanto tempo demoraram a chegar.
-    app.put('/speedtest/upload', async (request) => {
+    app.put('/speedtest/upload', { config: speedtestLimit }, async (request) => {
       const t0 = performance.now();
       let bytes = 0;
       for await (const chunk of request.body as Readable) {

@@ -6,6 +6,8 @@ import { pipeline } from 'node:stream/promises';
 import type { Database } from '../../database/database.ts';
 import { AppError } from '../../errors/app-error.ts';
 import type { StorageLayout } from '../../storage/storage-layout.ts';
+import { directoryUsage } from '../../storage/directory-usage.ts';
+import type { QuotaService } from '../storage/quota.service.ts';
 
 /** Nome de um bloco do cofre (a app escolhe-os ao acaso; nunca o nome do ficheiro). */
 const BLOB_ID = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -35,11 +37,27 @@ export class VaultService {
   private readonly db: Database;
   private readonly layout: StorageLayout;
   private readonly maxBlobBytes: number;
+  private readonly quotas?: QuotaService;
 
-  constructor(db: Database, layout: StorageLayout, maxBlobBytes: number) {
+  constructor(db: Database, layout: StorageLayout, maxBlobBytes: number, quotas?: QuotaService) {
     this.db = db;
     this.layout = layout;
     this.maxBlobBytes = maxBlobBytes;
+    this.quotas = quotas;
+  }
+
+  /**
+   * Quanto este bloco pode ter: o máximo de um bloco, mas também o que resta da quota da
+   * conta (e da cloud). O cofre conta para a quota: senão uma conta limitada podia encher
+   * o disco do servidor por aqui. Substituir um bloco liberta o tamanho do antigo.
+   */
+  private async limitFor(userId: number, target: string): Promise<number> {
+    if (!this.quotas) return this.maxBlobBytes;
+    const allowance = await this.quotas.allowance('personal', userId);
+    if (allowance.bytes === Infinity) return this.maxBlobBytes;
+    const vault = await directoryUsage(this.dirOf(userId));
+    const replaced = (await fsp.stat(target).catch(() => null))?.size ?? 0;
+    return Math.min(this.maxBlobBytes, Math.max(0, allowance.bytes - vault.bytes + replaced));
   }
 
   private dirOf(userId: number): string {
@@ -95,14 +113,19 @@ export class VaultService {
     await fsp.mkdir(path.dirname(target), { recursive: true });
     const temp = `${target}.${process.pid}.tmp`;
     let size = 0;
-    const max = this.maxBlobBytes;
+    const max = await this.limitFor(userId, target);
+    const overQuota = max < this.maxBlobBytes;
     try {
       await pipeline(
         body,
         async function* (source: AsyncIterable<Buffer>) {
           for await (const chunk of source) {
             size += chunk.length;
-            if (size > max) throw new AppError('FILE_TOO_LARGE', { details: { maxBytes: max } });
+            if (size > max) {
+              throw overQuota
+                ? new AppError('QUOTA_EXCEEDED')
+                : new AppError('FILE_TOO_LARGE', { details: { maxBytes: max } });
+            }
             yield chunk;
           }
         },

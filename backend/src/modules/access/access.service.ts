@@ -70,6 +70,33 @@ export function allowedOnPublicDomain(method: string, url: string): boolean {
   return method === 'GET' || method === 'HEAD';
 }
 
+/**
+ * Endereço da rede local, da própria máquina ou da Tailscale (100.64.0.0/10 e
+ * fd7a:115c:a1e0::/48)? Tudo o resto é a internet.
+ */
+export function isPrivateAddress(raw: string): boolean {
+  const ip = raw.toLowerCase().replace(/^::ffff:/, '');
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(ip);
+  if (v4) {
+    const a = Number(v4[1]);
+    const b = Number(v4[2]);
+    return (
+      a === 10 ||
+      a === 127 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  return (
+    ip === '::1' ||
+    ip.startsWith('fe80:') ||
+    // fc00::/7 (inclui a Tailscale fd7a:115c:a1e0::)
+    /^f[cd][0-9a-f]{2}:/.test(ip)
+  );
+}
+
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
 const RENEW_TAILSCALE_DAYS = 14;
 const RENEW_DOMAIN_DAYS = 30;
@@ -360,9 +387,13 @@ export class AccessService {
   }
 
   /** Pedido feito pelo domínio público, que está "só para links públicos"? */
-  isRestrictedHost(hostname: string): boolean {
+  isRestrictedHost(hostname: string, remoteAddress?: string): boolean {
     const s = this.settings;
-    return Boolean(s.domain && s.domainPublicOnly && hostname.toLowerCase() === s.domain);
+    if (!s.domain || !s.domainPublicOnly) return false;
+    // O Host é escrito por quem pede: sozinho não chega (bastava mandar outro nome ou o
+    // IP). Quem vem da internet (IP público) fica SEMPRE só com os links públicos.
+    if (remoteAddress !== undefined && !isPrivateAddress(remoteAddress)) return true;
+    return hostname.toLowerCase() === s.domain;
   }
 
   private hasCert(which: 'tailscale' | 'domain'): boolean {

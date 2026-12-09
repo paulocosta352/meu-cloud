@@ -99,6 +99,16 @@ describe('cofre encriptado (rotas)', () => {
       await putMeta(ana, { meta: {} });
     });
 
+    it('o cofre conta para a quota da conta (não se enche o disco por aqui)', async () => {
+      t.container.quotaService.setUserQuota(ana.user.id, 1000);
+      expect((await putBlob(ana, 'a', Buffer.alloc(600))).statusCode).toBe(201);
+      const over = await putBlob(ana, 'b', Buffer.alloc(600));
+      expect(over.statusCode).toBe(413);
+      expect(over.json().error.code).toBe('QUOTA_EXCEEDED');
+      // Substituir um bloco liberta o tamanho do antigo.
+      expect((await putBlob(ana, 'a', Buffer.alloc(900))).statusCode).toBe(201);
+    });
+
     it('PUT devolve 201 com id e tamanho', async () => {
       const res = await putBlob(ana, 'abc', Buffer.from([1, 2, 3, 4]));
       expect(res.statusCode).toBe(201);

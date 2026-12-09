@@ -70,7 +70,9 @@ export function parseZpoolStatus(text: string): PoolDetail {
 }
 
 /** Script do Windows: discos do espaço de armazenamento e o progresso da reparação. */
-export function windowsPoolScript(pool: string): string {
+export function windowsPoolScript(rawPool: string): string {
+  // Entre plicas no PowerShell, uma plica escreve-se a dobrar (o nome nunca sai da string).
+  const pool = rawPool.replaceAll("'", "''");
   return (
     `$ErrorActionPreference='SilentlyContinue'; $p = Get-StoragePool -FriendlyName '${pool}'; ` +
     `$v = Get-VirtualDisk -FriendlyName '${pool}'; ` +

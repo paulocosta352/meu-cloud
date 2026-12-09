@@ -16,6 +16,7 @@ import {
 import {
   AccessService,
   allowedOnPublicDomain,
+  isPrivateAddress,
   DEFAULT_ACCESS,
   type AccessSettings,
   type AccessStatus,
@@ -605,6 +606,48 @@ describe('isRestrictedHost', () => {
 
   it('é falso quando não há domínio', () => {
     expect(ctx.svc.isRestrictedHost('cloud.exemplo.pt')).toBe(false);
+  });
+
+  it('quem vem da internet fica restrito mesmo com outro Host (não se contorna)', () => {
+    saveAccess({ domain: 'cloud.exemplo.pt', domainPublicOnly: true });
+    expect(ctx.svc.isRestrictedHost('1.2.3.4', '203.0.113.9')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('localhost', '::ffff:8.8.8.8')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('localhost', '2001:db8::1')).toBe(true);
+    // Rede local e Tailscale: acesso completo pelos outros nomes.
+    expect(ctx.svc.isRestrictedHost('192.168.1.10', '192.168.1.50')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', '100.101.2.3')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', 'fd7a:115c:a1e0::1')).toBe(false);
+  });
+});
+
+describe('isPrivateAddress', () => {
+  it('distingue a rede local, a própria máquina e a Tailscale da internet', () => {
+    for (const ip of [
+      '10.0.0.1',
+      '127.0.0.1',
+      '172.16.0.1',
+      '172.31.255.1',
+      '192.168.0.2',
+      '169.254.1.1',
+      '100.64.0.1',
+      '100.127.0.1',
+      '::1',
+      'fe80::1',
+      'fd00::1',
+      '::ffff:192.168.1.2',
+    ]) {
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    }
+    for (const ip of [
+      '8.8.8.8',
+      '172.32.0.1',
+      '100.128.0.1',
+      '100.63.0.1',
+      '2001:db8::1',
+      '::ffff:1.1.1.1',
+    ]) {
+      expect(isPrivateAddress(ip), ip).toBe(false);
+    }
   });
 });
 

@@ -37,5 +37,41 @@ e acesso HTTPS ficam para uma segunda passagem.
 
 ### Fica para depois
 - Sessões mais curtas que se renovam sozinhas (hoje: 30 dias, configurável em `JWT_EXPIRES_IN`).
-- Segunda passagem: backup (destinos S3/SFTP, kit de recuperação), discos, acesso HTTPS, cofre.
 - Revisão da app (armazenamento do token no browser: `localStorage`, agora protegido pela CSP).
+
+## 2026-12-09 — segunda passagem (backup, discos, acesso, cofre, atualizações, rede)
+
+**Âmbito:** quem pode chamar cada rota destes módulos, comandos do sistema com dados vindos
+da app, destinos de backup, acesso de fora (HTTPS/domínio), cofre, atualizações, teste de
+velocidade, pedidos de ficheiros públicos e o que os erros revelam.
+
+### Já estava bem
+- Todas as rotas de backup, discos, acesso, disco de jogos, saúde, atualizações, pastas
+  externas e mudança de disco exigem **admin**.
+- Discos: nomes validados por expressão regular; discos e membros têm de corresponder ao
+  inventário real (não se passa um caminho arbitrário a `zpool`/`diskutil`/PowerShell).
+- SFTP: a chave do servidor fica fixada na primeira ligação (contra "homem no meio"); os
+  segredos dos destinos ficam encriptados (AES-256-GCM) com uma chave derivada do segredo do
+  servidor; os backups são encriptados antes de sair.
+- Atualizações: só versões **mais recentes** (não há regressão para versões com falhas),
+  manifesto assinado (Ed25519), instalador confirmado por tamanho e SHA-256, nome do ficheiro
+  sem caminhos.
+- Pedidos de ficheiros públicos: contam para a quota de quem pediu, limite de pedidos,
+  password com acesso de curta duração que não serve de sessão, nome de quem envia limpo.
+- Erros inesperados: o detalhe vai para os registos, nunca para quem pediu.
+
+### Encontrado e corrigido
+
+| # | Gravidade | Problema | Correção |
+| --- | --- | --- | --- |
+| 7 | **Alta** | **Modo "domínio só para links públicos" contornável**: a decisão era só pelo cabeçalho `Host`, que quem pede escreve. Da internet, bastava mandar outro `Host` (ex.: o IP) para ter a API toda, incluindo o login. | Com o modo ligado, **qualquer pedido vindo de um IP público** fica só com os links públicos, seja qual for o `Host`. Rede local (10/8, 172.16/12, 192.168/16, link-local) e Tailscale (100.64/10, `fd7a:115c:a1e0::/48`) continuam com acesso completo. O IP é o da ligação (sem `X-Forwarded-For`), por isso não se falsifica. |
+| 8 | Média | **O cofre não contava para a quota**: uma conta limitada podia encher o disco do servidor por lá. | Cada bloco do cofre respeita o que resta da quota da conta (e da cloud), descontando o próprio cofre; substituir um bloco liberta o antigo. Acima disso: `QUOTA_EXCEEDED`. |
+| 9 | Baixa | Teste de velocidade sem limite: uma conta podia repeti-lo sem parar e ocupar a ligação. | 20 testes por minuto. |
+| 10 | Baixa | Nome do conjunto de discos metido num script PowerShell sem escapar plicas (só nomes que já existem no sistema). | Plicas escapadas (`''`). |
+
+### Fica para depois
+- Sessões mais curtas que se renovam sozinhas (hoje: 30 dias, configurável em `JWT_EXPIRES_IN`).
+- Revisão da app (armazenamento do token no browser: `localStorage`, agora protegido pela CSP).
+- O segredo do servidor (`settings.json`) protege as sessões e os segredos dos backups:
+  confirmar as permissões do ficheiro em cada instalador (só root/SYSTEM).
+

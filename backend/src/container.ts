@@ -238,7 +238,12 @@ export function createContainer(
       probes: overrides.healthProbes ?? systemProbes(),
       extraProblems: () => backupService.problems(),
     }),
-    vaultService: new VaultService(db, layout, overrides.vaultMaxBytes ?? VAULT_MAX_BLOB_BYTES),
+    vaultService: new VaultService(
+      db,
+      layout,
+      overrides.vaultMaxBytes ?? VAULT_MAX_BLOB_BYTES,
+      quotaService,
+    ),
     fileRequestsService: new FileRequestsService({
       db,
       layout,

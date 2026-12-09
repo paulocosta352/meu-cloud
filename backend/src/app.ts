@@ -140,7 +140,7 @@ export async function buildApp(
   // Domínio público "só para links públicos": tudo o resto não existe por esse nome.
   app.addHook('onRequest', async (request) => {
     if (
-      container.accessService.isRestrictedHost(request.hostname) &&
+      container.accessService.isRestrictedHost(request.hostname, request.ip) &&
       !allowedOnPublicDomain(request.method, request.url)
     ) {
       throw new AppError('ROUTE_NOT_FOUND');

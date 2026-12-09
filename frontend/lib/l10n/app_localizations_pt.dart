@@ -3074,4 +3074,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalDecline => 'Não aceito (sair)';
+
+  @override
+  String get accountLogoutOthers => 'Terminar sessão nos outros aparelhos';
+
+  @override
+  String get accountLogoutOthersExplain =>
+      'Para um telemóvel perdido ou um computador emprestado';
+
+  @override
+  String get accountLogoutOthersConfirm =>
+      'Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.';
+
+  @override
+  String get accountLogoutOthersAction => 'Terminar';
+
+  @override
+  String get accountLogoutOthersDone => 'Sessão terminada nos outros aparelhos';
 }

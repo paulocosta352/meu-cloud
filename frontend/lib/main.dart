@@ -391,6 +391,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onChangePassword: widget.auth.changePassword,
         onChangeEmail: widget.auth.changeEmail,
         legal: widget.auth.legalText,
+        onLogoutOthers: widget.auth.logoutOthers,
       );
     }
 

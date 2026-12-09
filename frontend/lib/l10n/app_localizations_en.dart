@@ -3182,4 +3182,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalDecline => 'I don\'t accept (sign out)';
+
+  @override
+  String get accountLogoutOthers => 'Sign out of other devices';
+
+  @override
+  String get accountLogoutOthersExplain =>
+      'For a lost phone or a borrowed computer';
+
+  @override
+  String get accountLogoutOthersConfirm =>
+      'Every other device using this account will have to sign in again. This device stays signed in.';
+
+  @override
+  String get accountLogoutOthersAction => 'Sign out';
+
+  @override
+  String get accountLogoutOthersDone => 'Signed out of other devices';
 }

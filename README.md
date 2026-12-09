@@ -63,6 +63,9 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   Mais → Convites; "Tenho um convite" no ecrã de entrada), mudar password/email em "A minha
   conta" e recuperação de password
   por código enviado por email.
+- **Proteções**: "Terminar sessão nos outros aparelhos" (telemóvel perdido), bloqueio de 15 min
+  depois de 10 passwords erradas, cabeçalhos de segurança (CSP, anti-clickjacking) e proteção
+  contra "bombas zip" e atalhos para fora das pastas. Ver [auditoria de segurança](docs/security-audit.md).
 - **Português e inglês**: a app usa a língua do dispositivo (português se não for nenhuma
   das duas) e pode mudar-se em "A minha conta" ou no ecrã de login. As frases estão em
   ficheiros por língua (`app_pt.arb`, `app_en.arb` na app; `pt.json`, `en.json` no servidor) e o

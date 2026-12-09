@@ -18,6 +18,9 @@ import type { PasswordResetsRepository } from './password-resets.repository.ts';
 
 export const RESET_CODE_MINUTES = 15;
 export const RESET_MAX_ATTEMPTS = 5;
+/** Passwords erradas seguidas (de qualquer IP) antes de bloquear a conta por um tempo. */
+export const LOGIN_MAX_FAILURES = 10;
+export const LOGIN_LOCK_MINUTES = 15;
 
 export interface AuthServiceDeps {
   db: Database;
@@ -41,6 +44,8 @@ export class AuthService {
   private readonly mailer: Mailer;
   private readonly now: () => Date;
   private readonly onMailError: (err: unknown) => void;
+  /** Falhas de login por nome (em memória: um reinício limpa, o que é aceitável). */
+  private readonly loginFailures = new Map<string, { count: number; since: number }>();
 
   constructor(deps: AuthServiceDeps) {
     this.onMailError = deps.onMailError ?? ((err) => console.error('Falha ao enviar email:', err));
@@ -84,9 +89,33 @@ export class AuthService {
   }
 
   async login(rawUsername: string, password: string): Promise<User> {
-    const user = this.users.findByUsername(normalizeUsername(rawUsername));
+    const username = normalizeUsername(rawUsername);
+    // Contra quem tenta adivinhar a password a partir de muitos IPs (o limite por IP
+    // não chega). Conta também nomes que não existem, para não revelar quais existem.
+    const now = this.now().getTime();
+    const lockMs = LOGIN_LOCK_MINUTES * 60_000;
+    const failures = this.loginFailures.get(username);
+    if (failures && now - failures.since >= lockMs) this.loginFailures.delete(username);
+    else if (failures && failures.count >= LOGIN_MAX_FAILURES) {
+      throw new AppError('RATE_LIMITED', {
+        details: { retryAfterSeconds: Math.ceil((failures.since + lockMs - now) / 1000) },
+      });
+    }
+
+    const user = this.users.findByUsername(username);
     const ok = await this.hasher.verify(password, user?.passwordHash);
-    if (!ok || !user) throw new AppError('INVALID_CREDENTIALS');
+    if (!ok || !user) {
+      const entry = this.loginFailures.get(username) ?? { count: 0, since: now };
+      entry.count++;
+      this.loginFailures.set(username, entry);
+      // Não deixar o mapa crescer sem fim (nomes inventados por um atacante).
+      if (this.loginFailures.size > 10_000) {
+        const oldest = this.loginFailures.keys().next().value;
+        if (oldest !== undefined) this.loginFailures.delete(oldest);
+      }
+      throw new AppError('INVALID_CREDENTIALS');
+    }
+    this.loginFailures.delete(username);
     return user;
   }
 

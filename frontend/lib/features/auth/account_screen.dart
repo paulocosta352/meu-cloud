@@ -20,6 +20,7 @@ class AccountScreen extends StatelessWidget {
     this.onChangePassword,
     this.onChangeEmail,
     this.legal,
+    this.onLogoutOthers,
     this.language,
     this.theme,
   });
@@ -45,6 +46,9 @@ class AccountScreen extends StatelessWidget {
 
   /// Se definido, mostra "Termos e privacidade" e "Licença".
   final LegalLoader? legal;
+
+  /// Se definido, mostra "Terminar sessão nos outros aparelhos".
+  final Future<void> Function()? onLogoutOthers;
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +111,13 @@ class AccountScreen extends StatelessWidget {
             onTap: () =>
                 showLicensePage(context: context, applicationName: 'meu-cloud'),
           ),
+          if (onLogoutOthers != null)
+            ListTile(
+              leading: const Icon(Icons.devices_other),
+              title: Text(l.accountLogoutOthers),
+              subtitle: Text(l.accountLogoutOthersExplain),
+              onTap: () => _logoutOthers(context, onLogoutOthers!),
+            ),
           const Divider(height: 32),
           Text(
             l.accountDeleteSection,
@@ -135,6 +146,38 @@ class AccountScreen extends StatelessWidget {
 }
 
 /// Abre o diálogo de mudar password/email e, se correu bem, avisa.
+Future<void> _logoutOthers(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l.accountLogoutOthers),
+      content: Text(l.accountLogoutOthersConfirm),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.accountLogoutOthersAction),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await action();
+    messenger.showSnackBar(SnackBar(content: Text(l.accountLogoutOthersDone)));
+  } on Exception catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text('$e')));
+  }
+}
+
 Future<void> _changeCredential(
   BuildContext context, {
   required String title,

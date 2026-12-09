@@ -837,5 +837,10 @@
   "legalGateExplain": "The Terms of use and privacy of this server are new or have changed. Read them and accept to continue.",
   "legalRead": "Read the Terms",
   "legalAccept": "I accept",
-  "legalDecline": "I don't accept (sign out)"
+  "legalDecline": "I don't accept (sign out)",
+  "accountLogoutOthers": "Sign out of other devices",
+  "accountLogoutOthersExplain": "For a lost phone or a borrowed computer",
+  "accountLogoutOthersConfirm": "Every other device using this account will have to sign in again. This device stays signed in.",
+  "accountLogoutOthersAction": "Sign out",
+  "accountLogoutOthersDone": "Signed out of other devices"
 }

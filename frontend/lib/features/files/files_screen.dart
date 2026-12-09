@@ -98,6 +98,7 @@ class FilesScreen extends StatefulWidget {
     this.onChangePassword,
     this.onChangeEmail,
     this.legal,
+    this.onLogoutOthers,
   });
 
   final FilesRepository files;
@@ -176,6 +177,7 @@ class FilesScreen extends StatefulWidget {
   onChangePassword;
   final Future<void> Function(String current, String email)? onChangeEmail;
   final LegalLoader? legal;
+  final Future<void> Function()? onLogoutOthers;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
@@ -1364,6 +1366,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         onChangePassword: widget.onChangePassword,
         onChangeEmail: widget.onChangeEmail,
         legal: widget.legal,
+        onLogoutOthers: widget.onLogoutOthers,
         language: widget.language,
         theme: widget.theme,
       ),

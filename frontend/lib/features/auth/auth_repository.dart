@@ -120,6 +120,15 @@ class AuthRepository {
     return User.fromJson(data['user'] as Map<String, dynamic>);
   }
 
+  /// Termina a sessão em todos os outros aparelhos (ex.: telemóvel perdido). Este
+  /// aparelho recebe um token novo e continua com sessão.
+  Future<void> logoutOthers() async {
+    final data = await _api.post('/auth/logout-others');
+    final token = data['token'] as String;
+    _api.token = token;
+    await _tokens.save(token);
+  }
+
   /// Muda o email da conta (usado para recuperar a password).
   Future<void> changeEmail(String currentPassword, String email) async {
     await _api.post(

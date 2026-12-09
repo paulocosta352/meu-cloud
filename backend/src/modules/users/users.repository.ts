@@ -108,6 +108,12 @@ export class UsersRepository {
     return this.findById(id);
   }
 
+  /** Incrementa token_version: todas as sessões (tokens) desta conta deixam de servir. */
+  revokeSessions(id: number): User | undefined {
+    this.db.prepare('UPDATE users SET token_version = token_version + 1 WHERE id = ?').run(id);
+    return this.findById(id);
+  }
+
   delete(id: number): boolean {
     return this.db.prepare('DELETE FROM users WHERE id = ?').run(id).changes > 0;
   }

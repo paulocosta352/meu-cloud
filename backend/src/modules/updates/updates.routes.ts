@@ -14,10 +14,8 @@ export function updatesRoutes(container: Container, guards: AuthGuards): Fastify
 
     app.get('/', async () => updates.status());
 
-    app.post(
-      '/check',
-      { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
-      async () => updates.check(),
+    app.post('/check', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async () =>
+      updates.check(),
     );
 
     app.post(

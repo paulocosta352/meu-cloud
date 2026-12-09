@@ -125,13 +125,36 @@ export async function launchInstaller(kind: InstallKind, file: string): Promise<
   } else if (kind === 'windows') {
     const task = 'MeuCloudUpdate';
     const cmd = `"${file}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`;
-    await run('schtasks', ['/Create', '/F', '/TN', task, '/SC', 'ONCE', '/ST', '00:00',
-      '/RU', 'SYSTEM', '/RL', 'HIGHEST', '/TR', cmd]);
+    await run('schtasks', [
+      '/Create',
+      '/F',
+      '/TN',
+      task,
+      '/SC',
+      'ONCE',
+      '/ST',
+      '00:00',
+      '/RU',
+      'SYSTEM',
+      '/RL',
+      'HIGHEST',
+      '/TR',
+      cmd,
+    ]);
     await run('schtasks', ['/Run', '/TN', task]);
   } else if (kind === 'macos') {
     await run('launchctl', ['remove', 'pt.meucloud.update']).catch(() => undefined);
-    await run('launchctl', ['submit', '-l', 'pt.meucloud.update', '--',
-      '/usr/sbin/installer', '-pkg', file, '-target', '/']);
+    await run('launchctl', [
+      'submit',
+      '-l',
+      'pt.meucloud.update',
+      '--',
+      '/usr/sbin/installer',
+      '-pkg',
+      file,
+      '-target',
+      '/',
+    ]);
   } else {
     throw new AppError('UPDATE_NOT_SUPPORTED');
   }

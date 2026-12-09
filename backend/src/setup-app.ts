@@ -1,3 +1,4 @@
+import { setSecurityHeaders } from './app.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +27,11 @@ export async function buildSetupApp(
   },
 ): Promise<FastifyInstance> {
   const app = Fastify({ logger: options.logger ?? false, genReqId: () => crypto.randomUUID() });
+  app.addHook('onSend', async (request, reply) => {
+    setSecurityHeaders(request.protocol === 'https', (name, value) => {
+      if (!reply.hasHeader(name)) reply.header(name, value);
+    });
+  });
 
   const serveWebApp = fs.existsSync(path.join(options.webDir, 'index.html'));
   registerErrorHandling(app, { serveWebApp });

@@ -826,5 +826,10 @@
   "updatesNotes": "What's new",
   "updatesAuto": "Install automatically at night",
   "updatesAutoHelp": "Between 04:00 and 05:00 (server time). When off, the server only lets you know.",
-  "updatesSignedNote": "Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected."
+  "updatesSignedNote": "Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.",
+  "accountLogoutOthers": "Sign out of other devices",
+  "accountLogoutOthersExplain": "For a lost phone or a borrowed computer",
+  "accountLogoutOthersConfirm": "Every other device using this account will have to sign in again. This device stays signed in.",
+  "accountLogoutOthersAction": "Sign out",
+  "accountLogoutOthersDone": "Signed out of other devices"
 }

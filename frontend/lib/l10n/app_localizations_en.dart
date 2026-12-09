@@ -3148,4 +3148,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updatesSignedNote =>
       'Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.';
+
+  @override
+  String get accountLogoutOthers => 'Sign out of other devices';
+
+  @override
+  String get accountLogoutOthersExplain =>
+      'For a lost phone or a borrowed computer';
+
+  @override
+  String get accountLogoutOthersConfirm =>
+      'Every other device using this account will have to sign in again. This device stays signed in.';
+
+  @override
+  String get accountLogoutOthersAction => 'Sign out';
+
+  @override
+  String get accountLogoutOthersDone => 'Signed out of other devices';
 }

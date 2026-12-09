@@ -44,6 +44,42 @@ const MAX_FILES_PER_UPLOAD = 50;
 const TRASH_PURGE_INTERVAL_MS = 60 * 1000;
 
 /**
+ * Política de conteúdo da app web (Flutter): só código do próprio servidor. O
+ * 'wasm-unsafe-eval' é para o motor gráfico (WebAssembly); nada de scripts de fora.
+ */
+export const WEB_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+/** Cabeçalhos de segurança de todas as respostas (CSP, clickjacking, Referer, HSTS). */
+export function setSecurityHeaders(
+  https: boolean,
+  set: (name: string, value: string) => void,
+): void {
+  set('Content-Security-Policy', WEB_CSP);
+  set('X-Content-Type-Options', 'nosniff');
+  // Não deixa outros sites porem a app numa moldura (clickjacking).
+  set('X-Frame-Options', 'DENY');
+  // Os links públicos têm o token no endereço: não o passar a outros sites.
+  set('Referrer-Policy', 'no-referrer');
+  set('Cross-Origin-Opener-Policy', 'same-origin');
+  set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  // Com HTTPS: o browser nunca mais tenta HTTP neste nome (1 ano).
+  if (https) set('Strict-Transport-Security', 'max-age=31536000');
+}
+
+/**
  * Constrói a aplicação Fastify (sem a pôr a escutar).
  * Separado do server.ts para os testes poderem criar uma app e fazer pedidos
  * sem abrir portas de rede.
@@ -63,6 +99,10 @@ export async function buildApp(
   app.decorateRequest('currentUser', null);
   app.addHook('onSend', async (request, reply) => {
     reply.header('X-Request-Id', request.id);
+    setSecurityHeaders(request.protocol === 'https', (name, value) => {
+      // Quem já definiu o seu (ex.: ficheiros servidos em sandbox) fica com o dele.
+      if (!reply.hasHeader(name)) reply.header(name, value);
+    });
   });
 
   // Respostas comprimidas (brotli ou gzip, conforme o Accept-Encoding) a partir de 1 KB:

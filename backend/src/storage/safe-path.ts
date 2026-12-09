@@ -10,10 +10,45 @@ import { AppError } from '../errors/app-error.ts';
 export function resolveInside(base: string, relative = ''): string {
   if (relative.includes('\0')) throw new AppError('INVALID_PATH');
   const absolute = path.resolve(base, '.' + path.sep + relative);
-  if (absolute !== base && !absolute.startsWith(base + path.sep)) {
+  if (!isInside(base, absolute)) throw new AppError('INVALID_PATH');
+  // O texto está dentro, mas um atalho (symlink) pelo caminho pode apontar para fora
+  // (ex.: numa pasta externa com um atalho para "/"). Confirma onde fica DE VERDADE.
+  const realBase = realpathOrNull(base);
+  const realTarget = realpathOfExisting(absolute);
+  if (realBase && realTarget && !isInside(realBase, realTarget)) {
     throw new AppError('INVALID_PATH');
   }
   return absolute;
+}
+
+function isInside(base: string, target: string): boolean {
+  const root = base.endsWith(path.sep) ? base : base + path.sep;
+  return target === base || target.startsWith(root);
+}
+
+function realpathOrNull(p: string): string | null {
+  try {
+    return fs.realpathSync.native(p);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Caminho real da parte que já existe (para criar "a/b/novo", vê onde "a/b" fica).
+ * O que ainda não existe junta-se tal e qual: não pode ser um atalho.
+ */
+function realpathOfExisting(p: string): string | null {
+  const rest: string[] = [];
+  let current = p;
+  for (;;) {
+    const real = realpathOrNull(current);
+    if (real) return path.join(real, ...rest.reverse());
+    const parent = path.dirname(current);
+    if (parent === current) return null;
+    rest.push(path.basename(current));
+    current = parent;
+  }
 }
 
 /** Caminho relativo (sempre com "/") de `absolute` em relação a `base`. */

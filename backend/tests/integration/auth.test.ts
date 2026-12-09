@@ -223,4 +223,47 @@ describe('autenticação', () => {
       expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(401);
     });
   });
+
+  describe('terminar sessão nos outros aparelhos', () => {
+    it('invalida os tokens antigos e devolve um novo que funciona', async () => {
+      const { auth } = await t.createUser('ana');
+      const res = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/logout-others`,
+        headers: auth,
+      });
+      expect(res.statusCode).toBe(200);
+      const old = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(old.statusCode).toBe(401);
+      const fresh = await t.app.inject({
+        url: `${API}/auth/me`,
+        headers: { authorization: `Bearer ${res.json().token}` },
+      });
+      expect(fresh.statusCode).toBe(200);
+    });
+
+    it('exige sessão', async () => {
+      const res = await t.app.inject({ method: 'POST', url: `${API}/auth/logout-others` });
+      expect(res.statusCode).toBe(401);
+    });
+  });
+
+  it('todas as respostas levam os cabeçalhos de segurança', async () => {
+    const res = await t.app.inject({ url: `${API}/auth/me` });
+    expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(res.headers['x-frame-options']).toBe('DENY');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('bloqueia a conta depois de 10 passwords erradas (de qualquer IP)', async () => {
+    await t.createUser('ana');
+    for (let i = 0; i < 10; i++) {
+      await t.container.authService.login('ana', 'errada').catch(() => undefined);
+    }
+    // Mesmo com a password certa, fica bloqueada por agora.
+    await expect(t.container.authService.login('ana', DEFAULT_PASSWORD)).rejects.toMatchObject({
+      code: 'RATE_LIMITED',
+    });
+  });
 });

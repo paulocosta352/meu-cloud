@@ -5074,6 +5074,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.'**
   String get updatesSignedNote;
+
+  /// No description provided for @accountLogoutOthers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminar sessão nos outros aparelhos'**
+  String get accountLogoutOthers;
+
+  /// No description provided for @accountLogoutOthersExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para um telemóvel perdido ou um computador emprestado'**
+  String get accountLogoutOthersExplain;
+
+  /// No description provided for @accountLogoutOthersConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.'**
+  String get accountLogoutOthersConfirm;
+
+  /// No description provided for @accountLogoutOthersAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminar'**
+  String get accountLogoutOthersAction;
+
+  /// No description provided for @accountLogoutOthersDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão terminada nos outros aparelhos'**
+  String get accountLogoutOthersDone;
 }
 
 class _AppLocalizationsDelegate

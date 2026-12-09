@@ -2233,5 +2233,10 @@
   "updatesNotes": "Novidades",
   "updatesAuto": "Instalar sozinho de madrugada",
   "updatesAutoHelp": "Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.",
-  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada."
+  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.",
+  "accountLogoutOthers": "Terminar sessão nos outros aparelhos",
+  "accountLogoutOthersExplain": "Para um telemóvel perdido ou um computador emprestado",
+  "accountLogoutOthersConfirm": "Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.",
+  "accountLogoutOthersAction": "Terminar",
+  "accountLogoutOthersDone": "Sessão terminada nos outros aparelhos"
 }

@@ -193,6 +193,17 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
+    // "Terminar sessão nos outros aparelhos" (ex.: telemóvel perdido). Este aparelho
+    // recebe logo um token novo e continua com sessão.
+    app.post(
+      '/logout-others',
+      { onRequest: guards.authenticate, config: rateLimited },
+      async (request) => {
+        const user = container.usersRepository.revokeSessions(currentUser(request).id)!;
+        return { token: issueToken(app, user) };
+      },
+    );
+
     app.post<{ Body: ChangeEmailBody }>(
       '/change-email',
       { onRequest: guards.authenticate, schema: changeEmailSchema, config: rateLimited },

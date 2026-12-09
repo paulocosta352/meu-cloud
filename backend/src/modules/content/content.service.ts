@@ -1,3 +1,4 @@
+import type JSZip from 'jszip';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { transaction, type Database } from '../../database/database.ts';
@@ -12,6 +13,57 @@ const WRITE_BATCH = 100;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 /** Texto guardado por ficheiro (o resto não entra no índice). */
 const MAX_TEXT_CHARS = 2_000_000;
+/**
+ * Máximo que se descomprime de um documento ZIP (docx, xlsx, pptx, odt...). Um ficheiro
+ * pequeno pode descomprimir para dezenas de GB (uma "bomba zip") e deitar o servidor abaixo.
+ */
+export const MAX_UNZIPPED_BYTES = 64 * 1024 * 1024;
+
+type Zip = JSZip;
+type ZipEntry = JSZip.JSZipObject;
+
+interface ZipStream {
+  on(event: 'data', cb: (chunk: Uint8Array) => void): ZipStream;
+  on(event: 'error', cb: (err: unknown) => void): ZipStream;
+  on(event: 'end', cb: () => void): ZipStream;
+  pause(): ZipStream;
+  resume(): ZipStream;
+}
+
+class ZipTooBigError extends Error {}
+
+async function loadZip(buffer: Buffer): Promise<Zip> {
+  const { default: JSZip } = await import('jszip');
+  return JSZip.loadAsync(buffer);
+}
+
+/**
+ * Descomprime uma entrada aos bocados, a contar os bytes REAIS (o tamanho declarado no
+ * ZIP pode mentir). Passado o orçamento, para e lança ZipTooBigError.
+ * Com `keep: false` só conta (não guarda nada em memória).
+ */
+function readZipEntry(entry: ZipEntry, budget: { left: number }, keep: boolean): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Uint8Array[] = [];
+    // internalStream existe no JSZip 3 mas não está nos tipos.
+    const stream = (
+      entry as ZipEntry & { internalStream(type: 'uint8array'): ZipStream }
+    ).internalStream('uint8array');
+    stream
+      .on('data', (chunk: Uint8Array) => {
+        budget.left -= chunk.length;
+        if (budget.left < 0) {
+          stream.pause();
+          reject(new ZipTooBigError(entry.name));
+          return;
+        }
+        if (keep) chunks.push(chunk);
+      })
+      .on('error', reject)
+      .on('end', () => resolve(keep ? Buffer.concat(chunks).toString('utf8') : ''))
+      .resume();
+  });
+}
 
 const TEXT_EXTS = new Set(['txt', 'md', 'markdown', 'csv', 'log', 'json', 'xml', 'html', 'htm']);
 /** Documentos que são um ZIP com XML: o texto está em ficheiros XML conhecidos lá dentro. */
@@ -66,20 +118,27 @@ export async function extractText(file: string): Promise<string> {
       return text;
     }
     if (ext === 'docx') {
+      // O mammoth descomprime tudo sem limite: confirma-se primeiro que não é uma "bomba".
+      const buffer = await fsp.readFile(file);
+      const zip = await loadZip(buffer);
+      const budget = { left: MAX_UNZIPPED_BYTES };
+      for (const entry of Object.values(zip.files)) {
+        if (!entry.dir) await readZipEntry(entry, budget, false);
+      }
       const mammoth = await import('mammoth');
-      const { value } = await mammoth.extractRawText({ path: file });
+      const { value } = await mammoth.extractRawText({ buffer });
       return value;
     }
     const wanted = ZIP_XML[ext];
     if (wanted) {
-      const { default: JSZip } = await import('jszip');
-      const zip = await JSZip.loadAsync(await fsp.readFile(file));
+      const zip = await loadZip(await fsp.readFile(file));
       // Por ordem natural (slide2 antes de slide10).
       const names = Object.keys(zip.files)
         .filter((n) => wanted.test(n))
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      const budget = { left: MAX_UNZIPPED_BYTES };
       const parts: string[] = [];
-      for (const n of names) parts.push(xmlText(await zip.files[n]!.async('string')));
+      for (const n of names) parts.push(xmlText(await readZipEntry(zip.files[n]!, budget, true)));
       return parts.join('\n');
     }
   } catch {

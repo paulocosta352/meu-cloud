@@ -379,6 +379,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         invites: InvitesRepository(widget.api),
         onChangePassword: widget.auth.changePassword,
         onChangeEmail: widget.auth.changeEmail,
+        onLogoutOthers: widget.auth.logoutOthers,
       );
     }
 

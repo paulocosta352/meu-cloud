@@ -304,6 +304,7 @@ pedidos vazios; 25 MB a descarregar e 10 MB a enviar) e está limitado a 3 por m
 | POST | `/auth/login` | público | `{username, password}` | `200 {token, user}` |
 | GET | `/auth/me` | sessão | — | `{user, spaces}` |
 | POST | `/auth/change-password` | sessão | `{currentPassword, newPassword}` | `{token}` (as outras sessões terminam) |
+| POST | `/auth/logout-others` | sessão | — | `{token}` (termina a sessão nos outros aparelhos) |
 | POST | `/auth/delete-account` | sessão | `{currentPassword}` | `204`. Apaga a conta e os ficheiros pessoais; `LAST_ADMIN` se for o único admin |
 
 Regras: nome com 3–32 caracteres `a-z 0-9 - _` (é convertido para minúsculas);

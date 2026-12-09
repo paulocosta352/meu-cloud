@@ -80,6 +80,16 @@ async function candidates(platform: NodeJS.Platform): Promise<Candidate[]> {
   return found.length > 0 ? found : [{ mount: '/', isNetwork: false }];
 }
 
+/**
+ * Onde a cloud fica num disco. No macOS (10.15+) a raiz "/" é o volume do sistema, só de
+ * leitura: no disco do sistema a pasta vai para /Users/Shared, que fica no volume de dados.
+ */
+export function suggestedPathFor(platform: NodeJS.Platform, mount: string): string {
+  if (platform === 'darwin' && mount === '/')
+    return path.posix.join('/Users/Shared', DEFAULT_FOLDER);
+  return path.join(mount, DEFAULT_FOLDER);
+}
+
 /** Disco onde está o sistema (a pasta pessoal do utilizador do servidor fica nele). */
 function systemMount(platform: NodeJS.Platform, mounts: string[]): string {
   const home = os.homedir();
@@ -110,7 +120,7 @@ export async function listDisks(platform: NodeJS.Platform = process.platform): P
     seen.add(id);
     disks.push({
       mount: c.mount,
-      suggestedPath: path.join(c.mount, DEFAULT_FOLDER),
+      suggestedPath: suggestedPathFor(platform, c.mount),
       totalBytes,
       freeBytes: stats.bavail * stats.bsize,
       isSystem: false,

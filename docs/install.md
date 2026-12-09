@@ -104,8 +104,9 @@ Os instaladores ainda **não estão assinados**:
 
 - **Windows:** o SmartScreen pode avisar → "Mais informações" → "Executar mesmo assim". Para
   tirar o aviso é preciso um certificado de assinatura de código.
-- **macOS:** o Gatekeeper bloqueia à primeira → botão direito no `.pkg` → Abrir. Para tirar o
-  aviso é preciso uma conta Apple Developer (99 $/ano) para assinar e notarizar.
+- **macOS:** o Gatekeeper bloqueia à primeira. No macOS 15 (Sequoia) ou mais recente: abrir o
+  `.pkg`, carregar em OK, ir a Definições do Sistema → Privacidade e segurança → "Abrir mesmo
+  assim" (nas versões antigas: botão direito no `.pkg` → Abrir). Para tirar o aviso é preciso uma conta Apple Developer (99 $/ano) para assinar e notarizar.
 
 ## Como os instaladores são feitos
 

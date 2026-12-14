@@ -925,6 +925,12 @@ void main() {
         return {'entries': <dynamic>[]};
       };
       await tapDownload(tester, 'a.txt');
+      // A pasta temporária pode ser apagada antes de a SnackBar aparecer:
+      // espera pela própria mensagem para o teste não depender da ordem.
+      await waitFor(
+        tester,
+        () => find.widgetWithText(SnackBar, 'Não existe').evaluate().isNotEmpty,
+      );
       expect(find.widgetWithText(SnackBar, 'Não existe'), findsOneWidget);
       expect(picker.saveCalls, 0);
       expect(find.byType(LinearProgressIndicator), findsNothing);

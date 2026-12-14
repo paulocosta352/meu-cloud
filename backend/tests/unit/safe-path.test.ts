@@ -100,3 +100,39 @@ describe('uniqueName', () => {
     expect(uniqueName(dir, 'foto.jpg')).toBe('foto (2).jpg');
   });
 });
+
+describe('resolveInside (atalhos / symlinks)', () => {
+  let root: string;
+  let outside: string;
+  beforeEach(() => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'inside-root-')));
+    outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'inside-out-')));
+  });
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  });
+
+  // 'junction' só conta em Windows (não pede privilégios); nos outros sistemas é ignorado.
+  const link = (target: string, at: string): void => fs.symlinkSync(target, at, 'junction');
+
+  it('rejeita um atalho para uma pasta fora da raiz', () => {
+    link(outside, path.join(root, 'fuga'));
+    expectAppError(() => resolveInside(root, 'fuga'), 'INVALID_PATH');
+  });
+
+  it('rejeita criar um ficheiro novo por baixo de um atalho que sai da raiz', () => {
+    link(outside, path.join(root, 'fuga'));
+    expectAppError(() => resolveInside(root, 'fuga/novo.txt'), 'INVALID_PATH');
+  });
+
+  it('aceita um atalho que aponta para outra pasta dentro da raiz', () => {
+    fs.mkdirSync(path.join(root, 'real'));
+    link(path.join(root, 'real'), path.join(root, 'atalho'));
+    expect(resolveInside(root, 'atalho')).toBe(path.join(root, 'atalho'));
+  });
+
+  it('aceita um caminho que ainda não existe dentro da raiz', () => {
+    expect(resolveInside(root, 'a/b/novo.txt')).toBe(path.join(root, 'a', 'b', 'novo.txt'));
+  });
+});

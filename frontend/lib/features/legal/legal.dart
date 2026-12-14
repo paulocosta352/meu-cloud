@@ -209,6 +209,9 @@ class LegalGateScreen extends StatefulWidget {
 class _LegalGateScreenState extends State<LegalGateScreen> {
   bool _busy = false;
   String? _error;
+  // A caixa "Li e aceito": o botão Aceito só fica ativo depois de marcada.
+  final _acceptKey = GlobalKey<FormFieldState<bool>>();
+  bool get _ticked => _acceptKey.currentState?.value == true;
 
   Future<void> _accept() async {
     setState(() {
@@ -247,6 +250,15 @@ class _LegalGateScreenState extends State<LegalGateScreen> {
                 onPressed: () =>
                     showLegalDocument(context, widget.load, LegalDoc.terms),
               ),
+              const SizedBox(height: 16),
+              Form(
+                onChanged: () => setState(() {}),
+                child: LegalAcceptField(
+                  key: _acceptKey,
+                  load: widget.load,
+                  docs: const [LegalDoc.terms],
+                ),
+              ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -256,7 +268,7 @@ class _LegalGateScreenState extends State<LegalGateScreen> {
               ],
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _busy ? null : _accept,
+                onPressed: _busy || !_ticked ? null : _accept,
                 child: Text(l.legalAccept),
               ),
               const SizedBox(height: 8),

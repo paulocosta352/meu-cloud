@@ -297,15 +297,45 @@ void main() {
       WidgetTester tester, {
       Future<void> Function()? onAccept,
       LegalLoader? load,
-    }) => tester.pumpWidget(
-      MaterialApp(
-        home: LegalGateScreen(
-          load: load ?? (_, _) async => '# Termos do servidor',
-          onAccept: onAccept ?? () async => accepts++,
-          onLogout: () async => logouts++,
+      bool tick = true,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LegalGateScreen(
+            load: load ?? (_, _) async => '# Termos do servidor',
+            onAccept: onAccept ?? () async => accepts++,
+            onLogout: () async => logouts++,
+          ),
         ),
-      ),
-    );
+      );
+      // Por omissão marca "Li e aceito", como faria o utilizador.
+      if (tick) {
+        await tester.tap(find.byType(Checkbox));
+        await tester.pump();
+      }
+    }
+
+    testWidgets('sem marcar "Li e aceito" o botão Aceito fica desativado', (
+      tester,
+    ) async {
+      await pumpGate(tester, tick: false);
+      FilledButton accept() =>
+          tester.widget<FilledButton>(find.byType(FilledButton));
+      expect(find.byType(Checkbox), findsOneWidget);
+      expect(accept().onPressed, isNull);
+      await tester.tap(find.text('Aceito'));
+      await tester.pump();
+      expect(accepts, 0);
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(accept().onPressed, isNotNull);
+
+      // Desmarcar volta a desativar.
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      expect(accept().onPressed, isNull);
+    });
 
     testWidgets('explica e oferece ler, aceitar e recusar', (tester) async {
       await pumpGate(tester);

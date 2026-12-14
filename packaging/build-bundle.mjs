@@ -21,8 +21,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { precompressWeb } from './precompress.mjs';
 import { writeNotices } from './third-party.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,23 +114,6 @@ exec "$HERE/node/bin/node" src/server.ts "$@"
  * vez aqui com a compressão máxima: o servidor envia-a tal e qual (preCompressed) em vez
  * de comprimir o main.dart.js e o canvaskit.wasm (~12 MB) a cada visita.
  */
-function precompressWeb(dir) {
-  log('App web: cópias comprimidas (brotli e gzip)');
-  const types = new Set(['.js', '.mjs', '.wasm', '.html', '.json', '.css', '.svg', '.ttf', '.otf']);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !types.has(path.extname(entry.name))) continue;
-    const file = path.join(entry.parentPath, entry.name);
-    const data = fs.readFileSync(file);
-    if (data.length < 1024) continue;
-    const brotli = {
-      [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-      [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length,
-    };
-    fs.writeFileSync(`${file}.br`, zlib.brotliCompressSync(data, { params: brotli }));
-    fs.writeFileSync(`${file}.gz`, zlib.gzipSync(data, { level: 9 }));
-  }
-}
-
 async function main() {
   if (!fs.existsSync(path.join(webDir, 'index.html'))) {
     throw new Error(`Não há app web em ${webDir} (corre "flutter build web" primeiro)`);
@@ -178,6 +161,7 @@ async function main() {
 
   log('App web');
   copyDir(webDir, path.join(out, 'app', 'web'));
+  log('App web: cópias comprimidas (brotli e gzip)');
   precompressWeb(path.join(out, 'app', 'web'));
 
   log('Scripts de arranque');

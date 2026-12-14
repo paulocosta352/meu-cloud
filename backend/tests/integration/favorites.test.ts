@@ -111,3 +111,84 @@ describe('favoritos e recentes', () => {
     });
   });
 });
+
+describe('favoritos: limpeza em lote dos que já não existem', () => {
+  let t: TestContext;
+  let ana: TestUser;
+  let rui: TestUser;
+
+  beforeEach(async () => {
+    t = await createTestApp();
+    ana = await t.createUser('ana');
+    rui = await t.createUser('rui');
+  });
+  afterEach(() => t.close());
+
+  const dirOf = (who: TestUser) => {
+    const dir = t.container.layout.userDir(who.user.id);
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  };
+  const fav = (who: TestUser, p: string) =>
+    t.app.inject({ method: 'POST', url: `${API}/favorites?path=${p}`, headers: who.auth });
+  const list = async (who: TestUser) =>
+    (
+      (await t.app.inject({ url: `${API}/favorites`, headers: who.auth })).json().favorites as {
+        entry: { path: string };
+      }[]
+    )
+      .map((f) => f.entry.path)
+      .sort();
+  const count = (userId: number) =>
+    (
+      t.container.db
+        .prepare('SELECT COUNT(*) AS n FROM favorites WHERE user_id = ?')
+        .get(userId) as { n: number }
+    ).n;
+
+  it('apaga todos os favoritos inexistentes de uma vez e mantém os que existem', async () => {
+    for (const n of ['a.txt', 'b.txt', 'c.txt', 'd.txt']) {
+      fs.writeFileSync(path.join(dirOf(ana), n), n);
+      await fav(ana, n);
+    }
+    fs.rmSync(path.join(dirOf(ana), 'a.txt'));
+    fs.rmSync(path.join(dirOf(ana), 'b.txt'));
+    fs.rmSync(path.join(dirOf(ana), 'c.txt'));
+    expect(count(ana.user.id)).toBe(4);
+
+    expect(await list(ana)).toEqual(['d.txt']);
+    expect(count(ana.user.id)).toBe(1);
+  });
+
+  it('não mexe nos favoritos de outras pessoas', async () => {
+    for (const who of [ana, rui]) {
+      fs.writeFileSync(path.join(dirOf(who), 'x.txt'), 'x');
+      await fav(who, 'x.txt');
+    }
+    fs.rmSync(path.join(dirOf(ana), 'x.txt'));
+    expect(await list(ana)).toEqual([]);
+    expect(count(rui.user.id)).toBe(1);
+    expect(await list(rui)).toEqual(['x.txt']);
+  });
+
+  it('se todos desapareceram, a lista fica vazia e a tabela limpa', async () => {
+    fs.mkdirSync(path.join(dirOf(ana), 'pasta'));
+    fs.writeFileSync(path.join(dirOf(ana), 'f.txt'), 'f');
+    await fav(ana, 'pasta');
+    await fav(ana, 'f.txt');
+    fs.rmSync(path.join(dirOf(ana), 'pasta'), { recursive: true });
+    fs.rmSync(path.join(dirOf(ana), 'f.txt'));
+    expect(await list(ana)).toEqual([]);
+    expect(count(ana.user.id)).toBe(0);
+  });
+
+  it('a pasta que passou a ficheiro com o mesmo nome continua favorita; apagada, sai', async () => {
+    fs.mkdirSync(path.join(dirOf(ana), 'p'));
+    await fav(ana, 'p');
+    fs.rmSync(path.join(dirOf(ana), 'p'), { recursive: true });
+    fs.writeFileSync(path.join(dirOf(ana), 'p'), 'agora é ficheiro');
+    expect(await list(ana)).toEqual(['p']);
+    fs.rmSync(path.join(dirOf(ana), 'p'));
+    expect(await list(ana)).toEqual([]);
+  });
+});

@@ -2,7 +2,16 @@ import { LEGAL_VERSION } from '../../legal/vendor.ts';
 import type { FastifyPluginAsync } from 'fastify';
 import { pickLanguage, t } from '../../i18n/i18n.ts';
 import type { Container } from '../../container.ts';
-import { currentUser, issueToken, type AuthGuards } from '../../http/auth-guards.ts';
+import { ZipArchive } from 'archiver';
+import {
+  currentUser,
+  FILE_LINK_TTL,
+  issueExportToken,
+  issueToken,
+  type AuthGuards,
+} from '../../http/auth-guards.ts';
+import { accountExport } from '../account/account-export.ts';
+import { contentDisposition } from '../files/send-file.ts';
 import { PASSWORD_MAX_LENGTH } from '../../lib/password-hasher.ts';
 import { EMAIL_MAX_LENGTH } from '../users/users.service.ts';
 import { toPublicUser } from '../users/users.types.ts';
@@ -212,6 +221,44 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       async (request) => {
         const user = container.usersRepository.revokeSessions(currentUser(request).id)!;
         return { token: issueToken(app, user) };
+      },
+    );
+
+    // Exportar os dados da conta (portabilidade, RGPD): primeiro um link assinado (o browser
+    // descarrega sem o cabeçalho Authorization), depois o ZIP em stream.
+    app.post(
+      '/export-link',
+      { onRequest: guards.authenticate, config: rateLimited },
+      async (request) => {
+        const user = container.usersRepository.findById(currentUser(request).id)!;
+        return { access: issueExportToken(app, user), expiresIn: FILE_LINK_TTL };
+      },
+    );
+
+    app.get(
+      '/export',
+      {
+        onRequest: guards.authenticate,
+        config: { allowFileLink: true, accountExport: true },
+      },
+      async (request, reply) => {
+        const lang = pickLanguage(request.headers['accept-language']);
+        const { name, items } = await accountExport(container, currentUser(request).id, lang);
+        // Sem compressão (como os outros ZIPs): fotos e vídeos já vêm comprimidos; ZIP64.
+        const archive = new ZipArchive({ store: true });
+        archive.on('warning', (err) => request.log.warn({ err }, 'Exportação: aviso'));
+        archive.on('error', (err) => request.log.error({ err }, 'Exportação: erro'));
+        for (const item of items) {
+          if ('absolute' in item) archive.file(item.absolute, { name: item.name });
+          else if ('text' in item) archive.append(item.text, { name: item.name });
+          else archive.append(Buffer.alloc(0), { name: item.name });
+        }
+        void archive.finalize();
+        return reply
+          .header('Content-Type', 'application/zip')
+          .header('Content-Disposition', contentDisposition('attachment', `${name}.zip`))
+          .header('Cache-Control', 'no-store')
+          .send(archive);
       },
     );
 

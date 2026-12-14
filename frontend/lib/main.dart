@@ -40,6 +40,7 @@ import 'l10n/language_settings.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_settings.dart';
 import 'core/errors/friendly_error.dart';
+import 'features/auth/account_export.dart';
 import 'features/legal/legal.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/onboarding_settings.dart';
@@ -391,6 +392,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onChangePassword: widget.auth.changePassword,
         onChangeEmail: widget.auth.changeEmail,
         legal: widget.auth.legalText,
+        onExport: (context) => exportAccount(context, widget.api),
         onLogoutOthers: widget.auth.logoutOthers,
       );
     }

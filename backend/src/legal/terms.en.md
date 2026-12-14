@@ -49,6 +49,7 @@ data is deleted from the server; backups are replaced over time.
 At any time you can:
 
 - **view and download** your files (including whole folders as ZIP);
+- **export all your data** in a single ZIP in "My account" → "Export my data";
 - **correct** your email and change your password in "My account";
 - **delete your account** in "My account";
 - ask the administrator for access to, restriction of, or objection to the processing of

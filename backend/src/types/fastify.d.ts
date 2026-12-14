@@ -14,7 +14,7 @@ export interface TokenPayload {
    * "file" = link assinado: só dá acesso a UM ficheiro (space + path), por pouco tempo.
    * "share" = acesso a um link público com password, depois de a pessoa a escrever.
    */
-  scope?: 'file' | 'share' | 'zip' | 'request';
+  scope?: 'file' | 'share' | 'zip' | 'request' | 'export';
   space?: string;
   path?: string;
   /** Id do link público (scope "share"). */
@@ -39,6 +39,8 @@ declare module 'fastify' {
   interface FastifyContextConfig {
     /** A rota aceita um link assinado (?access=...) em vez do cabeçalho Authorization. */
     allowFileLink?: boolean;
+    /** A rota é a da exportação da conta (aceita o link assinado de scope "export"). */
+    accountExport?: boolean;
   }
   interface FastifyRequest {
     /** Preenchido pelo guard `authenticate`. */

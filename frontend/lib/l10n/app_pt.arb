@@ -2249,5 +2249,10 @@
   "accountLogoutOthersExplain": "Para um telemóvel perdido ou um computador emprestado",
   "accountLogoutOthersConfirm": "Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.",
   "accountLogoutOthersAction": "Terminar",
-  "accountLogoutOthersDone": "Sessão terminada nos outros aparelhos"
+  "accountLogoutOthersDone": "Sessão terminada nos outros aparelhos",
+  "accountExport": "Exportar os meus dados",
+  "accountExportExplain": "Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)",
+  "accountExportStarted": "A exportação começou: o browser está a descarregar o ZIP.",
+  "accountExportPreparing": "A preparar a exportação… pode demorar.",
+  "accountExportTooBig": "A exportação tem mais de 300 MB: usa o browser de um computador."
 }

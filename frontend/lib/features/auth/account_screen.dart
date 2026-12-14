@@ -20,6 +20,7 @@ class AccountScreen extends StatelessWidget {
     this.onChangePassword,
     this.onChangeEmail,
     this.legal,
+    this.onExport,
     this.onLogoutOthers,
     this.language,
     this.theme,
@@ -46,6 +47,9 @@ class AccountScreen extends StatelessWidget {
 
   /// Se definido, mostra "Termos e privacidade" e "Licença".
   final LegalLoader? legal;
+
+  /// Se definido, mostra "Exportar os meus dados" (portabilidade, RGPD).
+  final Future<void> Function(BuildContext context)? onExport;
 
   /// Se definido, mostra "Terminar sessão nos outros aparelhos".
   final Future<void> Function()? onLogoutOthers;
@@ -91,6 +95,13 @@ class AccountScreen extends StatelessWidget {
                 done: l.accountEmailChanged,
                 action: onChangeEmail!,
               ),
+            ),
+          if (onExport != null)
+            ListTile(
+              leading: const Icon(Icons.download_for_offline_outlined),
+              title: Text(l.accountExport),
+              subtitle: Text(l.accountExportExplain),
+              onTap: () => onExport!(context),
             ),
           if (legal != null) ...[
             ListTile(

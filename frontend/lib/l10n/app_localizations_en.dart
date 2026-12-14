@@ -3199,4 +3199,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountLogoutOthersDone => 'Signed out of other devices';
+
+  @override
+  String get accountExport => 'Export my data';
+
+  @override
+  String get accountExportExplain =>
+      'A ZIP with your account, personal files, links, shares and the Vault (encrypted)';
+
+  @override
+  String get accountExportStarted =>
+      'The export has started: your browser is downloading the ZIP.';
+
+  @override
+  String get accountExportPreparing =>
+      'Preparing the export… this may take a while.';
+
+  @override
+  String get accountExportTooBig =>
+      'The export is over 300 MB: do it from a computer\'s browser.';
 }

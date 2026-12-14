@@ -3091,4 +3091,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accountLogoutOthersDone => 'Sessão terminada nos outros aparelhos';
+
+  @override
+  String get accountExport => 'Exportar os meus dados';
+
+  @override
+  String get accountExportExplain =>
+      'Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)';
+
+  @override
+  String get accountExportStarted =>
+      'A exportação começou: o browser está a descarregar o ZIP.';
+
+  @override
+  String get accountExportPreparing => 'A preparar a exportação… pode demorar.';
+
+  @override
+  String get accountExportTooBig =>
+      'A exportação tem mais de 300 MB: usa o browser de um computador.';
 }

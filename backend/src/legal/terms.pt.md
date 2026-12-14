@@ -49,6 +49,7 @@ apagados do servidor; as cópias de segurança são substituídas com o tempo.
 Podes, a qualquer momento:
 
 - **ver e descarregar** os teus ficheiros (incluindo pastas inteiras em ZIP);
+- **exportar todos os teus dados** num só ZIP em "A minha conta" → "Exportar os meus dados";
 - **corrigir** o teu email e mudar a password em "A minha conta";
 - **apagar a conta** em "A minha conta";
 - pedir ao administrador o acesso, a limitação ou a oposição ao tratamento dos teus dados.

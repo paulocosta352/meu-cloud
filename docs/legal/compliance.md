@@ -46,8 +46,9 @@ Aplica-se a todo o software com elementos digitais vendido na UE.
 - **O vendedor trata poucos dados:** o IP do servidor quando procura atualizações (no GitHub)
   e os dados de vendas e suporte. ✅ Explicado na Licença; ⚠️ quando houver loja/suporte,
   falta a política de privacidade do site de vendas.
-- ⚠️ Falta: exportar os dados de uma conta num só ficheiro (direito de portabilidade —
-  hoje dá para descarregar os ficheiros, mas não um pacote com tudo).
+- ✅ Portabilidade: "A minha conta" → **Exportar os meus dados** descarrega um ZIP com a
+  conta, os links (sem o endereço secreto), as partilhas, os favoritos, os pedidos, todos os
+  ficheiros pessoais e o Cofre (encriptado, como está), em formatos abertos (JSON + ficheiros).
 - ✅ Sem cookies: a app guarda só a sessão, a língua e o tema (estritamente necessários, sem
   banner de consentimento).
 
@@ -111,4 +112,4 @@ ilegais. ✅
 4. ~~SBOM e `THIRD-PARTY-NOTICES` automáticos no workflow de Release~~ (feito).
 5. Página de venda: identificação, preço, 14 dias, Livro de Reclamações, privacidade.
 6. Documentação técnica + declaração UE de conformidade + marcação CE (até 11-12-2027).
-7. Exportar dados de uma conta num pacote (portabilidade).
+7. ~~Exportar dados de uma conta num pacote (portabilidade)~~ (feito).

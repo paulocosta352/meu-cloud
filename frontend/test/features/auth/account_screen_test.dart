@@ -90,4 +90,31 @@ void main() {
       expect(find.text('início'), findsOneWidget);
     });
   });
+
+  group('exportar os meus dados', () {
+    testWidgets('sem onExport não aparece', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AccountScreen(user: ana, onDeleteAccount: (_) async {}),
+        ),
+      );
+      expect(find.text('Exportar os meus dados'), findsNothing);
+    });
+
+    testWidgets('tocar chama onExport', (tester) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AccountScreen(
+            user: ana,
+            onDeleteAccount: (_) async {},
+            onExport: (_) async => calls++,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Exportar os meus dados'));
+      await tester.pump();
+      expect(calls, 1);
+    });
+  });
 }

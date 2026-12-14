@@ -60,9 +60,11 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
         }
         const space = query.space ?? 'personal';
         const valid =
-          payload.scope === 'zip'
-            ? sameZip(payload, query, space)
-            : payload.scope === 'file' && payload.space === space && payload.path === query.path;
+          payload.scope === 'export'
+            ? request.routeOptions.config.accountExport === true
+            : payload.scope === 'zip'
+              ? sameZip(payload, query, space)
+              : payload.scope === 'file' && payload.space === space && payload.path === query.path;
         if (!valid) throw new AppError('UNAUTHENTICATED');
         return setUser(request, payload);
       }
@@ -103,6 +105,17 @@ export function issueZipToken(
 ): string {
   return app.jwt.sign(
     { sub: String(user.id), ver: user.tokenVersion, scope: 'zip', ...zip },
+    { expiresIn: FILE_LINK_TTL },
+  );
+}
+
+/** Link assinado para descarregar a exportação da própria conta (só essa rota). */
+export function issueExportToken(
+  app: FastifyInstance,
+  user: AuthUser & { tokenVersion: number },
+): string {
+  return app.jwt.sign(
+    { sub: String(user.id), ver: user.tokenVersion, scope: 'export' },
     { expiresIn: FILE_LINK_TTL },
   );
 }

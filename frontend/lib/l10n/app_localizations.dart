@@ -5170,6 +5170,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Sessão terminada nos outros aparelhos'**
   String get accountLogoutOthersDone;
+
+  /// No description provided for @accountExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar os meus dados'**
+  String get accountExport;
+
+  /// No description provided for @accountExportExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)'**
+  String get accountExportExplain;
+
+  /// No description provided for @accountExportStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'A exportação começou: o browser está a descarregar o ZIP.'**
+  String get accountExportStarted;
+
+  /// No description provided for @accountExportPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'A preparar a exportação… pode demorar.'**
+  String get accountExportPreparing;
+
+  /// No description provided for @accountExportTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'A exportação tem mais de 300 MB: usa o browser de um computador.'**
+  String get accountExportTooBig;
 }
 
 class _AppLocalizationsDelegate

@@ -842,5 +842,10 @@
   "accountLogoutOthersExplain": "For a lost phone or a borrowed computer",
   "accountLogoutOthersConfirm": "Every other device using this account will have to sign in again. This device stays signed in.",
   "accountLogoutOthersAction": "Sign out",
-  "accountLogoutOthersDone": "Signed out of other devices"
+  "accountLogoutOthersDone": "Signed out of other devices",
+  "accountExport": "Export my data",
+  "accountExportExplain": "A ZIP with your account, personal files, links, shares and the Vault (encrypted)",
+  "accountExportStarted": "The export has started: your browser is downloading the ZIP.",
+  "accountExportPreparing": "Preparing the export… this may take a while.",
+  "accountExportTooBig": "The export is over 300 MB: do it from a computer's browser."
 }

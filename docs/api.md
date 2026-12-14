@@ -316,6 +316,8 @@ pedidos vazios; 25 MB a descarregar e 10 MB a enviar) e está limitado a 3 por m
 | GET    | `/auth/me`                        | sessão  | —                                                            | `{user, spaces}`                                                                |
 | POST   | `/auth/change-password`           | sessão  | `{currentPassword, newPassword}`                             | `{token}` (as outras sessões terminam)                                          |
 | POST   | `/auth/accept-legal`              | sessão  | —                                                            | `{user}` (aceita a versão atual dos Termos)                                     |
+| POST | `/auth/export-link` | sessão | — | `{access, expiresIn}` (link assinado de 15 min, só para a exportação) |
+| GET | `/auth/export` | sessão ou `?access=` | — | ZIP com todos os dados da conta (ver `docs/legal/compliance.md`) |
 | GET    | `/legal/license` · `/legal/terms` | —       | `?lang=pt\|en`                                               | `{version, text}` (Markdown)                                                    |
 | POST   | `/auth/logout-others`             | sessão  | —                                                            | `{token}` (termina a sessão nos outros aparelhos)                               |
 | POST   | `/auth/delete-account`            | sessão  | `{currentPassword}`                                          | `204`. Apaga a conta e os ficheiros pessoais; `LAST_ADMIN` se for o único admin |

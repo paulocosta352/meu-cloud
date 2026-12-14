@@ -2857,6 +2857,12 @@ abstract class AppLocalizations {
   /// **'Mapa'**
   String get photosMap;
 
+  /// No description provided for @photosMapGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 foto neste local} other{{count} fotos neste local}}'**
+  String photosMapGroup(num count);
+
   /// No description provided for @photosScanning.
   ///
   /// In pt, this message translates to:

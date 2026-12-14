@@ -162,14 +162,18 @@ class LegalAcceptField extends FormField<bool> {
            return Column(
              crossAxisAlignment: CrossAxisAlignment.start,
              children: [
-               Row(
-                 children: [
-                   Checkbox(
-                     value: state.value ?? false,
-                     onChanged: (v) => state.didChange(v ?? false),
-                   ),
-                   Expanded(child: Text.rich(TextSpan(children: spans))),
-                 ],
+               // MergeSemantics: o leitor de ecrã anuncia a caixa com o texto ao
+               // lado ("Li e aceito os Termos…"), não uma caixa sem nome.
+               MergeSemantics(
+                 child: Row(
+                   children: [
+                     Checkbox(
+                       value: state.value ?? false,
+                       onChanged: (v) => state.didChange(v ?? false),
+                     ),
+                     Expanded(child: Text.rich(TextSpan(children: spans))),
+                   ],
+                 ),
                ),
                if (state.hasError)
                  Padding(

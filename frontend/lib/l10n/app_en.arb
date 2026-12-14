@@ -459,6 +459,7 @@
   "photosTitle": "Photos",
   "photosTimeline": "Timeline",
   "photosMap": "Map",
+  "photosMapGroup": "{count, plural, =1{1 photo at this place} other{{count} photos at this place}}",
   "photosScanning": "Looking for new photos… ({count} checked)",
   "photosScanningEmpty": "Looking for photos…",
   "photosEmpty": "There are no photos or videos in this space yet.",

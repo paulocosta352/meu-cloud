@@ -55,6 +55,8 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
   redundância entre discos é feita pelo sistema de ficheiros (ZFS).
 
 **Contas e segurança**
+- **Acessibilidade** (WCAG 2.1 AA): testes automáticos de contraste, alvos de toque e nomes dos
+  botões nos ecrãs principais; ver `docs/legal/accessibility.md`.
 - **Licença e Termos**: o administrador aceita a Licença e os Termos no assistente; cada
   conta aceita os Termos e privacidade ao registar-se (ou no login, se forem novos, marcando "Li e aceito"), com a
   versão e a data guardadas. **Exportar os meus dados** (portabilidade do RGPD): um ZIP com a

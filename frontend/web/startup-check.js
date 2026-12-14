@@ -7,6 +7,8 @@
 
   var START_TIMEOUT_MS = 25000;
   var pt = !/^en\b/i.test(navigator.language || '');
+  // Língua da página (WCAG 3.1.1): os leitores de ecrã usam-na para a pronúncia.
+  document.documentElement.lang = pt ? 'pt' : 'en';
   var TEXT = pt
     ? {
         title: 'Este browser não consegue mostrar o Meu Cloud',

@@ -70,8 +70,10 @@ contrato.
 
 ### 5. Acessibilidade (Ato Europeu de Acessibilidade, Diretiva (UE) 2019/882)
 Em vigor desde 28-06-2025 para comércio eletrónico. Isenta **microempresas** (< 10 pessoas e
-≤ 2 M€). ⚠️ Mesmo assim: a loja deve ser acessível e a app deve seguir boas práticas
-(leitores de ecrã, contraste, tamanho de letra). Rever a app com o leitor de ecrã.
+≤ 2 M€). Mesmo assim, a app segue as WCAG 2.1 AA: testes automáticos de contraste, tamanho
+dos alvos e nomes dos botões em todos os ecrãs principais (tema claro e escuro). Ver a
+[declaração de acessibilidade](accessibility.md). ⚠️ Falta a revisão manual com leitor de
+ecrã (TalkBack, VoiceOver, NVDA), e a loja também tem de ser acessível.
 
 ### 6. Regulamento dos Serviços Digitais (DSA)
 Não se aplica ao vendedor (não aloja conteúdos). O **cliente** que abra o servidor ao público

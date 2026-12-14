@@ -1675,6 +1675,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get photosMap => 'Mapa';
 
   @override
+  String photosMapGroup(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos neste local',
+      one: '1 foto neste local',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String photosScanning(int count) {
     return 'A procurar fotos novas… ($count vistas)';
   }

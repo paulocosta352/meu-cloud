@@ -1869,7 +1869,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
               )
             : _atTop
             ? null
-            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: _goUp),
+            : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: _goUp,
+              ),
         title: _searchOpen && !_selecting
             ? TextField(
                 controller: _searchText,
@@ -2279,28 +2283,35 @@ class _DetailsHeader extends StatelessWidget {
       final active = sort.field == field;
       return Expanded(
         flex: flex,
-        child: InkWell(
-          onTap: () => onSort(field),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Row(
-              mainAxisAlignment: end
-                  ? MainAxisAlignment.end
-                  : MainAxisAlignment.start,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+        // Leitores de ecrã: é um botão e diz qual a coluna da ordenação atual.
+        child: Semantics(
+          button: true,
+          selected: active,
+          child: InkWell(
+            onTap: () => onSort(field),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Row(
+                mainAxisAlignment: end
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
-                if (active)
-                  Icon(
-                    sort.ascending ? Icons.arrow_upward : Icons.arrow_downward,
-                    size: 16,
-                  ),
-              ],
+                  if (active)
+                    Icon(
+                      sort.ascending
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
+                      size: 16,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

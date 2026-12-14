@@ -1340,6 +1340,7 @@
   "photosTitle": "Fotos",
   "photosTimeline": "Cronologia",
   "photosMap": "Mapa",
+  "photosMapGroup": "{count, plural, =1{1 foto neste local} other{{count} fotos neste local}}",
   "photosScanning": "A procurar fotos novas… ({count} vistas)",
   "@photosScanning": {
     "placeholders": {

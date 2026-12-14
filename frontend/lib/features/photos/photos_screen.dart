@@ -287,27 +287,33 @@ class _PhotosScreenState extends State<PhotosScreen> {
 
   Widget _tile(List<PhotoItem> items, int index) {
     final p = items[index];
-    return InkWell(
-      onTap: () => _open(items, index),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          LayoutBuilder(
-            builder: (context, c) => FileThumbnail(
-              entry: p.toEntry(),
-              space: widget.space,
-              files: widget.files,
-              size: c.maxWidth,
-              thumbnailSize: 256,
+    // Só tem a miniatura: sem o nome, o leitor de ecrã diria apenas "botão".
+    return Semantics(
+      label: p.name,
+      image: true,
+      button: true,
+      child: InkWell(
+        onTap: () => _open(items, index),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            LayoutBuilder(
+              builder: (context, c) => FileThumbnail(
+                entry: p.toEntry(),
+                space: widget.space,
+                files: widget.files,
+                size: c.maxWidth,
+                thumbnailSize: 256,
+              ),
             ),
-          ),
-          if (p.isVideo)
-            const Positioned(
-              right: 4,
-              bottom: 4,
-              child: Icon(Icons.play_circle, color: Colors.white),
-            ),
-        ],
+            if (p.isVideo)
+              const Positioned(
+                right: 4,
+                bottom: 4,
+                child: Icon(Icons.play_circle, color: Colors.white),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -376,12 +382,17 @@ class _PhotosScreenState extends State<PhotosScreen> {
                 point: LatLng(group.first.lat!, group.first.lon!),
                 width: 44,
                 height: 44,
-                child: GestureDetector(
-                  onTap: () => _showGroup(group),
-                  child: CircleAvatar(
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    child: Text('${group.length}'),
+                child: Semantics(
+                  button: true,
+                  label: context.l10n.photosMapGroup(group.length),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => _showGroup(group),
+                    child: CircleAvatar(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                      child: Text('${group.length}'),
+                    ),
                   ),
                 ),
               ),

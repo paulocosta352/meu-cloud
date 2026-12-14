@@ -56,7 +56,7 @@ e os dados ficam nos discos do dono, com proteção contra avaria de discos.
 
 **Contas e segurança**
 - **Licença e Termos**: o administrador aceita a Licença e os Termos no assistente; cada
-  conta aceita os Termos e privacidade ao registar-se (ou no login, se forem novos), com a
+  conta aceita os Termos e privacidade ao registar-se (ou no login, se forem novos, marcando "Li e aceito"), com a
   versão e a data guardadas. **Exportar os meus dados** (portabilidade do RGPD): um ZIP com a
   conta, os links, as partilhas, os favoritos, os pedidos, os ficheiros pessoais e o Cofre. Textos em PT/EN em `backend/src/legal/`; ver
   [conformidade legal](docs/legal/compliance.md) e [segurança](SECURITY.md).

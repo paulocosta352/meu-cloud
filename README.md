@@ -315,6 +315,8 @@ scripts/check.sh --all    # backend + frontend completos
 ## Documentação
 
 - **[Guia de utilização](docs/guia-utilizador.md)** — para quem usa a app (começar aqui)
+- **[User guide (English)](docs/user-guide.en.md)** — the same guide in English
+- **[Página de venda (rascunho)](docs/sales/pagina-venda.md)** — texto e informação pré-contratual para a loja
 - [Arquitetura e decisões](docs/architecture.md)
 - [Referência da API](docs/api.md) (inclui partilhas, links públicos, envios retomáveis, Lixo, quotas, miniaturas, copiar e mover)
 - [Catálogo de erros](docs/errors.md)

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-// @ts-expect-error -- script .mjs do empacotamento, sem tipos
+// @ts-expect-error -- untyped .mjs packaging script
 import { buildManifest, platformOf } from '../../../packaging/release-manifest.mjs';
 
 describe('release-manifest.mjs', () => {
@@ -74,7 +74,7 @@ describe('release-manifest.mjs', () => {
     );
   });
 
-  // Lança o Node num processo à parte: com a suite toda em paralelo pode passar dos 5 s.
+  // Spawns Node in a separate process: with the whole suite in parallel it can exceed 5 s.
   it(
     'o script assina o latest.json de forma verificável com a chave pública',
     { timeout: 30_000 },
@@ -102,7 +102,7 @@ describe('release-manifest.mjs', () => {
       expect(manifest.assets['linux-deb-x64'].url).toBe(
         'https://x.test/d/meu-cloud_1.2.0_amd64.deb',
       );
-      // Um byte alterado invalida a assinatura.
+      // A single changed byte invalidates the signature.
       const tampered = Buffer.from(json.toString().replace('1.2.0', '9.9.9'));
       expect(crypto.verify(null, tampered, publicKey, Buffer.from(sig, 'base64'))).toBe(false);
     },

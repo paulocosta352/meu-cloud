@@ -31,9 +31,9 @@ import {
   type TargetKind,
 } from './backup.targets.ts';
 
-/** Quantos backups se guardam por defeito (os mais recentes). */
+/** How many backups are kept by default (the most recent). */
 export const DEFAULT_KEEP = 30;
-/** Sem um backup bem-sucedido há mais do que isto (com horário definido): alerta. */
+/** No successful backup for longer than this (with a schedule set): alert. */
 const STALE_MS = 48 * 3_600_000;
 
 type Settings = FolderSettings | S3Settings | SftpSettings;
@@ -58,13 +58,13 @@ interface TargetRow {
   last_error: string | null;
 }
 
-/** Um destino como a app o vê (sem segredos). */
+/** A destination as the app sees it (no secrets). */
 export interface TargetView {
   id: number;
   name: string;
   kind: TargetKind;
   settings: Settings;
-  /** Hora do dia (0–23) do backup automático; `null` = só à mão. */
+  /** Hour of day (0–23) for the automatic backup; `null` = manual only. */
   scheduleHour: number | null;
   keep: number;
   createdAt: string;
@@ -92,7 +92,7 @@ export interface NewTarget {
   keep: number;
 }
 
-/** O kit de recuperação de um destino (ver `BackupService.recoveryKit`). */
+/** A destination's recovery kit (see `BackupService.recoveryKit`). */
 export interface RecoveryKit {
   app: 'meu-cloud';
   type: 'backup-recovery-kit';
@@ -126,7 +126,7 @@ const KIT_INSTRUCTIONS_EN = [
   'Full guide: docs/backup.md, section "Servidor perdido: restaurar tudo".',
 ];
 
-/** O que está a acontecer agora (só uma coisa de cada vez). */
+/** What's happening right now (one thing at a time). */
 export interface JobStatus {
   targetId: number;
   kind: 'backup' | 'restore';
@@ -136,18 +136,18 @@ export interface JobStatus {
   filesDone: number;
   bytesTotal: number;
   bytesDone: number;
-  /** Bytes que foram mesmo enviados (os blocos que o destino ainda não tinha). */
+  /** Bytes actually uploaded (chunks the destination didn't have yet). */
   bytesUploaded: number;
 }
 
-/** Como acabou o último trabalho (para a app mostrar depois de o acompanhar). */
+/** How the last job ended (for the app to show after following it). */
 export interface JobResult {
   targetId: number;
   kind: JobStatus['kind'];
   finishedAt: string;
   ok: boolean;
   error: string | null;
-  /** Restauro: quantos ficheiros em cada caso. */
+  /** Restore: how many files in each case. */
   restore?: { restored: number; unchanged: number; renamed: number; skipped: number };
 }
 
@@ -158,7 +158,7 @@ export interface BrowseItem {
   size: number;
 }
 
-/** Erros das bibliotecas (S3, SFTP, disco) numa frase curta para mostrar ao admin. */
+/** Library errors (S3, SFTP, disk) as a short sentence to show the admin. */
 function describe(err: unknown): string {
   const e = err as { message?: string; code?: string; name?: string };
   return (e.message || e.code || e.name || String(err)).slice(0, 300);
@@ -170,22 +170,22 @@ export interface BackupDeps {
   externals: ExternalFoldersService;
   databaseFile: string;
   serverSecret: string;
-  /** Depois de restaurar: as contas de espaço têm de ser refeitas. */
+  /** After a restore: storage usage totals must be recomputed. */
   onRestored?: () => void;
-  /** Ex.: a mudar de disco — os backups automáticos esperam. */
+  /** E.g. switching disks — automatic backups wait. */
   paused?: () => boolean;
   log?: (err: unknown) => void;
-  /** Para testes: scrypt mais leve. */
+  /** For tests: lighter scrypt. */
   kdf?: { N: number; r: number; p: number };
-  /** Para testes: destinos inventados. */
+  /** For tests: fake destinations. */
   makeTarget?: (kind: TargetKind, settings: Settings, secrets: Secrets) => BackupTarget;
 }
 
 /**
- * Backup do servidor para fora: os ficheiros de toda a gente, a base de dados e as pastas dos
- * discos, encriptados com a password do backup antes de saírem do servidor. Incremental (só
- * vai o que mudou), com vários destinos (nuvem S3, pasta ou disco, SFTP), horário diário e
- * restauro de ficheiros ou pastas pela app.
+ * Off-site server backup: everyone's files, the database and the disk folders,
+ * encrypted with the backup password before leaving the server. Incremental (only
+ * what changed is sent), with multiple destinations (S3 cloud, folder or disk, SFTP), a daily schedule and
+ * file or folder restore from the app.
  */
 export class BackupService {
   private readonly deps: BackupDeps;
@@ -222,7 +222,7 @@ export class BackupService {
     };
   }
 
-  // ------------------------------------------------------------ destinos
+  // ------------------------------------------------------------ destinations
 
   private row(id: number): TargetRow {
     const row = this.deps.db.prepare('SELECT * FROM backup_targets WHERE id = ?').get(id) as
@@ -272,7 +272,7 @@ export class BackupService {
     return (this.deps.makeTarget ?? createTarget)(kind, settings, secrets);
   }
 
-  /** Liga ao destino e abre (ou cria) o backup. Erros de ligação/password viram AppError. */
+  /** Connects to the destination and opens (or creates) the backup. Connection/password errors become AppError. */
   private async connect(
     kind: TargetKind,
     settings: Settings,
@@ -283,7 +283,7 @@ export class BackupService {
       const dir = (settings as FolderSettings).path;
       if (!path.isAbsolute(dir))
         throw new AppError('BACKUP_TARGET_FAILED', { params: { reason: dir } });
-      // Um backup dentro do próprio armazenamento não protege de nada.
+      // A backup inside the storage itself protects against nothing.
       const inside = path.relative(this.deps.layout.root, path.resolve(dir));
       if (!inside.startsWith('..') && !path.isAbsolute(inside)) {
         throw new AppError('BACKUP_INSIDE_STORAGE');
@@ -300,8 +300,8 @@ export class BackupService {
   }
 
   /**
-   * Junta um destino. Se lá já houver um backup (ex.: servidor reinstalado), a password tem de
-   * ser a dele e os backups antigos aparecem logo.
+   * Adds a destination. If a backup already exists there (e.g. reinstalled server), the password
+   * must be its password, and the old backups show up right away.
    */
   async create(input: NewTarget): Promise<{ target: TargetView; existing: boolean }> {
     const settings = { ...input.settings };
@@ -312,7 +312,7 @@ export class BackupService {
       input.password,
     );
     try {
-      // SFTP: fixa a chave do servidor vista agora (a seguir, outra chave = recusa).
+      // SFTP: pin the server key seen now (afterwards, a different key = rejected).
       if (repo.target instanceof SftpTarget && repo.target.seenHostKey) {
         (settings as SftpSettings).hostKey = repo.target.seenHostKey;
       }
@@ -355,7 +355,7 @@ export class BackupService {
     return this.get(id);
   }
 
-  /** Esquece o destino neste servidor. O que está no destino fica lá (não se apaga). */
+  /** Forgets the destination on this server. What's at the destination stays (not deleted). */
   remove(id: number): void {
     this.row(id);
     if (this.job?.targetId === id) throw new AppError('BACKUP_BUSY');
@@ -363,12 +363,12 @@ export class BackupService {
   }
 
   /**
-   * O "kit de recuperação" de um destino: tudo o que é preciso para restaurar numa máquina nova
-   * se este servidor se perder (o destino e as suas chaves de acesso, mais as instruções). É um
-   * JSON que o `cli.ts backup-restore` lê diretamente.
+   * A destination's "recovery kit": everything needed to restore on a new machine
+   * if this server is lost (the destination and its access keys, plus instructions). It's
+   * a JSON file that `cli.ts backup-restore` reads directly.
    *
-   * A password do backup fica de fora de propósito: guardada noutro sítio, quem encontrar o kit
-   * consegue chegar ao destino mas não ler nada (está tudo encriptado com ela).
+   * The backup password is deliberately left out: kept elsewhere, whoever finds the kit
+   * can reach the destination but can't read anything (it's all encrypted with it).
    */
   recoveryKit(id: number): { fileName: string; kit: RecoveryKit } {
     const row = this.row(id);
@@ -407,8 +407,8 @@ export class BackupService {
     try {
       secrets = openSecret<StoredSecrets>(this.key, row.secrets);
     } catch {
-      // Servidor restaurado de um backup: o segredo do servidor é outro e estes segredos já
-      // não se leem. Remove o destino e junta-o outra vez (com a mesma password).
+      // Server restored from a backup: the server secret is different and these secrets can no
+      // longer be read. Remove the destination and add it again (with the same password).
       throw new AppError('BACKUP_SECRETS_UNREADABLE');
     }
     const { repo } = await this.connect(
@@ -420,7 +420,7 @@ export class BackupService {
     return { row, repo };
   }
 
-  /** Acerta a lista de backups guardada aqui com a do destino. */
+  /** Syncs the backup list stored here with the destination's. */
   private async syncSnapshots(id: number, repo: BackupRepo): Promise<void> {
     const { db } = this.deps;
     const remote = await repo.listSnapshots();
@@ -468,9 +468,9 @@ export class BackupService {
       .all(id) as unknown as SnapshotSummary[];
   }
 
-  // ------------------------------------------------------------ fazer o backup
+  // ------------------------------------------------------------ running the backup
 
-  /** Começa um backup em segundo plano. Só um trabalho de cada vez. */
+  /** Starts a backup in the background. One job at a time. */
   start(id: number): JobStatus {
     this.row(id);
     if (this.job) throw new AppError('BACKUP_BUSY');
@@ -485,7 +485,7 @@ export class BackupService {
     return this.status!;
   }
 
-  /** Começa um restauro em segundo plano (pode demorar: a app acompanha pelo estado). */
+  /** Starts a restore in the background (may take a while: the app follows via the status). */
   startRestore(id: number, snapId: string, logical: string): JobStatus {
     this.row(id);
     if (this.job) throw new AppError('BACKUP_BUSY');
@@ -499,7 +499,7 @@ export class BackupService {
     return this.status!;
   }
 
-  /** Faz o backup já e espera que acabe (horário à mão, testes). */
+  /** Runs the backup now and waits for it to finish (manual schedule, tests). */
   async run(id: number): Promise<SnapshotSummary> {
     this.row(id);
     if (this.job) throw new AppError('BACKUP_BUSY');
@@ -556,7 +556,7 @@ export class BackupService {
         }
         const cached = cache.get(f.p);
         let chunks: string[] | null = null;
-        // Igual ao último backup (tamanho e data) e os blocos ainda lá estão: não se relê.
+        // Same as in the last backup (size and date) and its chunks are still there: don't re-read.
         if (cached && cached.size === f.size && cached.mtime_ms === f.mtimeMs) {
           const ids = JSON.parse(cached.chunks) as string[];
           if (ids.every((c) => repo!.hasChunk(c))) chunks = ids;
@@ -572,7 +572,7 @@ export class BackupService {
           } catch (err) {
             if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
               job.filesDone++;
-              continue; // apagado durante o backup
+              continue; // deleted during the backup
             }
             throw err;
           }
@@ -581,7 +581,7 @@ export class BackupService {
         job.filesDone++;
       }
 
-      // A base de dados: uma cópia consistente (VACUUM INTO), mesmo com o servidor a usá-la.
+      // The database: a consistent copy (VACUUM INTO), even while the server is using it.
       job.phase = 'database';
       const tmp = path.join(
         os.tmpdir(),
@@ -650,7 +650,7 @@ export class BackupService {
     }
   }
 
-  /** Tudo o que entra no backup: o armazenamento (sem o que se refaz sozinho) e as pastas dos discos. */
+  /** Everything that goes into the backup: the storage (minus what rebuilds itself) and the disk folders. */
   private async scan(): Promise<
     { p: string; full: string; dir: boolean; size: number; mtimeMs: number }[]
   > {
@@ -675,11 +675,11 @@ export class BackupService {
     return files;
   }
 
-  // ------------------------------------------------------------ horário
+  // ------------------------------------------------------------ schedule
 
   /**
-   * Chamado a cada minuto: corre o backup diário de cada destino à hora marcada (hora local),
-   * uma vez por dia. Se o servidor estava desligado à hora certa, corre logo que puder.
+   * Called every minute: runs each destination's daily backup at the scheduled time (local time),
+   * once a day. If the server was off at that time, it runs as soon as it can.
    */
   tick(now = new Date()): void {
     if (this.job || this.deps.paused?.()) return;
@@ -691,11 +691,11 @@ export class BackupService {
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), r.schedule_hour);
       if (last && last >= today) continue;
       this.start(r.id);
-      return; // um de cada vez; o próximo fica para o minuto seguinte
+      return; // one at a time; the next waits for the following minute
     }
   }
 
-  /** Problemas para a "Saúde dos discos": backup falhado ou sem sucesso há mais de 2 dias. */
+  /** Problems for "Disk health": failed backup or no success for more than 2 days. */
   problems(now = Date.now()): Problem[] {
     const out: Problem[] = [];
     for (const r of this.deps.db
@@ -724,7 +724,7 @@ export class BackupService {
     return out;
   }
 
-  // ------------------------------------------------------------ ver e restaurar
+  // ------------------------------------------------------------ browse and restore
 
   private async loadSnapshot(
     id: number,
@@ -741,7 +741,7 @@ export class BackupService {
     }
   }
 
-  /** O conteúdo de uma pasta dentro de um backup (como um explorador de ficheiros). */
+  /** Contents of a folder inside a backup (like a file explorer). */
   async browse(id: number, snapId: string, prefix: string): Promise<BrowseItem[]> {
     const { repo, snap } = await this.loadSnapshot(id, snapId);
     await repo.target.close().catch(() => undefined);
@@ -758,7 +758,7 @@ export class BackupService {
       item.size += e.s;
       items.set(full, item);
     }
-    // Nomes mais simpáticos no topo: o id de uma pasta dos discos passa a ser o nome dela.
+    // Friendlier names at the top level: a disk folder's id becomes its name.
     if (base === 'external') {
       for (const item of items.values()) item.name = snap.externals[item.name]?.name ?? item.name;
     }
@@ -767,7 +767,7 @@ export class BackupService {
     );
   }
 
-  /** Onde fica, neste servidor, um caminho do backup. `null` = não se restaura pela app. */
+  /** Where a backup path lives on this server. `null` = not restorable from the app. */
   private realPath(logical: string): string | null {
     const [top, ...rest] = logical.split('/');
     if (top === 'cloud') return path.join(this.deps.layout.root, ...rest);
@@ -776,16 +776,16 @@ export class BackupService {
       try {
         return path.join(this.deps.externals.baseOf(Number(extId)), ...inside);
       } catch {
-        return null; // essa pasta já não está ligada a este servidor
+        return null; // that folder is no longer attached to this server
       }
     }
-    return null; // a base de dados só se restaura pela linha de comandos
+    return null; // the database can only be restored from the command line
   }
 
   /**
-   * Restaura um ficheiro ou pasta para o sítio onde estava. Os ficheiros que ainda lá estão
-   * iguais ficam; os que estão diferentes não são tocados: o do backup fica ao lado, com
-   * "(restaurado)" no nome. Nada é apagado nem substituído.
+   * Restores a file or folder to where it was. Files still there and
+   * identical are kept; ones that differ are left untouched: the backup copy goes alongside, with
+   * "(restaurado)" in the name. Nothing is deleted or overwritten.
    */
   async restore(
     id: number,
@@ -842,8 +842,8 @@ export class BackupService {
   }
 
   /**
-   * Confirma que o último backup se consegue restaurar: todos os blocos existem no destino e
-   * uma amostra deles desencripta bem (a encriptação deteta qualquer byte estragado).
+   * Confirms the latest backup can be restored: every chunk exists at the destination and
+   * a sample of them decrypts correctly (encryption detects any corrupted byte).
    */
   async verify(
     id: number,
@@ -866,7 +866,7 @@ export class BackupService {
       const used = [...new Set(snap.entries.flatMap((e) => e.c))];
       const missing = used.filter((c) => !known.has(c)).length;
       const present = used.filter((c) => known.has(c));
-      // Amostra ao acaso (Fisher–Yates parcial).
+      // Random sample (partial Fisher–Yates).
       for (let i = 0; i < Math.min(sample, present.length); i++) {
         const j = i + crypto.randomInt(present.length - i);
         [present[i], present[j]] = [present[j]!, present[i]!];
@@ -887,7 +887,7 @@ export class BackupService {
   }
 }
 
-/** Para o CLI: restaurar TUDO para uma pasta nova (servidor perdido). */
+/** For the CLI: restore EVERYTHING into a new folder (lost server). */
 export async function restoreAll(
   repo: BackupRepo,
   snap: Snapshot,

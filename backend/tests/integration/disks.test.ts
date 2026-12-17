@@ -9,7 +9,7 @@ import {
   type TestUser,
 } from '../helpers/test-app.ts';
 
-// SEGURANÇA: o runner é sempre falso. Nada aqui toca em discos verdadeiros.
+// SAFETY: the runner is always fake. Nothing here touches real disks.
 
 const BASE = `${API}/admin/disks`;
 const GB = 1_000_000_000;
@@ -350,7 +350,7 @@ describe('discos e redundância (rotas)', () => {
     });
 
     it('use depois de feito inicia a migração para <montagem>/MeuCloud (202)', async () => {
-      // A migração é falsa: a sério criaria pastas em /srv.
+      // The migration is fake: for real it would create folders in /srv.
       const start = vi
         .spyOn(t.container.migrationService, 'start')
         .mockReturnValue({ state: 'running' } as never);

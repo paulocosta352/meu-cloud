@@ -9,8 +9,8 @@ import '../setup/setup_repository.dart';
 import '../setup/setup_screen.dart';
 import 'storage_repository.dart';
 
-/// "Mudar de disco" (admin): escolher o disco novo, acompanhar a cópia e a verificação.
-/// O disco antigo fica intacto; a cloud fica só de leitura enquanto copia.
+/// "Change disk" (admin): choose the new disk, follow the copy and verification.
+/// The old disk stays intact; the cloud is read-only while copying.
 class MigrationScreen extends StatefulWidget {
   const MigrationScreen({
     super.key,
@@ -70,13 +70,13 @@ class _MigrationScreenState extends State<MigrationScreen> {
     }
   }
 
-  /// O disco onde a cloud já está (não se pode escolher).
+  /// The disk the cloud is already on (can't be chosen).
   static bool _isCurrent(SetupDisk d, MigrationDisks disks) =>
       disks.current.toLowerCase().startsWith(d.mount.toLowerCase()) &&
       d.mount.length > 1;
 
-  /// Pergunta ao servidor como vai, até acabar. Durante a troca final o servidor reabre
-  /// a partir do disco novo e não responde por um instante: continua a perguntar.
+  /// Polls the server for progress until done. During the final switch the server restarts
+  /// from the new disk and doesn't respond for a moment: keep polling.
   void _poll() {
     _timer?.cancel();
     _timer = Timer.periodic(widget.pollEvery, (_) async {
@@ -89,7 +89,7 @@ class _MigrationScreenState extends State<MigrationScreen> {
           if (status.state != 'failed') await _load();
         }
       } on ApiException {
-        // A trocar de disco: ainda não responde.
+        // Switching disks: not responding yet.
       }
     });
   }

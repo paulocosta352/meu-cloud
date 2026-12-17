@@ -10,8 +10,8 @@ import '../../theme/theme_settings.dart';
 import '../legal/legal.dart';
 import 'auth_repository.dart';
 
-/// "A minha conta": quem está com sessão iniciada, a língua, o tema, mudar a
-/// password e o email, e "Apagar conta".
+/// "My account": who is signed in, language, theme, changing the
+/// password and email, and "Delete account".
 class AccountScreen extends StatelessWidget {
   const AccountScreen({
     super.key,
@@ -28,30 +28,30 @@ class AccountScreen extends StatelessWidget {
 
   final User user;
 
-  /// Se definido, mostra o seletor de língua.
+  /// If set, shows the language picker.
   final LanguageSettings? language;
 
-  /// Se definido, mostra o seletor de tema.
+  /// If set, shows the theme picker.
   final ThemeSettings? theme;
 
-  /// Apaga a conta com a password indicada (e termina a sessão). Lança
-  /// [ApiException] se a password estiver errada ou se for o último admin.
+  /// Deletes the account with the given password (and signs out). Throws
+  /// [ApiException] if the password is wrong or this is the last admin.
   final Future<void> Function(String password) onDeleteAccount;
 
-  /// Se definido, mostra "Mudar password" (password atual, nova).
+  /// If set, shows "Change password" (current password, new one).
   final Future<void> Function(String current, String newPassword)?
   onChangePassword;
 
-  /// Se definido, mostra "Mudar email" (password atual, novo email).
+  /// If set, shows "Change email" (current password, new email).
   final Future<void> Function(String current, String email)? onChangeEmail;
 
-  /// Se definido, mostra "Termos e privacidade" e "Licença".
+  /// If set, shows "Terms and privacy" and "License".
   final LegalLoader? legal;
 
-  /// Se definido, mostra "Exportar os meus dados" (portabilidade, RGPD).
+  /// If set, shows "Export my data" (portability, GDPR).
   final Future<void> Function(BuildContext context)? onExport;
 
-  /// Se definido, mostra "Terminar sessão nos outros aparelhos".
+  /// If set, shows "Sign out of other devices".
   final Future<void> Function()? onLogoutOthers;
 
   @override
@@ -115,7 +115,7 @@ class AccountScreen extends StatelessWidget {
               onTap: () => showLegalDocument(context, legal!, LegalDoc.license),
             ),
           ],
-          // Créditos das licenças de código aberto (o Flutter junta-as sozinho).
+          // Open-source license credits (Flutter collects them automatically).
           ListTile(
             leading: const Icon(Icons.code),
             title: Text(l.legalOpenSource),
@@ -156,7 +156,7 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// Abre o diálogo de mudar password/email e, se correu bem, avisa.
+/// Opens the change password/email dialog and, on success, notifies the user.
 Future<void> _logoutOthers(
   BuildContext context,
   Future<void> Function() action,
@@ -199,7 +199,7 @@ Future<void> _changeCredential(
 }) async {
   final ok = await showDialog<bool>(
     context: context,
-    // Um toque fora por engano não deita fora as passwords escritas.
+    // An accidental tap outside doesn't throw away the typed passwords.
     barrierDismissible: false,
     builder: (_) => _ChangeCredentialDialog(
       title: title,
@@ -213,8 +213,8 @@ Future<void> _changeCredential(
   }
 }
 
-/// Password atual + novo valor (password com confirmação, ou email). Os erros
-/// (password errada, email já usado) aparecem no próprio diálogo.
+/// Current password + new value (password with confirmation, or email). Errors
+/// (wrong password, email already in use) are shown in the dialog itself.
 class _ChangeCredentialDialog extends StatefulWidget {
   const _ChangeCredentialDialog({
     required this.title,
@@ -339,8 +339,8 @@ class _ChangeCredentialDialogState extends State<_ChangeCredentialDialog> {
   }
 }
 
-/// Pede a password antes de apagar. Erros (password errada, último admin)
-/// aparecem no próprio diálogo, para se poder tentar outra vez.
+/// Asks for the password before deleting. Errors (wrong password, last admin)
+/// are shown in the dialog itself, so the user can try again.
 class _ConfirmDeleteDialog extends StatefulWidget {
   const _ConfirmDeleteDialog({required this.onDelete});
 
@@ -372,7 +372,7 @@ class _ConfirmDeleteDialogState extends State<_ConfirmDeleteDialog> {
     });
     try {
       await widget.onDelete(_password.text);
-      // A sessão terminou: fecha este diálogo e "A minha conta" (a app mostra o login).
+      // Signed out: close this dialog and "My account" (the app shows the login).
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } on ApiException catch (e) {
       if (mounted) {
@@ -386,7 +386,7 @@ class _ConfirmDeleteDialogState extends State<_ConfirmDeleteDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    scrollable: true, // com o teclado aberto, o diálogo faz scroll
+    scrollable: true, // with the keyboard open, the dialog scrolls
     title: Text(context.l10n.accountDeleteConfirm),
     content: Column(
       mainAxisSize: MainAxisSize.min,

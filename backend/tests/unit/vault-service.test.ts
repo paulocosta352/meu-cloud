@@ -20,7 +20,7 @@ describe('VaultService', () => {
     layout = new StorageLayout(path.join(tmp, 'storage'), true);
     layout.initialize();
     db = openDatabase(':memory:');
-    // A tabela vaults aponta para users(id): criam-se as pessoas usadas nos testes.
+    // The vaults table references users(id): create the users the tests need.
     for (const id of [1, 2, 9])
       db.prepare(
         "INSERT INTO users (id, username, password_hash, role) VALUES (?, ?, 'x', 'user')",

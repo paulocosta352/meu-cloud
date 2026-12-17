@@ -12,7 +12,7 @@ String _when(DateTime d) {
   return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
 }
 
-/// Cor e ícone de cada estado.
+/// Color and icon for each status.
 (IconData, Color) _look(HealthStatus s, BuildContext context) {
   final c = Theme.of(context).colorScheme;
   final app = context.appColors;
@@ -24,8 +24,8 @@ String _when(DateTime d) {
   };
 }
 
-/// "Saúde dos discos" (admin): alertas, discos (SMART), pools ZFS e espaço livre.
-/// O servidor verifica sozinho de tempos a tempos e manda email aos admins com problemas novos.
+/// "Disk health" (admin): alerts, disks (SMART), ZFS pools and free space.
+/// The server checks periodically on its own and emails admins about new problems.
 class HealthScreen extends StatefulWidget {
   const HealthScreen({super.key, required this.health});
 

@@ -1,20 +1,20 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 
-/** Imagens que o tesseract lê (através da biblioteca leptonica). HEIC não. */
+/** Images tesseract can read (via the leptonica library). Not HEIC. */
 const OCR_EXTS = new Set(['jpg', 'jpeg', 'png', 'tif', 'tiff', 'bmp', 'webp']);
-/** Imagens maiores do que isto não passam pelo OCR (fotos RAW, panorâmicas enormes). */
+/** Images larger than this skip OCR (RAW photos, huge panoramas). */
 export const MAX_OCR_BYTES = 20 * 1024 * 1024;
-/** Uma imagem que demore mais do que isto fica sem texto (não prende a indexação). */
+/** An image taking longer than this gets no text (doesn't stall indexing). */
 const OCR_TIMEOUT_MS = 60_000;
-/** As línguas que se pedem, se estiverem instaladas (por esta ordem). */
+/** Languages requested, if installed (in this order). */
 const WANTED_LANGS = ['por', 'eng'];
 
 export function isOcrImage(name: string): boolean {
   return OCR_EXTS.has(path.extname(name).slice(1).toLowerCase());
 }
 
-/** Corre um programa e devolve stdout + stderr (sem shell: o nome do ficheiro vai tal como está). */
+/** Runs a program and returns stdout + stderr (no shell: the file name is passed as-is). */
 export type Runner = (
   cmd: string,
   args: string[],
@@ -31,19 +31,19 @@ const defaultRunner: Runner = (cmd, args, timeoutMs) =>
     );
   });
 
-/** Texto das imagens (fotos de documentos, digitalizações, capturas de ecrã). */
+/** Text from images (photos of documents, scans, screenshots). */
 export interface Ocr {
-  /** O programa está instalado? (perguntado uma vez; `recheck` volta a ver) */
+  /** Is the program installed? (asked once; `recheck` looks again) */
   available(): Promise<boolean>;
-  /** Esquece o que se viu (antes de cada atualização do índice). */
+  /** Forgets what was detected (before each index update). */
   recheck?(): void;
-  /** O texto da imagem; '' se não tiver texto, falhar ou demorar demasiado. */
+  /** The image's text; '' if it has none, fails or takes too long. */
   read(file: string): Promise<string>;
 }
 
 /**
- * OCR com o `tesseract`, se estiver instalado (é opcional: sem ele, as imagens só se encontram
- * pelo nome). Português e inglês quando os dois idiomas estão instalados.
+ * OCR with `tesseract`, if installed (it's optional: without it, images are only found
+ * by name). Portuguese and English when both languages are installed.
  */
 export class TesseractOcr implements Ocr {
   private readonly bin: string;
@@ -55,11 +55,11 @@ export class TesseractOcr implements Ocr {
     this.run = run;
   }
 
-  /** As línguas a usar, ou `null` se o programa não existir. */
+  /** The languages to use, or `null` if the program doesn't exist. */
   private detect(): Promise<string[] | null> {
     this.langs ??= (async () => {
       try {
-        // Versões antigas escrevem a lista no stderr; as novas no stdout.
+        // Older versions print the list to stderr; newer ones to stdout.
         const { stdout, stderr } = await this.run(this.bin, ['--list-langs'], 10_000);
         const installed = `${stdout}\n${stderr}`
           .split(/\r?\n/)
@@ -74,7 +74,7 @@ export class TesseractOcr implements Ocr {
     return this.langs;
   }
 
-  /** Esquece o que se viu (ex.: o tesseract foi instalado com o servidor ligado). */
+  /** Forgets what was detected (e.g. tesseract was installed while the server was running). */
   recheck(): void {
     this.langs = null;
   }

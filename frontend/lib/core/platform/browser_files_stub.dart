@@ -1,4 +1,4 @@
 import 'local_files.dart';
 
-/// Fora do browser não há seletor de pastas do browser nem arrastar-e-largar.
+/// Outside the browser there is no browser folder picker or drag-and-drop.
 BrowserFiles? createBrowserFiles() => null;

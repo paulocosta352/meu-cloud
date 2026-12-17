@@ -4,12 +4,12 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
-/// Senha do cofre errada (a chave protegida não abre).
+/// Wrong vault password (the protected key doesn't open).
 class WrongVaultPassword implements Exception {
   const WrongVaultPassword();
 }
 
-/// O que se guarda no servidor para abrir o cofre (nada disto revela a password nem a chave).
+/// What is stored on the server to open the vault (none of it reveals the password or the key).
 class VaultMetaData {
   const VaultMetaData({
     required this.salt,
@@ -19,15 +19,15 @@ class VaultMetaData {
     this.recoveryWrappedKey,
   });
 
-  /// Sal do PBKDF2 (aleatório, por cofre).
+  /// PBKDF2 salt (random, per vault).
   final List<int> salt;
   final int iterations;
 
-  /// A chave do cofre, encriptada com a chave que vem da password (AES-GCM).
+  /// The vault key, encrypted with the password-derived key (AES-GCM).
   final List<int> wrappedKey;
 
-  /// A MESMA chave do cofre, encriptada com a chave de recuperação (para quem esquece a
-  /// password). `null` = cofre sem chave de recuperação (criado antes de ela existir).
+  /// The SAME vault key, encrypted with the recovery key (for users who forget the
+  /// password). `null` = vault without a recovery key (created before it existed).
   final List<int>? recoverySalt;
   final List<int>? recoveryWrappedKey;
 
@@ -71,17 +71,17 @@ class VaultMetaData {
   );
 }
 
-/// Criptografia do cofre, toda feita NA APP: o servidor nunca vê a password nem a chave.
+/// Vault cryptography, done entirely IN THE APP: the server never sees the password or the key.
 ///
-/// - Chave do cofre: 32 bytes aleatórios. Protegida por uma chave derivada da password com
-///   PBKDF2-HMAC-SHA256 ([iterations] voltas, para atrasar quem tente adivinhar) e AES-GCM.
-/// - Ficheiros: AES-256-GCM aos bocados de [chunkSize] (cada um com o seu nonce aleatório e a
-///   sua etiqueta), para um bocado estragado ou trocado ser detetado.
-///   Formato atual "MCV2": "MCV2" + tamanho do bocado (4 bytes) + bocados (nonce 12 + dados +
-///   etiqueta 16). Cada bocado é autenticado com dados associados (AAD) = índice do bocado
-///   (uint32, big-endian) + 1 byte "último bocado" (1 no último, 0 nos outros); assim trocar,
-///   repetir ou cortar bocados (mesmo no fim de um bocado) é detetado.
-///   O formato antigo "MCV1" (igual, mas sem AAD) só se lê, nunca se escreve.
+/// - Vault key: 32 random bytes. Protected by a key derived from the password with
+///   PBKDF2-HMAC-SHA256 ([iterations] rounds, to slow down guessing) and AES-GCM.
+/// - Files: AES-256-GCM in [chunkSize] chunks (each with its own random nonce and
+///   tag), so a corrupted or swapped chunk is detected.
+///   Current "MCV2" format: "MCV2" + chunk size (4 bytes) + chunks (12-byte nonce + data +
+///   16-byte tag). Each chunk is authenticated with associated data (AAD) = chunk index
+///   (uint32, big-endian) + 1 "last chunk" byte (1 on the last, 0 on the others); so swapping,
+///   repeating or truncating chunks (even at a chunk boundary at the end) is detected.
+///   The old "MCV1" format (same, but without AAD) is read-only, never written.
 class VaultCrypto {
   VaultCrypto({this.iterations = 310000, this.chunkSize = 1024 * 1024});
 
@@ -94,11 +94,11 @@ class VaultCrypto {
     0x43,
     0x56,
     0x31,
-  ]; // "MCV1" (sem AAD, só leitura)
+  ]; // "MCV1" (no AAD, read-only)
   static const _magicV2 = [0x4d, 0x43, 0x56, 0x32]; // "MCV2"
-  static const _overhead = 12 + 16; // nonce + etiqueta
+  static const _overhead = 12 + 16; // nonce + tag
 
-  /// Dados associados de um bocado: índice (uint32 big-endian) + 1 byte "último".
+  /// Associated data for a chunk: index (uint32 big-endian) + 1 "last" byte.
   static List<int> _aad(int index, {required bool last}) =>
       (ByteData(5)
             ..setUint32(0, index)
@@ -121,8 +121,8 @@ class VaultCrypto {
     bits: 256,
   ).deriveKey(secretKey: SecretKey(utf8.encode(password)), nonce: salt);
 
-  /// Cofre novo: chave aleatória protegida pela [password]. Devolve o que se guarda no
-  /// servidor e a chave (só fica na memória da app).
+  /// New vault: random key protected by [password]. Returns what is stored on the
+  /// server and the key (kept only in app memory).
   Future<(VaultMetaData, SecretKey)> create(String password) async {
     final key = SecretKey(_randomBytes(32));
     final salt = _randomBytes(16);
@@ -142,7 +142,7 @@ class VaultCrypto {
     );
   }
 
-  /// Abre o cofre com a [password]. Lança [WrongVaultPassword] se não for a certa.
+  /// Opens the vault with [password]. Throws [WrongVaultPassword] if it's wrong.
   Future<SecretKey> unlock(String password, VaultMetaData meta) async {
     final wrapping = await _passwordKey(password, meta.salt, meta.iterations);
     try {
@@ -157,12 +157,12 @@ class VaultCrypto {
     }
   }
 
-  // ------------------------------------------------------------ chave de recuperação
+  // ------------------------------------------------------------ recovery key
 
-  /// Letras e números da chave de recuperação, sem os que se confundem (0/O, 1/I): 32 símbolos.
+  /// Recovery key letters and digits, excluding look-alikes (0/O, 1/I): 32 symbols.
   static const _recoveryAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-  /// 20 bytes aleatórios (160 bits) → 32 caracteres em grupos de 4: "K7QM-4XZP-…".
+  /// 20 random bytes (160 bits) → 32 characters in groups of 4: "K7QM-4XZP-…".
   static String formatRecovery(List<int> bytes) {
     final out = StringBuffer();
     var buffer = 0;
@@ -181,7 +181,7 @@ class VaultCrypto {
     return out.toString();
   }
 
-  /// O contrário de [formatRecovery]; aceita minúsculas, espaços e hífenes. `null` = inválida.
+  /// The inverse of [formatRecovery]; accepts lowercase, spaces and hyphens. `null` = invalid.
   static List<int>? parseRecovery(String text) {
     final clean = text.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
     if (clean.length != 32) return null;
@@ -201,7 +201,7 @@ class VaultCrypto {
     return out;
   }
 
-  /// A chave de recuperação já tem 160 bits aleatórios: não precisa de um KDF lento, só HKDF.
+  /// The recovery key already has 160 random bits: it doesn't need a slow KDF, just HKDF.
   Future<SecretKey> _recoveryWrapping(List<int> recovery, List<int> salt) =>
       Hkdf(hmac: Hmac.sha256(), outputLength: 32).deriveKey(
         secretKey: SecretKey(recovery),
@@ -209,8 +209,8 @@ class VaultCrypto {
         info: utf8.encode('meu-cloud vault recovery'),
       );
 
-  /// Junta (ou troca) a chave de recuperação: protege a MESMA [key] com uma chave nova.
-  /// Devolve o meta atualizado e a chave para o utilizador guardar (só aparece agora).
+  /// Adds (or replaces) the recovery key: protects the SAME [key] with a new key.
+  /// Returns the updated meta and the key for the user to keep (only shown now).
   Future<(VaultMetaData, String)> addRecovery(
     VaultMetaData meta,
     SecretKey key,
@@ -231,7 +231,7 @@ class VaultCrypto {
     );
   }
 
-  /// Abre o cofre com a chave de recuperação. Lança [WrongVaultPassword] se não servir.
+  /// Opens the vault with the recovery key. Throws [WrongVaultPassword] if it doesn't work.
   Future<SecretKey> unlockWithRecovery(String text, VaultMetaData meta) async {
     final recovery = parseRecovery(text);
     final salt = meta.recoverySalt;
@@ -256,7 +256,7 @@ class VaultCrypto {
     }
   }
 
-  /// Protege a [key] com uma password nova (sal novo). A chave de recuperação continua a servir.
+  /// Protects [key] with a new password (new salt). The recovery key keeps working.
   Future<VaultMetaData> changePassword(
     VaultMetaData meta,
     SecretKey key,
@@ -275,7 +275,7 @@ class VaultCrypto {
     );
   }
 
-  /// Tamanho do ficheiro encriptado (cabeçalho + nonce e etiqueta por bocado + os dados).
+  /// Encrypted file size (header + nonce and tag per chunk + the data).
   int encryptedLength(int plainLength) {
     final count = plainLength == 0
         ? 1
@@ -283,9 +283,9 @@ class VaultCrypto {
     return 8 + count * _overhead + plainLength;
   }
 
-  /// Encripta aos bocados à medida que [input] chega (formato "MCV2", igual a [encrypt]):
-  /// só um bocado de cada vez fica em memória, por isso o tamanho não está limitado pela
-  /// memória da app. [length] tem de ser o tamanho exato (para marcar o último bocado).
+  /// Encrypts chunk by chunk as [input] arrives ("MCV2" format, same as [encrypt]):
+  /// only one chunk at a time is held in memory, so the size isn't limited by the
+  /// app's memory. [length] must be the exact size (to mark the last chunk).
   Stream<List<int>> encryptStream(
     Stream<List<int>> input,
     int length,
@@ -319,16 +319,16 @@ class VaultCrypto {
       }
     }
     if (seen != length) throw StateError('o ficheiro mudou enquanto era lido');
-    // O último bocado (num ficheiro vazio é o único, vazio).
+    // The last chunk (in an empty file it's the only one, and empty).
     yield await seal(buffer.takeBytes());
   }
 
-  /// Encripta [data] com a chave do cofre (formato "MCV2").
+  /// Encrypts [data] with the vault key ("MCV2" format).
   Future<Uint8List> encrypt(List<int> data, SecretKey key) async {
     final out = BytesBuilder(copy: false)
       ..add(_magicV2)
       ..add((ByteData(4)..setUint32(0, chunkSize)).buffer.asUint8List());
-    // Um ficheiro vazio tem exatamente um bocado (vazio), que é o último.
+    // An empty file has exactly one (empty) chunk, which is the last.
     final count = data.isEmpty ? 1 : (data.length + chunkSize - 1) ~/ chunkSize;
     for (var i = 0; i < count; i++) {
       final start = i * chunkSize;
@@ -344,8 +344,8 @@ class VaultCrypto {
     return out.toBytes();
   }
 
-  /// Desencripta o que [encrypt] produziu (e ficheiros "MCV1" antigos). Lança
-  /// [FormatException] se estiver estragado, com bocados trocados ou cortado.
+  /// Decrypts what [encrypt] produced (and old "MCV1" files). Throws
+  /// [FormatException] if corrupted, with swapped chunks or truncated.
   Future<Uint8List> decrypt(List<int> data, SecretKey key) async {
     if (data.length < 8) {
       throw const FormatException('Não é um ficheiro do cofre');
@@ -354,7 +354,7 @@ class VaultCrypto {
     if (!v2 && !_startsWith(data, _magicV1)) {
       throw const FormatException('Não é um ficheiro do cofre');
     }
-    // Em "MCV2" tem de haver pelo menos um bocado (cortar tudo também é adulterar).
+    // In "MCV2" there must be at least one chunk (truncating everything is also tampering).
     if (v2 && data.length == 8) {
       throw const FormatException('Ficheiro do cofre incompleto');
     }
@@ -388,7 +388,7 @@ class VaultCrypto {
     return out.toBytes();
   }
 
-  /// Texto (ex.: a lista dos ficheiros) encriptado com a chave do cofre.
+  /// Text (e.g. the file list) encrypted with the vault key.
   Future<Uint8List> encryptJson(Object value, SecretKey key) =>
       encrypt(utf8.encode(jsonEncode(value)), key);
 
@@ -402,7 +402,7 @@ class VaultCrypto {
     return true;
   }
 
-  /// Nome ao acaso para um bloco no servidor (não revela nada do ficheiro).
+  /// Random name for a blob on the server (reveals nothing about the file).
   static String randomId() =>
       base64UrlEncode(_randomBytes(18)).replaceAll('=', '');
 }

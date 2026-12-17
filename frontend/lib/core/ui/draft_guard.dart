@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 
-/// Protege um formulário em ecrã inteiro: com alguma coisa escrita ([isDirty]),
-/// o "Voltar" (botão, gesto ou tecla) pergunta antes de descartar o que se escreveu.
+/// Guards a full-screen form: when something has been entered ([isDirty]),
+/// "Back" (button, gesture or key) asks before discarding it.
 class DraftGuard extends StatelessWidget {
   const DraftGuard({super.key, required this.isDirty, required this.child});
 
-  /// Há alguma coisa por guardar. Deve devolver `false` depois de guardar, para o
-  /// ecrã poder fechar-se sozinho sem perguntar.
+  /// There are unsaved changes. Should return `false` after saving, so the
+  /// screen can close itself without asking.
   final bool Function() isDirty;
   final Widget child;
 

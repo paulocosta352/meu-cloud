@@ -5,8 +5,8 @@ import '../../l10n/l10n.dart';
 import 'server_backup_repository.dart';
 import '../../core/ui/draft_guard.dart';
 
-/// Juntar um destino de backup: nuvem S3, pasta/disco ou SFTP, a password do backup e o
-/// horário. O servidor liga logo ao destino para confirmar que funciona.
+/// Add a backup destination: S3 cloud, folder/disk or SFTP, the backup password and the
+/// schedule. The server connects to the destination right away to confirm it works.
 class AddServerBackupScreen extends StatefulWidget {
   const AddServerBackupScreen({super.key, required this.backup});
 
@@ -27,7 +27,7 @@ class _AddServerBackupScreenState extends State<AddServerBackupScreen> {
   final _prefix = TextEditingController(text: 'meu-cloud');
   final _accessKey = TextEditingController();
   final _secretKey = TextEditingController();
-  // Pasta
+  // Folder
   final _path = TextEditingController();
   // SFTP
   final _host = TextEditingController();
@@ -39,10 +39,10 @@ class _AddServerBackupScreenState extends State<AddServerBackupScreen> {
   final _password = TextEditingController();
   final _password2 = TextEditingController();
 
-  /// Guardado com sucesso: o ecrã fecha-se sem perguntar.
+  /// Saved successfully: the screen closes without asking.
   bool _created = false;
 
-  /// Alguma coisa preenchida (o que vem preenchido de origem não conta).
+  /// Anything filled in (default prefilled values don't count).
   bool get _isDirty =>
       !_created &&
       ([

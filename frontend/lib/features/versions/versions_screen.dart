@@ -7,7 +7,7 @@ import '../files/file_entry.dart';
 import '../files/files_repository.dart';
 import '../../core/ui/action_lock.dart';
 
-/// Uma versão anterior de um ficheiro (espelha a API `/versions`).
+/// A previous version of a file (mirrors the `/versions` API).
 class FileVersion {
   const FileVersion({
     required this.id,
@@ -19,10 +19,10 @@ class FileVersion {
   final int id;
   final int size;
 
-  /// Data do ficheiro nessa versão.
+  /// File date in that version.
   final DateTime modifiedAt;
 
-  /// Quando foi substituído.
+  /// When it was replaced.
   final DateTime createdAt;
 
   factory FileVersion.fromJson(Map<String, dynamic> j) => FileVersion(
@@ -33,7 +33,7 @@ class FileVersion {
   );
 }
 
-/// "Versões" de um ficheiro: as anteriores (de quando foi substituído) e restaurar uma.
+/// "Versions" of a file: the previous ones (from when it was replaced) and restoring one.
 class VersionsScreen extends StatefulWidget {
   const VersionsScreen({
     super.key,
@@ -47,7 +47,7 @@ class VersionsScreen extends StatefulWidget {
   final Space space;
   final FileEntry entry;
 
-  /// Pasta só para ver: não se restaura.
+  /// View-only folder: no restoring.
   final bool readOnly;
 
   @override

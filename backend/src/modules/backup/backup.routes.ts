@@ -57,7 +57,7 @@ const createSchema = {
         },
         default: {},
       },
-      // A password do backup: sem ela não se recupera nada. Pelo menos 10 caracteres.
+      // The backup password: nothing can be recovered without it. At least 10 characters.
       password: text(200, 10),
       scheduleHour: { type: ['integer', 'null'], minimum: 0, maximum: 23, default: 3 },
       keep: { type: 'integer', minimum: 1, maximum: 1000, default: DEFAULT_KEEP },
@@ -75,7 +75,7 @@ type Body = {
   keep: number;
 };
 
-/** Os campos obrigatórios de cada tipo de destino (o resto é ignorado). */
+/** Required fields for each destination type (everything else is ignored). */
 function normalize(body: Body): NewTarget {
   const s = body.settings;
   const need = (...fields: string[]) => {
@@ -133,8 +133,8 @@ function normalize(body: Body): NewTarget {
 }
 
 /**
- * /api/v1/admin/backup — backup do servidor para fora (só o admin): destinos, fazer agora,
- * lista de backups, ver o que tem cada um, restaurar e verificar.
+ * /api/v1/admin/backup — off-site server backup (admin only): destinations, run now,
+ * backup list, browse each one, restore and verify.
  */
 export function backupRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -146,7 +146,7 @@ export function backupRoutes(container: Container, guards: AuthGuards): FastifyP
 
     app.get('/status', async () => ({ job: backups.status, last: backups.last }));
 
-    // Liga ao destino e abre (ou cria) o backup: pode demorar uns segundos.
+    // Connects to the destination and opens (or creates) the backup: may take a few seconds.
     app.post<{ Body: Body }>(
       '/targets',
       { schema: createSchema, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
@@ -201,8 +201,8 @@ export function backupRoutes(container: Container, guards: AuthGuards): FastifyP
       async (request) => backups.verify(request.params.id),
     );
 
-    // O kit leva as chaves de acesso ao destino: pede outra vez a password da conta (um
-    // telemóvel desbloqueado ou uma sessão esquecida aberta não chegam para o levar).
+    // The kit carries the destination access keys: ask for the account password again (an
+    // unlocked phone or a forgotten open session aren't enough to take it).
     app.post<{ Params: { id: number }; Body: { currentPassword: string } }>(
       '/targets/:id/recovery-kit',
       {

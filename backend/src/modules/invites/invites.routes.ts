@@ -28,7 +28,7 @@ const idParamSchema = {
   },
 } as const;
 
-/** /api/v1/invites — gestão de convites (só admin). */
+/** /api/v1/invites — invite management (admin only). */
 export function invitesRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { invitesService } = container;

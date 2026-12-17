@@ -9,12 +9,12 @@ import '../../core/errors/friendly_error.dart';
 import '../../core/platform/browser_download.dart';
 import '../../l10n/l10n.dart';
 
-/// No telemóvel o "Guardar como" recebe os bytes em memória: acima disto, pede-se o
-/// browser de um computador (lá não há limite).
+/// On mobile, "Save as" receives the bytes in memory: above this, the user is asked
+/// to use a computer's browser (no limit there).
 const _maxSaveBytes = 300 * 1024 * 1024;
 
-/// "Exportar os meus dados" (portabilidade, RGPD): um ZIP com a conta, os links, as
-/// partilhas, os favoritos, os pedidos, os ficheiros pessoais e o Cofre (encriptado).
+/// "Export my data" (portability, GDPR): a ZIP with the account, links,
+/// shares, favorites, requests, personal files and the Vault (encrypted).
 Future<void> exportAccount(BuildContext context, ApiClient api) async {
   final l = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
@@ -30,8 +30,8 @@ Future<void> exportAccount(BuildContext context, ApiClient api) async {
       messenger.showSnackBar(SnackBar(content: Text(l.accountExportStarted)));
       return;
     }
-    // Pergunta primeiro o tamanho: sem isto, uma conta com dezenas de GB enchia o
-    // telemóvel (e gastava os dados móveis) só para no fim dizer que é grande demais.
+    // Ask for the size first: otherwise an account with tens of GB would fill the
+    // phone (and burn mobile data) only to say at the end that it is too large.
     final info = await api.post('/auth/export-link');
     final estimated = (info['estimatedBytes'] as num?)?.toInt() ?? 0;
     if (estimated > _maxSaveBytes) {

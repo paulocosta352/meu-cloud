@@ -106,7 +106,7 @@ describe('cofre encriptado (rotas)', () => {
       const over = await putBlob(ana, 'b', Buffer.alloc(600));
       expect(over.statusCode).toBe(413);
       expect(over.json().error.code).toBe('QUOTA_EXCEEDED');
-      // Substituir um bloco liberta o tamanho do antigo.
+      // Replacing a block frees the old one's size.
       expect((await putBlob(ana, 'a', Buffer.alloc(900))).statusCode).toBe(201);
     });
 
@@ -200,7 +200,7 @@ describe('cofre encriptado (rotas)', () => {
     });
 
     it('um bloco acima do limite dá 413 e não fica nada no disco', async () => {
-      // Em produção o limite é de 4 GB; aqui um limite pequeno testa a mesma regra.
+      // In production the limit is 4 GB; here a small limit tests the same rule.
       const max = 1024 * 1024;
       const small = await createTestApp({}, { vaultMaxBytes: max });
       try {
@@ -230,7 +230,7 @@ describe('cofre encriptado (rotas)', () => {
     });
 
     describe('limite de tamanho', () => {
-      /** App à parte com um limite pequeno (o de produção, 4 GB, não se testa a sério). */
+      /** Separate app with a small limit (the 4 GB production limit isn't tested for real). */
       const withLimit = async (max: number) => {
         const small = await createTestApp({}, { vaultMaxBytes: max });
         const eva = await small.createUser('eva');
@@ -263,7 +263,7 @@ describe('cofre encriptado (rotas)', () => {
       });
 
       it('um limite maior do que 1 MB não é travado pelo limite normal do servidor', async () => {
-        // O limite por defeito dos pedidos é 1 MB: os blocos do cofre vão em stream e passam.
+        // The default request limit is 1 MB: vault blocks are streamed and get through.
         const max = 3 * 1024 * 1024;
         const { small, put } = await withLimit(max);
         try {
@@ -315,10 +315,10 @@ describe('cofre encriptado (rotas)', () => {
       });
 
       it('o limite de produção cobre um ficheiro de 4 GB encriptado aos bocados de 1 MB', () => {
-        // Formato da app: 8 bytes de cabeçalho + (nonce 12 + etiqueta 16) por bocado + dados.
+        // App format: 8-byte header + (12-byte nonce + 16-byte tag) per chunk + data.
         const encrypted4Gb = 8 + 4096 * 28 + 4 * 1024 ** 3;
         expect(VAULT_MAX_BLOB_BYTES).toBeGreaterThanOrEqual(encrypted4Gb);
-        // ...mas continua a ser um limite: não deixa passar muito mais do que isso.
+        // ...but it is still a limit: it doesn't let much more than that through.
         expect(VAULT_MAX_BLOB_BYTES).toBeLessThan(4 * 1024 ** 3 + 1024 ** 2);
       });
 

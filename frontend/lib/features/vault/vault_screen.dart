@@ -13,11 +13,11 @@ import 'vault_crypto.dart';
 import 'vault_repository.dart';
 import '../../theme/app_theme.dart';
 
-/// Tamanho máximo de cada ficheiro no cofre (é encriptado na memória da app).
-/// Até 4 GB por ficheiro: é encriptado e enviado aos bocados (a memória não é o limite).
+/// Maximum size of each file in the vault (encrypted in app memory).
+/// Up to 4 GB per file: encrypted and uploaded in chunks (memory isn't the limit).
 const vaultMaxFileBytes = 4 * 1024 * 1024 * 1024;
 
-/// Ver dentro da app: fotos e texto até este tamanho (desencriptados só em memória).
+/// In-app preview: photos and text up to this size (decrypted in memory only).
 const vaultMaxPreviewBytes = 50 * 1024 * 1024;
 const _imageExts = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
 const _textExts = {'txt', 'md', 'csv', 'json', 'log', 'xml'};
@@ -30,8 +30,8 @@ String _ext(String name) {
 bool vaultCanPreview(String name) =>
     _imageExts.contains(_ext(name)) || _textExts.contains(_ext(name));
 
-/// "Cofre": ficheiros encriptados na app com uma password à parte. Nem o servidor os lê.
-/// Fecha-se sozinho ao sair do ecrã.
+/// "Vault": files encrypted in the app with a separate password. Not even the server can read them.
+/// Locks itself when leaving the screen.
 class VaultScreen extends StatefulWidget {
   const VaultScreen({
     super.key,
@@ -42,7 +42,7 @@ class VaultScreen extends StatefulWidget {
 
   final VaultRepository vault;
 
-  /// Escolher ficheiros e guardar um ficheiro (os testes injetam falsos).
+  /// File picker and file saver (tests inject fakes).
   final Future<List<PlatformFile>> Function()? pickFiles;
   final Future<void> Function(String name, List<int> bytes)? saveFile;
 
@@ -68,7 +68,7 @@ class _VaultScreenState extends State<VaultScreen> {
 
   @override
   void dispose() {
-    // Sair do ecrã fecha o cofre: a chave deixa de estar na memória.
+    // Leaving the screen locks the vault: the key is cleared from memory.
     widget.vault.lock();
     _password.dispose();
     _confirm.dispose();
@@ -130,7 +130,7 @@ class _VaultScreenState extends State<VaultScreen> {
     if (recovery != null && mounted) await _showRecovery(recovery!);
   }
 
-  /// Mostra a chave de recuperação (só aparece uma vez) e só fecha depois de confirmar.
+  /// Shows the recovery key (only shown once) and only closes after confirmation.
   Future<void> _showRecovery(String recovery) => showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -222,7 +222,7 @@ class _VaultScreenState extends State<VaultScreen> {
     }
   });
 
-  /// Fotos e texto vistos na própria app: desencriptados só em memória, nada fica no disco.
+  /// Photos and text viewed in the app: decrypted in memory only, nothing is written to disk.
   Future<void> _preview(VaultItem item) async {
     final l = context.l10n;
     if (item.size > vaultMaxPreviewBytes) {
@@ -503,7 +503,7 @@ class _VaultScreenState extends State<VaultScreen> {
   }
 }
 
-/// A chave de recuperação, com "copiar" e uma confirmação antes de fechar.
+/// The recovery key, with "copy" and a confirmation before closing.
 class _RecoveryKeyDialog extends StatefulWidget {
   const _RecoveryKeyDialog({required this.recovery});
 
@@ -519,7 +519,7 @@ class _RecoveryKeyDialogState extends State<_RecoveryKeyDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    // A chave só se mostra uma vez: nem o "voltar" do Android fecha antes de "Guardei".
+    // The key is only shown once: not even Android's "back" closes it before "Guardei".
     return PopScope(
       canPop: _saved,
       child: AlertDialog(
@@ -563,7 +563,7 @@ class _RecoveryKeyDialogState extends State<_RecoveryKeyDialog> {
   }
 }
 
-/// Password nova (duas vezes, mínimo 8).
+/// New password (twice, minimum 8).
 class _NewPasswordDialog extends StatefulWidget {
   const _NewPasswordDialog();
 
@@ -598,7 +598,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.vaultChangePassword),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -636,7 +636,7 @@ class _NewPasswordDialogState extends State<_NewPasswordDialog> {
   }
 }
 
-/// Esqueci-me da password: chave de recuperação + password nova.
+/// Forgot password: recovery key + new password.
 class _RecoverDialog extends StatefulWidget {
   const _RecoverDialog({required this.vault, required this.meta});
 
@@ -692,7 +692,7 @@ class _RecoverDialogState extends State<_RecoverDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.vaultRecoverTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

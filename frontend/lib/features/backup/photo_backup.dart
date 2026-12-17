@@ -8,8 +8,8 @@ import 'backup_store.dart';
 import 'backup_worker.dart';
 import 'media_library.dart';
 
-/// O backup de fotos, visto pela app: ligar e desligar, opções, correr agora e o
-/// estado para o ecrã. Só existe no telemóvel (na web é `null`).
+/// Photo backup as seen by the app: on/off, options, run now and the
+/// status for the screen. Only exists on mobile (`null` on the web).
 class PhotoBackup {
   PhotoBackup({
     required this.api,
@@ -26,10 +26,10 @@ class PhotoBackup {
   final NetworkInfo network;
   final BackupScheduler scheduler;
 
-  /// Para os testes: como criar o [BackupRunner] de cada passagem.
+  /// For tests: how to create the [BackupRunner] for each pass.
   final BackupRunner Function()? runnerFactory;
 
-  /// Utilizador com sessão aberta (definido em [start]).
+  /// Signed-in user (set in [start]).
   User? _user;
   Future<BackupOutcome>? _running;
 
@@ -41,8 +41,8 @@ class PhotoBackup {
 
   Future<BackupSettings> settings() => store.readSettings();
 
-  /// O backup está ligado PARA ESTA CONTA (se outra pessoa o ligou neste telemóvel,
-  /// para esta aparece desligado).
+  /// The backup is enabled FOR THIS ACCOUNT (if someone else enabled it on this phone,
+  /// it shows as disabled for this one).
   Future<bool> isEnabled() async {
     final s = await store.readSettings();
     return s.enabled && s.owner == _owner;
@@ -57,8 +57,8 @@ class PhotoBackup {
 
   Future<void> openSettings() => library.openSettings();
 
-  /// Depois do login (ou ao abrir a app com sessão): se o backup estiver ligado para
-  /// esta conta, confirma o agendamento e faz já uma passagem.
+  /// After login (or opening the app with a session): if the backup is enabled for
+  /// this account, confirms the schedule and runs a pass right away.
   Future<void> start(User user) async {
     _user = user;
     if (!await isEnabled()) return;
@@ -67,28 +67,28 @@ class PhotoBackup {
     unawaited(runNow());
   }
 
-  /// A app voltou a primeiro plano.
+  /// The app returned to the foreground.
   Future<void> resumed() async {
     if (_user != null && await isEnabled()) unawaited(runNow());
   }
 
-  /// Ao sair da conta: pára o backup em segundo plano (sem sessão não há token, e as
-  /// fotos nunca podem ir para a conta de quem entrar a seguir). As opções ficam: se
-  /// a mesma pessoa voltar a entrar, [start] retoma o backup.
+  /// On sign-out: stops the background backup (no session means no token, and the
+  /// photos must never go to the account of whoever signs in next). Options are kept: if
+  /// the same person signs in again, [start] resumes the backup.
   Future<void> stop() async {
     _user = null;
     await scheduler.cancel();
   }
 
-  /// Liga o backup: pede acesso às fotos e, por defeito, escolhe o álbum da câmara.
-  /// Devolve `false` se o utilizador recusar o acesso.
+  /// Enables the backup: asks for photo access and, by default, selects the camera album.
+  /// Returns `false` if the user denies access.
   Future<bool> enable() async {
     if (await library.access(request: true) == MediaAccess.denied) {
       return false;
     }
     var s = await store.readSettings();
     if (s.owner != _owner) {
-      s = const BackupSettings(); // outra conta: opções de origem
+      s = const BackupSettings(); // another account: default options
     }
     if (s.albumIds.isEmpty) {
       final albums = await library.albums();
@@ -113,7 +113,7 @@ class PhotoBackup {
     await scheduler.cancel();
   }
 
-  /// Muda as opções (álbuns, vídeos, dados móveis).
+  /// Changes the options (albums, videos, mobile data).
   Future<void> update(BackupSettings next) async {
     final before = await store.readSettings();
     await store.writeSettings(next);
@@ -122,8 +122,8 @@ class PhotoBackup {
     }
   }
 
-  /// Faz uma passagem agora, na app. Se já houver uma a decorrer (aqui ou em segundo
-  /// plano), não começa outra.
+  /// Runs a pass now, in the app. If one is already running (here or in the
+  /// background), doesn't start another.
   Future<BackupOutcome> runNow() {
     final running = _running;
     if (running != null) return running;

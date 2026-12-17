@@ -37,7 +37,7 @@ describe('resolveInside', () => {
   it.each(['..', '../2', '../../etc/passwd', 'fotos/../../2', '..\\2'])(
     'bloqueia a tentativa de fuga "%s"',
     (attempt) => {
-      // Em Linux "\" é um caractere normal, por isso "..\\2" fica legitimamente lá dentro.
+      // On Linux "\" is a normal character, so "..\\2" legitimately stays inside.
       if (attempt.includes('\\') && path.sep === '/') return;
       expectAppError(() => resolveInside(base, attempt), 'INVALID_PATH');
     },
@@ -113,7 +113,7 @@ describe('resolveInside (atalhos / symlinks)', () => {
     fs.rmSync(outside, { recursive: true, force: true });
   });
 
-  // 'junction' só conta em Windows (não pede privilégios); nos outros sistemas é ignorado.
+  // 'junction' only applies on Windows (needs no privileges); other systems ignore it.
   const link = (target: string, at: string): void => fs.symlinkSync(target, at, 'junction');
 
   it('rejeita um atalho para uma pasta fora da raiz', () => {

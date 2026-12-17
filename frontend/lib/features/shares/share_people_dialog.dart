@@ -5,8 +5,8 @@ import '../files/file_entry.dart';
 import 'shares_repository.dart';
 import '../../l10n/l10n.dart';
 
-/// "Partilhar com pessoas": dar acesso a uma pasta do espaço pessoal a outras pessoas da
-/// cloud, escolher se podem editar, mudar ou retirar o acesso.
+/// "Share with people": give other cloud users access to a personal-space folder,
+/// choose whether they can edit, change or revoke access.
 class SharePeopleDialog extends StatefulWidget {
   const SharePeopleDialog({
     super.key,
@@ -92,7 +92,7 @@ class _SharePeopleDialogState extends State<SharePeopleDialog> {
   Widget build(BuildContext context) {
     final current = _current;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(context.l10n.shareTitle(widget.folder.name)),
       content: SizedBox(
         width: 440,

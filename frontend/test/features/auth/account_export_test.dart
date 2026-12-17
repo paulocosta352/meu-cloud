@@ -9,9 +9,9 @@ import 'package:meu_cloud/features/auth/account_export.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_file_picker.dart';
 
-// O ramo web (`kIsWeb`: POST /auth/export-link + descarga no browser) não corre na
-// VM de testes; precisa de um teste de browser. Aqui testa-se o ramo de telemóvel/
-// desktop: ZIP descarregado para uma pasta temporária e entregue ao "Guardar como".
+// The web branch (`kIsWeb`: POST /auth/export-link + browser download) doesn't run on
+// the test VM; it needs a browser test. This tests the mobile/
+// desktop branch: ZIP downloaded to a temp folder and handed to "Save as".
 void main() {
   late FakeApiClient api;
   late FakeFilePicker picker;
@@ -19,7 +19,7 @@ void main() {
 
   setUp(() {
     api = FakeApiClient();
-    // Por omissão a exportação é pequena; os testes de erro mudam só a descarga.
+    // By default the export is small; error tests only change the download.
     api.responder = (r) async => {'access': 'tok', 'estimatedBytes': 4};
     picker = FakeFilePicker();
     FilePickerPlatform.instance = picker;
@@ -56,8 +56,8 @@ void main() {
     await tester.pump();
   }
 
-  /// O aviso "a preparar" está à frente na fila (e o seu temporizador corre em
-  /// tempo real, por ter nascido dentro de `runAsync`): fecha-o à mão para ver o seguinte.
+  /// The "preparing" notice is first in the queue (and its timer runs in
+  /// real time, since it was created inside `runAsync`): close it manually to see the next one.
   Future<void> waitNextSnackBar(WidgetTester tester) async {
     ScaffoldMessenger.of(tester.element(find.byType(Scaffold)))
         .hideCurrentSnackBar();

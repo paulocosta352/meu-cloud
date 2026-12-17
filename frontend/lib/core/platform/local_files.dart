@@ -1,12 +1,12 @@
-/// Ficheiros e pastas do computador, escolhidos ou largados no browser.
+/// Files and folders from the computer, picked or dropped in the browser.
 ///
-/// Este ficheiro não depende do browser: a parte que fala com ele está em
-/// `browser_files_web.dart`. Assim a lógica (pastas, percorrer o que foi largado)
-/// é testada sem browser.
+/// This file doesn't depend on the browser: the part that talks to it lives in
+/// `browser_files_web.dart`. That way the logic (folders, walking dropped entries)
+/// is tested without a browser.
 library;
 
-/// Um ficheiro local. [relativePath] é relativo ao que foi escolhido ou largado,
-/// ex.: "Fotos/2024/praia.jpg" (ou só "praia.jpg").
+/// A local file. [relativePath] is relative to what was picked or dropped,
+/// e.g. "Fotos/2024/praia.jpg" (or just "praia.jpg").
 class LocalFile {
   const LocalFile({
     required this.relativePath,
@@ -17,8 +17,8 @@ class LocalFile {
   final String relativePath;
   final int size;
 
-  /// Lê os bytes de [start] (incluído) a [end] (excluído), sem carregar o resto do
-  /// ficheiro para a memória.
+  /// Reads bytes from [start] (inclusive) to [end] (exclusive), without loading the rest
+  /// of the file into memory.
   final Stream<List<int>> Function(int start, int end) openRead;
 
   String get name {
@@ -26,7 +26,7 @@ class LocalFile {
     return i < 0 ? relativePath : relativePath.substring(i + 1);
   }
 
-  /// Subpasta onde está ('' = no topo do que foi escolhido).
+  /// Subfolder it is in ('' = top level of what was picked).
   String get folder {
     final i = relativePath.lastIndexOf('/');
     return i < 0 ? '' : relativePath.substring(0, i);
@@ -36,9 +36,9 @@ class LocalFile {
       LocalFile(relativePath: path, size: size, openRead: openRead);
 }
 
-/// Não foi possível ler um ficheiro ([name]) ou o conteúdo de uma pasta (sem nome).
-/// A mensagem para o utilizador é escrita no ecrã, na língua da app (este ficheiro
-/// não depende do Flutter, para ser testado no browser sem ele).
+/// A file ([name]) or a folder's contents (no name) could not be read.
+/// The user-facing message is built by the screen, in the app's language (this file
+/// doesn't depend on Flutter, so it can be tested in the browser without it).
 class LocalReadException implements Exception {
   const LocalReadException([this.name]);
 
@@ -48,7 +48,7 @@ class LocalReadException implements Exception {
   String toString() => 'LocalReadException(${name ?? 'pasta'})';
 }
 
-/// O que foi escolhido ou largado: os ficheiros e TODAS as pastas (incluindo vazias).
+/// What was picked or dropped: the files and ALL folders (including empty ones).
 class FolderPick {
   const FolderPick({required this.files, this.folders = const []});
 
@@ -57,14 +57,14 @@ class FolderPick {
 
   bool get isEmpty => files.isEmpty && folders.isEmpty;
 
-  /// Pastas sem nenhum ficheiro dentro (nem nas subpastas), da menos funda para a
-  /// mais funda. As outras são criadas pelo próprio envio dos ficheiros; estas têm de
-  /// ser criadas à parte, e por esta ordem (a de cima antes da de baixo).
+  /// Folders with no files inside (not even in subfolders), shallowest first.
+  /// The others are created by uploading the files themselves; these must be
+  /// created separately, in this order (parent before child).
   List<String> get emptyFolders {
     final withFiles = <String>{};
     for (final file in files) {
       var dir = file.folder;
-      // Marca a pasta do ficheiro e todas as de cima.
+      // Mark the file's folder and all its ancestors.
       while (dir.isNotEmpty && withFiles.add(dir)) {
         final i = dir.lastIndexOf('/');
         dir = i < 0 ? '' : dir.substring(0, i);
@@ -80,7 +80,7 @@ class FolderPick {
   static int _depth(String path) => '/'.allMatches(path).length;
 }
 
-/// Pastas que aparecem nos caminhos dos ficheiros: "a/b/c.txt" -> "a" e "a/b".
+/// Folders that appear in the file paths: "a/b/c.txt" -> "a" and "a/b".
 List<String> foldersOf(Iterable<String> relativePaths) {
   final folders = <String>{};
   for (final path in relativePaths) {
@@ -92,19 +92,19 @@ List<String> foldersOf(Iterable<String> relativePaths) {
   return folders.toList();
 }
 
-/// Uma entrada largada no browser: um ficheiro ou uma pasta.
+/// An entry dropped in the browser: a file or a folder.
 abstract class DroppedEntry {
   String get name;
   bool get isDirectory;
 
-  /// O que está dentro de uma pasta.
+  /// The contents of a folder.
   Future<List<DroppedEntry>> children();
 
-  /// O ficheiro (só para entradas que não são pastas).
+  /// The file (only for entries that aren't folders).
   Future<LocalFile> file();
 }
 
-/// Percorre o que foi largado, incluindo tudo o que está dentro das pastas.
+/// Walks what was dropped, including everything inside folders.
 Future<FolderPick> collectDropped(List<DroppedEntry> roots) async {
   final files = <LocalFile>[];
   final folders = <String>[];
@@ -127,24 +127,24 @@ Future<FolderPick> collectDropped(List<DroppedEntry> roots) async {
   return FolderPick(files: files, folders: folders);
 }
 
-/// Escolher uma pasta para enviar (no browser ou, no Android, com o seletor do sistema).
+/// Picking a folder to upload (in the browser or, on Android, with the system picker).
 abstract class FolderPicker {
-  /// A pasta escolhida, com tudo o que tem dentro; null se cancelou.
+  /// The chosen folder with all its contents; null if cancelled.
   Future<FolderPick?> pickFolder();
 }
 
-/// Escolher ficheiros e pastas, e receber o que é largado na página (só no browser).
+/// Picking files and folders, and receiving what is dropped on the page (browser only).
 abstract class BrowserFiles implements FolderPicker {
-  /// Seletor de ficheiros do browser. `null` se cancelou.
+  /// Browser file picker. `null` if cancelled.
   Future<FolderPick?> pickFiles();
 
-  /// Seletor de PASTAS do browser (com todas as subpastas). `null` se cancelou.
+  /// Browser FOLDER picker (with all subfolders). `null` if cancelled.
   @override
   Future<FolderPick?> pickFolder();
 
-  /// Começa a ouvir ficheiros e pastas arrastados para a página.
-  /// [onDragOver] diz se há algo a ser arrastado por cima; [onDrop] recebe o que foi
-  /// largado (lido em segundo plano). Devolve a função que deixa de ouvir.
+  /// Starts listening for files and folders dragged onto the page.
+  /// [onDragOver] reports whether something is being dragged over; [onDrop] receives what was
+  /// dropped (read in the background). Returns a function that stops listening.
   void Function() listenForDrops({
     required void Function(bool over) onDragOver,
     required void Function(Future<FolderPick> dropped) onDrop,

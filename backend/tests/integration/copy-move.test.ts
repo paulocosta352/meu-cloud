@@ -47,7 +47,7 @@ describe('copiar e mover', () => {
         'destino/a.txt',
         'destino/fotos',
       ]);
-      expect(exists(anaDir(), 'a.txt')).toBe(true); // o original fica
+      expect(exists(anaDir(), 'a.txt')).toBe(true); // the original stays
       expect(fs.readFileSync(path.join(anaDir(), 'destino/fotos/1.jpg'), 'utf8')).toBe('1');
     });
 
@@ -80,7 +80,7 @@ describe('copiar e mover', () => {
 
     it('atualiza o espaço ocupado', async () => {
       write(anaDir(), 'a.txt', '12345');
-      await t.app.inject({ url: `${API}/storage`, headers: ana.auth }); // preenche a cache
+      await t.app.inject({ url: `${API}/storage`, headers: ana.auth }); // fills the cache
       await send('copy', ['a.txt'], { space: 'personal' });
       const storage = await t.app.inject({ url: `${API}/storage`, headers: ana.auth });
       expect(storage.json().me.bytes).toBe(10);
@@ -160,7 +160,7 @@ describe('copiar e mover', () => {
     it('não consegue mexer no espaço pessoal de outra pessoa', async () => {
       write(t.container.layout.userDir(admin.user.id), 'segredo.txt');
       const res = await send('copy', ['segredo.txt'], { space: 'shared' });
-      expect(res.statusCode).toBe(404); // procura no espaço da própria ana
+      expect(res.statusCode).toBe(404); // looks in ana's own space
     });
 
     it('exige sessão', async () => {

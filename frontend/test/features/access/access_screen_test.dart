@@ -14,7 +14,7 @@ void main() {
   late FakeApiClient api;
   late Map<String, dynamic> current;
 
-  /// Pedidos feitos desde o início do teste (método + caminho).
+  /// Requests made since the test started (method + path).
   List<RecordedRequest> sent(String method, [String? path]) => api.requests
       .where((r) => r.method == method && (path == null || r.path == path))
       .toList();
@@ -42,7 +42,7 @@ void main() {
     await tester.pump();
   }
 
-  /// Fecha o ecrã para o temporizador de polling não ficar pendente.
+  /// Closes the screen so the polling timer isn't left pending.
   Future<void> closeScreen(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 200));
@@ -280,13 +280,13 @@ void main() {
         );
         final before = sent('GET').length;
 
-        // Passado um intervalo de polling, ainda a pedir: pergunta outra vez.
+        // After one polling interval, still pending: asks again.
         await tester.pump(const Duration(milliseconds: 60));
         await tester.pump();
         expect(sent('GET').length, greaterThan(before));
         expect(find.text('A pedir o certificado…'), findsOneWidget);
 
-        // O servidor acaba: o ecrã mostra o resultado e para de perguntar.
+        // The server finishes: the screen shows the result and stops polling.
         current = accessJson(
           tailscaleEnabled: true,
           tailscaleState: 'ok',
@@ -417,7 +417,7 @@ void main() {
         'email': 'a@exemplo.pt',
         'publicOnly': true,
       });
-      // Passa ao cartão do domínio configurado.
+      // Moves on to the configured domain card.
       expect(find.text('cloud.exemplo.pt'), findsOneWidget);
       expect(find.text('Guardar e obter certificado'), findsNothing);
       await closeScreen(tester);

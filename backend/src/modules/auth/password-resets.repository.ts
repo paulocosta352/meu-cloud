@@ -29,7 +29,7 @@ function toReset(row: PasswordResetRow): PasswordReset {
   };
 }
 
-/** Acesso à tabela `password_resets`. */
+/** Access to the `password_resets` table. */
 export class PasswordResetsRepository {
   private readonly db: Database;
 
@@ -37,7 +37,7 @@ export class PasswordResetsRepository {
     this.db = db;
   }
 
-  /** Cria um pedido novo e invalida os anteriores desse utilizador (só vale o último código). */
+  /** Creates a new request and invalidates that user's previous ones (only the latest code is valid). */
   replace(data: { userId: number; codeHash: string; expiresAt: string }): void {
     this.db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(data.userId);
     this.db
@@ -45,7 +45,7 @@ export class PasswordResetsRepository {
       .run(data.userId, data.codeHash, data.expiresAt);
   }
 
-  /** Pedido em curso (não usado) do utilizador, se existir. */
+  /** The user's pending (unused) request, if any. */
   findActive(userId: number): PasswordReset | undefined {
     const row = this.db
       .prepare(

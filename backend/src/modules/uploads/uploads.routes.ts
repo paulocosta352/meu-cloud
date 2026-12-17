@@ -6,7 +6,7 @@ import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
 import { SPACES, type Space } from '../../storage/storage-layout.ts';
 import { resolveContext } from '../files/files.routes.ts';
 
-/** Tipo de conteúdo dos pedaços (o mesmo do protocolo tus). */
+/** Content type of the chunks (same as the tus protocol). */
 const CHUNK_CONTENT_TYPE = 'application/offset+octet-stream';
 
 const createSchema = {
@@ -41,20 +41,20 @@ const idParams = {
 type IdRequest = { Params: { id: string } };
 
 /**
- * /api/v1/uploads — envios retomáveis em pedaços.
+ * /api/v1/uploads — resumable chunked uploads.
  *
- *   POST   /uploads?space=     {path, name, size}       -> 201 estado (com id e offset 0)
- *   GET    /uploads/:id                                  -> estado (quanto já chegou)
- *   PATCH  /uploads/:id   Upload-Offset: n, bytes crus   -> estado (+ item quando acaba)
- *   DELETE /uploads/:id                                  -> 204 (cancelar)
+ *   POST   /uploads?space=     {path, name, size}       -> 201 status (with id and offset 0)
+ *   GET    /uploads/:id                                  -> status (how much has arrived)
+ *   PATCH  /uploads/:id   Upload-Offset: n, raw bytes    -> status (+ item when complete)
+ *   DELETE /uploads/:id                                  -> 204 (cancel)
  */
 export function uploadsRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { uploadsService } = container;
     app.addHook('onRequest', guards.authenticate);
 
-    // Os pedaços chegam "em bruto": entregues ao serviço como stream, sem os guardar
-    // em memória (cada pedaço pode ter vários MB).
+    // Chunks arrive "raw": handed to the service as a stream, without buffering them
+    // in memory (each chunk can be several MB).
     app.addContentTypeParser(CHUNK_CONTENT_TYPE, (_request, payload, done) => {
       done(null, payload);
     });

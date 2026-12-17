@@ -3,15 +3,15 @@ import type { Database } from '../../database/database.ts';
 export interface FolderShare {
   id: number;
   ownerId: number;
-  /** Pasta no espaço pessoal do dono. */
+  /** Folder in the owner's personal space. */
   path: string;
-  /** Com quem está partilhada. */
+  /** Who it's shared with. */
   userId: number;
   canEdit: boolean;
   createdAt: string;
 }
 
-/** Uma partilha com os nomes das pessoas (para mostrar na app). */
+/** A share with people's names (for display in the app). */
 export interface FolderShareWithNames extends FolderShare {
   ownerName: string;
   userName: string;
@@ -45,7 +45,7 @@ const SELECT_WITH_NAMES = `
   JOIN users o ON o.id = s.owner_id
   JOIN users u ON u.id = s.user_id`;
 
-/** Acesso à tabela `folder_shares`. Só SQL aqui. */
+/** Access to the `folder_shares` table. SQL only here. */
 export class SharesRepository {
   private readonly db: Database;
 
@@ -53,7 +53,7 @@ export class SharesRepository {
     this.db = db;
   }
 
-  /** Cria a partilha, ou muda a permissão se já existir para essa pessoa e pasta. */
+  /** Creates the share, or changes the permission if one already exists for that person and folder. */
   upsert(share: Omit<FolderShare, 'id'>): FolderShareWithNames {
     this.db
       .prepare(
@@ -73,7 +73,7 @@ export class SharesRepository {
     return row ? toShare(row) : null;
   }
 
-  /** Partilhas criadas por [ownerId]. */
+  /** Shares created by [ownerId]. */
   listByOwner(ownerId: number): FolderShareWithNames[] {
     const rows = this.db
       .prepare(`${SELECT_WITH_NAMES} WHERE s.owner_id = ? ORDER BY s.path, u.username`)
@@ -81,7 +81,7 @@ export class SharesRepository {
     return rows.map(toShare);
   }
 
-  /** Pastas partilhadas COM [userId]. */
+  /** Folders shared WITH [userId]. */
   listForUser(userId: number): FolderShareWithNames[] {
     const rows = this.db
       .prepare(`${SELECT_WITH_NAMES} WHERE s.user_id = ? ORDER BY o.username, s.path`)

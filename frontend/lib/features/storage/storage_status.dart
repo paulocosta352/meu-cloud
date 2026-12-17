@@ -1,4 +1,4 @@
-/// Estado do armazenamento (espelha a resposta de GET /storage).
+/// Storage status (mirrors the GET /storage response).
 class StorageStatus {
   const StorageStatus({
     required this.path,
@@ -19,7 +19,7 @@ class StorageStatus {
     required this.computedAt,
   });
 
-  /// Pasta no servidor onde estão os ficheiros (só vem para admins).
+  /// Server folder where the files live (only sent to admins).
   final String? path;
   final int diskTotal;
   final int diskFree;
@@ -31,19 +31,19 @@ class StorageStatus {
   final int sharedFiles;
   final int userCount;
 
-  /// Limite de toda a cloud em bytes; `null` = sem limite.
+  /// Limit for the whole cloud in bytes; `null` = unlimited.
   final int? cloudQuota;
   final int myBytes;
   final int myFiles;
 
-  /// Limite do meu espaço pessoal; `null` = sem limite.
+  /// Limit for my personal space; `null` = unlimited.
   final int? myQuota;
 
-  /// Uso por utilizador (só vem para admins; vazio caso contrário).
+  /// Usage per user (only sent to admins; empty otherwise).
   final List<UserUsage> users;
   final DateTime computedAt;
 
-  /// Espaço do disco ocupado por outras coisas que não a cloud.
+  /// Disk space used by things other than the cloud.
   int get otherUsed => (diskUsed - cloudUsed).clamp(0, diskUsed);
 
   factory StorageStatus.fromJson(Map<String, dynamic> json) {
@@ -89,7 +89,7 @@ class UserUsage {
   final int bytes;
   final int files;
 
-  /// Limite do espaço pessoal; `null` = sem limite.
+  /// Personal space limit; `null` = unlimited.
   final int? quotaBytes;
 
   factory UserUsage.fromJson(Map<String, dynamic> json) => UserUsage(

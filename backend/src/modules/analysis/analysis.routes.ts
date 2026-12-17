@@ -13,8 +13,8 @@ const scope = {
 type ScopeQuery = { space: Space; share?: number; external?: number };
 
 /**
- * /api/v1/analysis — análise de espaço do espaço indicado (como nas rotas de ficheiros:
- * `space`, `share` ou `external`). Para apagar duplicados usa-se o `POST /files/trash` normal.
+ * /api/v1/analysis — storage analysis of the given space (as in the file routes:
+ * `space`, `share` or `external`). Duplicates are deleted with the regular `POST /files/trash`.
  */
 export function analysisRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -34,7 +34,7 @@ export function analysisRoutes(container: Container, guards: AuthGuards): Fastif
         reply.status(202).send(await analysis.start(resolveContext(container, request))),
     );
 
-    // Tamanho de cada subpasta de `path` (da última análise), para ir entrando nelas.
+    // Size of each subfolder of `path` (from the last analysis), for drilling down.
     app.get<{ Querystring: ScopeQuery & { path?: string } }>(
       '/folders',
       {

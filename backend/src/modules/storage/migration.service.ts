@@ -16,17 +16,17 @@ export interface MigrationStatus {
   copiedBytes: number;
   totalFiles: number;
   copiedFiles: number;
-  /** Ficheiro a ser copiado agora (relativo à raiz). */
+  /** File being copied right now (relative to the root). */
   current: string | null;
-  /** Mensagem do erro, se `failed`. */
+  /** Error message, if `failed`. */
   error: string | null;
   startedAt: string | null;
   finishedAt: string | null;
-  /** Última mudança: a cópia antiga continua aqui até o admin a apagar. */
+  /** Last switch: the old copy stays here until the admin deletes it. */
   previous: { path: string; migratedAt: string | null } | null;
 }
 
-/** Um ficheiro a copiar: caminho relativo e tamanho no início da cópia. */
+/** A file to copy: relative path and size at the start of the copy. */
 interface ManifestEntry {
   rel: string;
   size: number;
@@ -35,12 +35,12 @@ interface ManifestEntry {
 export interface MigrationDeps {
   layout: StorageLayout;
   db: Database;
-  /** Ficheiro da BD (só se copia se estiver DENTRO do armazenamento). */
+  /** DB file (only copied if it's INSIDE the storage). */
   databaseFile: string;
   settings: SettingsFile;
-  /** STORAGE_DIR no ambiente: aí quem manda é o ambiente, não se pode mudar daqui. */
+  /** STORAGE_DIR in the environment: the environment is in charge, it can't be changed from here. */
   storageFixedByEnv: boolean;
-  /** Chamado no fim, com a nova pasta: o servidor reabre tudo a partir dela. */
+  /** Called at the end with the new folder: the server reopens everything from it. */
   onSwitch?: (newRoot: string) => void | Promise<void>;
 }
 
@@ -60,11 +60,11 @@ const IDLE: MigrationStatus = {
 };
 
 /**
- * Muda a cloud para outro disco: COPIA tudo, VERIFICA e só depois passa a usar o disco novo.
- * O antigo fica intacto (para voltar atrás, se for preciso); o admin apaga-o quando quiser.
+ * Moves the cloud to another disk: COPIES everything, VERIFIES it and only then switches to the new disk.
+ * The old one stays intact (to roll back if needed); the admin deletes it whenever they like.
  *
- * Durante a cópia a cloud fica só de leitura ([readOnly]): ver e descarregar continua a
- * funcionar, mas nada muda no disco antigo a meio da cópia.
+ * During the copy the cloud is read-only ([readOnly]): browsing and downloading keep
+ * working, but nothing changes on the old disk mid-copy.
  */
 export class MigrationService {
   private readonly deps: MigrationDeps;
@@ -75,7 +75,7 @@ export class MigrationService {
     this.deps = deps;
   }
 
-  /** Chamado quando a cópia acaba bem (o servidor define-o ao arrancar). */
+  /** Called when the copy succeeds (the server sets it at startup). */
   set onSwitch(fn: MigrationDeps['onSwitch']) {
     this.deps.onSwitch = fn;
   }
@@ -88,12 +88,12 @@ export class MigrationService {
     return { ...this.status, previous };
   }
 
-  /** A cloud está a mudar de disco: não se aceitam alterações. */
+  /** The cloud is switching disks: no changes accepted. */
   get readOnly(): boolean {
     return this.status.state === 'copying' || this.status.state === 'verifying';
   }
 
-  /** Começa a mudança para [dir] (corre em segundo plano; acompanhar com [current]). */
+  /** Starts the switch to [dir] (runs in the background; follow with [current]). */
   start(dir: string): MigrationStatus {
     if (this.readOnly) throw new AppError('MIGRATION_RUNNING');
     if (this.deps.storageFixedByEnv) {
@@ -109,18 +109,18 @@ export class MigrationService {
       to,
       startedAt: new Date().toISOString(),
     };
-    // Em segundo plano: o pedido responde já e a app vai perguntando como vai.
+    // In the background: the request responds immediately and the app polls for progress.
     void this.run(from, to);
     return this.current;
   }
 
-  /** Pára a meio: apaga o que já se copiou e volta tudo ao normal (o disco antigo nunca mudou). */
+  /** Stops midway: deletes what was copied and restores everything (the old disk never changed). */
   cancel(): void {
     if (!this.readOnly) throw new AppError('MIGRATION_NOT_RUNNING');
     this.cancelled = true;
   }
 
-  /** Esquece o resultado da última mudança (a cópia antiga não é apagada, só deixa de aparecer). */
+  /** Forgets the last switch's result (the old copy isn't deleted, just no longer shown). */
   dismiss(): void {
     if (this.readOnly) return;
     this.status = { ...IDLE };
@@ -137,7 +137,7 @@ export class MigrationService {
       const rel = path.relative(b, a);
       return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
     };
-    // Copiar para dentro de si própria (ou para uma pasta que a contém) nunca acabava.
+    // Copying into itself (or into a folder that contains it) would never finish.
     if (inside(to, from) || inside(from, to)) {
       throw new AppError('STORAGE_PATH_INVALID', { key: 'error.storageSameOrInside' });
     }
@@ -155,7 +155,7 @@ export class MigrationService {
     return to;
   }
 
-  /** Ficheiros da BD (copiados à parte, de forma consistente). */
+  /** DB files (copied separately, consistently). */
   private isDatabaseFile(rel: string): boolean {
     const db = path.relative(this.deps.layout.root, this.deps.databaseFile);
     return rel === db || rel === `${db}-wal` || rel === `${db}-shm` || rel === `${db}-journal`;
@@ -169,7 +169,7 @@ export class MigrationService {
         if (entry.isDirectory()) await walk(full);
         else if (entry.isFile()) {
           const rel = path.relative(root, full);
-          // O marcador é escrito no fim (só um disco completo o tem); a BD vai à parte.
+          // The marker is written at the end (only a complete disk has it); the DB is copied separately.
           if (rel === MARKER_FILENAME || this.isDatabaseFile(rel)) continue;
           out.push({ rel, size: (await fsp.stat(full)).size });
         }
@@ -190,17 +190,17 @@ export class MigrationService {
         this.status.current = f.rel;
         const target = path.join(to, f.rel);
         await fsp.mkdir(path.dirname(target), { recursive: true });
-        // Mantém as datas: a lista de "recentes" e a ordenação continuam iguais.
+        // Preserve timestamps: the "recent" list and sorting stay the same.
         await fsp.copyFile(path.join(from, f.rel), target);
         const stat = await fsp.stat(path.join(from, f.rel));
         await fsp.utimes(target, stat.atime, stat.mtime);
         this.status.copiedFiles++;
         this.status.copiedBytes += f.size;
       }
-      // Pastas vazias também contam (ex.: uma pasta criada sem nada dentro).
+      // Empty folders count too (e.g. a folder created with nothing inside).
       await this.copyEmptyDirs(from, to);
 
-      // A BD: cópia consistente mesmo com ela aberta (VACUUM INTO).
+      // The DB: a consistent copy even while it's open (VACUUM INTO).
       const dbRel = path.relative(from, this.deps.databaseFile);
       const dbInside = !dbRel.startsWith('..') && !path.isAbsolute(dbRel);
       if (dbInside) {
@@ -222,7 +222,7 @@ export class MigrationService {
         throw new Error('A base de dados não foi copiada');
       }
 
-      // Só um disco completo e verificado recebe o marcador.
+      // Only a complete, verified disk receives the marker.
       fs.copyFileSync(path.join(from, MARKER_FILENAME), path.join(to, MARKER_FILENAME));
       this.deps.settings.save({
         storageDir: to,

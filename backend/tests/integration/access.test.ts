@@ -19,7 +19,7 @@ beforeAll(() => {
   domainPair = makeCert([DOMAIN], 30);
 });
 
-/** Ocupa a porta 80 (se der) para o serviço nunca a abrir a sério nos testes. */
+/** Occupies port 80 (if possible) so the service never really opens it in tests. */
 function block80(): Promise<() => Promise<void>> {
   return new Promise((resolve) => {
     const s = net.createServer();
@@ -28,7 +28,7 @@ function block80(): Promise<() => Promise<void>> {
   });
 }
 
-/** Tailscale falsa: "ligada, com HTTPS", e o `cert` escreve o certificado de teste. */
+/** Fake Tailscale: "connected, with HTTPS", and `cert` writes the test certificate. */
 function readyTailscale(): Tailscale {
   const runner: Runner = async (_cmd, args) => {
     if (args[0] === 'status') {
@@ -48,7 +48,7 @@ function readyTailscale(): Tailscale {
   return new Tailscale(runner, 'linux');
 }
 
-// Só um ficheiro de teste de cada vez mexe na porta 80.
+// Only one test file at a time touches port 80.
 const releasePort80 = await acquirePort80Lock();
 afterAll(() => releasePort80());
 

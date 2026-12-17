@@ -60,7 +60,7 @@ describe('saúde dos discos (rotas)', () => {
 
     it('depois disso devolve a última verificação sem ler os discos outra vez', async () => {
       const first = (await get('', admin)).json();
-      t.probes.poolList = [degraded]; // mudança que só uma nova verificação veria
+      t.probes.poolList = [degraded]; // a change only a new check would see
       const second = (await get('', admin)).json();
       expect(second.checkedAt).toBe(first.checkedAt);
       expect(second.pools).toEqual([]);

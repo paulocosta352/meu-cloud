@@ -20,7 +20,7 @@ Map<String, dynamic> _arb(String lang) =>
 Set<String> _keys(Map<String, dynamic> arb) =>
     arb.keys.where((k) => !k.startsWith('@')).toSet();
 
-/// Nomes dos {parâmetros} de uma frase (dentro de plurais também).
+/// Names of the {parameters} of a message (inside plurals too).
 Set<String> _params(String text) =>
     RegExp(r'\{(\w+)[,}]').allMatches(text).map((m) => m[1]!).toSet();
 
@@ -37,10 +37,10 @@ void main() {
 
     for (final lang in languages) {
       test('$lang não tem nomes de frases repetidos', () {
-        // No JSON, um nome repetido "ganha" ao anterior sem dar erro: uma frase perdia-se.
+        // In JSON a repeated key silently "wins" over the previous one: a message would be lost.
         final text = File('lib/l10n/app_$lang.arb').readAsStringSync();
         final names = RegExp(
-          // Só as frases (nível de cima: 2 espaços), não o que está dentro dos "@nome".
+          // Only the messages (top level: 2 spaces), not what's inside the "@name" entries.
           r'^  "([^"@][^"]*)"\s*:',
           multiLine: true,
         ).allMatches(text).map((m) => m[1]!).toList();

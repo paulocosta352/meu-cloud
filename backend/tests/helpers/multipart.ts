@@ -7,8 +7,8 @@ export interface MultipartFile {
 }
 
 /**
- * Constrói à mão um corpo multipart/form-data (o formato que a app usa para enviar
- * ficheiros), para usar com `app.inject()` nos testes.
+ * Builds a multipart/form-data body by hand (the format the app uses to upload
+ * files), for use with `app.inject()` in tests.
  */
 export function multipart(
   files: MultipartFile[],

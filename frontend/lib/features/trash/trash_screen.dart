@@ -8,9 +8,9 @@ import '../../l10n/l10n.dart';
 import '../../theme/fade_switch.dart';
 import '../../theme/app_theme.dart';
 
-/// Lixo de um espaço. Os itens são apagados de vez automaticamente ao fim do prazo
-/// definido no servidor (TRASH_RETENTION_HOURS).
-/// Permite selecionar (um a um ou todos), restaurar, apagar de vez e esvaziar.
+/// A space's Trash. Items are permanently deleted automatically after the period
+/// configured on the server (TRASH_RETENTION_HOURS).
+/// Supports selecting (one by one or all), restoring, deleting permanently and emptying.
 class TrashScreen extends StatefulWidget {
   const TrashScreen({
     super.key,
@@ -22,7 +22,7 @@ class TrashScreen extends StatefulWidget {
   final TrashRepository trash;
   final Space space;
 
-  /// Hora atual (injetável nos testes).
+  /// Current time (injectable in tests).
   final DateTime Function() clock;
 
   @override
@@ -36,7 +36,7 @@ class _TrashScreenState extends State<TrashScreen> {
   bool _busy = false;
   final _selected = <int>{};
 
-  /// Houve restauros: o ecrã de ficheiros deve recarregar ao voltar.
+  /// Items were restored: the files screen should reload on return.
   bool _changed = false;
 
   @override

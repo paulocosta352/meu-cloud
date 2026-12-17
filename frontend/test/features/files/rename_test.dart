@@ -100,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openRename(tester, 'foto.jpg');
-    await tester.tap(find.text('Guardar')); // sem mudar
+    await tester.tap(find.text('Guardar')); // unchanged
     await tester.pumpAndSettle();
 
     expect(api.requests.where((r) => r.path == '/files/rename'), isEmpty);

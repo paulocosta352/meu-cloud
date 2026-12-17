@@ -50,7 +50,7 @@ describe('apagar a própria conta', () => {
     };
     expect(favs.n).toBe(0);
 
-    // A sessão deixa de servir e já não se entra com o nome.
+    // The session stops working and the username can no longer sign in.
     const me = await t.app.inject({ method: 'GET', url: `${API}/auth/me`, headers: ana.auth });
     expect(me.statusCode).toBe(401);
     const login = await t.app.inject({

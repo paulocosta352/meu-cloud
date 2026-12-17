@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
- * Gera o manifesto das atualizações (latest.json) e a sua assinatura (latest.json.sig).
+ * Generates the update manifest (latest.json) and its signature (latest.json.sig).
  *
  *   UPDATE_SIGNING_KEY="<PEM pkcs8 Ed25519>" \
  *     node packaging/release-manifest.mjs --dir out --version 1.2.0 \
- *       --base-url https://github.com/<dono>/meu-cloud-releases/releases/download/v1.2.0 \
- *       [--notes-file notas.md]
+ *       --base-url https://github.com/<owner>/meu-cloud-releases/releases/download/v1.2.0 \
+ *       [--notes-file notes.md]
  *
- * O servidor instalado descarrega o latest.json, confirma a assinatura com a chave pública
- * embutida e só depois descarrega o instalador do seu sistema, verificando o SHA-256 indicado.
- * Assim, mesmo quem conseguisse escrever no repositório público não conseguia fazer instalar
- * uma versão falsa: sem a chave privada (só nos segredos do GitHub) a assinatura falha.
+ * The installed server downloads latest.json, verifies the signature with the embedded
+ * public key, and only then downloads the installer for its OS, checking the listed SHA-256.
+ * So even someone with write access to the public repository couldn't get a fake version
+ * installed: without the private key (kept only in GitHub secrets) the signature fails.
  *
- * A assinatura é sobre os bytes exatos do latest.json (Ed25519, base64 no .sig).
+ * The signature covers the exact bytes of latest.json (Ed25519, base64 in the .sig).
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ function arg(name, fallback) {
   return process.argv[i + 1];
 }
 
-/** Nome do ficheiro -> plataforma (sistema-formato-arquitetura) que o servidor procura. */
+/** File name -> platform (os-format-arch) the server looks for. */
 export function platformOf(file) {
   const rules = [
     [/^MeuCloud-Setup-.+-x64\.exe$/, 'windows-x64'],
@@ -73,7 +73,7 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
   const key = crypto.createPrivateKey(pem);
   const signature = crypto.sign(null, json, key).toString('base64');
 
-  // Confirma com a chave pública derivada antes de publicar (apanha um segredo mal colado).
+  // Verifies with the derived public key before publishing (catches a badly pasted secret).
   if (!crypto.verify(null, json, crypto.createPublicKey(key), Buffer.from(signature, 'base64'))) {
     throw new Error('A assinatura não confirma');
   }

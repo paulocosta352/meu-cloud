@@ -1,4 +1,4 @@
-/// JSON de exemplo da API `/analysis`, partilhado pelos testes.
+/// Sample JSON of the `/analysis` API, shared by the tests.
 Map<String, dynamic> analyzedFileJson(
   String path,
   int size, {

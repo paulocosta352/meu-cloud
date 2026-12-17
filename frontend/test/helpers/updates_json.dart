@@ -1,4 +1,4 @@
-/// JSON de GET /admin/updates para os testes.
+/// JSON of GET /admin/updates for the tests.
 Map<String, dynamic> updatesJson({
   String current = '0.2.0',
   String? latest,

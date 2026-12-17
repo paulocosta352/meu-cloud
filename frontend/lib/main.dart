@@ -45,10 +45,10 @@ import 'features/legal/legal.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/onboarding/onboarding_settings.dart';
 
-/// Endereço inicial do servidor (alterável com --dart-define=API_URL=...).
-/// Telemóvel: por defeito, o IP fixo do servidor na rede privada Tailscale;
-/// o utilizador pode mudá-lo no ecrã de login (fica guardado).
-/// Browser: o próprio servidor que serviu a página (o site e a API vêm do mesmo sítio).
+/// Initial server address (override with --dart-define=API_URL=...).
+/// Mobile: defaults to the server's fixed IP on the private Tailscale network;
+/// the user can change it on the login screen (it is saved).
+/// Browser: the server that served the page (site and API share the same origin).
 const _apiUrlOverride = String.fromEnvironment('API_URL');
 const _mobileDefaultApiUrl = 'http://100.116.60.28:3000';
 
@@ -57,12 +57,12 @@ String get apiUrl {
   return kIsWeb ? Uri.base.origin : _mobileDefaultApiUrl;
 }
 
-/// Traduções da app (Material incluído) e as línguas que existem.
+/// App translations (including Material) and the available languages.
 const _localizationsDelegates = appLocalizationsDelegates;
 const _supportedLocales = AppLocalizations.supportedLocales;
 
-/// Aplica a língua escolhida (ou a do dispositivo): às frases fora dos ecrãs e às
-/// mensagens de erro do servidor.
+/// Applies the chosen (or device) language to strings outside screens and to
+/// server error messages.
 Locale _applyLocale(ApiClient api, String? chosen, List<Locale>? device) {
   final locale = resolveLocale(chosen, device);
   strings = lookupAppLocalizations(locale);
@@ -81,18 +81,18 @@ Future<void> main() async {
     language.load(),
     theme.load(),
     onboarding.load(),
-  ]); // independentes: ao mesmo tempo
+  ]); // independent: run concurrently
   _applyLocale(
     api,
     language.value,
     WidgetsBinding.instance.platformDispatcher.locales,
   );
 
-  // Link público (web): /s/<token> abre a página do link, sem login.
+  // Public link (web): /s/<token> opens the link page, no login.
   final shared = kIsWeb
       ? RegExp(r'^/s/([\w.-]+)$').firstMatch(Uri.base.path)
       : null;
-  // Pedido de ficheiros (web): /r/<token> abre a página para enviar, sem login.
+  // File request (web): /r/<token> opens the upload page, no login.
   final requested = kIsWeb
       ? RegExp(r'^/r/([\w.-]+)$').firstMatch(Uri.base.path)
       : null;
@@ -143,7 +143,7 @@ Future<void> main() async {
   final links = LinksRepository(api);
   final shares = SharesRepository(api);
   final favorites = FavoritesRepository(api);
-  // Backup automático de fotos: só no Android (na web não há galeria).
+  // Automatic photo backup: Android only (no gallery on the web).
   PhotoBackup? backup;
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
     backup = PhotoBackup(
@@ -196,25 +196,25 @@ class MeuCloudApp extends StatefulWidget {
   final ApiClient api;
   final AuthRepository auth;
 
-  /// Assistente inicial (servidor ainda por configurar). `null` nos testes.
+  /// Setup wizard (server not configured yet). `null` in tests.
   final SetupRepository? setup;
   final FilesRepository files;
 
-  /// Língua escolhida em "A minha conta" (null nos testes: a do dispositivo).
+  /// Language chosen in "My account" (null in tests: the device language).
   final LanguageSettings? language;
 
-  /// Tema escolhido em "A minha conta" (null nos testes: o do dispositivo).
+  /// Theme chosen in "My account" (null in tests: the device theme).
   final ThemeSettings? theme;
 
-  /// Tutorial de boas-vindas já visto neste aparelho (null nos testes: não aparece).
+  /// Whether the welcome tutorial was seen on this device (null in tests: not shown).
   final OnboardingSettings? onboarding;
   final StorageRepository? storage;
   final TrashRepository? trash;
 
-  /// `null` na web (o servidor é o que serviu a página).
+  /// `null` on the web (the server is the one that served the page).
   final ServerSettings? server;
 
-  /// `null` na web e nos testes.
+  /// `null` on the web and in tests.
   final PhotoBackup? backup;
   final LinksRepository? links;
   final SharesRepository? shares;
@@ -225,16 +225,16 @@ class MeuCloudApp extends StatefulWidget {
 }
 
 class _MeuCloudAppState extends State<MeuCloudApp> {
-  /// O cofre (a chave só existe na memória enquanto está aberto).
+  /// The vault (the key only exists in memory while it is unlocked).
   late final _vault = VaultRepository(widget.api);
 
-  /// Sem [MeuCloudApp.language] (testes): sempre a língua do dispositivo.
+  /// Without [MeuCloudApp.language] (tests): always the device language.
   final _deviceLanguage = ValueNotifier<String?>(null);
   final _deviceTheme = ThemeSettings();
   User? _user;
   bool _restoring = true;
 
-  /// O servidor ainda não está configurado: mostra o assistente.
+  /// The server isn't configured yet: show the setup wizard.
   SetupStatus? _setup;
   AppLifecycleListener? _lifecycle;
 
@@ -242,16 +242,16 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
   void initState() {
     super.initState();
     _start();
-    // Ao voltar à app, o backup faz uma passagem (as fotos novas vão logo).
+    // When returning to the app, the backup runs a pass (new photos upload right away).
     if (widget.backup != null) {
       _lifecycle = AppLifecycleListener(onResume: widget.backup!.resumed);
     }
   }
 
-  /// Primeiro: o servidor já está configurado? Depois: há uma sessão guardada?
+  /// First: is the server configured? Then: is there a saved session?
   Future<void> _start() async {
-    // As duas perguntas ao servidor vão ao mesmo tempo (uma ida e volta em vez de
-    // duas); a sessão só se usa se o servidor não precisar do assistente.
+    // Both server queries run concurrently (one round trip instead of
+    // two); the session is only used if the server doesn't need the wizard.
     final session = widget.auth.restoreSession();
     if (await _checkSetup()) {
       session.ignore();
@@ -270,8 +270,8 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     });
   }
 
-  /// Pergunta ao servidor se precisa do assistente; se sim, mostra-o. Sem rede ou com um
-  /// servidor antigo, segue para o login como sempre.
+  /// Asks the server whether it needs the setup wizard; if so, shows it. With no network or an
+  /// older server, proceeds to login as usual.
   Future<bool> _checkSetup() async {
     final setup = widget.setup;
     if (setup == null) return false;
@@ -302,7 +302,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     _loadPublicUrl();
   }
 
-  /// O endereço público do servidor, para os links partilhados (sem ele, usa-se o de agora).
+  /// The server's public address, for shared links (without it, the current one is used).
   Future<void> _loadPublicUrl() async {
     try {
       final data = await widget.api.get('/access/public-url');
@@ -319,14 +319,14 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     setState(() => _user = null);
   }
 
-  /// Apaga a conta no servidor; se correr bem, termina a sessão como no "Sair".
+  /// Deletes the account on the server; on success, logs out as with "Sign out".
   Future<void> _deleteAccount(String password) async {
     await widget.auth.deleteAccount(password);
     await _logout();
   }
 
-  /// O ecrã a mostrar agora. É chamado DENTRO do ListenableBuilder: assim,
-  /// quando o tutorial é marcado como visto, a app passa logo para os ficheiros.
+  /// The screen to show now. Called INSIDE the ListenableBuilder so that, when
+  /// the tutorial is marked as seen, the app moves straight to the files.
   Widget _currentScreen() {
     final Widget screen;
     if (_restoring) {
@@ -347,7 +347,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onServerReady: _checkSetup,
       );
     } else if (!_user!.legalAccepted) {
-      // Conta antiga ou Termos novos: aceitar antes de continuar.
+      // Older account or new Terms: accept before continuing.
       screen = LegalGateScreen(
         load: widget.auth.legalText,
         onAccept: () async {
@@ -357,7 +357,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
         onLogout: _logout,
       );
     } else if (widget.onboarding?.value == false) {
-      // Primeira vez neste aparelho: o tutorial antes da lista de ficheiros.
+      // First time on this device: the tutorial before the file list.
       screen = OnboardingScreen(
         isAdmin: _user!.isAdmin,
         photoBackup: widget.backup != null,
@@ -402,8 +402,8 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
 
   @override
   Widget build(BuildContext context) {
-    // Muda de língua sem reiniciar: a app é reconstruída com a nova.
-    // ... e de tema, também sem reiniciar.
+    // Switches language without restarting: the app rebuilds with the new one.
+    // ... and theme, also without restarting.
     final language = widget.language ?? _deviceLanguage;
     return ListenableBuilder(
       listenable: Listenable.merge([
@@ -422,7 +422,7 @@ class _MeuCloudAppState extends State<MeuCloudApp> {
     themeMode: (widget.theme ?? _deviceTheme).value,
     localizationsDelegates: _localizationsDelegates,
     supportedLocales: _supportedLocales,
-    // Escolhida em "A minha conta" ou, por defeito, a do dispositivo.
+    // Chosen in "My account" or, by default, the device setting.
     locale: chosen == null ? null : Locale(chosen),
     localeListResolutionCallback: (preferred, _) =>
         _applyLocale(widget.api, null, preferred),

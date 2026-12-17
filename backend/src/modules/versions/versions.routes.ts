@@ -14,7 +14,7 @@ const pathProperty = { type: 'string', minLength: 1, maxLength: 4096 } as const;
 
 type Query = { space: Space; share?: number; external?: number; path: string };
 
-/** /api/v1/versions — versões anteriores de um ficheiro: listar, descarregar, restaurar. */
+/** /api/v1/versions — previous versions of a file: list, download, restore. */
 export function versionsRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { versionsService: versions } = container;
@@ -59,7 +59,7 @@ export function versionsRoutes(container: Container, guards: AuthGuards): Fastif
       },
     );
 
-    // Restaurar mexe no ficheiro: exige poder editar (numa pasta partilhada).
+    // Restoring modifies the file: requires edit access (in a shared folder).
     app.post<{ Querystring: Omit<Query, 'path'>; Body: { path: string; id: number } }>(
       '/restore',
       {

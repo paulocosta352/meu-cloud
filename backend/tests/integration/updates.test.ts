@@ -3,7 +3,7 @@ import { AppError } from '../../src/errors/app-error.ts';
 import type { UpdateStatus } from '../../src/modules/updates/updates.service.ts';
 import { API, createTestApp, type TestContext, type TestUser } from '../helpers/test-app.ts';
 
-// SEGURANÇA: o serviço de atualizações é simulado (spyOn). Nada de rede nem de instaladores.
+// SAFETY: the updates service is mocked (spyOn). No network, no installers.
 
 const BASE = `${API}/admin/updates`;
 

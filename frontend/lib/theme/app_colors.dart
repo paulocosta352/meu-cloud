@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// **O único sítio com valores de cor da app.** Para afinar ou acrescentar uma
-/// cor, muda-se aqui (com a versão clara e a escura) e os ecrãs usam
-/// `context.appColors.<nome>`.
+/// **The only place with the app's color values.** To tweak or add a
+/// color, change it here (with light and dark versions) and screens use
+/// `context.appColors.<name>`.
 
-/// Cor-base: o Material 3 gera a partir dela as restantes cores dos dois temas.
+/// Seed color: Material 3 derives the remaining colors of both themes from it.
 const Color seedColor = Colors.indigo;
 
-/// Cores próprias da app (estados e pastas), uma versão para cada modo.
+/// App-specific colors (states and folders), one version per mode.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -16,13 +16,13 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.folder,
   });
 
-  /// Correu bem / ligado / saudável.
+  /// Succeeded / online / healthy.
   final Color success;
 
-  /// Atenção (sem ser erro: esse é `colorScheme.error`).
+  /// Warning (not an error: that's `colorScheme.error`).
   final Color warning;
 
-  /// Ícone das pastas e a estrela dos favoritos.
+  /// Folder icon and the favorites star.
   final Color folder;
 
   static const light = AppColors(

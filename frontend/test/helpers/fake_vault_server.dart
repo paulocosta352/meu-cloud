@@ -4,8 +4,8 @@ import 'package:meu_cloud/core/api/api_exception.dart';
 
 import 'fake_api_client.dart';
 
-/// Servidor do cofre em memória, ligado a um [FakeApiClient]: guarda o meta e os blocos
-/// (já encriptados, tal como o servidor real) e responde às rotas `/vault`.
+/// In-memory vault server, wired to a [FakeApiClient]: stores the meta and the blocks
+/// (already encrypted, like the real server) and answers the `/vault` routes.
 class FakeVaultServer {
   FakeVaultServer(this.api) {
     api.responder = _respond;
@@ -14,11 +14,11 @@ class FakeVaultServer {
 
   final FakeApiClient api;
 
-  /// O que o servidor tem guardado (`null` = cofre por criar).
+  /// What the server has stored (`null` = vault not created yet).
   Map<String, dynamic>? meta;
   final Map<String, Uint8List> blobs = {};
 
-  /// Se preenchido, todos os pedidos falham com este erro.
+  /// If set, every request fails with this error.
   ApiException? failWith;
 
   static const _prefix = '/vault/blobs/';

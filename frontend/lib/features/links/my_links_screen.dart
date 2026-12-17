@@ -9,7 +9,7 @@ import '../../theme/fade_switch.dart';
 import '../../core/ui/action_lock.dart';
 import '../../theme/app_theme.dart';
 
-/// "Os meus links": os links públicos criados, para copiar ou revogar.
+/// "My links": the public links created, to copy or revoke.
 class MyLinksScreen extends StatefulWidget {
   const MyLinksScreen({super.key, required this.links, this.now});
 

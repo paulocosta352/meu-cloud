@@ -2,7 +2,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../legal/legal.dart';
 
-/// Em que ponto está a configuração inicial do servidor.
+/// Where the server's initial setup stands.
 class SetupStatus {
   const SetupStatus({required this.needsStorage, required this.needsAdmin});
 
@@ -10,7 +10,7 @@ class SetupStatus {
   final bool needsAdmin;
 }
 
-/// Um disco onde se pode guardar a cloud (espelha a API).
+/// A disk where the cloud can be stored (mirrors the API).
 class SetupDisk {
   const SetupDisk({
     required this.mount,
@@ -41,18 +41,18 @@ class SetupDisk {
   );
 }
 
-/// O assistente inicial do servidor: código, disco e administrador.
+/// The server's setup wizard: code, disk and administrator.
 class SetupRepository {
   SetupRepository(this._api);
 
   final ApiClient _api;
 
-  /// O código mostrado na janela do servidor (guardado depois de confirmado).
+  /// The code shown in the server window (stored once confirmed).
   String? _code;
 
   Map<String, String> get _headers => {'x-setup-code': _code ?? ''};
 
-  /// `null` = o servidor já está configurado (ou é uma versão sem assistente).
+  /// `null` = the server is already set up (or is a version without the wizard).
   Future<SetupStatus?> status() async {
     try {
       final data = await _api.get('/setup/status');
@@ -80,8 +80,8 @@ class SetupRepository {
     ];
   }
 
-  /// Escolhe a pasta. Devolve se ainda falta criar o administrador e se já lá havia uma
-  /// cloud (reinstalação: os ficheiros e contas continuam).
+  /// Chooses the folder. Returns whether the administrator still needs creating and whether a
+  /// cloud was already there (reinstall: files and accounts are kept).
   Future<({bool needsAdmin, bool existing})> chooseStorage(String path) async {
     final data = await _api.post(
       '/setup/storage',
@@ -94,11 +94,11 @@ class SetupRepository {
     );
   }
 
-  /// Texto da Licença ou dos Termos (o assistente também os serve).
+  /// License or Terms text (the wizard serves them too).
   Future<String> legalText(LegalDoc doc, String lang) =>
       loadLegal(_api, doc, lang);
 
-  /// Cria o administrador. Devolve `{token, user}` (a sessão já começa).
+  /// Creates the administrator. Returns `{token, user}` (the session starts right away).
   Future<Map<String, dynamic>> createAdmin({
     required String username,
     required String password,

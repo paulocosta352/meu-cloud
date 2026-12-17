@@ -14,7 +14,7 @@ const _poll = Duration(milliseconds: 50);
 void main() {
   late FakeApiClient api;
 
-  /// Estado que o "servidor" devolve a `GET /analysis` (e a `POST /analysis`, ver [startsAs]).
+  /// State the "server" returns for `GET /analysis` (and `POST /analysis`, see [startsAs]).
   late Map<String, dynamic> status;
   late Map<String, dynamic> startsAs;
   late Map<String, List<Map<String, dynamic>>> folders;
@@ -106,7 +106,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Abre o ecrã sem pumpAndSettle: a barra indeterminada anima para sempre.
+  /// Opens the screen without pumpAndSettle: the indeterminate bar animates forever.
 
   Future<void> pumpScreenKeepingPolling(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -122,7 +122,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
   }
 
-  /// Fecha o ecrã (cancela o temporizador de pedidos periódicos).
+  /// Closes the screen (cancels the periodic request timer).
   Future<void> unmount(WidgetTester tester) =>
       tester.pumpWidget(const SizedBox());
 
@@ -279,7 +279,7 @@ void main() {
       expect(where('GET', '/analysis').length, greaterThan(before));
       expect(find.text('Resumo'), findsOneWidget);
       expect(find.text('Duplicados'), findsOneWidget);
-      // As pastas só se pedem quando termina.
+      // Folders are only requested once it finishes.
       expect(where('GET', '/analysis/folders'), hasLength(1));
       await unmount(tester);
     });
@@ -363,7 +363,7 @@ void main() {
       expect(find.text('Fotos e imagens'), findsOneWidget);
       expect(
         find.text('${formatBytes(2000)} · 2 ficheiro(s)'),
-        findsNWidgets(2), // imagens e a pasta "fotos"
+        findsNWidgets(2), // images and the "fotos" folder
       );
       expect(find.text('Documentos'), findsOneWidget);
     });
@@ -565,7 +565,7 @@ void main() {
         'paths': ['copia/c2.txt', 'copia/c3.txt'],
       });
       expect(r.query, {'space': 'personal'});
-      // O grupo desaparece; o outro fica e a explicação atualiza-se.
+      // The group disappears; the other one stays and the explanation updates.
       expect(find.text('3 cópias de ${formatBytes(100)}'), findsNothing);
       expect(find.text('2 cópias de ${formatBytes(50)}'), findsOneWidget);
       expect(
@@ -599,7 +599,7 @@ void main() {
     testWidgets('apagar uma só cópia deixa o resto do grupo', (tester) async {
       await pumpScreen(tester);
       await openTab(tester, 'Duplicados');
-      // Primeiro botão de apagar de uma cópia (o do "original" também existe).
+      // First delete button of a copy (the "original" one also exists).
       await tester.tap(find.byTooltip('Apagar').at(1));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Apagar'));
@@ -736,7 +736,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('3 cópias de ${formatBytes(100)}'), findsNothing);
 
-      // Nova análise (o servidor devolve de novo o grupo, p. ex. restaurado do Lixo).
+      // New analysis (the server returns the group again, e.g. restored from Trash).
       startsAs = analysisStatusJson('done', result: analysisResult());
       await tester.tap(find.byTooltip('Analisar outra vez'));
       await tester.pumpAndSettle();

@@ -147,7 +147,7 @@ describe('assistente inicial (HTTP)', () => {
     });
     expect(storage.statusCode).toBe(200);
     expect(storage.json()).toMatchObject({ existing: false, needsAdmin: true });
-    // Falta o admin: o assistente ainda não acabou.
+    // No admin yet: the setup assistant hasn't finished.
     await new Promise((r) => setTimeout(r, 20));
     expect(onDone).not.toHaveBeenCalled();
 

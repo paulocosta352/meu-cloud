@@ -46,7 +46,7 @@ describe('quotas', () => {
     });
   const storage = (who: TestUser, query = '') =>
     t.app.inject({ url: `${API}/storage${query}`, headers: who.auth });
-  /** Ficheiros (incluindo temporários .part) que ficaram no disco num espaço. */
+  /** Files (including temporary .part files) left on disk in a space. */
   const filesOnDisk = (dir: string) => (fs.existsSync(dir) ? fs.readdirSync(dir) : []);
 
   describe('definir quotas (admin)', () => {
@@ -103,8 +103,8 @@ describe('quotas', () => {
     });
 
     it('limite exato aplicado durante o envio; não fica nenhum ficheiro temporário', async () => {
-      // 1500 bytes passam a verificação do Content-Length (folga do multipart),
-      // mas o limitador corta o envio ao passar dos 1000.
+      // 1500 bytes pass the Content-Length check (multipart slack),
+      // but the limiter cuts the upload once it exceeds 1000.
       await setUserQuota(admin, ana.user.id, 1000);
       const res = await upload(ana, [file(1500)]);
       expect(res.statusCode).toBe(413);
@@ -165,7 +165,7 @@ describe('quotas', () => {
 
   describe('cache do uso', () => {
     it('/storage reflete os envios sem recalcular', async () => {
-      await storage(ana); // preenche a cache
+      await storage(ana); // fills the cache
       await upload(ana, [file(300)]);
       expect((await storage(ana)).json().me).toMatchObject({ bytes: 300, files: 1 });
     });
@@ -174,7 +174,7 @@ describe('quotas', () => {
       await storage(ana);
       fs.mkdirSync(t.container.layout.userDir(ana.user.id), { recursive: true });
       fs.writeFileSync(`${t.container.layout.userDir(ana.user.id)}/externo.txt`, '1234');
-      expect((await storage(ana)).json().me.bytes).toBe(0); // ainda da cache
+      expect((await storage(ana)).json().me.bytes).toBe(0); // still from the cache
       expect((await storage(ana, '?refresh=true')).json().me.bytes).toBe(4);
     });
 

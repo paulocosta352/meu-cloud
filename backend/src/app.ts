@@ -45,11 +45,11 @@ const MAX_FILES_PER_UPLOAD = 50;
 const TRASH_PURGE_INTERVAL_MS = 60 * 1000;
 
 /**
- * Política de conteúdo da app web (Flutter): só código do próprio servidor. O
- * 'wasm-unsafe-eval' é para o motor gráfico (WebAssembly); nada de scripts de fora.
+ * Content policy for the web app (Flutter): only code from this server itself. The
+ * 'wasm-unsafe-eval' is for the graphics engine (WebAssembly); no third-party scripts.
  */
-// Fora do servidor, a app web só vai buscar os mosaicos do mapa das Fotos (OpenStreetMap) e
-// as fontes de recurso do Flutter (fonts.gstatic.com); o Flutter usa fetch para ambos.
+// Outside the server, the web app only fetches the Photos map tiles (OpenStreetMap) and
+// Flutter's fallback fonts (fonts.gstatic.com); Flutter uses fetch for both.
 export const WEB_CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
@@ -65,27 +65,27 @@ export const WEB_CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-/** Cabeçalhos de segurança de todas as respostas (CSP, clickjacking, Referer, HSTS). */
+/** Security headers for every response (CSP, clickjacking, Referer, HSTS). */
 export function setSecurityHeaders(
   https: boolean,
   set: (name: string, value: string) => void,
 ): void {
   set('Content-Security-Policy', WEB_CSP);
   set('X-Content-Type-Options', 'nosniff');
-  // Não deixa outros sites porem a app numa moldura (clickjacking).
+  // Don't let other sites frame the app (clickjacking).
   set('X-Frame-Options', 'DENY');
-  // Os links públicos têm o token no endereço: não o passar a outros sites.
+  // Public links carry the token in the URL: don't leak it to other sites.
   set('Referrer-Policy', 'no-referrer');
   set('Cross-Origin-Opener-Policy', 'same-origin');
   set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  // Com HTTPS: o browser nunca mais tenta HTTP neste nome (1 ano).
+  // With HTTPS: the browser never tries HTTP on this host again (1 year).
   if (https) set('Strict-Transport-Security', 'max-age=31536000');
 }
 
 /**
- * Constrói a aplicação Fastify (sem a pôr a escutar).
- * Separado do server.ts para os testes poderem criar uma app e fazer pedidos
- * sem abrir portas de rede.
+ * Builds the Fastify application (without starting to listen).
+ * Kept separate from server.ts so tests can create an app and send requests
+ * without opening network ports.
  */
 export async function buildApp(
   container: Container,
@@ -95,7 +95,7 @@ export async function buildApp(
 
   const app = Fastify({
     logger: options.logger ?? false,
-    // Cada pedido recebe um id único, que aparece nos logs e nas respostas de erro.
+    // Every request gets a unique id, shown in the logs and in error responses.
     genReqId: () => crypto.randomUUID(),
   });
 
@@ -103,21 +103,21 @@ export async function buildApp(
   app.addHook('onSend', async (request, reply) => {
     reply.header('X-Request-Id', request.id);
     setSecurityHeaders(request.protocol === 'https', (name, value) => {
-      // Quem já definiu o seu (ex.: ficheiros servidos em sandbox) fica com o dele.
+      // Anything that already set its own (e.g. sandboxed served files) keeps it.
       if (!reply.hasHeader(name)) reply.header(name, value);
     });
   });
 
-  // Respostas comprimidas (brotli ou gzip, conforme o Accept-Encoding) a partir de 1 KB:
-  // listas JSON e a interface web ficam 5-15x mais pequenas. Os ficheiros dos
-  // utilizadores não (sendFile marca-os com no-transform: Range e progresso intactos).
+  // Compressed responses (brotli or gzip, per Accept-Encoding) from 1 KB up:
+  // JSON lists and the web UI get 5-15x smaller. User files are not compressed
+  // (sendFile marks them no-transform: Range and progress stay intact).
   await app.register(compress, { encodings: ['br', 'gzip'], respectNoTransform: true });
 
-  // Interface web (Flutter Web compilado), servida pelo próprio servidor na raiz "/".
+  // Web UI (compiled Flutter Web), served by the server itself at the root "/".
   const serveWebApp = fs.existsSync(path.join(config.webDir, 'index.html'));
   registerErrorHandling(app, { serveWebApp });
   if (serveWebApp) {
-    // preCompressed: se o instalador deixou main.dart.js.br/.gz, envia-os tal e qual.
+    // preCompressed: if the installer left main.dart.js.br/.gz, send them as-is.
     await app.register(fastifyStatic, {
       root: config.webDir,
       wildcard: false,
@@ -139,7 +139,7 @@ export async function buildApp(
 
   const guards = createAuthGuards(app, container.authService);
 
-  // Domínio público "só para links públicos": tudo o resto não existe por esse nome.
+  // Public domain in "public links only" mode: nothing else exists under that name.
   app.addHook('onRequest', async (request) => {
     if (
       container.accessService.isRestrictedHost(request.hostname, request.ip) &&
@@ -149,8 +149,8 @@ export async function buildApp(
     }
   });
 
-  // A mudar de disco: só leitura. Ver e descarregar continua; o resto espera pelo fim
-  // (assim nada muda no disco antigo a meio da cópia). O login também continua.
+  // Switching disks: read-only. Browsing and downloading still work; everything else waits
+  // (so nothing changes on the old disk mid-copy). Login keeps working too.
   const MIGRATION_URL = `${API_PREFIX}/admin/storage/migration`;
   app.addHook('onRequest', async (request) => {
     if (!container.migrationService.readOnly) return;
@@ -189,57 +189,57 @@ export async function buildApp(
   await app.register(fileRequestsRoutes(container, guards), {
     prefix: `${API_PREFIX}/file-requests`,
   });
-  // Sem sessão: quem recebeu um pedido de ficheiros envia por aqui.
+  // No session: whoever received a file request uploads through here.
   await app.register(publicRequestsRoutes(container), {
     prefix: `${API_PREFIX}/public/requests`,
   });
   await app.register(migrationRoutes(container, guards), {
     prefix: `${API_PREFIX}/admin/storage`,
   });
-  // A app pergunta isto ao arrancar: com o servidor já configurado, não há assistente.
+  // The app asks this on startup: once the server is configured, there is no wizard.
   app.get(`${API_PREFIX}/setup/status`, async () => ({ setup: false }));
-  // Sem sessão: a Licença e os Termos (para ler antes de aceitar).
+  // No session: the License and Terms (to read before accepting).
   await app.register(legalRoutes(), { prefix: `${API_PREFIX}/legal` });
-  // Sem sessão: o que vê quem abre um link público.
+  // No session: what someone opening a public link sees.
   await app.register(publicRoutes(container), { prefix: `${API_PREFIX}/public` });
 
-  // A cada minuto: Lixo com mais de 2 h e envios abandonados.
+  // Every minute: Trash older than 2 h and abandoned uploads.
   const purgeTimer = setInterval(() => {
-    // Durante a mudança de disco não se apaga nada (a cópia tem de ficar igual).
+    // Nothing is deleted during a disk switch (the copy must stay identical).
     if (container.migrationService.readOnly) return;
     container.trashService
       .purgeExpired()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar o Lixo'));
-    // Envios retomáveis abandonados há mais de 24 h.
+    // Resumable uploads abandoned for more than 24 h.
     container.uploadsService
       .purgeStale()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar envios abandonados'));
-    // Versões de ficheiros mais antigas do que o prazo.
+    // File versions older than the retention period.
     container.versionsService
       .purgeExpired()
       .catch((err: unknown) => app.log.error({ err }, 'Falha a limpar versões antigas'));
-    // Pedidos de ficheiros expirados.
+    // Expired file requests.
     try {
       container.fileRequestsService.purgeExpired();
     } catch (err) {
       app.log.error({ err }, 'Falha a limpar pedidos de ficheiros expirados');
     }
-    // Backups automáticos à hora marcada (um de cada vez).
+    // Scheduled automatic backups (one at a time).
     try {
       container.backupService.tick();
     } catch (err) {
       app.log.error({ err }, 'Falha a começar o backup automático');
     }
-    // Links públicos expirados.
+    // Expired public links.
     try {
       container.linksService.purgeExpired();
     } catch (err) {
       app.log.error({ err }, 'Falha a limpar links expirados');
     }
   }, TRASH_PURGE_INTERVAL_MS);
-  purgeTimer.unref(); // não impede o processo de terminar
+  purgeTimer.unref(); // doesn't keep the process alive
 
-  // Saúde dos discos: a primeira verificação pouco depois de arrancar, depois a cada N minutos.
+  // Disk health: first check shortly after startup, then every N minutes.
   const healthEvery = config.healthCheckMinutes * 60_000;
   const checkHealth = () => {
     container.healthService
@@ -251,8 +251,8 @@ export async function buildApp(
   healthStart?.unref();
   healthTimer?.unref();
 
-  // Atualizações: procura uma vez por dia e, se o admin ligou o automático, instala às 04:00.
-  // Não corre nos testes (iria à internet).
+  // Updates: check once a day and, if the admin enabled auto-install, install at 04:00.
+  // Doesn't run in tests (it would go to the internet).
   const updatesEvery = process.env.VITEST ? 0 : 3_600_000;
   const checkUpdates = () => {
     container.updatesService

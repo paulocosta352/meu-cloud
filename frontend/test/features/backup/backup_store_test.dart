@@ -12,7 +12,7 @@ void main() {
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('backup_store_test');
     clock = DateTime(2026, 11, 25, 10);
-    // A pasta ainda não existe: o store cria-a quando precisa.
+    // The folder doesn't exist yet: the store creates it when needed.
     store = FileBackupStore(Directory('${tmp.path}/b'), now: () => clock);
   });
   tearDown(() => tmp.delete(recursive: true));
@@ -65,7 +65,7 @@ void main() {
       'f1': const PendingUpload(uploadId: 'u1', size: 9),
     });
     expect((await store.readPending())['f1']?.uploadId, 'u1');
-    // Escrita atómica: não ficam ficheiros temporários.
+    // Atomic write: no temporary files are left behind.
     expect(
       Directory('${tmp.path}/b').listSync().map((e) => e.path),
       everyElement(isNot(endsWith('.tmp'))),
@@ -107,7 +107,7 @@ void main() {
     test('o segundo não consegue; depois de largar, já consegue', () async {
       expect(await store.tryLock(), isTrue);
       expect(await store.tryLock(), isFalse);
-      // Outro processo (outra instância, a mesma pasta) também não.
+      // Another process (another instance, same folder) can't either.
       expect(
         await FileBackupStore(store.dir, now: () => clock).tryLock(),
         isFalse,
@@ -121,7 +121,7 @@ void main() {
       () async {
         expect(await store.tryLock(), isTrue);
         clock = clock.add(const Duration(minutes: 1));
-        expect(await store.tryLock(), isFalse); // ainda "vivo"
+        expect(await store.tryLock(), isFalse); // still "alive"
         clock = clock.add(const Duration(minutes: 5));
         expect(await store.tryLock(), isTrue);
       },

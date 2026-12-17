@@ -6,7 +6,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:meu_cloud/core/api/api_client.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 
-/// Pedido registado pelo [FakeApiClient].
+/// Request recorded by [FakeApiClient].
 class RecordedRequest {
   RecordedRequest(
     this.method,
@@ -23,8 +23,8 @@ class RecordedRequest {
   final Map<String, String>? headers;
 }
 
-/// ApiClient falso: regista os pedidos e devolve respostas preparadas.
-/// O [responder] pode devolver um mapa ou lançar uma excepção.
+/// Fake ApiClient: records requests and returns canned responses.
+/// [responder] may return a map or throw an exception.
 class FakeApiClient implements ApiClient {
   final List<RecordedRequest> requests = [];
   String? currentToken;
@@ -75,7 +75,7 @@ class FakeApiClient implements ApiClient {
     Map<String, dynamic>? query,
   }) => _record(RecordedRequest('DELETE', path, query: query));
 
-  /// Resposta de [getBytes]. Por defeito falha (sem miniatura -> a app mostra o ícone).
+  /// Response of [getBytes]. Fails by default (no thumbnail -> the app shows the icon).
   Future<Uint8List> Function(RecordedRequest request) bytesResponder =
       (_) async => throw const ApiException(
         code: 'PREVIEW_UNAVAILABLE',
@@ -87,7 +87,7 @@ class FakeApiClient implements ApiClient {
   Future<Map<String, dynamic>> putBytes(String path, Uint8List bytes) =>
       _record(RecordedRequest('PUT', path, data: bytes));
 
-  /// Junta a stream e regista como um PUT normal (os testes veem os bytes enviados).
+  /// Collects the stream and records it as a normal PUT (tests see the bytes sent).
   @override
   Future<Map<String, dynamic>> putStream(
     String path,
@@ -108,7 +108,7 @@ class FakeApiClient implements ApiClient {
     return bytesResponder(r);
   }
 
-  /// Pedidos de [getBytes] (à parte, para não mudar as contagens de [requests]).
+  /// [getBytes] requests (kept apart so [requests] counts don't change).
   final List<RecordedRequest> bytesRequests = [];
 
   @override
@@ -140,7 +140,7 @@ class FakeApiClient implements ApiClient {
     return _record(RecordedRequest('UPLOAD', path, query: query, data: files));
   }
 
-  /// Callback de progresso do último pedaço enviado (envio retomável).
+  /// Progress callback of the last uploaded chunk (resumable upload).
   void Function(int sent, int total)? lastChunkProgress;
 
   @override
@@ -152,7 +152,7 @@ class FakeApiClient implements ApiClient {
     void Function(int sent, int total)? onSendProgress,
   }) async {
     lastChunkProgress = onSendProgress;
-    // Lê o pedaço (como faria a rede) e regista quantos bytes eram.
+    // Reads the chunk (as the network would) and records how many bytes it had.
     final bytes = await data.fold<int>(0, (n, c) => n + c.length);
     return _record(
       RecordedRequest(
@@ -164,13 +164,13 @@ class FakeApiClient implements ApiClient {
     );
   }
 
-  /// Callback de progresso recebido no último upload (para simular envio).
+  /// Progress callback received on the last upload (to simulate uploading).
   void Function(int sent, int total)? lastOnProgress;
 
-  /// Bytes que o [download] falso escreve em `savePath`.
+  /// Bytes the fake [download] writes to `savePath`.
   List<int> downloadBytes = [1, 2, 3];
 
-  /// Callback de progresso recebido no último download.
+  /// Progress callback received on the last download.
   void Function(int received, int total)? lastDownloadProgress;
 
   @override

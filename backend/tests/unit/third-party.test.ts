@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error -- script .mjs do empacotamento, sem tipos
+// @ts-expect-error -- untyped .mjs packaging script
 import { licenseAllowed, pubPackages, writeNotices } from '../../../packaging/third-party.mjs';
 
 describe('licenças de terceiros', () => {

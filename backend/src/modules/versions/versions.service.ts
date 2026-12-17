@@ -8,13 +8,13 @@ import { resolveInside, toRelative } from '../../storage/safe-path.ts';
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { FileToServe, SpaceContext } from '../files/files.service.ts';
 
-/** Uma versão anterior de um ficheiro. */
+/** A previous version of a file. */
 export interface FileVersion {
   id: number;
   size: number;
-  /** Data de modificação do ficheiro nessa versão. */
+  /** The file's modification time in that version. */
   modifiedAt: string;
-  /** Quando foi substituído (e passou a versão). */
+  /** When it was replaced (and became a version). */
   createdAt: string;
 }
 
@@ -36,20 +36,20 @@ const toVersion = (r: Row): FileVersion => ({
 });
 
 export interface VersionsOptions {
-  /** Quantas versões guardar por ficheiro (as mais recentes). */
+  /** How many versions to keep per file (the most recent). */
   keep: number;
-  /** Quantos dias guardar cada versão. */
+  /** How many days to keep each version. */
   days: number;
 }
 
 /**
- * Versões de ficheiros: quando um ficheiro é SUBSTITUÍDO (enviar com "Substituir", ou
- * restaurar uma versão), o anterior não se perde: vai para `system/versions/<id>` e pode ser
- * visto, descarregado e restaurado. Guarda as últimas [keep] de cada ficheiro durante [days]
- * dias. As versões não contam para as quotas.
+ * File versions: when a file is REPLACED (uploading with "Replace", or
+ * restoring a version), the previous one isn't lost: it goes to `system/versions/<id>` and can be
+ * viewed, downloaded and restored. Keeps the last [keep] of each file for [days]
+ * days. Versions don't count toward quotas.
  *
- * Ficam associadas ao caminho no espaço do dono: mudar o nome ou mover o ficheiro deixa as
- * versões antigas para trás (são apagadas pelo prazo). Nas pastas de discos não há versões.
+ * They're tied to the path in the owner's space: renaming or moving the file leaves the
+ * old versions behind (they're deleted by retention). Disk folders have no versions.
  */
 export class VersionsService {
   private readonly db: Database;
@@ -70,7 +70,7 @@ export class VersionsService {
     return path.join(this.dir, String(id));
   }
 
-  /** Dono e caminho (relativo ao espaço) de um ficheiro do contexto. */
+  /** Owner and path (relative to the space) of a file in the context. */
   private async locate(ctx: SpaceContext, relPath: string) {
     if (ctx.external) throw new AppError('VERSIONS_UNAVAILABLE');
     const root = await this.layout.rootOf(ctx);
@@ -86,8 +86,8 @@ export class VersionsService {
   }
 
   /**
-   * Guarda o ficheiro que está em [absolute] como versão (move-o para fora do caminho).
-   * Chamado antes de o substituir. Devolve `false` se não havia ficheiro.
+   * Saves the file at [absolute] as a version (moves it out of the path).
+   * Called before replacing it. Returns `false` if there was no file.
    */
   async saveCurrent(ctx: SpaceContext, absolute: string, now = new Date()): Promise<boolean> {
     if (ctx.external) return false;
@@ -118,13 +118,13 @@ export class VersionsService {
     return true;
   }
 
-  /** As versões de um ficheiro, da mais recente para a mais antiga. */
+  /** A file's versions, newest to oldest. */
   async list(ctx: SpaceContext, relPath: string): Promise<FileVersion[]> {
     const { space, ownerId, rel } = await this.locate(ctx, relPath);
     return this.rows(space, ownerId, rel).map(toVersion);
   }
 
-  /** O ficheiro de uma versão, para descarregar. */
+  /** A version's file, for downloading. */
   async file(ctx: SpaceContext, relPath: string, id: number): Promise<FileToServe> {
     const { space, ownerId, rel } = await this.locate(ctx, relPath);
     const row = this.find(space, ownerId, rel, id);
@@ -141,7 +141,7 @@ export class VersionsService {
     };
   }
 
-  /** Volta à versão [id]: o ficheiro atual passa a versão e a escolhida fica no lugar. */
+  /** Reverts to version [id]: the current file becomes a version and the chosen one takes its place. */
   async restore(ctx: SpaceContext, relPath: string, id: number): Promise<void> {
     const { absolute, space, ownerId, rel } = await this.locate(ctx, relPath);
     const row = this.find(space, ownerId, rel, id);
@@ -153,7 +153,7 @@ export class VersionsService {
     this.db.prepare('DELETE FROM file_versions WHERE id = ?').run(row.id);
   }
 
-  /** Apaga as versões com mais de [days] dias (corre de tempos a tempos). */
+  /** Deletes versions older than [days] days (runs periodically). */
   async purgeExpired(now = new Date()): Promise<number> {
     const limit = new Date(now.getTime() - this.options.days * 86_400_000).toISOString();
     const old = this.db
@@ -179,7 +179,7 @@ export class VersionsService {
     return row;
   }
 
-  /** Fica só com as [keep] mais recentes deste ficheiro. */
+  /** Keeps only the [keep] most recent of this file. */
   private async prune(space: Space, ownerId: number | null, rel: string): Promise<void> {
     for (const r of this.rows(space, ownerId, rel).slice(this.options.keep)) {
       await this.remove(r.id);

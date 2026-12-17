@@ -1,17 +1,17 @@
 import path from 'node:path';
 import type { SavedSettings } from './settings-file.ts';
 
-/** Configuração da aplicação, já validada e com os tipos certos. */
+/** Application configuration, already validated and correctly typed. */
 export interface AppConfig {
   port: number;
   host: string;
-  /** Pasta raiz do armazenamento (em produção: o volume redundante do DAS). */
+  /** Storage root folder (in production: the DAS redundant volume). */
   storageDir: string;
-  /** Pasta das definições que o servidor gere sozinho (settings.json). */
+  /** Folder for the settings the server manages itself (settings.json). */
   configDir: string;
-  /** STORAGE_DIR veio do ambiente (.env, Docker): mudar de disco tem de ser feito lá. */
+  /** STORAGE_DIR came from the environment (.env, Docker): disk switches must be done there. */
   storageFromEnv: boolean;
-  /** Ficheiro SQLite, ou ':memory:' (testes). */
+  /** SQLite file, or ':memory:' (tests). */
   databaseFile: string;
   jwtSecret: string;
   jwtExpiresIn: string;
@@ -19,31 +19,31 @@ export interface AppConfig {
   authRateLimitPerMinute: number;
   logLevel: string;
   logFile: string | undefined;
-  /** Exige o ficheiro-marcador no armazenamento (protege contra disco desmontado). */
+  /** Require the marker file in storage (guards against an unmounted disk). */
   requireStorageMarker: boolean;
-  /** Custo do bcrypt. 12 em produção; os testes usam 4 para serem rápidos. */
+  /** bcrypt cost. 12 in production; tests use 4 for speed. */
   bcryptRounds: number;
-  /** Horas que um item fica no Lixo antes de ser apagado de vez. */
+  /** Hours an item stays in the Trash before being permanently deleted. */
   trashRetentionHours: number;
-  /** Versões guardadas de cada ficheiro (as mais recentes) e durante quantos dias. */
+  /** Versions kept per file (the most recent ones) and for how many days. */
   versionsKeep: number;
   versionsDays: number;
-  /** De quantos em quantos minutos se verifica a saúde dos discos (0 = nunca, sozinho). */
+  /** Disk health check interval in minutes (0 = never automatically). */
   healthCheckMinutes: number;
-  /** Envio de emails. Se `host` não estiver definido, os emails são só escritos nos logs. */
+  /** Email delivery. If `host` is not set, emails are only written to the logs. */
   smtp: SmtpConfig | undefined;
-  /** Pasta com a interface web compilada (Flutter Web). Se não existir, o site não é servido. */
+  /** Folder with the compiled web UI (Flutter Web). If missing, the site is not served. */
   webDir: string;
-  /** Remetente dos emails, ex.: "Meu Cloud <cloud@exemplo.pt>". */
+  /** Email sender, e.g. "Meu Cloud <cloud@exemplo.pt>". */
   mailFrom: string;
   /**
-   * Programa ffmpeg para as miniaturas de vídeos (por defeito "ffmpeg" no PATH).
-   * `undefined` = sem miniaturas de vídeo (a app mostra um ícone).
+   * ffmpeg binary for video thumbnails (defaults to "ffmpeg" on the PATH).
+   * `undefined` = no video thumbnails (the app shows an icon).
    */
   ffmpegPath: string | undefined;
   /**
-   * Programa tesseract para o OCR das imagens na pesquisa (por defeito "tesseract" no PATH).
-   * Se não estiver instalado, as imagens encontram-se só pelo nome.
+   * tesseract binary for image OCR in search (defaults to "tesseract" on the PATH).
+   * If not installed, images are only found by name.
    */
   tesseractPath: string;
 }
@@ -51,7 +51,7 @@ export interface AppConfig {
 export interface SmtpConfig {
   host: string;
   port: number;
-  /** true = TLS desde o início (porta 465); false = STARTTLS (porta 587). */
+  /** true = TLS from the start (port 465); false = STARTTLS (port 587). */
   secure: boolean;
   user: string | undefined;
   pass: string | undefined;
@@ -61,12 +61,12 @@ export class ConfigError extends Error {
   override name = 'ConfigError';
 }
 
-/** Ainda não se escolheu onde guardar os ficheiros: o servidor arranca no assistente. */
+/** Storage location not chosen yet: the server starts in the setup wizard. */
 export class StorageNotConfiguredError extends ConfigError {
   override name = 'StorageNotConfiguredError';
 }
 
-/** Porta, interface e site: o que o assistente inicial precisa antes de haver armazenamento. */
+/** Port, interface and site: what the setup wizard needs before storage exists. */
 export function serverBasics(env: Env = process.env): {
   port: number;
   host: string;
@@ -81,7 +81,7 @@ export function serverBasics(env: Env = process.env): {
   };
 }
 
-/** Pasta das definições do servidor (CONFIG_DIR; por defeito ./config). */
+/** Server settings folder (CONFIG_DIR; defaults to ./config). */
 export function configDirOf(env: Env = process.env): string {
   return path.resolve(env.CONFIG_DIR?.trim() || 'config');
 }
@@ -109,8 +109,8 @@ function boolean(env: Env, key: string, fallback: boolean): boolean {
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'];
 
 /**
- * Lê e valida a configuração a partir das variáveis de ambiente e, para o que não estiver lá,
- * das definições guardadas pelo servidor ([saved]: pasta do armazenamento, segredo).
+ * Reads and validates the configuration from environment variables and, for anything missing,
+ * from the settings saved by the server ([saved]: storage folder, secret).
  */
 export function loadConfig(env: Env = process.env, saved: SavedSettings = {}): AppConfig {
   const storageRaw = env.STORAGE_DIR?.trim() || saved.storageDir;

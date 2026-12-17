@@ -5,9 +5,9 @@ import path from 'node:path';
 import type { StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 
-/** Bytes lidos do início de cada ficheiro na 2.ª passagem dos duplicados. */
+/** Bytes read from the start of each file in the duplicates' 2nd pass. */
 const HEAD_BYTES = 64 * 1024;
-/** Quantos ficheiros em cada lista (maiores, mais antigos). */
+/** How many files in each list (largest, oldest). */
 const TOP = 50;
 
 export type FileKind = 'image' | 'video' | 'audio' | 'document' | 'archive' | 'other';
@@ -34,9 +34,9 @@ export interface AnalyzedFile {
 
 export interface DuplicateGroup {
   size: number;
-  /** Espaço que se ganha a ficar só com um (tamanho × (cópias − 1)). */
+  /** Space saved by keeping only one (size × (copies − 1)). */
   wastedBytes: number;
-  /** Do mais antigo para o mais recente: o primeiro é o "original" mais provável. */
+  /** Oldest to newest: the first is the most likely "original". */
   files: AnalyzedFile[];
 }
 
@@ -47,7 +47,7 @@ export interface AnalysisResult {
   largest: AnalyzedFile[];
   oldest: AnalyzedFile[];
   duplicates: DuplicateGroup[];
-  /** Total dos duplicados que se podiam apagar. */
+  /** Total of the duplicates that could be deleted. */
   duplicateBytes: number;
   finishedAt: string;
 }
@@ -55,7 +55,7 @@ export interface AnalysisResult {
 export interface AnalysisStatus {
   state: 'idle' | 'scanning' | 'hashing' | 'done' | 'failed';
   scannedFiles: number;
-  /** Duplicados: quantos bytes já foram comparados de quantos é preciso. */
+  /** Duplicates: bytes compared so far out of the total needed. */
   hashedBytes: number;
   bytesToHash: number;
   error: string | null;
@@ -64,7 +64,7 @@ export interface AnalysisStatus {
 
 interface Job {
   status: AnalysisStatus;
-  /** Tamanho de cada pasta (caminho relativo → bytes e ficheiros), para ir entrando nelas. */
+  /** Size of each folder (relative path → bytes and files), for drilling down. */
   folders: Map<string, { bytes: number; files: number }>;
 }
 
@@ -78,12 +78,12 @@ const emptyKinds = (): AnalysisResult['byKind'] => ({
 });
 
 /**
- * Análise de espaço de um espaço (pessoal, partilhado, pasta partilhada ou pasta de disco):
- * o que ocupa mais, por tipo, os maiores e os mais antigos, e os ficheiros duplicados.
+ * Storage analysis of a space (personal, shared, shared folder or disk folder):
+ * what takes the most room, by type, the largest and oldest files, and duplicate files.
  *
- * Duplicados em três passagens, para não ler tudo: só ficheiros com o MESMO tamanho podem
- * ser iguais; desses, compara-se o início (64 KB); só os que coincidem são lidos por inteiro
- * (SHA-256). Corre em segundo plano; a app vai perguntando como vai.
+ * Duplicates in three passes, to avoid reading everything: only files with the SAME size can
+ * be identical; of those, the start (64 KB) is compared; only the matches are read in full
+ * (SHA-256). Runs in the background; the app polls for progress.
  */
 export class AnalysisService {
   private readonly layout: StorageLayout;
@@ -93,7 +93,7 @@ export class AnalysisService {
     this.layout = layout;
   }
 
-  /** Cada espaço tem a sua análise (o pessoal de cada pessoa, cada pasta partilhada...). */
+  /** Each space has its own analysis (each person's personal space, each shared folder...). */
   static keyOf(ctx: SpaceContext): string {
     if (ctx.external) return `external:${ctx.external.id}`;
     if (ctx.root !== undefined) return `share:${ctx.userId}:${ctx.root}`;
@@ -104,7 +104,7 @@ export class AnalysisService {
     return this.jobs.get(AnalysisService.keyOf(ctx))?.status ?? idle();
   }
 
-  /** Começa (ou recomeça) a análise. Se já estiver a correr, devolve o estado atual. */
+  /** Starts (or restarts) the analysis. If it's already running, returns the current state. */
   async start(ctx: SpaceContext): Promise<AnalysisStatus> {
     const key = AnalysisService.keyOf(ctx);
     const current = this.jobs.get(key);
@@ -118,7 +118,7 @@ export class AnalysisService {
     return job.status;
   }
 
-  /** Subpastas diretas de [relPath] com o tamanho de cada (da última análise). */
+  /** Direct subfolders of [relPath] with each one's size (from the last analysis). */
   folders(ctx: SpaceContext, relPath: string): { path: string; bytes: number; files: number }[] {
     const job = this.jobs.get(AnalysisService.keyOf(ctx));
     if (!job) return [];
@@ -142,7 +142,7 @@ export class AnalysisService {
         const kind = byKind[kindOf(rel)];
         kind.bytes += stat.size;
         kind.files++;
-        // Soma o ficheiro a todas as pastas acima dele (incluindo a raiz, "").
+        // Add the file to every folder above it (including the root, "").
         let dir = path.posix.dirname(rel);
         for (;;) {
           const key = dir === '.' ? '' : dir;
@@ -184,7 +184,7 @@ export class AnalysisService {
     const entries = await fsp.readdir(dir, { withFileTypes: true }).catch(() => []);
     for (const entry of entries) {
       const full = path.join(dir, entry.name);
-      // Envios a meio e atalhos (podiam apontar para fora) ficam de fora.
+      // In-progress uploads and symlinks (they could point outside) are excluded.
       if (entry.isSymbolicLink() || entry.name.endsWith('.part')) continue;
       if (entry.isDirectory()) {
         await this.walk(base, full, onFile);
@@ -200,7 +200,7 @@ export class AnalysisService {
     files: AnalyzedFile[],
     status: AnalysisStatus,
   ): Promise<DuplicateGroup[]> {
-    // 1) Mesmo tamanho (ficheiros vazios não contam: são "iguais" mas não ocupam nada).
+    // 1) Same size (empty files don't count: they're "identical" but take no space).
     const bySize = groupBy(
       files.filter((f) => f.size > 0),
       (f) => String(f.size),
@@ -213,7 +213,7 @@ export class AnalysisService {
 
     const groups: DuplicateGroup[] = [];
     for (const candidates of sameSize) {
-      // 2) Mesmo início.
+      // 2) Same start.
       const byHead = new Map<string, AnalyzedFile[]>();
       for (const f of candidates) {
         const head = await hashFile(path.join(base, f.path), HEAD_BYTES).catch(() => null);
@@ -223,7 +223,7 @@ export class AnalysisService {
       }
       for (const sameHead of byHead.values()) {
         if (sameHead.length < 2) continue;
-        // 3) Mesmo conteúdo todo (ficheiros pequenos já foram lidos por inteiro no passo 2).
+        // 3) Same full content (small files were already read in full in step 2).
         const byFull =
           sameHead[0]!.size <= HEAD_BYTES
             ? new Map([['all', sameHead]])
@@ -280,7 +280,7 @@ function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
   return out;
 }
 
-/** SHA-256 do ficheiro (ou só dos primeiros [limit] bytes), sem o carregar para a memória. */
+/** SHA-256 of the file (or only its first [limit] bytes), without loading it into memory. */
 export function hashFile(file: string, limit?: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const hash = crypto.createHash('sha256');

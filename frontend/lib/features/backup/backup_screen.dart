@@ -8,7 +8,7 @@ import 'media_library.dart';
 import 'photo_backup.dart';
 import '../../l10n/l10n.dart';
 
-/// Ecrã "Backup de fotos": ligar/desligar, estado, álbuns e opções de rede.
+/// "Photo backup" screen: on/off, status, albums and network options.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({
     super.key,
@@ -19,8 +19,8 @@ class BackupScreen extends StatefulWidget {
 
   final PhotoBackup backup;
 
-  /// De quanto em quanto tempo se relê o estado (o backup pode estar a correr noutro
-  /// processo, em segundo plano).
+  /// How often the status is re-read (the backup may be running in another
+  /// process, in the background).
   final Duration refreshEvery;
   final DateTime Function()? now;
 
@@ -33,7 +33,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   bool _loading = true;
   bool _enabled = false;
-  bool _busy = false; // a ligar/desligar
+  bool _busy = false; // turning on/off
   BackupSettings _settings = const BackupSettings();
   BackupStatus _status = const BackupStatus();
   MediaAccess _access = MediaAccess.denied;
@@ -114,7 +114,7 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   Future<void> _runNow() async {
-    // Mostra logo "a decorrer"; o estado verdadeiro chega no próximo refresh.
+    // Show "in progress" immediately; the real status arrives on the next refresh.
     unawaited(_backup.runNow().then((_) => _refreshStatus()));
     await Future<void>.delayed(const Duration(milliseconds: 100));
     await _refreshStatus();
@@ -221,7 +221,7 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// Cartão com o estado: a copiar, tudo copiado, à espera de Wi-Fi, erro...
+/// Status card: copying, all copied, waiting for Wi-Fi, error...
 class _StatusCard extends StatelessWidget {
   const _StatusCard({
     required this.status,

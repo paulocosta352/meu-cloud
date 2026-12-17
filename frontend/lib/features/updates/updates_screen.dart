@@ -12,8 +12,8 @@ String _when(DateTime d) {
   return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
 }
 
-/// "Atualizações" (admin): versão instalada, a mais recente, o botão Atualizar e a opção de
-/// instalar sozinho de madrugada. O servidor só aceita versões assinadas pela chave oficial.
+/// "Updates" (admin): installed version, latest version, the Update button and the option to
+/// install automatically overnight. The server only accepts versions signed with the official key.
 class UpdatesScreen extends StatefulWidget {
   const UpdatesScreen({super.key, required this.updates});
 
@@ -30,7 +30,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
   @override
   void initState() {
     super.initState();
-    // Mostra logo o que o servidor sabe; se nunca procurou, procura agora.
+    // Show what the server already knows right away; if it never checked, check now.
     _load(() async {
       final s = await widget.updates.status();
       return s.checkedAt == null ? widget.updates.check() : s;

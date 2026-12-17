@@ -15,9 +15,9 @@ String _day(DateTime d) {
   return '${two(l.day)}/${two(l.month)}/${l.year}';
 }
 
-/// "Acesso" (admin): como se chega ao servidor de fora de casa, com HTTPS.
-///  - Tailscale: só quem está na tua rede Tailscale (o mais seguro).
-///  - Domínio público: qualquer pessoa na internet; por defeito só para links públicos.
+/// "Access" (admin): how the server is reached from outside the home, over HTTPS.
+///  - Tailscale: only people on your Tailscale network (the most secure).
+///  - Public domain: anyone on the internet; by default only for public links.
 class AccessScreen extends StatefulWidget {
   const AccessScreen({
     super.key,
@@ -63,7 +63,7 @@ class _AccessScreenState extends State<AccessScreen> with ActionLock {
             _status = s;
             _error = null;
           });
-          // Enquanto um certificado está a ser pedido, vai perguntando.
+          // While a certificate is being requested, keep polling.
           if (s.busy) {
             _poll ??= Timer.periodic(widget.pollEvery, (_) => _refresh());
           } else {
@@ -414,8 +414,8 @@ class _AccessScreenState extends State<AccessScreen> with ActionLock {
   }
 }
 
-/// Diálogo da porta HTTPS. O controlador vive com o diálogo (e só é libertado quando o
-/// diálogo sai do ecrã, depois da animação de saída).
+/// HTTPS port dialog. The controller lives with the dialog (and is only disposed when the
+/// dialog leaves the screen, after the exit animation).
 class _PortDialog extends StatefulWidget {
   const _PortDialog({required this.current});
 
@@ -438,7 +438,7 @@ class _PortDialogState extends State<_PortDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.accessHttpsPort),
       content: TextField(
         controller: _port,

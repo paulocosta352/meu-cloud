@@ -3,7 +3,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { AppError } from '../errors/app-error.ts';
 
-/** Os dois tipos de espaço que existem. */
+/** The two kinds of space that exist. */
 import { resolveInside } from './safe-path.ts';
 
 export const SPACES = ['personal', 'shared'] as const;
@@ -12,25 +12,25 @@ export type Space = (typeof SPACES)[number];
 export const MARKER_FILENAME = '.meu-cloud-storage';
 
 /**
- * Sabe como o armazenamento está organizado no disco:
+ * Knows how the storage is laid out on disk:
  *
  *   <storageDir>/
- *     .meu-cloud-storage   ficheiro-marcador (prova que o disco certo está montado)
- *     system/              base de dados
- *     users/<id>/          espaço pessoal de cada utilizador
- *     shared/              espaço partilhado por todos
+ *     .meu-cloud-storage   marker file (proves the right disk is mounted)
+ *     system/              database
+ *     users/<id>/          each user's personal space
+ *     shared/              space shared by everyone
  *
- * PORQUÊ o marcador? Em Linux, se o disco do DAS se desligar, a pasta de montagem
- * (ex.: /mnt/cloud) continua a existir mas VAZIA, no disco do sistema. Sem esta
- * verificação, o servidor aceitaria uploads para lá — ficheiros fora da redundância
- * e que "desapareciam" quando o disco voltasse.
+ * WHY the marker? On Linux, if the DAS disk disconnects, the mount point
+ * (e.g. /mnt/cloud) still exists but EMPTY, on the system disk. Without this
+ * check, the server would accept uploads there — files outside the redundancy
+ * that would "vanish" when the disk came back.
  */
 export class StorageLayout {
   readonly root: string;
   readonly usersDir: string;
   readonly sharedDir: string;
   readonly systemDir: string;
-  /** Lixo: cada item apagado fica em trash/<id>/<nome original>. */
+  /** Trash: each deleted item lives in trash/<id>/<original name>. */
   readonly trashDir: string;
   readonly markerFile: string;
   private readonly requireMarker: boolean;
@@ -45,7 +45,7 @@ export class StorageLayout {
     this.requireMarker = requireMarker;
   }
 
-  /** Prepara um armazenamento novo (cria as pastas e o marcador). Usado pelo CLI. */
+  /** Prepares a new storage (creates the folders and the marker). Used by the CLI. */
   initialize(): void {
     for (const dir of [this.usersDir, this.sharedDir, this.systemDir, this.trashDir]) {
       fs.mkdirSync(dir, { recursive: true });
@@ -62,20 +62,20 @@ export class StorageLayout {
     return this.requireMarker ? fs.existsSync(this.markerFile) : fs.existsSync(this.root);
   }
 
-  /** Lança STORAGE_UNAVAILABLE se o disco não estiver disponível. */
+  /** Throws STORAGE_UNAVAILABLE if the disk isn't available. */
   assertAvailable(): void {
     if (!this.isAvailable()) throw new AppError('STORAGE_UNAVAILABLE');
   }
 
-  /** Pasta pessoal de um utilizador (identificado pelo id, que nunca é reutilizado). */
+  /** A user's personal folder (identified by id, which is never reused). */
   userDir(userId: number): string {
     return path.join(this.usersDir, String(userId));
   }
 
-  /** Pasta-base de um espaço para um utilizador; cria-a se ainda não existir. */
+  /** Base folder of a space for a user; creates it if it doesn't exist yet. */
   /**
-   * Raiz de um contexto: a do espaço, ou uma pasta dentro dele quando o pedido vem de uma
-   * pasta partilhada com outra pessoa (`root` = caminho da pasta no espaço do dono).
+   * Root of a context: the space's, or a folder inside it when the request comes from a
+   * folder shared by someone else (`root` = folder path in the owner's space).
    */
   async rootOf(ctx: {
     space: Space;
@@ -87,14 +87,14 @@ export class StorageLayout {
     if (ctx.root === undefined) return base;
     const dir = resolveInside(base, ctx.root);
     const stat = await fsp.stat(dir).catch(() => null);
-    // A pasta partilhada foi apagada ou mudou de nome.
+    // The shared folder was deleted or renamed.
     if (!stat?.isDirectory()) throw new AppError('SHARE_NOT_FOUND');
     return dir;
   }
 
   /**
-   * Base onde os caminhos de um pedido são relativos: a pasta do disco (pastas juntadas pelo
-   * admin) ou a raiz do espaço.
+   * Base that a request's paths are relative to: the disk folder (folders attached by the
+   * admin) or the space root.
    */
   async baseOf(ctx: {
     space: Space;
@@ -103,7 +103,7 @@ export class StorageLayout {
   }): Promise<string> {
     if (!ctx.external) return this.spaceRoot(ctx.space, ctx.userId);
     const stat = await fsp.stat(ctx.external.base).catch(() => null);
-    // O disco dessa pasta foi desligado (ou a pasta mudou de sítio).
+    // That folder's disk was disconnected (or the folder moved).
     if (!stat?.isDirectory()) throw new AppError('EXTERNAL_UNAVAILABLE');
     return ctx.external.base;
   }
@@ -115,7 +115,7 @@ export class StorageLayout {
     return dir;
   }
 
-  /** Espaço total/livre do disco onde está o armazenamento. */
+  /** Total/free space of the disk holding the storage. */
   async diskUsage(): Promise<{ totalBytes: number; freeBytes: number }> {
     const stats = await fsp.statfs(this.root);
     return { totalBytes: stats.blocks * stats.bsize, freeBytes: stats.bavail * stats.bsize };

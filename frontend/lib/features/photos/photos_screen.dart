@@ -14,8 +14,8 @@ import '../files/files_repository.dart';
 import '../files/media_viewer_screen.dart';
 import 'photo_models.dart';
 
-/// "Fotos": todas as fotos e vídeos do espaço por data em que foram tirados (cronologia) e
-/// num mapa (pelo GPS da câmara). Tocar numa abre o visualizador.
+/// "Photos": all photos and videos in the space by the date they were taken (timeline) and
+/// on a map (from the camera GPS). Tapping one opens the viewer.
 class PhotosScreen extends StatefulWidget {
   const PhotosScreen({
     super.key,
@@ -29,7 +29,7 @@ class PhotosScreen extends StatefulWidget {
   final Space space;
   final Duration pollEvery;
 
-  /// Os quadrados do mapa vêm da internet (OpenStreetMap). Os testes desligam-nos.
+  /// Map tiles come from the internet (OpenStreetMap). Tests disable them.
   final bool showMapTiles;
 
   @override
@@ -59,7 +59,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
     super.dispose();
   }
 
-  /// Atualiza o índice (só lê o que mudou) e mostra logo o que já lá estava.
+  /// Updates the index (only reads what changed) and shows what was already there right away.
   Future<void> _start() async {
     try {
       final status = await widget.files.scanPhotos(widget.space);
@@ -124,7 +124,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
     }
   }
 
-  /// Endereço para ver uma foto (no browser, com um link assinado; no telemóvel, o token).
+  /// URL to view a photo (in the browser, with a signed link; on mobile, the token).
   Future<ViewSource> _viewSource(FileEntry entry) async {
     if (!kIsWeb) {
       return (
@@ -236,7 +236,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
         ),
       );
     }
-    // Agrupa por mês (as fotos já vêm da mais recente para a mais antiga).
+    // Group by month (photos already come newest to oldest).
     final groups = <(int, int), List<int>>{};
     for (var i = 0; i < _items.length; i++) {
       final d = _items[i].takenAt.toLocal();
@@ -287,7 +287,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
 
   Widget _tile(List<PhotoItem> items, int index) {
     final p = items[index];
-    // Só tem a miniatura: sem o nome, o leitor de ecrã diria apenas "botão".
+    // Thumbnail only: without the name, the screen reader would just say "button".
     return Semantics(
       label: p.name,
       image: true,
@@ -351,7 +351,7 @@ class _PhotosScreenState extends State<PhotosScreen> {
         ),
       );
     }
-    // Junta as fotos tiradas perto (mesmo quadrado de ~1 km) num só ponto, com o número.
+    // Clusters nearby photos (same ~1 km cell) into a single point, with the count.
     final clusters = <(int, int), List<PhotoItem>>{};
     for (final p in places) {
       final key = ((p.lat! * 100).round(), (p.lon! * 100).round());

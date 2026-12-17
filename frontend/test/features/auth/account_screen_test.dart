@@ -63,7 +63,7 @@ void main() {
       };
       await openDialog(tester);
 
-      // Sem password nem se pede ao servidor.
+      // Without a password the server isn't even called.
       await tester.tap(find.widgetWithText(FilledButton, 'Apagar conta').last);
       await tester.pumpAndSettle();
       expect(find.text('Escreve a tua password'), findsOneWidget);

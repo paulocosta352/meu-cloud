@@ -25,7 +25,7 @@ describe('CLI de restauro do backup', () => {
     return full;
   };
 
-  /** Cria um backup real (como o serviço faria) com 2 snapshots. */
+  /** Creates a real backup (as the service would) with 2 snapshots. */
   async function seed() {
     const { repo } = await BackupRepo.openOrCreate(new FolderTarget(dest), PASSWORD, KDF);
     await repo.loadKnown();
@@ -229,7 +229,7 @@ describe('CLI de restauro do backup', () => {
     it('chama o log de progresso (de 500 em 500 ficheiros) sem rebentar', async () => {
       const lines: string[] = [];
       await restoreBackup(spec, PASSWORD, to, snapA, (l) => lines.push(l));
-      expect(lines).toEqual([]); // só 4 ficheiros: nenhum aviso
+      expect(lines).toEqual([]); // only 4 files: no warning
     });
   });
 });

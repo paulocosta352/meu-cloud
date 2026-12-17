@@ -31,7 +31,7 @@ const LF_ONLY = [
 
 const hasSh = spawnSync('sh', ['-c', 'exit 0']).status === 0;
 
-/** Verificador mínimo de XML bem formado: etiquetas equilibradas, um só elemento raiz. */
+/** Minimal well-formed XML checker: balanced tags, a single root element. */
 function assertWellFormedXml(xml: string): void {
   const body = xml
     .replace(/<\?[\s\S]*?\?>/g, '')
@@ -224,7 +224,7 @@ describe('packaging: .gitignore', () => {
 describe('packaging: build-bundle.mjs', () => {
   const script = path.join(PKG, 'build-bundle.mjs');
 
-  // Lança o Node num processo à parte: com a suite toda em paralelo pode passar dos 5 s.
+  // Spawns Node in a separate process: with the whole suite in parallel it can exceed 5 s.
   it(
     'sem app web compilada falha com erro claro antes de descarregar ou criar nada',
     { timeout: 30_000 },
@@ -241,7 +241,7 @@ describe('packaging: build-bundle.mjs', () => {
         expect(r.status).toBe(1);
         expect(r.stderr).toContain('Erro: Não há app web em');
         expect(r.stderr).toContain('flutter build web');
-        // Não chegou a descarregar o Node nem a criar a pasta de saída.
+        // It neither downloaded Node nor created the output folder.
         expect(r.stdout).not.toContain('Node ');
         expect(fs.existsSync(out)).toBe(false);
       } finally {

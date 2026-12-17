@@ -177,7 +177,7 @@ describe('NetworkMonitor', () => {
     await flush();
     for (let i = 1; i <= 70; i++) {
       readings = [c(i * 1000, 0)];
-      monitor.traffic(T0 + i * 1000); // quem está a ver continua a pedir
+      monitor.traffic(T0 + i * 1000); // the viewer keeps polling
       await monitor.tick(T0 + i * 1000);
     }
     const { samples } = monitor.traffic(T0 + 70_000);
@@ -194,8 +194,8 @@ describe('NetworkMonitor', () => {
     expect(monitor.traffic(T0 + 1000).samples).toHaveLength(1);
     const before = reads;
     await monitor.tick(T0 + 1000 + 30_001);
-    expect(reads).toBe(before); // não leu
-    // Um novo pedido volta a ligar, com o histórico vazio.
+    expect(reads).toBe(before); // didn't read
+    // A new request turns it back on, with empty history.
     readings = [c(5, 5)];
     expect(monitor.traffic(T0 + 40_000).samples).toEqual([]);
   });
@@ -205,7 +205,7 @@ describe('NetworkMonitor', () => {
     monitor.traffic(T0);
     await flush();
     monitor.traffic(T0 + 25_000);
-    await monitor.tick(T0 + 40_000); // 15 s desde o último pedido
+    await monitor.tick(T0 + 40_000); // 15 s since the last request
     expect(monitor.traffic(T0 + 40_000).samples).toHaveLength(1);
   });
 
@@ -251,7 +251,7 @@ describe('testInternet', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  /** Fetch falso: cada pedido faz avançar o relógio o tempo indicado. */
+  /** Fake fetch: each request advances the clock by the given time. */
   const fakeFetch = (durations: number[], bodies: number[] = []) => {
     const calls: { url: string; method: string }[] = [];
     const fn = (async (url: string | URL | Request, init?: RequestInit) => {

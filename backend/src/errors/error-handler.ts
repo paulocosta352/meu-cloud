@@ -3,15 +3,15 @@ import { pickLanguage } from '../i18n/i18n.ts';
 import { AppError, type ErrorResponseBody } from './app-error.ts';
 
 /**
- * Converte qualquer erro (nosso, do Fastify, dos plugins ou inesperado) num AppError.
- * Erros desconhecidos viram INTERNAL_ERROR: o detalhe vai para os logs, nunca para o cliente.
+ * Converts any error (ours, Fastify's, plugins' or unexpected) into an AppError.
+ * Unknown errors become INTERNAL_ERROR: details go to the logs, never to the client.
  */
 export function toAppError(err: unknown): AppError {
   if (err instanceof AppError) return err;
 
   const e = err as Partial<FastifyError>;
 
-  // Falhou a validação do schema (body, query ou params)
+  // Schema validation failed (body, query or params)
   if (e.validation) {
     return new AppError('VALIDATION_ERROR', {
       details: e.validation.map((v) => ({
@@ -37,7 +37,7 @@ export function toAppError(err: unknown): AppError {
       return new AppError('VALIDATION_ERROR', { message: e.message });
   }
 
-  // JSON mal formado e outros erros 4xx do Fastify
+  // Malformed JSON and other Fastify 4xx errors
   if (typeof e.statusCode === 'number' && e.statusCode >= 400 && e.statusCode < 500) {
     if (e.statusCode === 429) return new AppError('RATE_LIMITED');
     return new AppError('VALIDATION_ERROR', { message: e.message });
@@ -46,7 +46,7 @@ export function toAppError(err: unknown): AppError {
   return new AppError('INTERNAL_ERROR');
 }
 
-/** Liga o tratamento central de erros e o "rota não encontrada". */
+/** Wires up central error handling and "route not found". */
 export function registerErrorHandling(
   app: FastifyInstance,
   options: { serveWebApp?: boolean } = {},
@@ -55,7 +55,7 @@ export function registerErrorHandling(
     const appError = toAppError(err);
 
     if (appError.statusCode >= 500) {
-      // Erro nosso: log completo com stack trace
+      // Our own error: full log with stack trace
       request.log.error({ err, code: appError.code }, 'Erro no pedido');
     } else {
       request.log.info({ code: appError.code, msg: appError.message }, 'Pedido rejeitado');
@@ -74,7 +74,7 @@ export function registerErrorHandling(
   });
 
   app.setNotFoundHandler((request, reply) => {
-    // Interface web: qualquer GET fora de /api devolve a app (o Flutter trata da navegação).
+    // Web UI: any GET outside /api returns the app (Flutter handles navigation).
     if (options.serveWebApp && request.method === 'GET' && !request.url.startsWith('/api/')) {
       return reply
         .header('Cache-Control', 'no-cache')

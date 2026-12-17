@@ -5,9 +5,9 @@ import '../../l10n/language_picker.dart';
 import '../../l10n/language_settings.dart';
 import '../../theme/fade_switch.dart';
 
-/// Tutorial de boas-vindas: poucos ecrãs a deslizar com o essencial da app.
-/// Aparece da primeira vez que alguém entra neste aparelho e pode rever-se em
-/// Mais → "Como usar a Meu Cloud". [onDone] corre ao saltar ou ao terminar.
+/// Welcome tutorial: a few swipeable screens with the app's essentials.
+/// Shown the first time someone signs in on this device and can be replayed from
+/// More → "Como usar a Meu Cloud". [onDone] runs on skip or finish.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({
     super.key,
@@ -17,14 +17,14 @@ class OnboardingScreen extends StatefulWidget {
     this.language,
   });
 
-  /// Mostra também o ecrã para quem gere o servidor.
+  /// Also shows the screen for whoever manages the server.
   final bool isAdmin;
 
-  /// O aparelho faz backup de fotos (telemóvel): explica onde se liga.
+  /// The device backs up photos (mobile): explains where to turn it on.
   final bool photoBackup;
   final VoidCallback onDone;
 
-  /// Se definido, mostra a escolha da língua no topo.
+  /// If set, shows the language picker at the top.
   final LanguageSettings? language;
 
   @override
@@ -138,7 +138,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ],
               ),
             ),
-            // Pontos: em que passo estamos.
+            // Dots: which step we're on.
             Semantics(
               label: l.onboardingStep(_index + 1, steps.length),
               child: Row(

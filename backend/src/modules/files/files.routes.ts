@@ -21,7 +21,7 @@ interface SpaceQuery {
   path: string;
 }
 
-/** Folga para os cabeçalhos do multipart ao comparar o Content-Length com a quota. */
+/** Headroom for multipart headers when comparing Content-Length with the quota. */
 const MULTIPART_OVERHEAD = 64 * 1024;
 
 const thumbnailQuery = {
@@ -104,11 +104,11 @@ const trashManySchema = {
 } as const;
 
 const spaceProperty = { type: 'string', enum: SPACES, default: 'personal' } as const;
-/** Pasta partilhada por outra pessoa (os caminhos passam a ser relativos a ela). */
+/** Folder shared by someone else (paths become relative to it). */
 const shareProperty = { type: 'integer', minimum: 1 } as const;
 const pathProperty = { type: 'string', maxLength: 1024, default: '' } as const;
 
-/** ?space=personal|shared&path=... (path opcional: raiz do espaço) */
+/** ?space=personal|shared&path=... (path optional: space root) */
 const folderQuery = {
   querystring: {
     type: 'object',
@@ -122,7 +122,7 @@ const folderQuery = {
   },
 } as const;
 
-/** ?space=...&path=... (path obrigatório: aponta para um ficheiro/pasta concreto) */
+/** ?space=...&path=... (path required: points to a specific file/folder) */
 const itemQuery = {
   querystring: {
     type: 'object',
@@ -137,7 +137,7 @@ const itemQuery = {
   },
 } as const;
 
-/** Igual a itemQuery, mas aceita também um link assinado (?access=...). */
+/** Same as itemQuery, but also accepts a signed link (?access=...). */
 const linkableItemQuery = {
   querystring: {
     type: 'object',
@@ -242,8 +242,8 @@ export function context(
 }
 
 /**
- * Contexto de um pedido que pode ser sobre uma pasta partilhada por outra pessoa
- * (`?share=<id>`). Com [write], exige permissão de edição nessa pasta.
+ * Context of a request that may concern a folder shared by someone else
+ * (`?share=<id>`). With [write], requires edit permission on that folder.
  */
 export function resolveContext(
   container: Container,
@@ -258,14 +258,14 @@ export function resolveContext(
   return container.sharesService.contextFor(currentUser(request).id, share, write);
 }
 
-/** /api/v1/files — listar, enviar, descarregar, ver, criar pastas e apagar. */
+/** /api/v1/files — list, upload, download, view, create folders and delete. */
 export function filesRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { filesService } = container;
-    // onRequest corre ANTES de ler o corpo: um upload sem login é recusado logo de início.
+    // onRequest runs BEFORE reading the body: an upload without login is rejected right away.
     app.addHook('onRequest', guards.authenticate);
 
-    // Listar o conteúdo de uma pasta
+    // List a folder's contents
     app.get<{ Querystring: SpaceQuery }>('/', { schema: folderQuery }, async (request) => {
       const { path, entries } = await filesService.list(
         resolveContext(container, request),
@@ -274,7 +274,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       return { space: request.query.space, path, entries };
     });
 
-    // Enviar um ou mais ficheiros (multipart/form-data)
+    // Upload one or more files (multipart/form-data)
     app.post<{ Querystring: SpaceQuery }>(
       '/upload',
       { schema: folderQuery },
@@ -282,8 +282,8 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
         const ctx = resolveContext(container, request, true);
         const allowance = await allowanceFor(container.quotaService, ctx);
         const error = () => quotaExceeded(allowance.limitedBy);
-        // Se o tamanho anunciado já não cabe, recusa logo (sem esperar pelo envio todo).
-        // A folga cobre os cabeçalhos do multipart; o limite exato é aplicado durante o envio.
+        // If the announced size already doesn't fit, reject immediately (without waiting for the full upload).
+        // The headroom covers multipart headers; the exact limit is enforced during the upload.
         const announced = Number(request.headers['content-length'] ?? 0);
         if (allowance.bytes !== Infinity && announced > allowance.bytes + MULTIPART_OVERHEAD) {
           throw error();
@@ -296,7 +296,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Descarregar (guardar o ficheiro)
+    // Download (save the file)
     app.get<{ Querystring: SpaceQuery }>(
       '/download',
       { schema: linkableItemQuery, config: { allowFileLink: true } },
@@ -309,7 +309,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Ver (imagem, vídeo, PDF... com o tipo MIME real e suporte a Range)
+    // View (image, video, PDF... with the real MIME type and Range support)
     app.get<{ Querystring: SpaceQuery }>(
       '/view',
       { schema: linkableItemQuery, config: { allowFileLink: true } },
@@ -322,7 +322,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Miniatura (foto ou vídeo) em WebP, para a lista e a grelha da app.
+    // Thumbnail (photo or video) in WebP, for the app's list and grid.
     app.get<{ Querystring: SpaceQuery & { size: ThumbnailSize } }>(
       '/thumbnail',
       { schema: thumbnailQuery },
@@ -339,18 +339,18 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Link assinado para um ficheiro: usado onde não dá para enviar o cabeçalho Authorization
-    // (ex.: <video> e downloads no browser). Válido 15 minutos e só para ESTE ficheiro.
+    // Signed link to a file: used where the Authorization header can't be sent
+    // (e.g. <video> and browser downloads). Valid for 15 minutes and only for THIS file.
     app.post<{ Querystring: SpaceQuery }>('/link', { schema: itemQuery }, async (request) => {
-      await filesService.getFile(resolveContext(container, request), request.query.path); // tem de existir
+      await filesService.getFile(resolveContext(container, request), request.query.path); // must exist
       const user = container.usersRepository.findById(currentUser(request).id)!;
       const access = issueFileToken(app, user, request.query.space, request.query.path);
       return { access, expiresIn: FILE_LINK_TTL };
     });
 
-    // Descarregar vários ficheiros/pastas num ZIP, gerado em stream: os bytes vão saindo
-    // à medida que os ficheiros são lidos (sem ficheiros temporários, sem limite de 4 GB
-    // — ZIP64). Sem compressão: fotos e vídeos já vêm comprimidos.
+    // Download several files/folders as a ZIP, generated as a stream: bytes go out
+    // as files are read (no temporary files, no 4 GB limit
+    // — ZIP64). Uncompressed: photos and videos are already compressed.
     app.get<{ Querystring: { space: Space; share?: number; external?: number; paths: string[] } }>(
       '/zip',
       { schema: zipQuery, config: { allowFileLink: true } },
@@ -375,13 +375,13 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Link assinado para um ZIP (na web, o browser descarrega sem o cabeçalho Authorization).
+    // Signed link to a ZIP (on the web, the browser downloads without the Authorization header).
     app.post<{
       Querystring: { space: Space; share?: number; external?: number };
       Body: { paths: string[] };
     }>('/zip-link', { schema: zipLinkSchema }, async (request) => {
       const ctx = resolveContext(container, request);
-      await filesService.zipItems(ctx, request.body.paths); // tem de existir tudo
+      await filesService.zipItems(ctx, request.body.paths); // everything must exist
       const user = container.usersRepository.findById(currentUser(request).id)!;
       const access = issueZipToken(app, user, {
         space: request.query.space,
@@ -392,7 +392,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       return { access, expiresIn: FILE_LINK_TTL };
     });
 
-    // Os ficheiros mudados ou enviados há menos tempo, em todo o espaço.
+    // The most recently modified or uploaded files across the whole space.
     app.get<{ Querystring: { space: Space; share?: number; external?: number } }>(
       '/recent',
       {
@@ -409,7 +409,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       }),
     );
 
-    // Pesquisar por nome na pasta atual e em todas as subpastas
+    // Search by name in the current folder and all subfolders
     app.get<{ Querystring: SpaceQuery & { q: string } }>(
       '/search',
       { schema: searchQuery },
@@ -420,7 +420,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Mudar o nome de um ficheiro ou pasta
+    // Rename a file or folder
     app.post<{
       Querystring: { space: Space; share?: number; external?: number };
       Body: { path: string; name: string };
@@ -432,7 +432,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       ),
     }));
 
-    // Criar pasta
+    // Create folder
     app.post<{
       Querystring: { space: Space; share?: number; external?: number };
       Body: { path: string; name: string };
@@ -445,7 +445,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       return reply.status(201).send({ folder });
     });
 
-    // Apagar ficheiro ou pasta: vai para o Lixo (pode ser restaurado durante 2 h).
+    // Delete file or folder: goes to the Trash (restorable for 2 h).
     app.delete<{ Querystring: SpaceQuery }>('/', { schema: itemQuery }, async (request, reply) => {
       await container.trashService.moveToTrash(resolveContext(container, request, true), [
         request.query.path,
@@ -453,7 +453,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       return reply.status(204).send();
     });
 
-    // Copiar ou mover vários itens para outra pasta (do mesmo espaço ou do outro).
+    // Copy or move several items to another folder (in the same space or the other one).
     for (const op of ['copy', 'move'] as const) {
       app.post<{
         Querystring: { space: Space; share?: number; external?: number };
@@ -470,7 +470,7 @@ export function filesRoutes(container: Container, guards: AuthGuards): FastifyPl
       });
     }
 
-    // Apagar vários de uma vez (seleção na app): todos vão para o Lixo.
+    // Delete several at once (selection in the app): all go to the Trash.
     app.post<{
       Querystring: { space: Space; share?: number; external?: number };
       Body: { paths: string[] };

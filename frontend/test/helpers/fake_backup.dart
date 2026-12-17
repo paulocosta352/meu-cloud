@@ -10,7 +10,7 @@ import 'package:meu_cloud/features/backup/media_library.dart';
 
 import 'fake_api_client.dart';
 
-/// [BackupStore] em memória (sem ficheiros: os testes de widgets não precisam de IO).
+/// In-memory [BackupStore] (no files: widget tests don't need IO).
 class MemoryBackupStore implements BackupStore {
   BackupSettings settings = const BackupSettings();
   BackupStatus status = const BackupStatus();
@@ -20,7 +20,7 @@ class MemoryBackupStore implements BackupStore {
   bool locked = false;
   int writes = 0;
 
-  /// Estados escritos, por ordem (para ver o progresso).
+  /// States written, in order (to see progress).
   final statuses = <BackupStatus>[];
 
   @override
@@ -67,7 +67,7 @@ class MemoryBackupStore implements BackupStore {
   Future<void> unlock() async => locked = false;
 }
 
-/// Uma foto em memória.
+/// An in-memory photo.
 MediaAsset memAsset(
   String id,
   String name,
@@ -91,11 +91,11 @@ MediaAsset memAsset(
   );
 }
 
-/// Galeria falsa.
+/// Fake gallery.
 class FakeMediaLibrary implements MediaLibrary {
   MediaAccess currentAccess = MediaAccess.granted;
 
-  /// Resposta quando a app pede acesso (janela do Android).
+  /// Response when the app requests access (Android dialog).
   MediaAccess answer = MediaAccess.granted;
   int requests = 0;
   int settingsOpened = 0;
@@ -105,10 +105,10 @@ class FakeMediaLibrary implements MediaLibrary {
     MediaAlbum(id: 'wa', name: 'WhatsApp Images', count: 1),
   ];
 
-  /// Fotos por álbum.
+  /// Photos by album.
   Map<String, List<MediaAsset>> byAlbum = {};
 
-  /// Último pedido de [assets].
+  /// Last [assets] request.
   bool? lastIncludeVideos;
 
   @override
@@ -149,7 +149,7 @@ class FakeNetwork implements NetworkInfo {
 }
 
 class FakeScheduler implements BackupScheduler {
-  /// `allowMobileData` de cada agendamento.
+  /// `allowMobileData` of each schedule.
   final scheduled = <bool>[];
   int cancels = 0;
 
@@ -161,7 +161,7 @@ class FakeScheduler implements BackupScheduler {
   Future<void> cancel() async => cancels++;
 }
 
-/// Passagem do backup falsa: conta quantas vezes correu e termina quando se quiser.
+/// Fake backup run: counts how many times it ran and finishes on demand.
 class FakeRunner extends BackupRunner {
   FakeRunner(this.runs, this.finish)
     : super(

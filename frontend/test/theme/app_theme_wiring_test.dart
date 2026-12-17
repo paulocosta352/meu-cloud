@@ -9,7 +9,7 @@ import 'package:meu_cloud/theme/theme_settings.dart';
 import '../helpers/fake_api_client.dart';
 import '../helpers/fake_token_storage.dart';
 
-/// A app segue o tema escolhido, sem reiniciar.
+/// The app follows the chosen theme, without restarting.
 void main() {
   testWidgets('escolher Escuro e depois Claro muda logo o ecrã', (
     tester,

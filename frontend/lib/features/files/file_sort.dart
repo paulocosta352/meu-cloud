@@ -1,7 +1,7 @@
 import '../../l10n/l10n.dart';
 import 'file_entry.dart';
 
-/// Por que coluna ordenar (como no Explorador do Windows).
+/// Column to sort by (as in Windows Explorer).
 enum SortField {
   name,
   modified,
@@ -16,7 +16,7 @@ enum SortField {
   };
 }
 
-/// Como a lista é mostrada.
+/// How the list is displayed.
 enum ViewMode {
   details,
   list,
@@ -33,14 +33,14 @@ enum ViewMode {
   bool get isGrid => this == mediumIcons || this == largeIcons;
 }
 
-/// Ordenação escolhida. As pastas ficam sempre primeiro (como no Windows).
+/// Chosen sort order. Folders always come first (as in Windows).
 class FileSort {
   const FileSort({this.field = SortField.name, this.ascending = true});
 
   final SortField field;
   final bool ascending;
 
-  /// Clicar na mesma coluna inverte a ordem; noutra coluna começa por crescente.
+  /// Clicking the same column reverses the order; another column starts ascending.
   FileSort toggle(SortField newField) => newField == field
       ? FileSort(field: field, ascending: !ascending)
       : FileSort(field: newField);
@@ -50,7 +50,7 @@ class FileSort {
     sorted.sort((a, b) {
       if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
       var result = _compare(a, b);
-      // Empate (ex.: mesmo tamanho): desempata pelo nome, sempre crescente.
+      // Tie (e.g. same size): break it by name, always ascending.
       if (result == 0) return _compareNames(a.name, b.name);
       if (!ascending) result = -result;
       return result;
@@ -69,7 +69,7 @@ class FileSort {
   };
 }
 
-/// Ordem "natural", sem distinguir maiúsculas: "foto2" antes de "foto10".
+/// "Natural", case-insensitive order: "foto2" before "foto10".
 int _compareNames(String a, String b) {
   final ra = RegExp(r'\d+|\D+').allMatches(a.toLowerCase()).map((m) => m[0]!);
   final rb = RegExp(r'\d+|\D+').allMatches(b.toLowerCase()).map((m) => m[0]!);

@@ -107,7 +107,7 @@ describe('língua do utilizador nos emails', () => {
     });
   const langOf = (username: string) =>
     t.container.usersRepository.findByUsername(username)?.language;
-  /** Deixa o envio em segundo plano terminar. */
+  /** Lets the background send finish. */
   const flush = () => new Promise((r) => setTimeout(r, 10));
 
   describe('login', () => {
@@ -212,7 +212,7 @@ describe('língua do utilizador nos emails', () => {
       expect(by('en@x.pt').text).toContain('The disk health check found this:');
       expect(by('pt@x.pt').subject).toBe('meu-cloud: problema nos discos');
       expect(by('pt@x.pt').text).toContain('A verificação da saúde dos discos');
-      // Sem língua guardada: português.
+      // No saved language: Portuguese.
       expect(by('sem@x.pt').subject).toBe('meu-cloud: problema nos discos');
     });
 

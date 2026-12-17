@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/features/files/video_viewer_screen.dart';
 import 'package:video_player/video_player.dart';
 
-/// Controlador falso: não usa o plugin nativo.
+/// Fake controller: doesn't use the native plugin.
 class FakeVideoController extends VideoPlayerController {
   FakeVideoController() : super.networkUrl(Uri.parse('http://fake/v.mp4'));
 
-  // Criado só quando usado, dentro da zona do teste (fake async); se fosse
-  // criado no setUp, a conclusão não seria vista pelos pump().
+  // Created lazily, inside the test zone (fake async); if it were
+  // created in setUp, the completion wouldn't be seen by pump().
   late final initCompleter = Completer<void>();
   int plays = 0;
   int pauses = 0;
@@ -80,15 +80,15 @@ void main() {
   Future<void> ready(WidgetTester tester) async {
     await pump(tester);
     controller.initCompleter.complete();
-    // Não usar pumpAndSettle: a barra de progresso pode animar sem parar.
+    // Don't use pumpAndSettle: the progress bar may animate forever.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 10));
     }
   }
 
-  /// Com o controlador falso o VideoPlayer desenha um Container vazio, que não
-  /// recebe toques; por isso chama-se diretamente o onTap do GestureDetector
-  /// que envolve o vídeo (na app real a textura do vídeo recebe o toque).
+  /// With the fake controller VideoPlayer draws an empty Container, which doesn't
+  /// receive taps; so the onTap of the GestureDetector wrapping the video is
+  /// called directly (in the real app the video texture receives the tap).
   void tapVideo(WidgetTester tester) {
     final detector = tester.widget<GestureDetector>(
       find

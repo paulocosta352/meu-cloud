@@ -244,7 +244,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Verificar agora'));
       await tester.pump();
-      // Barra de verificação + barra do espaço.
+      // Scrub progress bar + space bar.
       expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
       final button = tester.widget<IconButton>(
         find.widgetWithIcon(IconButton, Icons.refresh),

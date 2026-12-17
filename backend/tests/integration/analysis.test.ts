@@ -27,7 +27,7 @@ describe('análise de espaço (rotas)', () => {
   };
   const anaDir = () => t.container.layout.userDir(ana.user.id);
 
-  /** Corre a análise e espera pelo fim; devolve o estado final. */
+  /** Runs the analysis and waits for it to finish; returns the final state. */
   const analyse = async (who: TestUser, query = '') => {
     const started = await req(who, 'POST', `/analysis${query}`);
     expect(started.statusCode).toBe(202);
@@ -107,7 +107,7 @@ describe('análise de espaço (rotas)', () => {
     expect(shared.result).toMatchObject({ totalFiles: 1, totalBytes: 3 });
     const personal = await req(ana, 'GET', '/analysis');
     expect(personal.json().state).toBe('idle');
-    // o estado partilhado vê-se também de outra pessoa
+    // the shared state is visible to other users too
     expect((await req(rui, 'GET', '/analysis?space=shared')).json().state).toBe('done');
   });
 

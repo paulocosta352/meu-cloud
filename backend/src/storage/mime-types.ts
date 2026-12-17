@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 const MIME_TYPES: Record<string, string> = {
-  // imagens
+  // images
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
   png: 'image/png',
@@ -14,7 +14,7 @@ const MIME_TYPES: Record<string, string> = {
   ico: 'image/x-icon',
   tif: 'image/tiff',
   tiff: 'image/tiff',
-  // vídeo
+  // video
   mp4: 'video/mp4',
   m4v: 'video/mp4',
   mov: 'video/quicktime',
@@ -22,7 +22,7 @@ const MIME_TYPES: Record<string, string> = {
   mkv: 'video/x-matroska',
   avi: 'video/x-msvideo',
   '3gp': 'video/3gpp',
-  // áudio
+  // audio
   mp3: 'audio/mpeg',
   m4a: 'audio/mp4',
   aac: 'audio/aac',
@@ -30,7 +30,7 @@ const MIME_TYPES: Record<string, string> = {
   flac: 'audio/flac',
   ogg: 'audio/ogg',
   opus: 'audio/opus',
-  // documentos e texto
+  // documents and text
   pdf: 'application/pdf',
   txt: 'text/plain',
   md: 'text/markdown',
@@ -45,7 +45,7 @@ const MIME_TYPES: Record<string, string> = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   ppt: 'application/vnd.ms-powerpoint',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  // arquivos
+  // archives
   zip: 'application/zip',
   '7z': 'application/x-7z-compressed',
   rar: 'application/vnd.rar',
@@ -55,7 +55,7 @@ const MIME_TYPES: Record<string, string> = {
 
 export const DEFAULT_MIME_TYPE = 'application/octet-stream';
 
-/** Tipo MIME a partir da extensão do nome (ex.: "praia.JPG" -> "image/jpeg"). */
+/** MIME type from the file name's extension (e.g. "praia.JPG" -> "image/jpeg"). */
 export function mimeTypeFor(filename: string): string {
   const ext = path.extname(filename).slice(1).toLowerCase();
   return MIME_TYPES[ext] ?? DEFAULT_MIME_TYPE;

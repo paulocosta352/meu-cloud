@@ -43,7 +43,7 @@ describe('UsageTracker', () => {
   });
 
   it('add soma ao valor em cache; sem cache não faz nada', async () => {
-    tracker.add(1, 50); // sem cache: ignorado
+    tracker.add(1, 50); // no cache: ignored
     write(layout.userDir(1), 'a', 10);
     await tracker.usage(1);
     tracker.add(1, 5);

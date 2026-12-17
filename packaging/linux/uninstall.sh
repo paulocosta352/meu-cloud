@@ -1,6 +1,6 @@
 #!/bin/sh
-# Desinstala o meu-cloud instalado com install.sh. NÃO apaga os teus ficheiros, nem as
-# definições (/etc/meu-cloud), nem o armazenamento.
+# Uninstalls meu-cloud installed via install.sh. Does NOT delete your files,
+# settings (/etc/meu-cloud) or storage.
 set -eu
 if [ "$(id -u)" -ne 0 ]; then
   echo "Corre com sudo: sudo /opt/meu-cloud/uninstall.sh"

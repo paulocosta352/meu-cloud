@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import 'updates_repository.dart';
 
-/// Aviso na barra da lista de ficheiros (só admin): aparece quando o servidor sabe que há uma
-/// versão nova. Só lê o estado (o servidor procura sozinho uma vez por dia); um toque abre o
-/// ecrã "Atualizações".
+/// Notice in the file list toolbar (admin only): shown when the server knows a new
+/// version exists. Only reads the status (the server checks on its own once a day); tapping opens the
+/// "Updates" screen.
 class UpdateIndicator extends StatefulWidget {
   const UpdateIndicator({
     super.key,
@@ -35,13 +35,13 @@ class UpdateIndicatorState extends State<UpdateIndicator> {
     _timer = Timer.periodic(widget.refreshEvery, (_) => refresh());
   }
 
-  /// Volta a ler o estado (ex.: depois de sair do ecrã "Atualizações").
+  /// Re-reads the status (e.g. after leaving the "Updates" screen).
   Future<void> refresh() async {
     try {
       final status = await widget.updates.status();
       if (mounted) setState(() => _status = status);
     } on Object {
-      // Sem estado (sem rede, servidor antigo sem esta rota): o aviso não aparece.
+      // No status (no network, older server without this route): the notice doesn't show.
     }
   }
 

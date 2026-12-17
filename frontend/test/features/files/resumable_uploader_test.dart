@@ -9,7 +9,7 @@ import 'package:meu_cloud/features/files/resumable_uploader.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_browser_files.dart';
 
-/// Servidor falso de envios retomáveis: guarda o offset de cada envio.
+/// Fake resumable upload server: stores each upload's offset.
 class _FakeUploadServer {
   _FakeUploadServer(this.api, {this.chunkSize = 4}) {
     api.responder = handle;
@@ -21,10 +21,10 @@ class _FakeUploadServer {
   final offsets = <String, int>{};
   var nextId = 0;
 
-  /// Falhas a injetar no próximo PATCH (por ordem).
+  /// Failures to inject on the next PATCH (in order).
   final patchFailures = <ApiException>[];
 
-  /// Quantos bytes do pedaço "chegam" antes de uma falha de rede.
+  /// How many bytes of the chunk "arrive" before a network failure.
   int bytesBeforeFailure = 0;
 
   Future<Map<String, dynamic>> handle(RecordedRequest r) async {
@@ -56,7 +56,7 @@ class _FakeUploadServer {
         );
       }
       if (patchFailures.isNotEmpty) {
-        offsets[id] = offsets[id]! + bytesBeforeFailure; // parte chegou
+        offsets[id] = offsets[id]! + bytesBeforeFailure; // part arrived
         throw patchFailures.removeAt(0);
       }
       offsets[id] = offsets[id]! + (r.data! as int);
@@ -87,7 +87,7 @@ void main() {
   ResumableUploader uploader({int maxRetries = 8}) => ResumableUploader(
     api,
     maxRetries: maxRetries,
-    delay: (d) async => waits.add(d), // sem esperas reais
+    delay: (d) async => waits.add(d), // no real waits
   );
 
   List<RecordedRequest> patches() =>
@@ -139,7 +139,7 @@ void main() {
   test('falha de rede a meio: pergunta quanto chegou e continua daí', () async {
     final server = _FakeUploadServer(api, chunkSize: 6)
       ..patchFailures.add(ApiException.network())
-      ..bytesBeforeFailure = 2; // do 1.º pedaço só chegaram 2 bytes
+      ..bytesBeforeFailure = 2; // only 2 bytes of the 1st chunk arrived
     await uploader().upload(
       space: Space.personal,
       folder: '',
@@ -147,7 +147,7 @@ void main() {
     );
     expect(waits, [const Duration(seconds: 1)]);
     expect(api.requests.where((r) => r.method == 'GET'), hasLength(1));
-    // Retomou do byte 2, não do 0.
+    // Resumed from byte 2, not 0.
     expect(patches().map((r) => r.query!['offset']), [0, 2]);
     expect(server.offsets['u0'], 8);
   });
@@ -350,8 +350,8 @@ void main() {
             isA<ApiException>().having((e) => e.code, 'code', 'QUOTA_EXCEEDED'),
           ),
         );
-        expect(done, 1); // o primeiro ficou enviado
-        expect(creates, 2); // o terceiro nem foi tentado
+        expect(done, 1); // the first one was uploaded
+        expect(creates, 2); // the third wasn't even attempted
       },
     );
 
@@ -385,7 +385,7 @@ void main() {
           onCreated: (id) => created = id,
           onBytes: sent.add,
         );
-        expect(created, isNull); // não criou outro
+        expect(created, isNull); // didn't create another
         expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
         final patch = api.requests.singleWhere((r) => r.method == 'PATCH');
         expect(patch.query, {'offset': 4, 'length': 2});
@@ -472,7 +472,7 @@ void main() {
       expect(replaced.folder, 'docs');
       expect(replaced.relativePath, 'docs/a.txt');
       expect(replaced.openRead, same(original.openRead));
-      // O original não muda.
+      // The original doesn't change.
       expect(original.replace, isFalse);
     });
 

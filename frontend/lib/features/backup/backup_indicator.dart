@@ -6,9 +6,9 @@ import '../../l10n/l10n.dart';
 import 'backup_settings.dart';
 import 'photo_backup.dart';
 
-/// Indicador do backup de fotos para a barra da lista de ficheiros: só aparece
-/// quando há fotos por enviar (a enviar, ou à espera de rede/Wi-Fi), com quantas
-/// faltam. Um toque abre o ecrã "Backup de fotos".
+/// Photo backup indicator for the file list bar: only shown
+/// when there are photos left to upload (uploading, or waiting for network/Wi-Fi), with how many
+/// remain. Tapping it opens the "Photo backup" screen.
 class BackupIndicator extends StatefulWidget {
   const BackupIndicator({
     super.key,
@@ -41,7 +41,7 @@ class _BackupIndicatorState extends State<BackupIndicator> {
       final status = await widget.backup.status();
       if (mounted) setState(() => _status = status);
     } on Object {
-      // Sem estado legível: o indicador simplesmente não aparece.
+      // No readable status: the indicator simply doesn't show.
     }
   }
 

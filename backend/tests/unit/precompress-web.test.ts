@@ -4,7 +4,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-// @ts-expect-error — módulo .mjs sem tipos
+// @ts-expect-error — untyped .mjs module
 import { precompressWeb } from '../../../packaging/precompress.mjs';
 
 describe('precompressWeb (packaging/precompress.mjs)', () => {

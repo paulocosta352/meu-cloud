@@ -10,7 +10,7 @@ import type { TokenPayload } from '../../types/fastify.d.ts';
 import type { ShareLink } from './links.repository.ts';
 import { LINK_EXPIRY_DAYS } from './links.service.ts';
 
-/** Quanto tempo vale o acesso a um link com password depois de a escrever. */
+/** How long access to a password-protected link lasts after entering the password. */
 export const LINK_ACCESS_TTL = '1h';
 
 const pathProperty = { type: 'string', maxLength: 4096, default: '' } as const;
@@ -57,7 +57,7 @@ type PublicRequest = {
   Querystring: { path: string; access?: string };
 };
 
-/** /api/v1/links — os links públicos de quem tem sessão: criar, listar, revogar. */
+/** /api/v1/links — signed-in users' public links: create, list, revoke. */
 export function linksRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { linksService } = container;
@@ -88,8 +88,8 @@ export function linksRoutes(container: Container, guards: AuthGuards): FastifyPl
 }
 
 /**
- * /api/v1/public/:token — o que vê quem abre um link público (SEM sessão).
- * Links com password: `POST /unlock` dá um acesso de 1 h (`?access=...`) só para esse link.
+ * /api/v1/public/:token — what someone opening a public link sees (NO session).
+ * Password-protected links: `POST /unlock` grants 1 h of access (`?access=...`) to that link only.
  */
 export function publicRoutes(container: Container): FastifyPluginAsync {
   return async (app) => {
@@ -98,7 +98,7 @@ export function publicRoutes(container: Container): FastifyPluginAsync {
       rateLimit: { max: config.authRateLimitPerMinute, timeWindow: '1 minute' },
     };
 
-    /** O link do pedido; se tiver password, exige o acesso dado pelo /unlock. */
+    /** The request's link; if it has a password, requires the access granted by /unlock. */
     function open(app: FastifyInstance, request: FastifyRequest<PublicRequest>): ShareLink {
       const link = linksService.resolve(request.params.token);
       if (link.passwordHash === null) return link;
@@ -116,7 +116,7 @@ export function publicRoutes(container: Container): FastifyPluginAsync {
       return link;
     }
 
-    // Informação do item partilhado. Com password e sem acesso, só diz que é preciso.
+    // Info about the shared item. With a password and no access, it only says one is needed.
     app.get<PublicRequest>(
       '/:token',
       { schema: { params: tokenParams, querystring: publicQuery } },

@@ -4,15 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_client.dart';
 import '../../l10n/l10n.dart';
 
-/// Os documentos legais que o servidor serve em `GET /legal/<doc>`.
-/// - `license`: Licença entre o vendedor e quem instala (aceite no assistente).
-/// - `terms`: Termos de utilização e privacidade deste servidor (todas as contas).
+/// The legal documents the server serves at `GET /legal/<doc>`.
+/// - `license`: License between the vendor and the installer (accepted in the setup wizard).
+/// - `terms`: Terms of use and privacy for this server (all accounts).
 enum LegalDoc { license, terms }
 
-/// Lê o texto (Markdown) de um documento na língua pedida.
+/// Reads a document's text (Markdown) in the requested language.
 typedef LegalLoader = Future<String> Function(LegalDoc doc, String lang);
 
-/// Pede o texto ao servidor (não precisa de sessão).
+/// Fetches the text from the server (no session required).
 Future<String> loadLegal(ApiClient api, LegalDoc doc, String lang) async {
   final data = await api.get('/legal/${doc.name}', query: {'lang': lang});
   return data['text'] as String;
@@ -23,7 +23,7 @@ String _title(BuildContext context, LegalDoc doc) => switch (doc) {
   LegalDoc.terms => context.l10n.legalTerms,
 };
 
-/// Abre um documento num ecrã próprio, para ler.
+/// Opens a document in its own screen, for reading.
 Future<void> showLegalDocument(
   BuildContext context,
   LegalLoader load,
@@ -60,7 +60,7 @@ Future<void> showLegalDocument(
   );
 }
 
-/// Mostra o Markdown simples dos textos legais: títulos, listas, tabelas e **negrito**.
+/// Renders the simple Markdown of the legal texts: headings, lists, tables and **bold**.
 class LegalMarkdown extends StatelessWidget {
   const LegalMarkdown(this.text, {super.key});
 
@@ -80,7 +80,7 @@ class LegalMarkdown extends StatelessWidget {
           _block(_rich(line.substring(3), theme.titleMedium), top: 16),
         );
       } else if (RegExp(r'^\|\s*-').hasMatch(line)) {
-        continue; // linha de separação da tabela
+        continue; // table separator row
       } else if (line.startsWith('|')) {
         final cells = line
             .split('|')
@@ -91,7 +91,7 @@ class LegalMarkdown extends StatelessWidget {
       } else if (line.startsWith('- ')) {
         children.add(_block(_rich('• ${line.substring(2)}', theme.bodyMedium)));
       } else if (line.startsWith('  ') && children.isNotEmpty) {
-        // Continuação de um item de lista: junta-se ao anterior.
+        // Continuation of a list item: appended to the previous one.
         children.add(_block(_rich('   ${line.trim()}', theme.bodyMedium)));
       } else {
         children.add(_block(_rich(line, theme.bodyMedium)));
@@ -110,7 +110,7 @@ class LegalMarkdown extends StatelessWidget {
     child: child,
   );
 
-  /// Texto com as partes entre `**` a negrito.
+  /// Text with the parts between `**` in bold.
   Widget _rich(String s, TextStyle? style) {
     final parts = s.split('**');
     return Text.rich(
@@ -130,8 +130,8 @@ class LegalMarkdown extends StatelessWidget {
   }
 }
 
-/// Caixa "Li e aceito …" com links para ler cada documento. Num [Form], não deixa
-/// continuar sem estar marcada.
+/// "I have read and accept …" checkbox with links to read each document. Inside a [Form], it
+/// doesn't allow continuing unless checked.
 class LegalAcceptField extends FormField<bool> {
   LegalAcceptField({
     super.key,
@@ -162,8 +162,8 @@ class LegalAcceptField extends FormField<bool> {
            return Column(
              crossAxisAlignment: CrossAxisAlignment.start,
              children: [
-               // MergeSemantics: o leitor de ecrã anuncia a caixa com o texto ao
-               // lado ("Li e aceito os Termos…"), não uma caixa sem nome.
+               // MergeSemantics: the screen reader announces the checkbox with the text next to
+               // it ("Li e aceito os Termos…"), not as an unnamed checkbox.
                MergeSemantics(
                  child: Row(
                    children: [
@@ -192,8 +192,8 @@ class LegalAcceptField extends FormField<bool> {
        );
 }
 
-/// Antes de continuar: contas que ainda não aceitaram a versão atual dos Termos
-/// (contas antigas, ou os Termos mudaram).
+/// Before continuing: accounts that haven't yet accepted the current version of the Terms
+/// (old accounts, or the Terms changed).
 class LegalGateScreen extends StatefulWidget {
   const LegalGateScreen({
     super.key,
@@ -213,7 +213,7 @@ class LegalGateScreen extends StatefulWidget {
 class _LegalGateScreenState extends State<LegalGateScreen> {
   bool _busy = false;
   String? _error;
-  // A caixa "Li e aceito": o botão Aceito só fica ativo depois de marcada.
+  // The "I have read and accept" checkbox: the Accept button is only enabled once checked.
   final _acceptKey = GlobalKey<FormFieldState<bool>>();
   bool get _ticked => _acceptKey.currentState?.value == true;
 

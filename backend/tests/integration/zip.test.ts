@@ -3,12 +3,12 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { API, createTestApp, type TestContext, type TestUser } from '../helpers/test-app.ts';
 
-/** Lê um ZIP sem compressão (store) pelo diretório central: nome -> conteúdo. */
+/** Reads an uncompressed (store) ZIP via the central directory: name -> content. */
 function unzip(buf: Buffer): Map<string, string> {
   const files = new Map<string, string>();
   const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   expect(end).toBeGreaterThan(-1);
-  let p = buf.readUInt32LE(end + 16); // início do diretório central
+  let p = buf.readUInt32LE(end + 16); // start of the central directory
   const count = buf.readUInt16LE(end + 10);
   for (let i = 0; i < count; i++) {
     expect(buf.readUInt32LE(p)).toBe(0x02014b50);

@@ -7,8 +7,8 @@ import 'favorites_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/fade_switch.dart';
 
-/// "Recentes e favoritos". Tocar num item fecha o ecrã e devolve-o: o ecrã dos ficheiros
-/// abre a pasta (ou a pasta onde está o ficheiro).
+/// "Recents and favorites". Tapping an item closes the screen and returns it: the files screen
+/// opens the folder (or the folder containing the file).
 class QuickAccessScreen extends StatelessWidget {
   const QuickAccessScreen({
     super.key,
@@ -20,7 +20,7 @@ class QuickAccessScreen extends StatelessWidget {
   final FavoritesRepository favorites;
   final int initialTab;
 
-  /// Como separador da navegação: tocar num item chama isto em vez de fechar o ecrã.
+  /// As a navigation tab: tapping an item calls this instead of closing the screen.
   final ValueChanged<SpacedEntry>? onOpen;
 
   @override

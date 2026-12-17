@@ -3,27 +3,27 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Estado resumido de um disco ou de um alerta. */
+/** Summary status of a disk or an alert. */
 export type HealthStatus = 'ok' | 'warning' | 'critical' | 'unknown';
 
-/** Um disco físico, como o sistema o vê. Os campos em falta são os que o sistema não deu. */
+/** A physical disk, as the system sees it. Missing fields are the ones the system didn't report. */
 export interface DiskHealth {
   id: string;
   name: string;
   serial: string | null;
   kind: 'hdd' | 'ssd' | 'nvme' | 'unknown';
   sizeBytes: number | null;
-  /** O que o próprio disco diz (SMART) ou o Windows diz dele. */
+  /** What the disk itself reports (SMART) or what Windows says about it. */
   status: HealthStatus;
   temperatureC: number | null;
   powerOnHours: number | null;
-  /** Desgaste de um SSD (0 = novo, 100 = fim da vida prevista). */
+  /** SSD wear (0 = new, 100 = end of rated life). */
   wearPercent: number | null;
-  /** Setores realocados + pendentes + impossíveis de corrigir (devia ser 0). */
+  /** Reallocated + pending + uncorrectable sectors (should be 0). */
   badSectors: number | null;
 }
 
-/** Um "pool" ZFS (vários discos juntos, com redundância). */
+/** A ZFS "pool" (several disks combined, with redundancy). */
 export interface PoolHealth {
   name: string;
   /** ONLINE, DEGRADED, FAULTED, ... */
@@ -31,10 +31,10 @@ export interface PoolHealth {
   capacityPercent: number;
 }
 
-/** De onde vêm os dados dos discos. `null` = este servidor não consegue ler os discos. */
+/** Where disk data comes from. `null` = this server can't read the disks. */
 export type DiskSource = 'smartctl' | 'windows' | null;
 
-/** Lê os discos e os pools. Uma interface para os testes poderem dar dados inventados. */
+/** Reads disks and pools. An interface so tests can supply fake data. */
 export interface HealthProbes {
   disks(): Promise<{ source: DiskSource; disks: DiskHealth[] }>;
   pools(): Promise<PoolHealth[]>;
@@ -61,10 +61,10 @@ interface SmartJson {
   };
 }
 
-/** Atributos SMART que contam setores estragados: realocados, pendentes, incorrigíveis. */
+/** SMART attributes that count bad sectors: reallocated, pending, uncorrectable. */
 const BAD_SECTOR_ATTRIBUTES = [5, 197, 198];
 
-/** Converte a saída de `smartctl -j -i -H -A <disco>` num [DiskHealth]. */
+/** Converts the output of `smartctl -j -i -H -A <disk>` into a [DiskHealth]. */
 export function parseSmartctl(id: string, json: SmartJson): DiskHealth {
   const nvme = json.device?.protocol === 'NVMe' || json.nvme_smart_health_information_log != null;
   const nvmeLog = json.nvme_smart_health_information_log;
@@ -102,7 +102,7 @@ export function parseSmartctl(id: string, json: SmartJson): DiskHealth {
   };
 }
 
-/** O smartctl devolve códigos de saída ≠ 0 também quando avisa algo; a saída JSON serve na mesma. */
+/** smartctl returns exit codes ≠ 0 even when it just warns; the JSON output is still usable. */
 async function smartctl(args: string[]): Promise<unknown> {
   try {
     const { stdout } = await run('smartctl', args, { timeout: 30_000 });
@@ -125,15 +125,15 @@ async function smartctlDisks(): Promise<DiskHealth[]> {
     try {
       disks.push(parseSmartctl(dev.name, (await smartctl([...args, dev.name])) as SmartJson));
     } catch {
-      // Um disco que não responde não impede os outros.
+      // An unresponsive disk doesn't block the others.
     }
   }
   return disks;
 }
 
-// ---------------------------------------------------------------- Windows (sem instalar nada)
+// ---------------------------------------------------------------- Windows (nothing to install)
 
-/** Lista os discos e os contadores de fiabilidade, em JSON. Não precisa de programas extra. */
+/** Lists disks and reliability counters as JSON. Needs no extra software. */
 const WINDOWS_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 @(Get-PhysicalDisk | ForEach-Object {
@@ -161,7 +161,7 @@ interface WindowsDisk {
   Errors?: number | null;
 }
 
-/** Converte a saída do script do Windows. O ConvertTo-Json dá um objeto quando só há 1 disco. */
+/** Converts the Windows script output. ConvertTo-Json yields an object when there's only 1 disk. */
 export function parseWindowsDisks(text: string): DiskHealth[] {
   const trimmed = text.trim();
   if (!trimmed) return [];
@@ -177,7 +177,7 @@ export function parseWindowsDisks(text: string): DiskHealth[] {
     if ((d.Bus ?? '').toLowerCase() === 'nvme') kind = 'nvme';
     else if ((d.Media ?? '').toLowerCase() === 'ssd') kind = 'ssd';
     else if ((d.Media ?? '').toLowerCase() === 'hdd') kind = 'hdd';
-    // O Windows dá 0 quando não sabe a temperatura.
+    // Windows reports 0 when it doesn't know the temperature.
     const temp = d.Temp != null && d.Temp > 0 ? d.Temp : null;
     return {
       id: d.Id ?? '',
@@ -205,7 +205,7 @@ async function windowsDisks(): Promise<DiskHealth[]> {
 
 // ---------------------------------------------------------------- ZFS
 
-/** Lê `zpool list -H -p -o name,health,capacity` (colunas separadas por tabs). */
+/** Parses `zpool list -H -p -o name,health,capacity` (tab-separated columns). */
 export function parseZpoolList(text: string): PoolHealth[] {
   const pools: PoolHealth[] = [];
   for (const line of text.split('\n')) {
@@ -220,20 +220,20 @@ export function parseZpoolList(text: string): PoolHealth[] {
   return pools;
 }
 
-/** As leituras a sério: smartctl se estiver instalado; senão, no Windows, o próprio Windows. */
+/** The real readings: smartctl if installed; otherwise, on Windows, Windows itself. */
 export function systemProbes(platform: NodeJS.Platform = process.platform): HealthProbes {
   return {
     async disks() {
       try {
         return { source: 'smartctl', disks: await smartctlDisks() };
       } catch {
-        // smartctl não instalado (ou sem permissões).
+        // smartctl not installed (or no permissions).
       }
       if (platform === 'win32') {
         try {
           return { source: 'windows', disks: await windowsDisks() };
         } catch {
-          // PowerShell indisponível.
+          // PowerShell unavailable.
         }
       }
       return { source: null, disks: [] };
@@ -245,7 +245,7 @@ export function systemProbes(platform: NodeJS.Platform = process.platform): Heal
         });
         return parseZpoolList(stdout);
       } catch {
-        return []; // sem ZFS
+        return []; // no ZFS
       }
     },
   };

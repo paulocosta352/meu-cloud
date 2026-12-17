@@ -14,8 +14,8 @@ import 'package:meu_cloud/features/trash/trash_screen.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/home_navigation.dart';
 
-/// Testes das funcionalidades "tipo Explorador": seleção, apagar vários,
-/// ordenação, vistas, miniaturas e Lixo.
+/// Tests for the "Explorer-like" features: selection, bulk delete,
+/// sorting, views, thumbnails and Trash.
 
 Map<String, dynamic> _entry(
   String name, {
@@ -100,7 +100,7 @@ void main() {
       await tester.tap(find.text('docs'));
       await tester.pump();
       expect(find.text('1 selecionado(s)'), findsOneWidget);
-      // Não abriu a pasta: só houve o pedido inicial.
+      // Didn't open the folder: only the initial request was made.
       expect(api.requests.where((r) => r.path == '/files'), hasLength(1));
     });
 
@@ -177,7 +177,7 @@ void main() {
         'paths': ['cheia', 'vazia', 'a.txt'],
       });
       expect(find.text('3 itens foram para o Lixo'), findsOneWidget);
-      expect(find.byType(Checkbox), findsNothing); // saiu da seleção
+      expect(find.byType(Checkbox), findsNothing); // left selection mode
     });
 
     testWidgets('várias pastas com conteúdo: aviso lista os nomes', (
@@ -451,7 +451,7 @@ void main() {
         'to': {'space': 'personal', 'path': 'dest'},
       });
       expect(find.text('1 item(s) copiado(s)'), findsOneWidget);
-      // Depois de copiar, ainda se pode colar outra vez.
+      // After copying, you can still paste again.
       expect(find.text('Colar aqui'), findsOneWidget);
     });
 
@@ -467,7 +467,7 @@ void main() {
       await tester.tap(find.byTooltip('Cortar (mover)'));
       await tester.pumpAndSettle();
       expect(find.text('2 item(s) para mover'), findsOneWidget);
-      expect(find.byType(Checkbox), findsNothing); // saiu da seleção
+      expect(find.byType(Checkbox), findsNothing); // left selection mode
 
       await tester.tap(find.text('Partilhado'));
       await tester.pumpAndSettle();
@@ -482,7 +482,7 @@ void main() {
         'to': {'space': 'shared', 'path': ''},
       });
       expect(find.text('2 item(s) movido(s)'), findsOneWidget);
-      expect(find.text('Colar aqui'), findsNothing); // mover esvazia a área
+      expect(find.text('Colar aqui'), findsNothing); // moving empties the clipboard
     });
 
     testWidgets('Cancelar esvazia a área de transferência', (tester) async {
@@ -578,7 +578,7 @@ String _localTime(String iso) {
   return '${_two(d.hour)}:${_two(d.minute)}';
 }
 
-/// PNG de 1x1 píxel válido (para o Image.memory conseguir descodificar).
+/// Valid 1x1 pixel PNG (so Image.memory can decode it).
 final _png1x1 = Uint8List.fromList(const [
   0x89,
   0x50,

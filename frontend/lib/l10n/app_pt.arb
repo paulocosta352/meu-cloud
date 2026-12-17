@@ -16,7 +16,7 @@
   "spaceShared": "Partilhado",
   "decimalSeparator": ",",
   "@decimalSeparator": {
-    "description": "Separador decimal nos tamanhos (1,5 MB)."
+    "description": "Decimal separator in file sizes (1,5 MB)."
   },
   "durationDays": "{count, plural, =1{1 dia} other{{count} dias}}",
   "@durationDays": {

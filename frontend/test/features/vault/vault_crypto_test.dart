@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meu_cloud/features/vault/vault_crypto.dart';
 
 void main() {
-  // Poucas voltas e blocos pequenos para os testes serem rápidos.
+  // Few iterations and small blocks so the tests are fast.
   final crypto = VaultCrypto(iterations: 10, chunkSize: 16);
 
   Uint8List bytesOf(int n) =>
@@ -251,7 +251,7 @@ void main() {
       },
     );
 
-    // O índice do bloco entra na autenticação (AAD), por isso trocá-los é detetado.
+    // The block index is part of the authentication (AAD), so swapping blocks is detected.
     test(
       'dois blocos do mesmo ficheiro trocados de sítio lançam FormatException',
       () async {
@@ -298,7 +298,7 @@ void main() {
   });
 
   group('formatRecovery e parseRecovery', () {
-    // 20 bytes fixos, para não depender de sorte.
+    // 20 fixed bytes, so it doesn't depend on luck.
     final bytes20 = [for (var i = 0; i < 20; i++) (i * 37 + 11) % 256];
     final format = RegExp(r'^([A-HJ-NP-Z2-9]{4}-){7}[A-HJ-NP-Z2-9]{4}$');
 
@@ -407,7 +407,7 @@ void main() {
     test('símbolos à volta são ignorados e letras acentuadas não contam', () {
       final text = VaultCrypto.formatRecovery(bytes20);
       expect(VaultCrypto.parseRecovery('«$text»!'), bytes20);
-      // "ç" é retirado (não é A-Z), por isso falta um caractere.
+      // "ç" is stripped (not A-Z), so one character is missing.
       expect(VaultCrypto.parseRecovery('ç${text.substring(1)}'), isNull);
     });
   });
@@ -694,7 +694,7 @@ void main() {
   });
 
   group('encryptStream', () {
-    /// Junta tudo o que a stream devolve e conta os itens emitidos.
+    /// Collects everything the stream yields and counts the emitted items.
     Future<(Uint8List, int)> collect(Stream<List<int>> s) async {
       final out = BytesBuilder(copy: false);
       var items = 0;
@@ -705,14 +705,14 @@ void main() {
       return (out.takeBytes(), items);
     }
 
-    /// Parte [data] em pedaços de [size] bytes (como um ficheiro lido aos poucos).
+    /// Splits [data] into chunks of [size] bytes (like a file read bit by bit).
     Stream<List<int>> pieces(Uint8List data, int size) async* {
       for (var i = 0; i < data.length; i += size) {
         yield data.sublist(i, i + size > data.length ? data.length : i + size);
       }
     }
 
-    // 0, 1 bocado exato, 1 bocado + 1, vários, vários + resto.
+    // 0, 1 exact chunk, 1 chunk + 1, several, several + remainder.
     for (final size in [0, 1, 15, 16, 17, 32, 33, 48, 100]) {
       test('ida e volta com $size bytes (bocado de 16)', () async {
         final data = bytesOf(size);
@@ -744,7 +744,7 @@ void main() {
       final (out, count) = await collect(
         crypto.encryptStream(Stream.value(data), 16, key),
       );
-      expect(count, 2); // cabeçalho + 1 bocado
+      expect(count, 2); // header + 1 chunk
       expect(await crypto.decrypt(out, key), data);
     });
 
@@ -753,7 +753,7 @@ void main() {
       final (out, count) = await collect(
         crypto.encryptStream(Stream.value(data), 17, key),
       );
-      expect(count, 3); // cabeçalho + 2 bocados
+      expect(count, 3); // header + 2 chunks
       expect(await crypto.decrypt(out, key), data);
     });
 
@@ -762,7 +762,7 @@ void main() {
       final (out, count) = await collect(
         crypto.encryptStream(Stream.value(data), 100, key),
       );
-      expect(count, 1 + 7); // 100 / 16 = 6,25 -> 7 bocados
+      expect(count, 1 + 7); // 100 / 16 = 6.25 -> 7 chunks
       expect(await crypto.decrypt(out, key), data);
     });
 
@@ -933,8 +933,8 @@ void main() {
         }
 
         final it = StreamIterator(crypto.encryptStream(source(), 160, key));
-        expect(await it.moveNext(), isTrue); // cabeçalho
-        expect(await it.moveNext(), isTrue); // 1.º bocado
+        expect(await it.moveNext(), isTrue); // header
+        expect(await it.moveNext(), isTrue); // 1st chunk
         expect(produced, lessThan(10));
         await it.cancel();
       },

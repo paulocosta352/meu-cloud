@@ -7,8 +7,8 @@ import 'links_repository.dart';
 import '../../l10n/l10n.dart';
 import '../../core/ui/action_lock.dart';
 
-/// Página de um link público (`/s/<token>` na versão web): sem conta nem login.
-/// Pede a password se for preciso; mostra o ficheiro ou navega na pasta partilhada.
+/// Public link page (`/s/<token>` in the web version): no account or login.
+/// Asks for the password if needed; shows the file or browses the shared folder.
 class PublicShareScreen extends StatefulWidget {
   const PublicShareScreen({
     super.key,
@@ -18,7 +18,7 @@ class PublicShareScreen extends StatefulWidget {
 
   final PublicLinkClient client;
 
-  /// Descarrega um URL com este nome (na web, pelo browser).
+  /// Downloads a URL with this name (on the web, via the browser).
   final void Function(Uri url, String name) onDownload;
 
   @override

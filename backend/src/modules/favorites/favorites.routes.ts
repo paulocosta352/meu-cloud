@@ -15,7 +15,7 @@ const itemQuery = {
 
 type ItemRequest = { Querystring: { space: Space; path: string } };
 
-/** /api/v1/favorites — marcar ficheiros e pastas como favoritos. */
+/** /api/v1/favorites — mark files and folders as favorites. */
 export function favoritesRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { favoritesService } = container;

@@ -1,160 +1,159 @@
-# Frontend: app Flutter
+# Frontend: Flutter app
 
-App da Meu Cloud para **Android, iOS e Web**, a partir do mesmo código. A versão web é
-servida pelo próprio backend (ver o [README principal](../README.md)).
+The Meu Cloud app for **Android, iOS and Web**, from a single codebase. The web build is
+served by the backend itself (see the [main README](../README.md)).
 
-## Correr e compilar
+## Run and build
 
 ```powershell
 cd C:\dev\meu-cloud\frontend
 flutter pub get
 
-flutter run                                        # telemóvel ou emulador ligado
-flutter build apk --release                        # APK Android
-flutter build web --release --no-web-resources-cdn # site (o backend serve build/web)
+flutter run                                        # connected phone or emulator
+flutter build apk --release                        # Android APK
+flutter build web --release --no-web-resources-cdn # website (the backend serves build/web)
 ```
 
-No telemóvel, o endereço do servidor escreve-se no ecrã de login e fica guardado. Para
-fixá-lo na compilação (sem o campo no login):
-`flutter run --dart-define=API_URL=http://<endereço>:3000`. Na web usa-se sempre o servidor
-que serviu a página.
+On mobile, the server address is entered on the login screen and saved. To pin it at
+build time (hiding the field on login):
+`flutter run --dart-define=API_URL=http://<address>:3000`. On the web, the app always uses the
+server that served the page.
 
-## Estrutura
+## Structure
 
 ```
 lib/
-├── main.dart                 arranque: endereço do servidor, sessão, login ↔ ficheiros
+├── main.dart                 startup: server address, session, login ↔ files
 ├── core/
-│   ├── api/                  ApiClient (Dio), ApiException, ServerSettings (endereço do servidor)
-│   ├── format/               tamanhos, velocidades, tempo restante (TransferStats)
-│   ├── errors/               friendlyError (mensagem para o utilizador; detalhe técnico só no registo)
-│   │                         e installErrorHandlers (erros não apanhados, no arranque)
-│   ├── ui/                   ActionLock (trinco por ação: nada corre duas vezes) e DraftGuard
-│   │                         ("Voltar" pergunta antes de descartar um formulário preenchido)
-│   └── platform/             código só do browser (download, localStorage, seletor de pastas,
-│                             arrastar-e-largar) com imports condicionais; local_files.dart tem a
-│                             parte que não depende do browser (testada na VM);
-│                             android_folders.dart: "Enviar pasta" no Android (canal para o
-│                             MainActivity.kt, seletor de pastas do sistema / SAF)
-├── l10n/                     línguas: app_pt.arb e app_en.arb (frases), l10n.dart (context.l10n,
-│                             `strings` para código sem ecrã, língua do dispositivo por defeito),
-│                             escolha guardada e seletor; app_localizations*.dart são gerados
-├── theme/                    temas claro e escuro (Material 3 a partir de uma cor-base),
-│                             app_colors.dart (único sítio com cores: context.appColors),
-│                             escolha guardada (ThemeSettings) e seletor (ThemePicker)
-│                             transições entre ecrãs (no tema) e fade_switch.dart (FadeSwitch e
-│                             FadeFutureBuilder: a carregar → conteúdo sem saltos)
+│   ├── api/                  ApiClient (Dio), ApiException, ServerSettings (server address)
+│   ├── format/               sizes, speeds, time remaining (TransferStats)
+│   ├── errors/               friendlyError (user-facing message; technical detail only in the log)
+│   │                         and installErrorHandlers (uncaught errors, at startup)
+│   ├── ui/                   ActionLock (per-action lock: nothing runs twice) and DraftGuard
+│   │                         ("Back" asks before discarding a filled-in form)
+│   └── platform/             browser-only code (download, localStorage, folder picker,
+│                             drag-and-drop) behind conditional imports; local_files.dart holds the
+│                             browser-independent part (tested on the VM);
+│                             android_folders.dart: "Upload folder" on Android (channel to
+│                             MainActivity.kt, system folder picker / SAF)
+├── l10n/                     languages: app_pt.arb and app_en.arb (strings), l10n.dart (context.l10n,
+│                             `strings` for code without a screen, device language by default),
+│                             saved choice and picker; app_localizations*.dart are generated
+├── theme/                    light and dark themes (Material 3 from a seed color),
+│                             app_colors.dart (the only place with colors: context.appColors),
+│                             saved choice (ThemeSettings) and picker (ThemePicker),
+│                             screen transitions (in the theme) and fade_switch.dart (FadeSwitch and
+│                             FadeFutureBuilder: loading → content without jumps)
 └── features/
-    ├── analysis/             "Análise de espaço": por tipo, pastas, maiores, antigos e duplicados
-    ├── auth/                 login, recuperar password, sessão (token guardado), "A minha conta" (apagar conta)
-    ├── backup/               backup automático de fotos (Android): galeria (photo_manager),
-    │                         BackupRunner (uma passagem: o que falta copiar, envia, retoma),
-    │                         estado em ficheiros partilhados com o segundo plano (com trinco),
-    │                         agendamento com o WorkManager, o ecrã "Backup de fotos" e o
-    │                         BackupIndicator (fotos por enviar, na barra da lista de ficheiros)
-    ├── onboarding/           tutorial de boas-vindas (OnboardingScreen, 4-5 ecrãs a deslizar) e
-    │                         OnboardingSettings (já visto neste aparelho; como o tema)
-    ├── home/                 separador "Mais" (MoreScreen: Partilha, Ferramentas, Conta). A navegação
-    │                         principal (Ficheiros · Fotos · Recentes · Mais; barra em baixo no telemóvel,
-    │                         lateral a partir de 600 px) vive no FilesScreen, que tem as ligações a tudo
-    ├── files/                lista estilo Explorador (e a pesquisa, também dentro dos ficheiros): vistas, ordenação, miniaturas, seleção,
-    │                         pesquisa, mudar o nome, copiar/cortar/colar, download,
-    │                         visualizador que desliza entre fotos, vídeos e PDFs (zoom, setas); ResumableUploader (envio em
-    │                         pedaços que retoma depois de falhas de rede)
-    ├── external/             "Pastas dos discos" (admin): escolher a pasta no disco e quem a vê
-    ├── favorites/            favoritos (estrela) e o ecrã "Recentes e favoritos"
-    ├── links/                links públicos: "Partilhar link" (validade, password), "Os meus
-    │                         links" e a página pública /s/<token> (abre sem login, na web)
-    ├── gamedisk/             "Disco de jogos" (admin): iSCSI com CHAP para o PC dos jogos
-    ├── disks/                "Discos e redundância" (admin): discos físicos, conjuntos, criar
-    ├── access/               "Acesso de fora de casa" (admin): Tailscale, domínio público, HTTPS
-    ├── server_backup/        "Backup para fora" (admin): destinos, progresso, ver e restaurar
-    ├── health/               "Saúde dos discos" (admin): alertas, discos, pools ZFS e espaço
-    ├── network/              "Rede" (admin): tráfego em tempo real e testes de velocidade
-    ├── photos/               "Fotos": cronologia por mês e mapa (flutter_map + OpenStreetMap)
-    ├── requests/             pedidos de ficheiros: criar, "Os meus pedidos" e a página pública /r/<token>
-    ├── setup/                assistente inicial (código do servidor → disco → administrador)
-    ├── shares/               partilhar pastas com pessoas da cloud ("Partilhar com pessoas") e o
-    │                         separador "Comigo" (FilesRepository.forShare junta ?share= aos pedidos)
-    ├── vault/                cofre encriptado na app (vault_crypto.dart: PBKDF2 + AES-256-GCM aos bocados)
-    ├── versions/             "Versões" de um ficheiro: ver e restaurar as anteriores
-    ├── storage/              ecrã Armazenamento e quotas (admin)
-    └── trash/                Lixo: restaurar, apagar de vez, esvaziar
+    ├── analysis/             "Storage analysis": by type, folders, largest, oldest and duplicates
+    ├── auth/                 login, password recovery, session (saved token), "My account" (delete account)
+    ├── backup/               automatic photo backup (Android): gallery (photo_manager),
+    │                         BackupRunner (one pass: finds what's missing, uploads, resumes),
+    │                         state in files shared with the background process (with a lock),
+    │                         WorkManager scheduling, the "Photo backup" screen and the
+    │                         BackupIndicator (photos pending upload, in the file list bar)
+    ├── onboarding/           welcome tutorial (OnboardingScreen, 4-5 swipeable pages) and
+    │                         OnboardingSettings (already seen on this device; like the theme)
+    ├── home/                 "More" tab (MoreScreen: Sharing, Tools, Account). The main
+    │                         navigation (Files · Photos · Recent · More; bottom bar on mobile,
+    │                         side rail from 600 px) lives in FilesScreen, which links to everything
+    ├── files/                Explorer-style list (and search, also within files): views, sorting, thumbnails, selection,
+    │                         search, rename, copy/cut/paste, download,
+    │                         viewer that swipes between photos, videos and PDFs (zoom, arrows); ResumableUploader (chunked
+    │                         uploads that resume after network failures)
+    ├── external/             "Disk folders" (admin): pick the folder on disk and who can see it
+    ├── favorites/            favorites (star) and the "Recent and favorites" screen
+    ├── links/                public links: "Share link" (expiry, password), "My links"
+    │                         and the public page /s/<token> (opens without login, on the web)
+    ├── gamedisk/             "Game disk" (admin): iSCSI with CHAP for the gaming PC
+    ├── disks/                "Disks and redundancy" (admin): physical disks, pools, create
+    ├── access/               "Remote access" (admin): Tailscale, public domain, HTTPS
+    ├── server_backup/        "Off-site backup" (admin): destinations, progress, browse and restore
+    ├── health/               "Disk health" (admin): alerts, disks, ZFS pools and space
+    ├── network/              "Network" (admin): real-time traffic and speed tests
+    ├── photos/               "Photos": monthly timeline and map (flutter_map + OpenStreetMap)
+    ├── requests/             file requests: create, "My requests" and the public page /r/<token>
+    ├── setup/                setup wizard (server code → disk → administrator)
+    ├── shares/               share folders with cloud users ("Share with people") and the
+    │                         "Shared with me" tab (FilesRepository.forShare adds ?share= to requests)
+    ├── vault/                in-app encrypted vault (vault_crypto.dart: chunked PBKDF2 + AES-256-GCM)
+    ├── versions/             file "Versions": view and restore previous ones
+    ├── storage/              Storage screen and quotas (admin)
+    └── trash/                Trash: restore, delete permanently, empty
 test/
-├── core/ e features/         testes unitários e de widgets (espelham lib/)
+├── core/ and features/       unit and widget tests (mirror lib/)
 └── helpers/                  fakes: FakeApiClient, FakeTokenStorage, FakeFilePicker, ...
 ```
 
-Cada funcionalidade segue o mesmo padrão: **ecrã → repositório → `ApiClient`**. Os ecrãs não
-fazem pedidos HTTP diretamente, o que permite testá-los com um `FakeApiClient`.
+Every feature follows the same pattern: **screen → repository → `ApiClient`**. Screens never
+make HTTP requests directly, which lets them be tested with a `FakeApiClient`.
 
-## Regras
+## Rules
 
-- **Nenhum texto no código**: os ecrãs usam a chave da frase (`context.l10n.cancel`) e o código
-  sem `BuildContext` usa `strings.cancel`. Frases novas vão para `lib/l10n/app_pt.arb` **e**
-  `app_en.arb` (o teste `test/l10n` falha se faltar alguma). Para juntar uma língua: copiar
-  `app_en.arb` para `app_<código>.arb` e traduzir; o resto é gerado (`flutter gen-l10n`).
+- **No hard-coded text**: screens use the string key (`context.l10n.cancel`) and code
+  without a `BuildContext` uses `strings.cancel`. New strings go into `lib/l10n/app_pt.arb` **and**
+  `app_en.arb` (the `test/l10n` test fails if any is missing). To add a language: copy
+  `app_en.arb` to `app_<code>.arb` and translate it; the rest is generated (`flutter gen-l10n`).
 
-- **Nenhuma cor no código dos ecrãs**: usam o tema (`Theme.of(context).colorScheme`) ou
-  `context.appColors`; cores novas vão para `lib/theme/app_colors.dart`, com a versão clara
-  e a escura.
-- **Nenhum erro cru no ecrã**: mostra-se `friendlyError(e)` (a mensagem do servidor, ou uma
-  frase simples; o detalhe técnico vai para o registo), nunca `'$e'`.
-- **Ações que falam com o servidor** usam `runLocked` (mixin `ActionLock`): um segundo toque
-  enquanto a primeira corre é ignorado, e o botão pode desativar-se com `isRunning`.
-- **Diálogos com campos** têm `scrollable: true` (o teclado não tapa o campo nem o botão), e
-  formulários em ecrã inteiro ficam dentro de um `DraftGuard`.
-- **Ações perigosas** (apagar, revogar, remover) ficam no fim dos menus, separadas e a
-  vermelho, e o botão que as confirma usa `destructiveButtonStyle(context)`.
-- A app comunica **apenas** com a API HTTP do backend (ver [docs/api.md](../docs/api.md)).
-  Não decide permissões: confia nas respostas do servidor.
-- Os erros tratam-se pelo campo `error.code` (ver [docs/errors.md](../docs/errors.md)). A
-  mensagem do servidor, em português, é mostrada ao utilizador.
-- Sessão: no telemóvel, o token fica encriptado (Keystore/Keychain). Na web fica no
-  `localStorage`, porque a WebCrypto só existe em HTTPS ou localhost.
+- **No colors in screen code**: screens use the theme (`Theme.of(context).colorScheme`) or
+  `context.appColors`; new colors go into `lib/theme/app_colors.dart`, with light and dark
+  versions.
+- **No raw errors on screen**: show `friendlyError(e)` (the server message, or a simple
+  sentence; the technical detail goes to the log), never `'$e'`.
+- **Actions that talk to the server** use `runLocked` (the `ActionLock` mixin): a second tap
+  while the first is running is ignored, and the button can be disabled with `isRunning`.
+- **Dialogs with fields** use `scrollable: true` (the keyboard never covers the field or button), and
+  full-screen forms sit inside a `DraftGuard`.
+- **Destructive actions** (delete, revoke, remove) go at the end of menus, separated and in
+  red, and their confirm button uses `destructiveButtonStyle(context)`.
+- The app talks **only** to the backend HTTP API (see [docs/api.md](../docs/api.md)).
+  It doesn't decide permissions: it trusts the server's responses.
+- Errors are handled by the `error.code` field (see [docs/errors.md](../docs/errors.md)). The
+  server's message, in the app's language, is shown to the user.
+- Session: on mobile, the token is stored encrypted (Keystore/Keychain). On the web it lives in
+  `localStorage`, because WebCrypto only exists over HTTPS or on localhost.
 
-## Backup de fotos em segundo plano (Android)
+## Background photo backup (Android)
 
-- O WorkManager do Android acorda a app de ~30 em 30 minutos (só com Wi-Fi, ou qualquer rede
-  se o utilizador deixar, e bateria não baixa). Corre num processo Dart à parte, sem nada da
-  app em memória: lê as opções, o estado e o token do disco.
-- A app aberta e o segundo plano partilham os ficheiros em `photo_backup/` (pasta da app). Um
-  trinco (`lock`, criado em modo exclusivo, com sinal de vida) garante que só um faz o backup
-  de cada vez; um trinco sem sinal de vida há 2 minutos é de quem morreu e é retomado.
-- Cada passagem tem um limite de 8 minutos em segundo plano (o Android dá ~10). O id de cada
-  envio é guardado antes de os bytes seguirem, por isso a passagem seguinte continua o
-  envio em vez de recomeçar.
-- Permissões em `android/app/src/main/AndroidManifest.xml`: `READ_MEDIA_IMAGES`/`VIDEO`
-  (Android 13+), `READ_MEDIA_VISUAL_USER_SELECTED` (acesso parcial, Android 14+),
-  `ACCESS_MEDIA_LOCATION` (sem ela, o Android tira o GPS das fotos), `INTERNET` e
-  `usesCleartextTraffic` (o servidor fala HTTP dentro da rede Tailscale, que já é cifrada).
+- Android's WorkManager wakes the app roughly every 30 minutes (Wi-Fi only, or any network
+  if the user allows it, and battery not low). It runs in a separate Dart isolate with nothing
+  from the app in memory: it reads options, state and the token from disk.
+- The open app and the background task share the files in `photo_backup/` (the app folder). A
+  lock (`lock`, created exclusively, with a heartbeat) ensures only one runs the backup at a
+  time; a lock with no heartbeat for 2 minutes belongs to a dead process and is taken over.
+- Each background pass is capped at 8 minutes (Android allows ~10). Each upload's id is saved
+  before its bytes are sent, so the next pass resumes the upload instead of starting over.
+- Permissions in `android/app/src/main/AndroidManifest.xml`: `READ_MEDIA_IMAGES`/`VIDEO`
+  (Android 13+), `READ_MEDIA_VISUAL_USER_SELECTED` (partial access, Android 14+),
+  `ACCESS_MEDIA_LOCATION` (without it, Android strips GPS from photos), `INTERNET` and
+  `usesCleartextTraffic` (the server speaks HTTP inside the Tailscale network, which is already encrypted).
 
-## Qualidade
+## Quality
 
 ```powershell
-flutter analyze   # sem avisos
-flutter test      # testes unitários e de widgets (na VM)
+flutter analyze   # no warnings
+flutter test      # unit and widget tests (on the VM)
 
-# Código que só existe no browser (ficheiros marcados com @TestOn('browser')).
-# Não usa o Flutter, por isso corre com o executor de testes do Dart, num Chrome:
+# Browser-only code (files marked with @TestOn('browser')).
+# It doesn't use Flutter, so it runs with the Dart test runner, in Chrome:
 dart test -p chrome test/core/platform/browser_files_web_test.dart
 ```
 
-Ou, na raiz do repositório, `scripts/check.sh`, que verifica o backend e o frontend em
-paralelo (incluindo os testes no browser).
+Or, from the repository root, `scripts/check.sh`, which checks the backend and frontend in
+parallel (including the browser tests).
 
-## Dependências principais
+## Main dependencies
 
-| Pacote | Para quê |
+| Package | Purpose |
 | --- | --- |
-| `dio` | Pedidos HTTP com progresso (upload/download) |
-| `flutter_secure_storage` | Guardar o token encriptado no telemóvel |
-| `file_picker` | Escolher ficheiros para enviar e "Guardar como" |
-| `video_player` | Leitor de vídeo |
-| `pdfrx` | PDFs dentro da app (Android e web; na web usa o PDFium em WebAssembly) |
-| `web` | APIs do browser (download, localStorage, seletor de pastas, arrastar-e-largar) na versão web |
-| `photo_manager` | Backup de fotos: álbuns e ficheiros originais da galeria do Android |
-| `workmanager` | Backup de fotos em segundo plano (WorkManager do Android) |
-| `connectivity_plus` | Saber se está em Wi-Fi ou dados móveis (backup só em Wi-Fi) |
-| `path_provider` | Pasta da app onde o backup guarda opções e estado |
-| `test` (dev) | Testes do código que só corre no browser (`dart test -p chrome`) |
+| `dio` | HTTP requests with progress (upload/download) |
+| `flutter_secure_storage` | Storing the token encrypted on mobile |
+| `file_picker` | Picking files to upload and "Save as" |
+| `video_player` | Video player |
+| `pdfrx` | In-app PDFs (Android and web; on the web it uses PDFium in WebAssembly) |
+| `web` | Browser APIs (download, localStorage, folder picker, drag-and-drop) in the web build |
+| `photo_manager` | Photo backup: albums and original files from the Android gallery |
+| `workmanager` | Background photo backup (Android WorkManager) |
+| `connectivity_plus` | Detecting Wi-Fi vs. mobile data (Wi-Fi-only backup) |
+| `path_provider` | App folder where the backup stores options and state |
+| `test` (dev) | Tests for browser-only code (`dart test -p chrome`) |

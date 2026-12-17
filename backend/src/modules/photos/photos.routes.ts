@@ -12,13 +12,13 @@ const spaceOnly = {
 
 type Timeline = { space: Space; year?: number; month?: number; limit: number; offset: number };
 
-/** /api/v1/photos — cronologia e mapa das fotos do espaço pessoal ou do partilhado. */
+/** /api/v1/photos — timeline and map of photos in the personal or shared space. */
 export function photosRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { photosService: photos } = container;
     app.addHook('onRequest', guards.authenticate);
 
-    // Estado do índice; o POST atualiza-o (só lê o que mudou).
+    // Index status; POST updates it (only reads what changed).
     app.get<{ Querystring: { space: Space } }>(
       '/status',
       { schema: { querystring: spaceOnly } },

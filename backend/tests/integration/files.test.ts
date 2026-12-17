@@ -155,7 +155,7 @@ describe('ficheiros', () => {
       const res = await get(rui, '/download?space=shared&path=comum.txt');
       expect(res.body).toBe('para todos');
 
-      // e não aparece no espaço pessoal de ninguém
+      // and doesn't appear in anyone's personal space
       expect((await list(ana)).json().entries).toEqual([]);
     });
 

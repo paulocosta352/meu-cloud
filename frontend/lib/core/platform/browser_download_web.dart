@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
-/// Pede ao browser para descarregar [url] (um link assinado, que não precisa do token
-/// no cabeçalho). O próprio browser trata do download: sem limite de tamanho e com a
-/// barra de progresso dele.
+/// Asks the browser to download [url] (a signed link that doesn't need the token
+/// in a header). The browser handles the download itself: no size limit, and with its
+/// own progress bar.
 void startBrowserDownload(Uri url, String fileName) {
   final anchor = web.HTMLAnchorElement()
     ..href = url.toString()
@@ -15,8 +15,8 @@ void startBrowserDownload(Uri url, String fileName) {
   anchor.remove();
 }
 
-/// Guarda [bytes] que já estão na app (ex.: um ficheiro do cofre desencriptado) com o
-/// download do browser.
+/// Saves [bytes] already in the app (e.g. a decrypted vault file) using the
+/// browser's download.
 void saveBytesInBrowser(List<int> bytes, String fileName) {
   final blob = web.Blob(
     [Uint8List.fromList(bytes).toJS].toJS,

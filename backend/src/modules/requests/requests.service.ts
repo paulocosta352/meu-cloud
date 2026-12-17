@@ -8,14 +8,14 @@ import { resolveInside, sanitizeName, toRelative } from '../../storage/safe-path
 import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 
-/** Validades possíveis (dias); `null` = nunca expira. */
+/** Allowed validity periods (days); `null` = never expires. */
 export const REQUEST_EXPIRY_DAYS = [1, 7, 30] as const;
 
 export interface FileRequest {
   id: number;
   ownerId: number;
   space: Space;
-  /** Pasta (relativa ao espaço) onde os ficheiros ficam. */
+  /** Folder (relative to the space) where files are stored. */
   path: string;
   title: string;
   passwordHash: string | null;
@@ -23,7 +23,7 @@ export interface FileRequest {
   expiresAt: string | null;
 }
 
-/** Como o dono vê um pedido (inclui o token para poder copiar o link outra vez). */
+/** How the owner sees a request (includes the token so the link can be copied again). */
 export interface RequestView {
   id: number;
   token: string;
@@ -35,7 +35,7 @@ export interface RequestView {
   expiresAt: string | null;
 }
 
-/** O que vê quem abre o link (nunca o caminho nem o que já lá está). */
+/** What someone opening the link sees (never the path or what's already there). */
 export interface PublicRequestInfo {
   title: string;
   owner: string;
@@ -66,9 +66,9 @@ const toRequest = (r: Row): FileRequest => ({
 });
 
 /**
- * Pedidos de ficheiros: um link para alguém SEM conta enviar ficheiros para uma pasta, sem
- * ver o que lá está (ex.: as fotos de um casamento). Como nos links públicos, o token é
- * `<id>.<HMAC>` e não fica guardado na BD. Os ficheiros contam para a quota de quem pediu.
+ * File requests: a link for someone WITHOUT an account to upload files to a folder, without
+ * seeing what's there (e.g. wedding photos). As with public links, the token is
+ * `<id>.<HMAC>` and isn't stored in the DB. Files count toward the requester's quota.
  */
 export class FileRequestsService {
   private readonly db: Database;
@@ -112,13 +112,13 @@ export class FileRequestsService {
     };
   }
 
-  /** Cria um pedido para a pasta [relPath] do espaço de [ctx]. */
+  /** Creates a request for folder [relPath] in [ctx]'s space. */
   async create(
     ctx: SpaceContext,
     relPath: string,
     options: { title: string; expiresInDays: number | null; password?: string },
   ): Promise<RequestView> {
-    // Só no espaço da própria pessoa (não em pastas partilhadas por outros nem de discos).
+    // Only in the person's own space (not in folders shared by others or disk folders).
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const dir = resolveInside(base, relPath);
     const stat = await fsp.stat(dir).catch(() => null);
@@ -156,14 +156,14 @@ export class FileRequestsService {
     return rows.map((r) => this.view(toRequest(r)));
   }
 
-  /** Desativa o pedido (o link deixa de funcionar; os ficheiros recebidos ficam). */
+  /** Deactivates the request (the link stops working; received files remain). */
   revoke(userId: number, id: number): void {
     const r = this.find(id);
     if (!r || r.ownerId !== userId) throw new AppError('REQUEST_NOT_FOUND');
     this.db.prepare('DELETE FROM file_requests WHERE id = ?').run(id);
   }
 
-  /** O pedido de um token válido e não expirado. */
+  /** The request for a valid, unexpired token. */
   resolve(token: string): FileRequest {
     const [idText, signature] = token.split('.');
     const id = Number(idText);
@@ -194,8 +194,8 @@ export class FileRequestsService {
   }
 
   /**
-   * Contexto e pasta onde guardar o que chega: a pasta do pedido ou, se quem envia disser o
-   * nome, uma subpasta com esse nome (para cada pessoa ficar no seu sítio).
+   * Context and folder to store incoming files: the request's folder or, if the sender gives their
+   * name, a subfolder with that name (so each person's files stay separate).
    */
   target(r: FileRequest, from?: string): { ctx: SpaceContext; folder: string } {
     const name = from?.trim() ? sanitizeName(from.trim()) : '';
@@ -205,7 +205,7 @@ export class FileRequestsService {
     };
   }
 
-  /** Apaga os pedidos expirados (corre de tempos a tempos). */
+  /** Deletes expired requests (runs periodically). */
   purgeExpired(): number {
     const info = this.db
       .prepare('DELETE FROM file_requests WHERE expires_at IS NOT NULL AND expires_at <= ?')

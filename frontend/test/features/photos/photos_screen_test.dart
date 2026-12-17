@@ -20,7 +20,7 @@ ApiException _error(String message) =>
 void main() {
   late FakeApiClient api;
 
-  // Estado do servidor falso.
+  // Fake server state.
   late Map<String, dynamic> scanResponse;
   late Map<String, dynamic> statusResponse;
   late List<Map<String, dynamic>> items;
@@ -124,7 +124,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
       expect(find.text('A procurar fotos novas… (12 vistas)'), findsOneWidget);
       expect(find.text('A procurar fotos…'), findsOneWidget);
-      // Termina o polling para não deixar timers pendentes.
+      // Stops polling so no timers are left pending.
       statusResponse = photosStatusJson('done');
       await tester.pump(_poll * 2);
       await tester.pumpAndSettle();
@@ -224,7 +224,7 @@ void main() {
           photoJson('f$i.jpg', takenAt: '2018-01-15T12:00:00.000Z'),
       ];
       total = 70;
-      // O servidor falso devolve só 60 na primeira página.
+      // The fake server returns only 60 on the first page.
       final inner = api.responder;
       api.responder = (r) async {
         if (r.path == '/photos') {
@@ -234,7 +234,7 @@ void main() {
         }
         return inner(r);
       };
-      // O círculo de "a carregar mais" gira sem parar: não dá para usar pumpAndSettle.
+      // The "loading more" spinner never stops: pumpAndSettle can't be used.
       await pump(tester, settle: false);
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Janeiro de 2018'), findsNothing);
@@ -412,7 +412,7 @@ void main() {
         find.widgetWithIcon(IconButton, Icons.refresh),
       );
       expect(button.onPressed, isNull);
-      // Fecha o ciclo de polling para o teste terminar sem timers pendentes.
+      // Closes the polling loop so the test ends without pending timers.
       statusResponse = photosStatusJson('done');
       await tester.pump(_poll * 2);
       await tester.pumpAndSettle();

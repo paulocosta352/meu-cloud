@@ -8,17 +8,17 @@ const scrypt = promisify(crypto.scrypt) as (
   options: crypto.ScryptOptions,
 ) => Promise<Buffer>;
 
-/** Parâmetros do scrypt (password → chave). N alto = adivinhar a password sai caro. */
+/** scrypt parameters (password → key). High N = guessing the password is expensive. */
 export const KDF = { N: 2 ** 17, r: 8, p: 1, maxmem: 256 * 1024 * 1024 } as const;
 
-/** Cabeçalho de cada objeto encriptado: "MCB1" + nonce (12) + ... + tag (16). */
+/** Header of each encrypted object: "MCB1" + nonce (12) + ... + tag (16). */
 const MAGIC = Buffer.from('MCB1');
 const NONCE = 12;
 const TAG = 16;
 
 /**
- * Encripta [data] com AES-256-GCM. O [name] do objeto entra nos dados autenticados: um
- * objeto copiado para outro nome (ex.: trocar dois blocos no destino) não se desencripta.
+ * Encrypts [data] with AES-256-GCM. The object's [name] is part of the authenticated data: an
+ * object copied to another name (e.g. swapping two chunks at the destination) won't decrypt.
  */
 export function seal(key: Buffer, name: string, data: Buffer): Buffer {
   const nonce = crypto.randomBytes(NONCE);
@@ -28,7 +28,7 @@ export function seal(key: Buffer, name: string, data: Buffer): Buffer {
   return Buffer.concat([MAGIC, nonce, body, cipher.getAuthTag()]);
 }
 
-/** Desencripta um objeto de [seal]. Lança se a chave, o nome ou os bytes não baterem certo. */
+/** Decrypts an object from [seal]. Throws if the key, name or bytes don't match. */
 export function open(key: Buffer, name: string, sealed: Buffer): Buffer {
   if (sealed.length < MAGIC.length + NONCE + TAG || !sealed.subarray(0, 4).equals(MAGIC)) {
     throw new Error('objeto do backup inválido');
@@ -44,20 +44,20 @@ export function open(key: Buffer, name: string, sealed: Buffer): Buffer {
   ]);
 }
 
-/** O ficheiro "config" na raiz do destino: tudo o que é preciso para abrir o backup com a password. */
+/** The "config" file at the destination root: everything needed to open the backup with the password. */
 export interface RepoConfig {
   version: 1;
   kdf: { N: number; r: number; p: number; salt: string };
-  /** As chaves do backup, encriptadas com a chave da password (base64). */
+  /** The backup keys, encrypted with the password-derived key (base64). */
   keys: string;
   createdAt: string;
 }
 
-/** As chaves do backup: uma para encriptar, outra para dar nome aos blocos. */
+/** The backup keys: one for encryption, another for naming chunks. */
 export interface RepoKeys {
-  /** AES-256-GCM de todos os objetos. */
+  /** AES-256-GCM for every object. */
   data: Buffer;
-  /** HMAC para o nome de cada bloco (assim o destino não sabe o hash do conteúdo). */
+  /** HMAC for each chunk's name (so the destination doesn't learn the content hash). */
   id: Buffer;
 }
 
@@ -70,7 +70,7 @@ async function passwordKey(password: string, kdf: RepoConfig['kdf']): Promise<Bu
   });
 }
 
-/** Cria chaves novas, guardadas encriptadas com a password. */
+/** Creates new keys, stored encrypted with the password. */
 export async function createRepoConfig(
   password: string,
   kdf: Pick<RepoConfig['kdf'], 'N' | 'r' | 'p'> = KDF,
@@ -93,7 +93,7 @@ export async function createRepoConfig(
   };
 }
 
-/** Abre as chaves com a password. `null` = password errada. */
+/** Opens the keys with the password. `null` = wrong password. */
 export async function unlockRepo(config: RepoConfig, password: string): Promise<RepoKeys | null> {
   try {
     const raw = open(
@@ -107,17 +107,17 @@ export async function unlockRepo(config: RepoConfig, password: string): Promise<
   }
 }
 
-/** Nome de um bloco: HMAC do conteúdo (blocos iguais têm o mesmo nome → guardam-se uma vez). */
+/** A chunk's name: HMAC of its content (identical chunks share a name → stored once). */
 export function chunkId(keys: RepoKeys, data: Buffer): string {
   return crypto.createHmac('sha256', keys.id).update(data).digest('hex');
 }
 
-// ------------------------------------------------- segredos guardados no servidor
+// ------------------------------------------------- secrets stored on the server
 
 /**
- * Os segredos dos destinos (password do backup, chaves S3, password SFTP) ficam na BD
- * encriptados com uma chave derivada do segredo do servidor. Protege a BD (e os backups dela)
- * de quem a copiar sem a pasta de configuração.
+ * Destination secrets (backup password, S3 keys, SFTP password) are stored in the DB
+ * encrypted with a key derived from the server secret. Protects the DB (and its backups)
+ * from anyone who copies it without the config folder.
  */
 export function secretsKey(serverSecret: string): Buffer {
   return Buffer.from(crypto.hkdfSync('sha256', serverSecret, 'meu-cloud', 'backup-secrets', 32));

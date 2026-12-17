@@ -9,7 +9,7 @@ import { API, createTestApp, LIGHT_KDF, type TestContext } from '../helpers/test
 
 const PASSWORD = 'password-do-backup';
 
-/** Destino de pasta cujos envios se podem fazer falhar e contar. */
+/** Folder destination whose uploads can be made to fail and be counted. */
 class SpyTarget implements BackupTarget {
   static failPuts = false;
   static puts: string[] = [];
@@ -61,10 +61,10 @@ describe('backup do servidor (serviço)', () => {
   });
   const idle = async (service: BackupService = svc) => {
     for (let i = 0; i < 400 && service.status; i++) await new Promise((r) => setTimeout(r, 10));
-    // O resultado é registado logo a seguir ao fim do trabalho.
+    // The result is recorded right after the job finishes.
     await new Promise((r) => setTimeout(r, 10));
   };
-  /** Cria um serviço novo sobre a mesma BD (para mudar uma dependência). */
+  /** Creates a new service on the same DB (to swap a dependency). */
   const makeService = (extra: Partial<ConstructorParameters<typeof BackupService>[0]> = {}) =>
     new BackupService({
       db: t.container.db,
@@ -171,7 +171,7 @@ describe('backup do servidor (serviço)', () => {
       write(t.storageDir, 'users/1/a.txt', 'olá');
       await svc.run(first.id);
       const run2 = await svc.run(first.id);
-      svc.remove(first.id); // "servidor reinstalado": esquece o destino, o backup fica lá
+      svc.remove(first.id); // "server reinstalled": forgets the destination, the backup stays there
       expect(svc.list()).toEqual([]);
 
       const again = await svc.create(input({ name: 'Reencontrado' }));
@@ -367,7 +367,7 @@ describe('backup do servidor (serviço)', () => {
       expect(first).toBeGreaterThanOrEqual(3);
       SpyTarget.puts = [];
       await svc.run(target.id);
-      // sem mudanças, só pode ir o bloco da cópia da BD (que muda sempre)
+      // with no changes, only the DB copy chunk can be uploaded (it always changes)
       expect(blocks(SpyTarget.puts).length).toBeLessThanOrEqual(1);
     });
 
@@ -380,7 +380,7 @@ describe('backup do servidor (serviço)', () => {
       write(t.storageDir, 'users/1/a.txt', 'conteudo a MUDADO');
       await svc.run(target.id);
       const blocks = SpyTarget.puts.filter((n) => n.startsWith('data/')).length;
-      expect(blocks).toBeLessThanOrEqual(2); // o ficheiro mudado + a BD
+      expect(blocks).toBeLessThanOrEqual(2); // the changed file + the DB
       expect(blocks).toBeGreaterThanOrEqual(1);
     });
 
@@ -567,7 +567,7 @@ describe('backup do servidor (serviço)', () => {
       ).target;
       svc.tick(at(4));
       expect(svc.status?.targetId).toBe(a.id);
-      svc.tick(at(4, 1)); // ainda ocupado: não começa outro
+      svc.tick(at(4, 1)); // still busy: doesn't start another
       expect(svc.status?.targetId).toBe(a.id);
       await idle();
       svc.tick(at(4, 2));

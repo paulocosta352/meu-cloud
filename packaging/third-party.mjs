@@ -1,25 +1,25 @@
 #!/usr/bin/env node
 /**
- * Licenças de terceiros e SBOM (Cyber Resilience Act).
+ * Third-party licenses and SBOM (Cyber Resilience Act).
  *
- * - THIRD-PARTY-NOTICES.txt: cada componente do servidor (pacotes npm de produção e o
- *   Node.js) com a licença e o texto dela. Vai dentro de cada instalador.
- * - Verificação: falha se um componente só puder ser usado com uma licença copyleft forte
- *   (GPL/AGPL/SSPL...), que obrigaria a abrir o código do meu-cloud. A LGPL (o libvips do
- *   sharp) é aceite: é uma biblioteca à parte que o cliente pode substituir.
- * - SBOM CycloneDX: os pacotes npm (via `npm sbom`) + os pacotes Dart/Flutter da app
- *   (`pubspec.lock`), numa só lista.
+ * - THIRD-PARTY-NOTICES.txt: every server component (production npm packages and
+ *   Node.js) with its license and license text. Shipped inside every installer.
+ * - Check: fails if a component can only be used under a strong copyleft license
+ *   (GPL/AGPL/SSPL...), which would force meu-cloud's source to be opened. LGPL (sharp's
+ *   libvips) is accepted: it is a separate library the customer can replace.
+ * - CycloneDX SBOM: the npm packages (via `npm sbom`) + the app's Dart/Flutter packages
+ *   (`pubspec.lock`), in a single list.
  *
- * Uso:
- *   node packaging/third-party.mjs notices --backend <pasta com node_modules> --node <pasta do Node> --out <ficheiro>
- *   node packaging/third-party.mjs sbom --backend <pasta> --pubspec-lock <ficheiro> --version <v> --out <ficheiro>
+ * Usage:
+ *   node packaging/third-party.mjs notices --backend <dir with node_modules> --node <Node dir> --out <file>
+ *   node packaging/third-party.mjs sbom --backend <dir> --pubspec-lock <file> --version <v> --out <file>
  */
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Licenças que se podem usar num produto vendido sem abrir o código. */
+/** Licenses usable in a commercial product without opening the source. */
 const ALLOWED = new Set([
   'MIT',
   'MIT-0',
@@ -32,7 +32,7 @@ const ALLOWED = new Set([
   'BlueOak-1.0.0',
   'Zlib',
   'CC0-1.0',
-  // Copyleft fraco por ficheiro: só alterações a esses ficheiros teriam de ser abertas.
+  // Weak file-level copyleft: only changes to those files would have to be published.
   'MPL-2.0',
   'Python-2.0',
   'LGPL-3.0-or-later',
@@ -41,12 +41,12 @@ const ALLOWED = new Set([
   'LGPL-2.1-only',
 ]);
 
-/** Licença mal declarada no package.json (ex.: "BSD"): confirmada à mão pelo ficheiro LICENSE. */
+/** License misdeclared in package.json (e.g. "BSD"): verified manually against the LICENSE file. */
 const KNOWN = { duck: 'BSD-2-Clause' };
 
 /**
- * Uma expressão SPDX é aceitável? "A OR B": basta uma; "A AND B": todas. Parênteses
- * simples (o que os pacotes usam) são suportados.
+ * Is an SPDX expression acceptable? "A OR B": either suffices; "A AND B": all required. Simple
+ * parentheses (what packages use) are supported.
  */
 export function licenseAllowed(expression) {
   if (!expression) return false;
@@ -64,7 +64,7 @@ function licenseOf(pkg) {
   return null;
 }
 
-/** Todos os pacotes instalados (incluindo os aninhados), por ordem de nome. */
+/** All installed packages (including nested ones), sorted by name. */
 export function installedPackages(nodeModules) {
   const found = new Map();
   const visit = (dir) => {
@@ -97,7 +97,7 @@ function licenseText(dir) {
   return file ? fs.readFileSync(path.join(dir, file), 'utf8').trim() : null;
 }
 
-/** Escreve o ficheiro de avisos. Devolve os componentes com licença não aceite. */
+/** Writes the notices file. Returns components with a rejected license. */
 export function writeNotices({ backend, node, out }) {
   const rule = '='.repeat(78);
   const parts = [
@@ -128,7 +128,7 @@ export function writeNotices({ backend, node, out }) {
   return bad;
 }
 
-/** Pacotes do pubspec.lock (só os que vêm de fora: hosted). */
+/** pubspec.lock packages (external ones only: hosted). */
 export function pubPackages(lockText) {
   const out = [];
   const re = /^ {2}([a-z0-9_]+):\n((?: {4}.*\n)+)/gm;
@@ -141,7 +141,7 @@ export function pubPackages(lockText) {
   return out;
 }
 
-/** SBOM CycloneDX 1.5: npm (com licenças) + Dart (nome e versão). */
+/** CycloneDX 1.5 SBOM: npm (with licenses) + Dart (name and version). */
 export function buildSbom({ backend, pubspecLock, version, npmCli }) {
   const npmArgs = ['sbom', '--sbom-format', 'cyclonedx', '--omit', 'dev'];
   const raw = npmCli

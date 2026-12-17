@@ -30,7 +30,7 @@ void main() {
     };
   });
 
-  /// Abre o ecrã a partir de um botão (para apanhar o valor com que fecha).
+  /// Opens the screen from a button (to capture the value it closes with).
   Future<void> pumpScreen(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
@@ -168,7 +168,7 @@ void main() {
       expect(
         find.text('Obrigatório'),
         findsNWidgets(4),
-      ); // nome, bucket, 2 chaves
+      ); // name, bucket, 2 keys
       expect(find.text('Pelo menos 10 caracteres'), findsOneWidget);
       expect(api.requests, isEmpty);
     });
@@ -452,7 +452,7 @@ void main() {
       expect(find.text('A password não é a deste backup'), findsOneWidget);
       expect(find.byType(AddServerBackupScreen), findsOneWidget);
       expect(popped, isNull);
-      // o botão volta a estar ativo para tentar outra vez
+      // the button is enabled again to retry
       expect(find.text('Ligar e guardar'), findsOneWidget);
       expect(
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,

@@ -113,7 +113,7 @@ void main() {
         expect(scheduler.scheduled, [true]);
         expect(runs, hasLength(1));
 
-        await backup.resumed(); // voltou à app
+        await backup.resumed(); // back in the app
         expect(runs, hasLength(2));
       },
     );
@@ -157,7 +157,7 @@ void main() {
         expect(scheduler.cancels, 1);
         expect(store.settings.enabled, isTrue);
         await backup.resumed();
-        expect(runs, hasLength(1)); // sem sessão, não corre
+        expect(runs, hasLength(1)); // no session, doesn't run
 
         await backup.start(paulo);
         expect(runs, hasLength(2));

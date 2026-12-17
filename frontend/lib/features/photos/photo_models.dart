@@ -1,6 +1,6 @@
 import '../files/file_entry.dart';
 
-/// Uma foto ou vídeo do índice (espelha a API `/photos`).
+/// A photo or video from the index (mirrors the `/photos` API).
 class PhotoItem {
   const PhotoItem({
     required this.path,
@@ -15,7 +15,7 @@ class PhotoItem {
   final bool isVideo;
   final String mimeType;
 
-  /// Quando foi tirada (EXIF) ou a data do ficheiro.
+  /// When it was taken (EXIF) or the file date.
   final DateTime takenAt;
   final double? lat;
   final double? lon;
@@ -24,7 +24,7 @@ class PhotoItem {
 
   String get name => path.split('/').last;
 
-  /// Como um ficheiro normal, para as miniaturas e o visualizador.
+  /// As a regular file, for thumbnails and the viewer.
   FileEntry toEntry() => FileEntry(
     name: name,
     path: path,
@@ -45,7 +45,7 @@ class PhotoItem {
   );
 }
 
-/// Um mês com fotos.
+/// A month with photos.
 class PhotoMonth {
   const PhotoMonth(this.year, this.month, this.count);
 
@@ -54,7 +54,7 @@ class PhotoMonth {
   final int count;
 }
 
-/// Estado do índice das fotos.
+/// Photo index status.
 class PhotosStatus {
   const PhotosStatus({
     required this.state,

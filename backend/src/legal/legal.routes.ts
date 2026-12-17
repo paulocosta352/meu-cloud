@@ -4,13 +4,13 @@ import type { FastifyPluginAsync } from 'fastify';
 import { LANGUAGES, pickLanguage, type Language } from '../i18n/i18n.ts';
 import { LEGAL_VERSION, VENDOR } from './vendor.ts';
 
-/** Licença (entre o vendedor e quem instala) e Termos (entre o administrador e as contas). */
+/** License (between the vendor and the installer) and Terms (between the administrator and the accounts). */
 export const LEGAL_DOCS = ['license', 'terms'] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
 const cache = new Map<string, string>();
 
-/** Texto (Markdown) de um documento legal, com os dados do vendedor e a versão. */
+/** Text (Markdown) of a legal document, with the vendor details and the version. */
 export function legalText(doc: LegalDoc, lang: Language): string {
   const key = `${doc}.${lang}`;
   let text = cache.get(key);
@@ -27,8 +27,8 @@ export function legalText(doc: LegalDoc, lang: Language): string {
 }
 
 /**
- * Sem sessão (é preciso ler antes de aceitar): `GET /legal/license?lang=pt`.
- * Existe tanto no assistente de configuração como no servidor configurado.
+ * No session (it must be readable before accepting): `GET /legal/license?lang=pt`.
+ * Available both in the setup wizard and on the configured server.
  */
 export function legalRoutes(): FastifyPluginAsync {
   return async (app) => {

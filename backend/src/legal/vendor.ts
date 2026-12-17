@@ -1,9 +1,9 @@
 /**
- * Quem vende o meu-cloud e versão dos textos legais.
+ * Who sells meu-cloud, and the version of the legal texts.
  *
- * ANTES DE VENDER: preencher os dados do vendedor (aparecem na Licença e nos Termos) e
- * mandar rever os textos de `src/legal/*.md` por um advogado. Ao mudar um texto de forma
- * relevante, mudar LEGAL_VERSION: todas as contas voltam a aceitar no próximo login.
+ * BEFORE SELLING: fill in the vendor details (shown in the License and Terms) and
+ * have the `src/legal/*.md` texts reviewed by a lawyer. When a text changes materially,
+ * bump LEGAL_VERSION: every account must accept again on next login.
  */
 export const LEGAL_VERSION = '2026-12-09';
 
@@ -13,6 +13,6 @@ export const VENDOR = {
   address: '[MORADA]',
   email: '[EMAIL DE CONTACTO]',
   securityEmail: '[EMAIL PARA FALHAS DE SEGURANÇA]',
-  /** Até quando há atualizações de segurança para cada versão vendida (CRA: em regra ≥ 5 anos). */
+  /** Until when each sold version gets security updates (CRA: generally ≥ 5 years). */
   supportYears: 5,
 };

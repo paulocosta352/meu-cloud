@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 
 /**
- * Corre um programa (com texto opcional na entrada) e devolve o que escreveu. Lança se o
- * programa sair com erro. Interface para os testes nunca tocarem em discos a sério.
+ * Runs a program (with optional stdin text) and returns its output. Throws if the
+ * program exits with an error. An interface so tests never touch real disks.
  */
 export type Runner = (
   cmd: string,
@@ -33,38 +33,38 @@ export const systemRunner: Runner = (cmd, args, input) =>
     else child.stdin.end();
   });
 
-/** Uma partição (ou volume) que já existe num disco. */
+/** A partition (or volume) that already exists on a disk. */
 export interface PartitionInfo {
   name: string;
   sizeBytes: number;
-  /** Sistema de ficheiros / tipo (ext4, ntfs, Apple_APFS, zfs_member, ...). */
+  /** File system / type (ext4, ntfs, Apple_APFS, zfs_member, ...). */
   type: string | null;
   label: string | null;
-  /** Onde está montada ("/", "D:\", "/Volumes/X"); `null` = não montada. */
+  /** Where it's mounted ("/", "D:\", "/Volumes/X"); `null` = not mounted. */
   mount: string | null;
 }
 
-/** Porque é que um disco não se pode usar para um conjunto novo. */
+/** Why a disk can't be used for a new pool. */
 export type DiskBlock = 'system' | 'mounted' | 'pool' | 'unsupported' | null;
 
-/** Um disco físico. */
+/** A physical disk. */
 export interface PhysicalDisk {
-  /** Identificador para os comandos: /dev/sdb, número do disco no Windows, disk2 no macOS. */
+  /** Identifier for commands: /dev/sdb, disk number on Windows, disk2 on macOS. */
   id: string;
-  /** Caminho estável (Linux: /dev/disk/by-id/...), usado no ZFS. */
+  /** Stable path (Linux: /dev/disk/by-id/...), used by ZFS. */
   stableId: string;
   model: string;
   serial: string | null;
   sizeBytes: number;
   kind: 'hdd' | 'ssd' | 'nvme' | 'usb' | 'unknown';
   partitions: PartitionInfo[];
-  /** Tem partições ou um sistema de ficheiros: apagá-lo perde o que lá está. */
+  /** Has partitions or a file system: wiping it loses what's there. */
   hasData: boolean;
-  /** Se não for `null`, o disco NUNCA se pode escolher. */
+  /** If not `null`, the disk can NEVER be selected. */
   blocked: DiskBlock;
 }
 
-/** Identidade de um disco para confirmar que é o mesmo entre o plano e a criação. */
+/** A disk's identity, to confirm it's the same one between planning and creation. */
 export function diskIdentity(
   d: Pick<PhysicalDisk, 'id' | 'serial' | 'sizeBytes' | 'model'>,
 ): string {
@@ -88,7 +88,7 @@ interface LsblkNode {
   children?: LsblkNode[];
 }
 
-/** Montagens que querem dizer "é o disco do sistema". */
+/** Mount points that mean "this is the system disk". */
 const SYSTEM_MOUNTS = /^(\/|\/boot(\/.*)?|\/usr|\/var|\[SWAP\])$/;
 
 /** `lsblk -J -b -o NAME,PATH,SIZE,TYPE,MODEL,SERIAL,TRAN,ROTA,MOUNTPOINT,FSTYPE,LABEL`. */
@@ -144,7 +144,7 @@ export function parseLsblk(text: string, byId: Map<string, string> = new Map()):
 
 // ---------------------------------------------------------------- Windows
 
-/** Lista os discos com as partições (PowerShell, sem programas extra). */
+/** Lists disks with their partitions (PowerShell, no extra software). */
 export const WINDOWS_DISKS_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 $phys = @(Get-PhysicalDisk)
@@ -188,7 +188,7 @@ export function parseWindowsDisks(text: string): PhysicalDisk[] {
   const raw = JSON.parse(trimmed) as WinDisk | WinDisk[];
   return (Array.isArray(raw) ? raw : [raw]).map((d) => {
     const parts = (d.Partitions ?? []).map((p) => {
-      // O PowerShell dá o carácter nulo quando a partição não tem letra.
+      // PowerShell returns the null character when the partition has no drive letter.
       const letter = (p.Letter ?? '').replace(/\0/g, '').trim();
       return {
         name: `Partição ${p.Number}`,
@@ -222,7 +222,7 @@ export function parseWindowsDisks(text: string): PhysicalDisk[] {
   });
 }
 
-// ---------------------------------------------------------------- macOS (diskutil, em JSON via plutil)
+// ---------------------------------------------------------------- macOS (diskutil, as JSON via plutil)
 
 interface MacPart {
   DeviceIdentifier: string;
@@ -247,8 +247,8 @@ interface MacInfo {
 }
 
 /**
- * [list] = `diskutil list -plist physical` (em JSON); [infos] = `diskutil info -plist diskN`
- * (em JSON) de cada disco. Disco interno com APFS = disco do sistema (por cautela).
+ * [list] = `diskutil list -plist physical` (as JSON); [infos] = `diskutil info -plist diskN`
+ * (as JSON) for each disk. Internal disk with APFS = system disk (to be safe).
  */
 export function parseMacDisks(list: string, infos: Map<string, string>): PhysicalDisk[] {
   const data = JSON.parse(list) as { AllDisksAndPartitions?: MacDiskEntry[] };

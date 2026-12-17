@@ -1,9 +1,9 @@
-/// Fora do browser não há nada a fazer (o telemóvel usa outro caminho).
+/// Nothing to do outside the browser (mobile uses a different path).
 void startBrowserDownload(Uri url, String fileName) {
   throw UnsupportedError('Só disponível na versão web');
 }
 
-/// Fora do browser não há nada a fazer (o telemóvel guarda com o FilePicker).
+/// Nothing to do outside the browser (mobile saves with the FilePicker).
 void saveBytesInBrowser(List<int> bytes, String fileName) {
   throw UnsupportedError('Só disponível na versão web');
 }

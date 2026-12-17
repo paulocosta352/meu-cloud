@@ -90,7 +90,7 @@ void main() {
   testWidgets('sem aceitar os Termos não envia', (tester) async {
     await pump(tester);
     await fill(tester);
-    // fill marca a caixa; desmarca-se para ver que é obrigatória.
+    // fill ticks the box; untick it to check it's required.
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     await submit(tester);

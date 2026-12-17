@@ -4,34 +4,34 @@ import 'app_localizations.dart';
 
 export 'app_localizations.dart';
 
-/// Línguas da app. As frases estão em `app_<código>.arb` (uma por língua, com as mesmas
-/// chaves); o código usa só a chave (ex.: `context.l10n.cancel`), nunca o texto.
+/// App languages. Strings live in `app_<code>.arb` (one per language, with the same
+/// keys); code only uses the key (e.g. `context.l10n.cancel`), never the text.
 ///
-/// Para acrescentar uma língua: copiar `app_en.arb` para `app_<código>.arb` e traduzir.
-/// O `flutter gen-l10n` (corre sozinho no build) gera o resto.
+/// To add a language: copy `app_en.arb` to `app_<code>.arb` and translate it.
+/// `flutter gen-l10n` (runs automatically on build) generates the rest.
 const defaultLocale = Locale('pt');
 
-/// As frases da app e as traduções do Material (botões, datas, campos de texto...).
-/// As do Material vêm do `material_ui`: a lista que o gen-l10n gera
-/// (`AppLocalizations.localizationsDelegates`) usa as antigas do flutter_localizations,
-/// que já não servem aos widgets do material_ui.
+/// App strings plus the Material translations (buttons, dates, text fields...).
+/// Material ones come from `material_ui`: the list gen-l10n generates
+/// (`AppLocalizations.localizationsDelegates`) uses the old flutter_localizations ones,
+/// which no longer work with material_ui widgets.
 const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AppLocalizations.delegate,
   ...GlobalMaterialLocalizations.delegates,
 ];
 
-/// Frases na língua atual, para o código que não tem um `BuildContext` (mensagens de erro,
-/// formatos, backup em segundo plano). A app mantém-na igual à língua do ecrã.
+/// Strings in the current language, for code without a `BuildContext` (error messages,
+/// formatting, background backup). The app keeps it in sync with the UI language.
 AppLocalizations strings = lookupAppLocalizations(defaultLocale);
 
 extension L10nContext on BuildContext {
-  /// Frases na língua do ecrã. Sem traduções carregadas (ex.: um teste que não as
-  /// configura), usa [strings].
+  /// Strings in the UI language. Without loaded translations (e.g. a test that doesn't
+  /// set them up), falls back to [strings].
   AppLocalizations get l10n => AppLocalizations.of(this) ?? strings;
 }
 
-/// A língua a usar: a escolhida pela pessoa ou, se não escolheu, a primeira do
-/// dispositivo que a app tenha. Se nenhuma existir, português.
+/// The language to use: the one the user chose or, if none, the first device
+/// language the app supports. If none match, Portuguese.
 Locale resolveLocale(String? chosen, List<Locale>? device) {
   final supported = AppLocalizations.supportedLocales;
   bool has(String code) => supported.any((l) => l.languageCode == code);
@@ -42,7 +42,7 @@ Locale resolveLocale(String? chosen, List<Locale>? device) {
   return defaultLocale;
 }
 
-/// Nome de cada língua na própria língua (para o seletor).
+/// Each language's name in that language (for the picker).
 String languageName(String code) => switch (code) {
   'pt' => 'Português',
   'en' => 'English',

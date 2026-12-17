@@ -9,7 +9,7 @@ import type { BackupTarget } from '../../src/modules/backup/backup.targets.ts';
 
 const KDF = { N: 1024, r: 8, p: 1 };
 const PASSWORD = 'password-do-backup';
-/** Tamanho dos blocos fixos dos backups antigos. */
+/** Fixed chunk size used by old backups. */
 const OLD_BLOCK = 4 * 1024 * 1024;
 
 class MemoryTarget implements BackupTarget {
@@ -29,7 +29,7 @@ class MemoryTarget implements BackupTarget {
   async close() {}
 }
 
-/** Bytes pseudoaleatórios mas sempre iguais. */
+/** Pseudo-random but deterministic bytes. */
 function noise(size: number, seed: number): Buffer {
   const out = Buffer.alloc(size);
   let block = 0;
@@ -55,7 +55,7 @@ describe(
     });
     afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-    /** Reproduz o que os backups antigos faziam: blocos fixos de 4 MB. */
+    /** Reproduces what old backups did: fixed 4 MB chunks. */
     async function backupFixed(content: Buffer): Promise<string[]> {
       const ids: string[] = [];
       for (let off = 0; off < content.length; off += OLD_BLOCK) {
@@ -100,7 +100,7 @@ describe(
       const newContent = noise(15 * 1024 * 1024, 4);
       const oldIds = await backupFixed(oldContent);
       const newIds = await backupNew(newContent);
-      // Reabre o repositório (como numa execução seguinte) e restaura os dois.
+      // Reopens the repository (as in a later run) and restores both.
       repo = (await BackupRepo.openOrCreate(target, PASSWORD, KDF)).repo;
       expect((await restore(oldIds, oldContent.length)).equals(oldContent)).toBe(true);
       expect((await restore(newIds, newContent.length)).equals(newContent)).toBe(true);

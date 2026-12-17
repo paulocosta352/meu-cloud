@@ -11,24 +11,24 @@ import 'backup_runner.dart';
 import 'backup_store.dart';
 import 'media_library.dart';
 
-/// Pasta onde o backup guarda as suas coisas (a mesma para a app e o segundo plano).
+/// Folder where the backup keeps its data (shared by the app and the background).
 Future<Directory> backupDirectory() async =>
     Directory('${(await getApplicationSupportDirectory()).path}/photo_backup');
 
-/// Agenda o backup em segundo plano. Interface para os testes.
+/// Schedules the background backup. Interface for tests.
 abstract class BackupScheduler {
-  /// (Re)agenda a tarefa periódica com as condições de rede escolhidas.
+  /// (Re)schedules the periodic task with the chosen network constraints.
   Future<void> schedule({required bool allowMobileData});
   Future<void> cancel();
 }
 
-/// Agendamento com o WorkManager do Android: o próprio Android acorda a app de
-/// tempos a tempos (mesmo fechada) quando as condições se verificam.
+/// Scheduling with Android's WorkManager: Android itself wakes the app up
+/// periodically (even when closed) when the constraints are met.
 class WorkmanagerBackupScheduler implements BackupScheduler {
   static const uniqueName = 'photo-backup';
   static const taskName = 'meu-cloud.photo-backup';
 
-  /// O Android não deixa menos de 15 minutos; 30 poupa bateria.
+  /// Android doesn't allow less than 15 minutes; 30 saves battery.
   static const frequency = Duration(minutes: 30);
 
   static bool _initialized = false;
@@ -47,7 +47,7 @@ class WorkmanagerBackupScheduler implements BackupScheduler {
       taskName,
       frequency: frequency,
       constraints: Constraints(
-        // unmetered = Wi-Fi ou cabo. O Android só corre a tarefa com essa rede.
+        // unmetered = Wi-Fi or cable. Android only runs the task on that network.
         networkType: allowMobileData
             ? NetworkType.connected
             : NetworkType.unmetered,
@@ -64,14 +64,14 @@ class WorkmanagerBackupScheduler implements BackupScheduler {
   }
 }
 
-/// Ponto de entrada do processo em segundo plano. O Android arranca um "motor" Flutter
-/// sem ecrã e chama isto; não há nada da app em memória, por isso tudo é lido de novo
-/// do disco (opções, token).
+/// Entry point of the background process. Android starts a headless Flutter "engine"
+/// and calls this; nothing from the app is in memory, so everything is re-read
+/// from disk (options, token).
 @pragma('vm:entry-point')
 void backupCallbackDispatcher() {
   Workmanager().executeTask((task, input) async {
     WidgetsFlutterBinding.ensureInitialized();
-    // Sem ecrã: as mensagens do backup vão na língua do dispositivo.
+    // No UI: backup messages use the device language.
     strings = lookupAppLocalizations(
       resolveLocale(null, WidgetsBinding.instance.platformDispatcher.locales),
     );
@@ -80,13 +80,13 @@ void backupCallbackDispatcher() {
     } on Object catch (e) {
       debugPrint('Backup em segundo plano falhou: $e');
     }
-    // true = "correu"; com false o Android repetia logo, e o backup já trata
-    // sozinho de continuar na próxima vez.
+    // true = "ran"; with false Android would retry immediately, and the backup already
+    // resumes on its own next time.
     return true;
   });
 }
 
-/// Uma execução do backup em segundo plano.
+/// A background backup run.
 Future<BackupOutcome> runBackgroundBackup() async {
   final store = FileBackupStore(await backupDirectory());
   final settings = await store.readSettings();
@@ -100,7 +100,7 @@ Future<BackupOutcome> runBackgroundBackup() async {
     store: store,
     library: PhotoManagerLibrary(),
     network: ConnectivityNetworkInfo(),
-    // O Android dá ~10 min a cada tarefa: pára antes e continua na próxima.
+    // Android gives each task ~10 min: stop earlier and resume next time.
     timeLimit: const Duration(minutes: 8),
   ).run();
 }

@@ -1,30 +1,30 @@
-// Acrescenta os nossos tipos aos do Fastify e do @fastify/jwt.
+// Adds our types to Fastify's and @fastify/jwt's.
 import '@fastify/jwt';
 import 'fastify';
 import type { AuthUser } from '../modules/users/users.types.ts';
 
-/** Conteúdo do token JWT. */
+/** JWT token payload. */
 export interface TokenPayload {
-  /** Id do utilizador (em texto, como manda a norma JWT). */
+  /** User id (as a string, as the JWT spec requires). */
   sub: string;
-  /** token_version do utilizador quando o token foi emitido. */
+  /** The user's token_version when the token was issued. */
   ver: number;
   /**
-   * Ausente = token de sessão (acesso normal à API).
-   * "file" = link assinado: só dá acesso a UM ficheiro (space + path), por pouco tempo.
-   * "share" = acesso a um link público com password, depois de a pessoa a escrever.
+   * Absent = session token (normal API access).
+   * "file" = signed link: grants access to ONE file only (space + path), briefly.
+   * "share" = access to a password-protected public link, after the person enters it.
    */
   scope?: 'file' | 'share' | 'zip' | 'request' | 'export';
   space?: string;
   path?: string;
-  /** Id do link público (scope "share"). */
+  /** Public link id (scope "share"). */
   link?: number;
-  /** Id do pedido de ficheiros com password (scope "request"). */
+  /** Password-protected file request id (scope "request"). */
   request?: number;
-  /** ZIP (scope "zip"): os caminhos pedidos e a pasta partilhada, se houver. */
+  /** ZIP (scope "zip"): the requested paths and the shared folder, if any. */
   paths?: string[];
   share?: number;
-  /** Pasta de um disco juntada pelo admin (scope "zip"). */
+  /** Disk folder attached by the admin (scope "zip"). */
   external?: number;
 }
 
@@ -37,13 +37,13 @@ declare module '@fastify/jwt' {
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    /** A rota aceita um link assinado (?access=...) em vez do cabeçalho Authorization. */
+    /** The route accepts a signed link (?access=...) instead of the Authorization header. */
     allowFileLink?: boolean;
-    /** A rota é a da exportação da conta (aceita o link assinado de scope "export"). */
+    /** The route is the account export one (accepts a signed link with scope "export"). */
     accountExport?: boolean;
   }
   interface FastifyRequest {
-    /** Preenchido pelo guard `authenticate`. */
+    /** Populated by the `authenticate` guard. */
     currentUser: AuthUser | null;
   }
 }

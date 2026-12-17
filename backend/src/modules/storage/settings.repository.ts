@@ -1,6 +1,6 @@
 import type { Database } from '../../database/database.ts';
 
-/** Acesso à tabela `settings` (definições do servidor, chave/valor). Só SQL aqui. */
+/** Access to the `settings` table (server settings, key/value). SQL only here. */
 export class SettingsRepository {
   private readonly db: Database;
 
@@ -14,7 +14,7 @@ export class SettingsRepository {
     return row?.value;
   }
 
-  /** Guarda [value]; com `null` apaga a definição. */
+  /** Stores [value]; `null` deletes the setting. */
   set(key: string, value: string | null): void {
     if (value === null) {
       this.db.prepare('DELETE FROM settings WHERE key = ?').run(key);

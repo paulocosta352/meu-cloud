@@ -28,7 +28,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Avança até ao botão "Começar" e devolve quantos passos viu.
+  /// Advances to the "Get started" button and returns how many steps it saw.
   Future<int> walkToEnd(WidgetTester tester) async {
     var steps = 1;
     while (find.text(strings.onboardingStart).evaluate().isEmpty) {

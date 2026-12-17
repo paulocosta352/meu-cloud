@@ -48,13 +48,13 @@ describe('links públicos', () => {
       space: 'personal',
     });
     expect(link.token).toMatch(/^\d+\.[\w-]{32}$/);
-    // Por defeito expira em 7 dias.
+    // Expires in 7 days by default.
     const days = (Date.parse(link.expiresAt) - Date.parse(link.createdAt)) / 86_400_000;
     expect(days).toBeCloseTo(7);
 
     const mine = await t.app.inject({ method: 'GET', url: `${API}/links`, headers: ana.auth });
     expect(mine.json().links.map((l: { token: string }) => l.token)).toEqual([link.token]);
-    // O token não está na BD: é calculado.
+    // The token isn't stored in the DB: it is derived.
     const row = t.container.db.prepare('SELECT * FROM share_links').get() as object;
     expect(JSON.stringify(row)).not.toContain(link.token.split('.')[1]);
   });
@@ -166,7 +166,7 @@ describe('links públicos', () => {
       expect((await pub(`${token}?access=${access}`)).json().name).toBe('Férias');
       expect((await pub(`${token}/files?access=${access}`)).statusCode).toBe(200);
 
-      // O acesso não serve para outro link nem como sessão da API.
+      // The access token doesn't work for another link or as an API session.
       const other = await tokenFor({ path: 'nota.txt', password: 'x' });
       expect((await pub(`${other}/download?access=${access}`)).statusCode).toBe(401);
       const asSession = await t.app.inject({

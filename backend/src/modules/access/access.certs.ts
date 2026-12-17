@@ -6,13 +6,13 @@ import acme from 'acme-client';
 
 const run = promisify(execFile);
 
-/** Corre um programa e devolve o que escreveu. Interface para os testes poderem fingir. */
+/** Runs a program and returns its output. An interface so tests can fake it. */
 export type Runner = (cmd: string, args: string[]) => Promise<{ stdout: string; stderr: string }>;
 
 export const systemRunner: Runner = (cmd, args) =>
   run(cmd, args, { timeout: 120_000, windowsHide: true });
 
-/** Datas e nomes de um certificado PEM. `null` se não se conseguir ler. */
+/** Dates and names of a PEM certificate. `null` if it can't be read. */
 export function certInfo(pem: string): { validTo: string; names: string[] } | null {
   try {
     const x = new crypto.X509Certificate(pem);
@@ -27,7 +27,7 @@ export function certInfo(pem: string): { validTo: string; names: string[] } | nu
   }
 }
 
-/** Um certificado e a chave dele, em ficheiros. */
+/** A certificate and its key, in files. */
 export interface CertFiles {
   cert: string;
   key: string;
@@ -45,15 +45,15 @@ export function readCert(files: CertFiles): { cert: string; key: string } | null
 
 export interface TailscaleState {
   installed: boolean;
-  /** "Running" quando está ligado. */
+  /** "Running" when connected. */
   backendState: string | null;
-  /** Nome desta máquina na Tailscale (ex.: servidor.tailxxxx.ts.net). */
+  /** This machine's Tailscale name (e.g. servidor.tailxxxx.ts.net). */
   hostname: string | null;
-  /** Se o HTTPS está ligado na consola da Tailscale (há domínios para certificados). */
+  /** Whether HTTPS is enabled in the Tailscale console (certificate domains exist). */
   httpsEnabled: boolean;
 }
 
-/** Programa da Tailscale (no Windows nem sempre está no PATH). */
+/** Tailscale binary (on Windows it isn't always on the PATH). */
 function tailscaleCommands(platform: NodeJS.Platform): string[] {
   if (platform === 'win32') return ['tailscale', 'C:\\Program Files\\Tailscale\\tailscale.exe'];
   if (platform === 'darwin') {
@@ -105,7 +105,7 @@ export class Tailscale {
     }
   }
 
-  /** Pede (ou renova) o certificado desta máquina e grava-o em [files]. */
+  /** Requests (or renews) this machine's certificate and writes it to [files]. */
   async issue(hostname: string, files: CertFiles): Promise<void> {
     await this.exec(['cert', '--cert-file', files.cert, '--key-file', files.key, hostname]);
   }
@@ -113,7 +113,7 @@ export class Tailscale {
 
 // ---------------------------------------------------------------- Let's Encrypt (ACME)
 
-/** Respostas aos desafios HTTP-01 (servidas na porta 80 em /.well-known/acme-challenge/). */
+/** Answers to HTTP-01 challenges (served on port 80 at /.well-known/acme-challenge/). */
 export type Challenges = Map<string, string>;
 
 export interface AcmeIssuer {
@@ -125,9 +125,9 @@ export interface AcmeIssuer {
 }
 
 /**
- * Pede um certificado à Let's Encrypt: prova que o domínio é nosso respondendo a um desafio
- * em http://<domínio>/.well-known/acme-challenge/<token> (por isso a porta 80 tem de chegar
- * cá a partir da internet). A conta ACME fica guardada para as renovações.
+ * Requests a certificate from Let's Encrypt: proves we own the domain by answering a challenge
+ * at http://<domain>/.well-known/acme-challenge/<token> (so port 80 must be reachable
+ * from the internet). The ACME account is kept for renewals.
  */
 export class LetsEncrypt implements AcmeIssuer {
   private readonly accountKeyFile: string;

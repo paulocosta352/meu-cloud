@@ -1,13 +1,13 @@
 /**
- * Catálogo de TODOS os erros que a API pode devolver.
+ * Catalog of EVERY error the API can return.
  *
- * Cada erro tem um código estável (em inglês, para a app usar em lógica e traduções) e o
- * estado HTTP. As mensagens estão nos ficheiros de frases (src/i18n/locales/*.json), com a
- * chave `error.<CÓDIGO>`, e vão na língua que o cliente pede em `Accept-Language`.
- * A app deve decidir o que fazer pelo `code`, nunca pela mensagem.
+ * Each error has a stable code (in English, for the app to use in logic and translations) and
+ * an HTTP status. Messages live in the phrase files (src/i18n/locales/*.json), under the
+ * key `error.<CODE>`, and are returned in the language the client asks for in `Accept-Language`.
+ * The app should decide what to do based on `code`, never on the message.
  */
 export const ERROR_CATALOG = {
-  // 400 — o pedido está mal feito
+  // 400 — malformed request
   VALIDATION_ERROR: { status: 400 },
   INVALID_PATH: { status: 400 },
   INVALID_NAME: { status: 400 },
@@ -35,7 +35,7 @@ export const ERROR_CATALOG = {
   VERSIONS_UNAVAILABLE: { status: 400 },
   RESET_CODE_INVALID: { status: 400 },
 
-  // 401 / 403 — autenticação e permissões
+  // 401 / 403 — authentication and permissions
   SETUP_CODE_INVALID: { status: 401 },
   UNAUTHENTICATED: { status: 401 },
   INVALID_CREDENTIALS: { status: 401 },
@@ -44,7 +44,7 @@ export const ERROR_CATALOG = {
   LINK_PASSWORD_REQUIRED: { status: 401 },
   LINK_PASSWORD_WRONG: { status: 401 },
 
-  // 404 / 409 — recursos
+  // 404 / 409 — resources
   ROUTE_NOT_FOUND: { status: 404 },
   BACKUP_NOT_FOUND: { status: 404 },
   DISKS_POOL_NOT_FOUND: { status: 404 },
@@ -85,7 +85,7 @@ export const ERROR_CATALOG = {
   USERNAME_TAKEN: { status: 409 },
   EMAIL_TAKEN: { status: 409 },
 
-  // 413 / 416 / 429 — limites
+  // 413 / 416 / 429 — limits
   FILE_TOO_LARGE: { status: 413 },
   TOO_MANY_FILES: { status: 413 },
   QUOTA_EXCEEDED: { status: 413 },
@@ -93,7 +93,7 @@ export const ERROR_CATALOG = {
   PREVIEW_UNAVAILABLE: { status: 415 },
   RATE_LIMITED: { status: 429 },
 
-  // 5xx — problemas do servidor
+  // 5xx — server problems
   INTERNAL_ERROR: { status: 500 },
   INTERNET_TEST_FAILED: { status: 502 },
   UPDATE_CHECK_FAILED: { status: 502 },

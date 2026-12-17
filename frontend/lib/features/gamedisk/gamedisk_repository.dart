@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Um disco de jogos (iSCSI) no servidor.
+/// A game disk (iSCSI) on the server.
 class GameDisk {
   const GameDisk({
     required this.name,
@@ -27,15 +27,15 @@ class GameDisk {
 
   final String name;
 
-  /// Nome iSCSI do disco (o PC liga-se a este).
+  /// The disk's iSCSI name (the PC connects to it).
   final String target;
 
-  /// zvol ou file.
+  /// zvol or file.
   final String backingKind;
   final String backingPath;
   final int? sizeBytes;
 
-  /// O único PC autorizado.
+  /// The only authorized PC.
   final String? initiator;
   final bool connected;
 }
@@ -64,7 +64,7 @@ class GameDiskOverview {
 
   final bool supported;
 
-  /// platform (Windows/macOS) ou targetcli (falta instalar).
+  /// platform (Windows/macOS) or targetcli (needs installing).
   final String? reason;
   final bool privileged;
   final List<GameDisk> disks;
@@ -72,7 +72,7 @@ class GameDiskOverview {
   final List<String> addresses;
 }
 
-/// O que o PC precisa para se ligar (a password só aparece ao criar).
+/// What the PC needs to connect (the password is only shown on creation).
 class GameDiskCreated {
   const GameDiskCreated(this.disk, this.secret, this.addresses);
 
@@ -81,7 +81,7 @@ class GameDiskCreated {
   final List<String> addresses;
 }
 
-/// Discos de jogos (só o admin; servidor Linux).
+/// Game disks (admin only; Linux server).
 class GameDiskRepository {
   GameDiskRepository(this._api);
 
@@ -91,7 +91,7 @@ class GameDiskRepository {
   Future<GameDiskOverview> overview() async =>
       GameDiskOverview.fromJson(await _api.get(_base));
 
-  /// [pool] = conjunto ZFS (volume ZFS); senão [dir] = pasta (ficheiro).
+  /// [pool] = ZFS pool (ZFS volume); otherwise [dir] = folder (file).
   Future<GameDiskCreated> create({
     required String name,
     required int sizeGb,

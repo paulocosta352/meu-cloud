@@ -323,7 +323,7 @@ void main() {
         savePath: '${dir.path}/a.txt',
         onBytes: (d, t) => calls.add((d, t)),
       );
-      // O FakeApiClient chama o progresso com o tamanho do ficheiro no fim.
+      // FakeApiClient calls progress with the file size at the end.
       expect(calls, [(3, 3)]);
     });
   });

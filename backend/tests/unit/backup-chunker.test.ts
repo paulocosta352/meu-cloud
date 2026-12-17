@@ -15,7 +15,7 @@ import {
 
 const gear = gearTable(Buffer.alloc(32, 7));
 
-/** Bytes pseudoaleatórios mas sempre iguais (o teste não muda de uma vez para a outra). */
+/** Pseudo-random but deterministic bytes (the test doesn't change between runs). */
 function noise(size: number, seed: number): Buffer {
   const out = Buffer.alloc(size);
   let block = 0;
@@ -66,8 +66,8 @@ describe('cutPoint', { timeout: 60_000 }, () => {
   });
 });
 
-// Ficheiros de dezenas de MB: com a cobertura do CI (instrumenta o ciclo byte a byte) passam
-// bem dos 5 s por defeito.
+// Files of tens of MB: with CI coverage (which instruments the byte-by-byte loop) they easily
+// exceed the default 5 s.
 describe('chunksOf', { timeout: 120_000 }, () => {
   it('ficheiro vazio não tem blocos', async () => {
     expect(await chunk(Buffer.alloc(0))).toHaveLength(0);
@@ -81,7 +81,7 @@ describe('chunksOf', { timeout: 120_000 }, () => {
       expect(c.length).toBeGreaterThan(MIN_CHUNK);
       expect(c.length).toBeLessThanOrEqual(MAX_CHUNK);
     }
-    // Média perto dos ~4 MB (com folga: são poucos blocos).
+    // Average close to ~4 MB (with slack: there are few chunks).
     const avg = data.length / chunks.length;
     expect(avg).toBeGreaterThan(AVG_CHUNK / 2);
     expect(avg).toBeLessThan(AVG_CHUNK * 2);
@@ -92,7 +92,7 @@ describe('chunksOf', { timeout: 120_000 }, () => {
     const before = (await chunk(data)).map(hash);
     const after = (await chunk(Buffer.concat([Buffer.from('cabeçalho novo'), data]))).map(hash);
     const same = after.filter((h) => before.includes(h)).length;
-    // Com blocos fixos seria 0: tudo se deslocava.
+    // With fixed-size chunks it would be 0: everything would shift.
     expect(same).toBeGreaterThanOrEqual(before.length - 2);
   });
 

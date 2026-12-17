@@ -1,4 +1,4 @@
-/// Resultado da análise de espaço (espelha a API `/analysis`).
+/// Space analysis result (mirrors the `/analysis` API).
 library;
 
 enum FileKind { image, video, audio, document, archive, other }
@@ -16,7 +16,7 @@ class AnalyzedFile {
 
   String get name => path.split('/').last;
 
-  /// Pasta onde está ('' = raiz).
+  /// Containing folder ('' = root).
   String get folder {
     final i = path.lastIndexOf('/');
     return i < 0 ? '' : path.substring(0, i);
@@ -39,7 +39,7 @@ class DuplicateGroup {
   final int size;
   final int wastedBytes;
 
-  /// Do mais antigo para o mais recente (o primeiro é o "original" mais provável).
+  /// Oldest to newest (the first is the most likely "original").
   final List<AnalyzedFile> files;
 
   factory DuplicateGroup.fromJson(Map<String, dynamic> j) => DuplicateGroup(
@@ -140,7 +140,7 @@ class AnalysisStatus {
   );
 }
 
-/// Uma subpasta com o espaço que ocupa.
+/// A subfolder with the space it takes up.
 class FolderUsage {
   const FolderUsage(this.path, this.bytes, this.files);
 

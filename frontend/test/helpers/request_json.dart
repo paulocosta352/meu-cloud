@@ -1,4 +1,4 @@
-/// JSON de um pedido de ficheiros, como o devolve o servidor.
+/// JSON of a file request, as returned by the server.
 Map<String, dynamic> requestJson({
   int id = 1,
   String space = 'personal',

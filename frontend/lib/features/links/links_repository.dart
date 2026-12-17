@@ -2,13 +2,13 @@ import '../../core/api/api_client.dart';
 import '../../l10n/l10n.dart';
 import '../files/file_entry.dart';
 
-/// Validades possíveis de um link (dias); `null` = nunca expira.
+/// Possible link validity periods (days); `null` = never expires.
 const linkExpiryOptions = <int?>[1, 7, 30, null];
 
 String linkExpiryLabel(int? days) =>
     days == null ? strings.linkNoExpiry : strings.durationDays(days);
 
-/// Um link público, como o dono o vê.
+/// A public link, as its owner sees it.
 class ShareLink {
   const ShareLink({
     required this.id,
@@ -49,13 +49,13 @@ class ShareLink {
   );
 }
 
-/// Criar, listar e revogar links públicos.
+/// Create, list and revoke public links.
 class LinksRepository {
   LinksRepository(this._api);
 
   final ApiClient _api;
 
-  /// Endereço que se envia às pessoas: a página pública da versão web.
+  /// URL sent to people: the public page of the web version.
   String urlOf(ShareLink link) => '${_api.shareBaseUrl}/s/${link.token}';
 
   Future<ShareLink> create(
@@ -87,7 +87,7 @@ class LinksRepository {
   Future<void> revoke(int id) => _api.delete('/links/$id');
 }
 
-/// O que se sabe do item de um link público (antes ou depois da password).
+/// What is known about a public link's item (before or after the password).
 class PublicItem {
   const PublicItem({
     required this.needsPassword,
@@ -117,14 +117,14 @@ class PublicItem {
   );
 }
 
-/// Acesso a um link público, SEM sessão (quem recebeu o link).
+/// Access to a public link WITHOUT a session (whoever received the link).
 class PublicLinkClient {
   PublicLinkClient(this._api, this.token);
 
   final ApiClient _api;
   final String token;
 
-  /// Acesso dado pela password (links protegidos).
+  /// Access granted by the password (protected links).
   String? access;
 
   Map<String, String> _query([String path = '']) => {

@@ -1,7 +1,7 @@
-/// Opções do backup automático de fotos (escolhidas no ecrã "Backup de fotos").
+/// Automatic photo backup options (chosen on the "Photo backup" screen).
 ///
-/// Ficam num ficheiro no telemóvel porque o backup em segundo plano corre noutro
-/// processo Dart (sem acesso à memória da app) e precisa de as ler.
+/// Stored in a file on the phone because the background backup runs in another
+/// Dart process (with no access to the app's memory) and needs to read them.
 class BackupSettings {
   const BackupSettings({
     this.enabled = false,
@@ -12,24 +12,24 @@ class BackupSettings {
     this.owner = '',
   });
 
-  /// Pasta do espaço pessoal onde ficam as cópias (dentro: AAAA/MM).
+  /// Folder in the personal space where copies go (inside: YYYY/MM).
   static const baseFolder = 'Fotos do telemóvel';
 
-  /// Pasta de destino de uma foto tirada em [date]. Ex.: "Fotos do telemóvel/2026/03".
+  /// Destination folder for a photo taken on [date]. E.g. "Fotos do telemóvel/2026/03".
   static String folderFor(DateTime date) =>
       '$baseFolder/${date.year}/${date.month.toString().padLeft(2, '0')}';
 
   final bool enabled;
 
-  /// Álbuns do telemóvel a copiar (ids da galeria do Android).
+  /// Phone albums to copy (Android gallery ids).
   final List<String> albumIds;
   final bool includeVideos;
 
-  /// `false` = só envia em Wi-Fi (ou cabo).
+  /// `false` = upload only on Wi-Fi (or cable).
   final bool allowMobileData;
 
-  /// Servidor e conta a que este backup pertence (`servidor#idDoUtilizador`).
-  /// Se outra pessoa entrar na app, o backup não envia as fotos para a conta dela.
+  /// Server and account this backup belongs to (`server#userId`).
+  /// If someone else signs into the app, the backup won't upload the photos to their account.
   final String serverUrl;
   final String owner;
 
@@ -68,24 +68,24 @@ class BackupSettings {
   );
 }
 
-/// Em que ponto está o backup.
+/// Where the backup is at.
 enum BackupPhase {
-  /// Parado (nunca correu, ou terminou).
+  /// Idle (never ran, or finished).
   idle,
   running,
 
-  /// Só envia em Wi-Fi e o telemóvel está em dados móveis.
+  /// Uploads only on Wi-Fi and the phone is on mobile data.
   waitingWifi,
   waitingNetwork,
   noPermission,
 
-  /// O token expirou ou é de outra conta: é preciso entrar outra vez na app.
+  /// The token expired or belongs to another account: the user must sign in again.
   sessionExpired,
   error,
 }
 
-/// Estado do backup, escrito por quem está a fazer o backup (a app ou o processo em
-/// segundo plano) e lido pelo ecrã, que o mostra.
+/// Backup status, written by whoever is running the backup (the app or the
+/// background process) and read by the screen, which displays it.
 class BackupStatus {
   const BackupStatus({
     this.phase = BackupPhase.idle,
@@ -103,26 +103,26 @@ class BackupStatus {
 
   final BackupPhase phase;
 
-  /// Nesta execução: quantas fotos havia por copiar e quantas já foram.
+  /// In this run: how many photos needed copying and how many are done.
   final int total;
   final int done;
 
-  /// Fotos ainda por copiar no fim da última execução (0 = tudo copiado).
+  /// Photos still to copy at the end of the last run (0 = all copied).
   final int remaining;
 
-  /// Ficheiro a ser enviado agora e quanto dele já foi.
+  /// File being uploaded now and how much of it is done.
   final String? currentName;
   final int currentSent;
   final int currentSize;
 
-  /// Última vez que o backup correu, e última vez que ficou tudo copiado.
+  /// Last time the backup ran, and last time everything was copied.
   final DateTime? lastRunAt;
   final DateTime? lastCompleteAt;
 
-  /// Explicação do erro (fases [BackupPhase.error] e afins).
+  /// Error explanation ([BackupPhase.error] and similar phases).
   final String? message;
 
-  /// Ficheiros que não foram copiados na última execução, com o motivo.
+  /// Files not copied in the last run, with the reason.
   final List<String> failures;
 
   bool get isRunning => phase == BackupPhase.running;
@@ -187,7 +187,7 @@ class BackupStatus {
   }
 }
 
-/// Envio começado e ainda não terminado (para continuar depois de a app fechar).
+/// Upload started but not finished (to resume after the app closes).
 class PendingUpload {
   const PendingUpload({required this.uploadId, required this.size});
 

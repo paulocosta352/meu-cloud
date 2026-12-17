@@ -7,8 +7,8 @@ import '../../l10n/l10n.dart';
 import 'gamedisk_repository.dart';
 import '../../theme/app_theme.dart';
 
-/// "Disco de jogos" (admin): um disco no servidor que o PC vê como seu pela rede (iSCSI),
-/// para instalar jogos. O jogo corre no PC; o servidor só guarda os ficheiros.
+/// "Game disk" (admin): a disk on the server that the PC sees as its own over the network (iSCSI),
+/// for installing games. The game runs on the PC; the server only stores the files.
 class GameDiskScreen extends StatefulWidget {
   const GameDiskScreen({super.key, required this.games});
 
@@ -212,7 +212,7 @@ class _CreateDialogState extends State<_CreateDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.gameDiskNew),
       content: SingleChildScrollView(
         child: Column(
@@ -281,7 +281,7 @@ class _CreateDialogState extends State<_CreateDialog> {
   }
 }
 
-/// Depois de criar: o que escrever no Iniciador iSCSI do Windows (a password só aparece agora).
+/// After creation: what to enter in the Windows iSCSI Initiator (the password is only shown now).
 class _InstructionsDialog extends StatelessWidget {
   const _InstructionsDialog({required this.created});
 
@@ -360,7 +360,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     final l = context.l10n;
     final ok = _typed.text.trim() == widget.name && _password.text.isNotEmpty;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.gameDiskDeleteTitle(widget.name)),
       content: Column(
         mainAxisSize: MainAxisSize.min,

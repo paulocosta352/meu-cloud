@@ -4,29 +4,29 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../api/api_exception.dart';
 
-/// A mensagem a mostrar ao utilizador para [error].
+/// The message to show the user for [error].
 ///
-/// Uma frase já pronta (`String`) passa tal e qual. Os erros do servidor (`ApiException`) já trazem uma mensagem clara, na língua
-/// da app. Qualquer outro (exceções do sistema, de plugins, bugs) nunca aparece
-/// cru no ecrã: o detalhe técnico vai para o registo e mostra-se uma frase simples.
+/// A ready-made sentence (`String`) is passed through as is. Server errors (`ApiException`) already carry a clear message in the
+/// app's language. Anything else (system exceptions, plugins, bugs) is never shown
+/// raw: the technical detail goes to the log and a simple sentence is shown.
 String friendlyError(Object error, [StackTrace? stack]) {
   if (error is ApiException) return error.message;
-  if (error is String) return error; // já é uma frase para o utilizador
+  if (error is String) return error; // already a user-facing sentence
   debugPrint('Erro inesperado: $error');
   if (stack != null) debugPrint('$stack');
   return strings.errorUnexpected;
 }
 
-/// Rede de segurança global (chamada no arranque): os erros que nenhum ecrã
-/// apanhou vão para o registo e nunca aparecem crus ao utilizador.
+/// Global safety net (called at startup): errors no screen caught
+/// go to the log and are never shown raw to the user.
 void installErrorHandlers() {
-  // Erros assíncronos sem dono (um Future que falhou sem try/catch).
+  // Unowned async errors (a Future that failed without try/catch).
   PlatformDispatcher.instance.onError = (error, stack) {
     debugPrint('Erro não apanhado: $error\n$stack');
     return true;
   };
-  // Um widget que falhou a desenhar: em desenvolvimento vê-se o erro (para corrigir);
-  // na app instalada, uma frase simples no lugar dele.
+  // A widget that failed to build: in development the error is shown (to fix it);
+  // in the installed app, a simple sentence replaces it.
   if (!kDebugMode) {
     ErrorWidget.builder = (details) => Center(
       child: Padding(

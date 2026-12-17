@@ -51,7 +51,7 @@ describe('envios retomáveis', () => {
 
     const first = await patch(ana, id, 0, '01234');
     expect(first.json()).toMatchObject({ offset: 5, done: false, item: null });
-    // Ainda não está na pasta (só no fim).
+    // Not in the folder yet (only at the end).
     expect(fs.readdirSync(path.join(anaDir(), 'docs'))).toEqual([]);
 
     const last = await patch(ana, id, 5, '56789');
@@ -61,7 +61,7 @@ describe('envios retomáveis', () => {
       item: { name: 'a.txt', path: 'docs/a.txt', size: 10 },
     });
     expect(fs.readFileSync(path.join(anaDir(), 'docs/a.txt'), 'utf8')).toBe('0123456789');
-    // Depois de concluído, o envio deixa de existir.
+    // Once completed, the upload no longer exists.
     expect((await status(ana, id)).statusCode).toBe(404);
   });
 
@@ -94,7 +94,7 @@ describe('envios retomáveis', () => {
 
   it('ligação cortada a meio de um pedaço: o que chegou conta e retoma-se dali', async () => {
     const { id } = (await create(ana, { name: 'corte.bin', size: 10 })).json();
-    // Um stream que envia 4 bytes e depois falha (como uma ligação que cai).
+    // A stream that sends 4 bytes and then fails (like a dropped connection).
     const broken = new Readable({
       read() {
         this.push(Buffer.from('ABCD'));
@@ -111,7 +111,7 @@ describe('envios retomáveis', () => {
   it('offset errado -> 409 UPLOAD_CONFLICT com o offset certo', async () => {
     const { id } = (await create(ana, { name: 'a.bin', size: 6 })).json();
     await patch(ana, id, 0, 'abc');
-    const res = await patch(ana, id, 0, 'abc'); // repetido
+    const res = await patch(ana, id, 0, 'abc'); // repeated
     expect(res.statusCode).toBe(409);
     expect(res.json().error).toMatchObject({ code: 'UPLOAD_CONFLICT', details: { offset: 3 } });
   });
@@ -121,7 +121,7 @@ describe('envios retomáveis', () => {
     await patch(ana, id, 0, 'ab');
     const res = await patch(ana, id, 2, 'cdEXTRA');
     expect(res.statusCode).toBe(413);
-    // O excesso é cortado: dá para concluir sem recomeçar.
+    // The excess is trimmed: it can be completed without restarting.
     expect((await status(ana, id)).json().offset).toBe(4);
   });
 
@@ -288,7 +288,7 @@ describe('envios retomáveis', () => {
   });
 
   it('o espaço ocupado conta o ficheiro concluído', async () => {
-    await t.app.inject({ url: `${API}/storage`, headers: ana.auth }); // preenche a cache
+    await t.app.inject({ url: `${API}/storage`, headers: ana.auth }); // fills the cache
     const { id } = (await create(ana, { name: 'a.bin', size: 3 })).json();
     await patch(ana, id, 0, 'abc');
     const storage = await t.app.inject({ url: `${API}/storage`, headers: ana.auth });

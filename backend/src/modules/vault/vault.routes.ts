@@ -10,12 +10,12 @@ const idParams = {
   properties: { id: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' } },
 } as const;
 
-/** /api/v1/vault — cofre encriptado na app (o servidor só guarda dados que não lê). */
+/** /api/v1/vault — encrypted vault in the app (the server only stores data it can't read). */
 export function vaultRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { vaultService: vault } = container;
     app.addHook('onRequest', guards.authenticate);
-    // Os blocos chegam em bruto e vão em stream para o disco (sem ficarem em memória).
+    // Blocks arrive raw and are streamed to disk (never held in memory).
     app.addContentTypeParser('application/octet-stream', (_request, payload, done) => {
       done(null, payload);
     });
@@ -38,7 +38,7 @@ export function vaultRoutes(container: Container, guards: AuthGuards): FastifyPl
       async (request) => ({ vault: vault.setMeta(currentUser(request).id, request.body.meta) }),
     );
 
-    // Apagar o cofre todo (sem a password não há forma de recuperar o conteúdo).
+    // Delete the whole vault (without the password there's no way to recover the contents).
     app.delete('/', async (request, reply) => {
       await vault.destroy(currentUser(request).id);
       return reply.status(204).send();

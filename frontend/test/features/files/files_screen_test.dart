@@ -39,7 +39,7 @@ void main() {
   late FakeFilePicker picker;
   final originalPicker = FilePickerPlatform.instance;
 
-  /// Conteúdo por "espaço:caminho".
+  /// Content by "space:path".
   late Map<String, List<Map<String, dynamic>>> tree;
 
   tearDown(() => FilePickerPlatform.instance = originalPicker);
@@ -117,7 +117,7 @@ void main() {
     expect(find.text('1,5 KB'), findsOneWidget);
     expect(find.text('2,0 MB'), findsOneWidget);
     expect(find.text('10 B'), findsOneWidget);
-    // A pasta da lista (a barra de navegação tem outro ícone de pasta).
+    // The list's folder (the navigation bar has another folder icon).
     expect(
       find.descendant(
         of: find.byType(ListView),
@@ -230,11 +230,11 @@ void main() {
     expect(logouts, 1);
   });
 
-  /// Espera (em tempo real, com um limite largo) até [done] ser verdadeiro.
+  /// Waits (in real time, with a generous limit) until [done] is true.
   ///
-  /// O ecrã usa ficheiros reais (pasta temporária), que só avançam fora do relógio falso do
-  /// teste: alterna entre runAsync e pump. Esperar por uma CONDIÇÃO (e não um tempo fixo)
-  /// evita falhas quando a máquina está ocupada (ex.: backend e frontend em paralelo).
+  /// The screen uses real files (temp folder), which only progress outside the test's
+  /// fake clock: alternates between runAsync and pump. Waiting for a CONDITION (not a fixed
+  /// time) avoids flakiness when the machine is busy (e.g. backend and frontend in parallel).
   Future<void> waitFor(WidgetTester tester, bool Function() done) async {
     final deadline = DateTime.now().add(const Duration(seconds: 30));
     while (!done()) {
@@ -360,7 +360,7 @@ void main() {
     setUp(() {
       File(pathA).writeAsStringSync('aaaa');
       File(pathB).writeAsStringSync('bbbbbb');
-      // Servidor de envios retomáveis: cada pedaço conclui o envio.
+      // Resumable upload server: each chunk completes the upload.
       final listing = api.responder;
       api.responder = (r) async {
         if (r.method == 'POST' && r.path == '/uploads') {
@@ -381,8 +381,8 @@ void main() {
         .where((r) => r.method == 'POST' && r.path == '/uploads')
         .toList();
 
-    /// Ler os ficheiros é I/O real, fora do relógio simulado do teste: espera-se pelo fim do
-    /// envio (aparece uma SnackBar, de sucesso ou de erro) e não por um tempo fixo.
+    /// Reading files is real I/O, outside the test's fake clock: wait for the upload to
+    /// finish (a SnackBar appears, success or error) rather than a fixed time.
     Future<void> tapSend(WidgetTester tester) async {
       final sending = picker.result.isNotEmpty;
       await tester.tap(find.text('Enviar'));
@@ -466,7 +466,7 @@ void main() {
       await tester.tap(find.text('Enviar'));
       await waitFor(tester, () => api.lastChunkProgress != null);
 
-      api.lastChunkProgress!(2, 4); // metade do pedaço (= metade do ficheiro)
+      api.lastChunkProgress!(2, 4); // half the chunk (= half the file)
       await tester.pump();
       expect(find.text('A enviar · 50%'), findsOneWidget);
       expect(
@@ -541,7 +541,7 @@ void main() {
         find.byType(MediaViewerScreen),
       );
       expect(viewer.entries.single.name, 'praia.jpg');
-      expect(find.text('praia.jpg'), findsOneWidget); // título
+      expect(find.text('praia.jpg'), findsOneWidget); // title
       final source = await viewer.resolve(viewer.entries.single);
       expect(source.url.path, '/api/v1/files/view');
       expect(source.url.queryParameters, {
@@ -586,7 +586,7 @@ void main() {
         'path': 'filmes/v.mp4',
       });
       expect(viewer.headers, {'Authorization': 'Bearer tok'});
-      // Sem plugin nativo nos testes: o ecrã mostra o erro em vez de rebentar.
+      // No native plugin in tests: the screen shows the error instead of crashing.
       expect(find.text('Não foi possível reproduzir o vídeo'), findsOneWidget);
     });
   });
@@ -736,17 +736,17 @@ void main() {
     });
   });
 
-  // Auxiliares das descargas (usados em mais do que um grupo).
+  // Download helpers (used by more than one group).
   List<RecordedRequest> downloads() =>
       api.requests.where((r) => r.method == 'DOWNLOAD').toList();
 
-  /// A pasta temporária do último download (o ecrã apaga-a no fim, sucesso ou erro).
+  /// The temp folder of the last download (the screen deletes it at the end, success or error).
   Directory? lastTempDir() {
     final saved = downloads().lastOrNull?.data;
     return saved is String ? File(saved).parent : null;
   }
 
-  /// Descarga acabada: o pedido foi feito e a pasta temporária já foi apagada.
+  /// Download finished: the request was made and the temp folder already deleted.
   bool downloadFinished() {
     final dir = lastTempDir();
     return dir != null && !dir.existsSync();
@@ -888,7 +888,7 @@ void main() {
     ) async {
       tree['personal:'] = [_file('filme.mkv', 300 * 1024 * 1024 + 1)];
       await pumpScreen(tester);
-      // Recusado antes de qualquer pedido ou ficheiro: não há nada em tempo real a esperar.
+      // Rejected before any request or file: nothing to wait for in real time.
       await tester.longPress(find.text('filme.mkv'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Descarregar "filme.mkv"'));
@@ -925,8 +925,8 @@ void main() {
         return {'entries': <dynamic>[]};
       };
       await tapDownload(tester, 'a.txt');
-      // A pasta temporária pode ser apagada antes de a SnackBar aparecer:
-      // espera pela própria mensagem para o teste não depender da ordem.
+      // The temp folder may be deleted before the SnackBar appears:
+      // wait for the message itself so the test doesn't depend on ordering.
       await waitFor(
         tester,
         () => find.widgetWithText(SnackBar, 'Não existe').evaluate().isNotEmpty,

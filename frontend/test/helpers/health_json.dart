@@ -1,4 +1,4 @@
-/// Resposta de exemplo de GET /admin/health (tudo bem).
+/// Sample response of GET /admin/health (all good).
 Map<String, dynamic> healthJson({
   String? source = 'smartctl',
   bool storageAvailable = true,

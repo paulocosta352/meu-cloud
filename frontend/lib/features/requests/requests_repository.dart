@@ -3,7 +3,7 @@ import 'package:cross_file/cross_file.dart';
 import '../../core/api/api_client.dart';
 import '../files/file_entry.dart';
 
-/// Um pedido de ficheiros, como o dono o vê.
+/// A file request, as its owner sees it.
 class FileRequest {
   const FileRequest({
     required this.id,
@@ -19,7 +19,7 @@ class FileRequest {
   final String token;
   final Space space;
 
-  /// Pasta onde os ficheiros ficam ('' = raiz do espaço).
+  /// Folder where the files go ('' = space root).
   final String path;
   final String title;
   final bool hasPassword;
@@ -40,13 +40,13 @@ class FileRequest {
   );
 }
 
-/// Pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta.
+/// File requests: a link for someone without an account to upload files to a folder.
 class FileRequestsRepository {
   FileRequestsRepository(this._api);
 
   final ApiClient _api;
 
-  /// O endereço a enviar a quem vai mandar os ficheiros (página web do próprio servidor).
+  /// The URL to send to whoever will upload the files (the server's own web page).
   String urlOf(FileRequest r) => '${_api.shareBaseUrl}/r/${r.token}';
 
   Future<FileRequest> create({
@@ -81,7 +81,7 @@ class FileRequestsRepository {
   Future<void> revoke(int id) => _api.delete('/file-requests/$id');
 }
 
-/// O que vê quem abre o link do pedido.
+/// What someone opening the request link sees.
 class PublicRequestInfo {
   const PublicRequestInfo({
     required this.title,
@@ -101,14 +101,14 @@ class PublicRequestInfo {
       );
 }
 
-/// Página pública de um pedido: ver o título, desbloquear e enviar (sem conta).
+/// Public request page: view the title, unlock and upload (no account).
 class PublicRequestClient {
   PublicRequestClient(this._api, this.token);
 
   final ApiClient _api;
   final String token;
 
-  /// Acesso dado pela password (pedidos protegidos).
+  /// Access granted by the password (protected requests).
   String? access;
 
   Future<PublicRequestInfo> info() async => PublicRequestInfo.fromJson(
@@ -123,7 +123,7 @@ class PublicRequestClient {
     access = data['access'] as String;
   }
 
-  /// Envia [files]. Com [from], ficam numa subpasta com esse nome. Devolve os nomes recebidos.
+  /// Uploads [files]. With [from], they go into a subfolder with that name. Returns the received names.
   Future<List<String>> upload(
     List<XFile> files, {
     String? from,

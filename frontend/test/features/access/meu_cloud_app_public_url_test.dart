@@ -95,7 +95,7 @@ void main() {
     await login(tester);
     expect(api.publicBaseUrl, isNull);
     expect(api.shareBaseUrl, 'http://fake');
-    expect(find.text('Entrar'), findsNothing); // entrou na mesma
+    expect(find.text('Entrar'), findsNothing); // got in anyway
   });
 
   testWidgets(

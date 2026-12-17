@@ -16,7 +16,7 @@ Map<String, dynamic> _version(int id, int size, String created) => {
   'createdAt': created,
 };
 
-/// A data como o ecrã a mostra (hora local, dd/MM/aaaa HH:mm).
+/// The date as the screen shows it (local time, dd/MM/yyyy HH:mm).
 String _shown(String iso) {
   final d = DateTime.parse(iso).toLocal();
   String two(int n) => n.toString().padLeft(2, '0');

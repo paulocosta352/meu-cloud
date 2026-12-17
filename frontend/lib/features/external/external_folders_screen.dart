@@ -6,8 +6,8 @@ import '../../l10n/l10n.dart';
 import 'external_repository.dart';
 import '../../theme/app_theme.dart';
 
-/// "Pastas dos discos" (admin): juntar à cloud pastas que já existem nos discos do servidor,
-/// sem as copiar nem apagar, e escolher quem as vê.
+/// "Disk folders" (admin): add folders that already exist on the server's disks to the cloud,
+/// without copying or deleting them, and choose who can see them.
 class ExternalFoldersScreen extends StatefulWidget {
   const ExternalFoldersScreen({super.key, required this.repository});
 
@@ -122,7 +122,7 @@ class _ExternalFoldersScreenState extends State<ExternalFoldersScreen> {
       };
 }
 
-/// Escolher a pasta: primeiro o disco, depois entra-se nas subpastas até à certa.
+/// Choose the folder: first the disk, then drill into subfolders to the right one.
 class FolderBrowserScreen extends StatefulWidget {
   const FolderBrowserScreen({super.key, required this.repository});
 
@@ -133,7 +133,7 @@ class FolderBrowserScreen extends StatefulWidget {
 }
 
 class _FolderBrowserScreenState extends State<FolderBrowserScreen> {
-  /// Pastas por onde se entrou (vazio = lista de discos).
+  /// Folders entered so far (empty = disk list).
   final _stack = <String>[];
   List<({String name, String path, String? detail})>? _items;
   String? _error;
@@ -294,7 +294,7 @@ class _AddFolderDialogState extends State<_AddFolderDialog> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.externalAdd),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -368,7 +368,7 @@ class _EveryonePicker extends StatelessWidget {
   }
 }
 
-/// Uma pasta: quem a vê, e tirá-la da cloud.
+/// A folder: who can see it, and removing it from the cloud.
 class ExternalFolderScreen extends StatefulWidget {
   const ExternalFolderScreen({
     super.key,
@@ -383,7 +383,7 @@ class ExternalFolderScreen extends StatefulWidget {
   State<ExternalFolderScreen> createState() => _ExternalFolderScreenState();
 }
 
-/// Acesso de uma pessoa no seletor: sem acesso, só ver, pode editar.
+/// A person's access in the picker: no access, view only, can edit.
 enum _Access { none, view, edit }
 
 class _ExternalFolderScreenState extends State<ExternalFolderScreen> {

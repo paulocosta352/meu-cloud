@@ -8,7 +8,7 @@ import type { SettingsFile } from '../../config/settings-file.ts';
 
 const run = promisify(execFile);
 
-/** Manifesto publicado pelo CI (packaging/release-manifest.mjs). */
+/** Manifest published by CI (packaging/release-manifest.mjs). */
 export interface UpdateManifest {
   schema: number;
   version: string;
@@ -17,11 +17,11 @@ export interface UpdateManifest {
   assets: Record<string, { file: string; url: string; size: number; sha256: string }>;
 }
 
-/** Como o servidor foi instalado: diz que instalador usar (ou que não se atualiza sozinho). */
+/** How the server was installed: tells which installer to use (or that it doesn't self-update). */
 export type InstallKind = 'windows' | 'deb' | 'macos' | 'manual';
 
 export interface UpdatesSettings {
-  /** Instalar sozinho de madrugada (por defeito não: o admin carrega em Atualizar). */
+  /** Install automatically overnight (off by default: the admin clicks Update). */
   auto: boolean;
 }
 
@@ -29,7 +29,7 @@ export interface UpdateStatus {
   currentVersion: string;
   latest: { version: string; publishedAt: string; notes: string } | null;
   updateAvailable: boolean;
-  /** Este servidor sabe instalar sozinho (instalado por .exe, .deb ou .pkg). */
+  /** This server can self-install (installed via .exe, .deb or .pkg). */
   canInstall: boolean;
   installKind: InstallKind;
   auto: boolean;
@@ -38,12 +38,12 @@ export interface UpdateStatus {
   error: string | null;
 }
 
-/** Chave pública Ed25519 (SPKI, DER base64) das versões oficiais. A privada só existe no CI. */
+/** Ed25519 public key (SPKI, DER base64) for official releases. The private key only exists in CI. */
 export const OFFICIAL_PUBLIC_KEY = 'MCowBQYDK2VwAyEAAE40AJYDYasbvp+WuQbtyVwREOm97WlB/6sudqSXgBQ=';
 export const OFFICIAL_MANIFEST_URL =
   'https://github.com/paulocosta352/meu-cloud-releases/releases/latest/download/latest.json';
 
-/** Compara versões x.y.z (o que vier depois de "-" é pré-versão, que conta como mais antiga). */
+/** Compares x.y.z versions (anything after "-" is a pre-release, which counts as older). */
 export function compareVersions(a: string, b: string): number {
   const parse = (v: string) => {
     const [main = '', pre] = v.replace(/^v/, '').split('-', 2);
@@ -60,7 +60,7 @@ export function compareVersions(a: string, b: string): number {
   return (x.pre ?? '').localeCompare(y.pre ?? '');
 }
 
-/** Plataforma no manifesto (igual a platformOf em packaging/release-manifest.mjs). */
+/** Platform in the manifest (same as platformOf in packaging/release-manifest.mjs). */
 export function platformKey(kind: InstallKind, arch: string = process.arch): string | null {
   const a = arch === 'x64' ? 'x64' : arch === 'arm64' ? 'arm64' : null;
   if (!a) return null;
@@ -70,7 +70,7 @@ export function platformKey(kind: InstallKind, arch: string = process.arch): str
   return null;
 }
 
-/** Descobre como o servidor foi instalado, pelo sítio onde o Node incluído está. */
+/** Works out how the server was installed, from where the bundled Node lives. */
 export function detectInstallKind(execPath: string = process.execPath): InstallKind {
   const exists = (p: string) => fs.existsSync(p);
   if (process.platform === 'win32') {
@@ -88,14 +88,14 @@ export function detectInstallKind(execPath: string = process.execPath): InstallK
   return 'manual';
 }
 
-/** Versão a correr: o VERSION do pacote instalado; em desenvolvimento, o package.json. */
+/** Running version: the installed bundle's VERSION; in development, package.json. */
 export function readCurrentVersion(backendDir: string = process.cwd()): string {
   for (const file of [path.join(backendDir, '..', '..', 'VERSION')]) {
     try {
       const v = fs.readFileSync(file, 'utf8').trim();
       if (v) return v;
     } catch {
-      /* não instalado: segue */
+      /* not installed: carry on */
     }
   }
   try {
@@ -107,8 +107,8 @@ export function readCurrentVersion(backendDir: string = process.cwd()): string {
 }
 
 /**
- * Lança o instalador FORA do serviço: o instalador para e reinicia o serviço, o que mataria
- * este processo e os filhos dele (o instalador ficava a meio).
+ * Launches the installer OUTSIDE the service: the installer stops and restarts the service, which would kill
+ * this process and its children (leaving the installer half-done).
  */
 export async function launchInstaller(kind: InstallKind, file: string): Promise<void> {
   if (kind === 'deb') {
@@ -162,7 +162,7 @@ export async function launchInstaller(kind: InstallKind, file: string): Promise<
 
 export interface UpdatesServiceOptions {
   settings: SettingsFile;
-  /** Pasta onde se descarrega o instalador (apagada e recriada em cada atualização). */
+  /** Folder where the installer is downloaded (deleted and recreated on each update). */
   downloadDir: string;
   manifestUrl?: string;
   publicKey?: string;
@@ -175,9 +175,9 @@ export interface UpdatesServiceOptions {
 }
 
 /**
- * Atualizações do servidor: lê o manifesto assinado do repositório público, confirma a
- * assinatura Ed25519 e o SHA-256 do instalador, e corre o instalador do sistema.
- * Por defeito só avisa; com `auto` instala sozinho de madrugada (04:00–05:00).
+ * Server updates: reads the signed manifest from the public repository, verifies the
+ * Ed25519 signature and the installer's SHA-256, and runs the system installer.
+ * By default it only notifies; with `auto` it installs on its own overnight (04:00–05:00).
  */
 export class UpdatesService {
   private readonly o: Required<Omit<UpdatesServiceOptions, 'settings' | 'downloadDir'>> &
@@ -231,7 +231,7 @@ export class UpdatesService {
     };
   }
 
-  /** Descarrega e confirma o manifesto. Recusa tudo o que não venha assinado pela chave oficial. */
+  /** Downloads and verifies the manifest. Rejects anything not signed with the official key. */
   async check(): Promise<UpdateStatus> {
     if (this.busy) return this.status();
     this.state = 'checking';
@@ -263,8 +263,8 @@ export class UpdatesService {
   }
 
   /**
-   * Descarrega o instalador do sistema, confirma o SHA-256 do manifesto assinado e lança-o.
-   * Responde logo; o serviço reinicia sozinho quando o instalador acaba.
+   * Downloads the system installer, verifies the SHA-256 from the signed manifest and launches it.
+   * Responds immediately; the service restarts on its own when the installer finishes.
    */
   async install(): Promise<UpdateStatus> {
     if (this.busy) throw new AppError('UPDATE_IN_PROGRESS');
@@ -284,7 +284,7 @@ export class UpdatesService {
       }
       fs.rmSync(this.o.downloadDir, { recursive: true, force: true });
       fs.mkdirSync(this.o.downloadDir, { recursive: true, mode: 0o700 });
-      // Só o nome do ficheiro (vem do manifesto assinado, mas nunca se confia num caminho).
+      // File name only (it comes from the signed manifest, but a path is never trusted).
       const file = path.join(this.o.downloadDir, path.basename(asset.file));
       fs.writeFileSync(file, bytes, { mode: 0o600 });
       this.state = 'installing';
@@ -297,8 +297,8 @@ export class UpdatesService {
   }
 
   /**
-   * Chamado de hora a hora: procura versões uma vez por dia e, com `auto`, instala
-   * entre as 04:00 e as 05:00 (hora do servidor). Nunca lança erros.
+   * Called every hour: checks for versions once a day and, with `auto`, installs
+   * between 04:00 and 05:00 (server time). Never throws.
    */
   async tick(): Promise<void> {
     const now = this.o.now();
@@ -311,7 +311,7 @@ export class UpdatesService {
         await this.install();
       }
     } catch {
-      /* fica registado em state/error; tenta-se outra vez na próxima hora ou no próximo dia */
+      /* recorded in state/error; retried next hour or next day */
     }
   }
 

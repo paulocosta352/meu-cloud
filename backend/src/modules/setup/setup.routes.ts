@@ -6,7 +6,7 @@ import { EMAIL_MAX_LENGTH } from '../users/users.service.ts';
 import { toPublicUser } from '../users/users.types.ts';
 import type { SetupService } from './setup.service.ts';
 
-/** Cabeçalho com o código do assistente (em todos os pedidos depois do primeiro). */
+/** Header carrying the setup code (on every request after the first). */
 export const SETUP_CODE_HEADER = 'x-setup-code';
 
 const text = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength }) as const;
@@ -17,12 +17,12 @@ const codeOf = (request: FastifyRequest) => {
 };
 
 /**
- * /api/v1/setup — o assistente inicial. [onDone] é chamado depois de a resposta que acaba a
- * configuração ter sido enviada (o servidor passa então para a app completa).
+ * /api/v1/setup — the setup wizard. [onDone] is called after the response that completes the
+ * setup has been sent (the server then switches to the full app).
  */
 export function setupRoutes(setup: SetupService, onDone: () => void): FastifyPluginAsync {
   return async (app) => {
-    // Cada passo é protegido pelo código; o limite de tentativas impede adivinhá-lo.
+    // Every step is protected by the code; the attempt limit prevents guessing it.
     const limited = { rateLimit: { max: 10, timeWindow: '1 minute' } };
     const finishAfterReply = (reply: { raw: { once: (e: string, f: () => void) => void } }) => {
       if (setup.done) reply.raw.once('finish', onDone);
@@ -88,7 +88,7 @@ export function setupRoutes(setup: SetupService, onDone: () => void): FastifyPlu
         schema: {
           body: {
             type: 'object',
-            // Sem aceitar a Licença e os Termos não se cria o administrador.
+            // Without accepting the License and Terms the administrator isn't created.
             required: ['username', 'password', 'acceptTerms'],
             additionalProperties: false,
             properties: {
@@ -105,7 +105,7 @@ export function setupRoutes(setup: SetupService, onDone: () => void): FastifyPlu
         const { username, password, email } = request.body;
         const user = await setup.createAdmin(username, password, email);
         finishAfterReply(reply);
-        // Já entra: o assistente acaba com a sessão do administrador iniciada.
+        // Signed in right away: the wizard ends with the administrator's session started.
         return reply.status(201).send({ token: issueToken(app, user), user: toPublicUser(user) });
       },
     );

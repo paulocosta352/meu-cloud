@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../../core/api/api_client.dart';
 
-/// Tipo de destino do backup.
+/// Backup destination type.
 enum ServerBackupKind { s3, folder, sftp }
 
 ServerBackupKind _kind(Object? v) => switch (v) {
@@ -11,7 +11,7 @@ ServerBackupKind _kind(Object? v) => switch (v) {
   _ => ServerBackupKind.folder,
 };
 
-/// Um backup (uma "fotografia" de tudo num momento).
+/// A backup (a "snapshot" of everything at a point in time).
 class ServerSnapshot {
   const ServerSnapshot(this.id, this.createdAt, this.files, this.bytes);
 
@@ -28,7 +28,7 @@ class ServerSnapshot {
   final int bytes;
 }
 
-/// Um destino de backup (sem segredos: esses nunca saem do servidor).
+/// A backup destination (no secrets: those never leave the server).
 class ServerBackupTarget {
   const ServerBackupTarget({
     required this.id,
@@ -68,7 +68,7 @@ class ServerBackupTarget {
   final ServerBackupKind kind;
   final Map<String, dynamic> settings;
 
-  /// Hora do backup diário; `null` = só à mão.
+  /// Daily backup time; `null` = manual only.
   final int? scheduleHour;
   final int keep;
   final int snapshots;
@@ -77,7 +77,7 @@ class ServerBackupTarget {
   final String? lastError;
   final ServerSnapshot? lastSnapshot;
 
-  /// Onde fica, numa linha (ex.: "bucket/pasta" ou "sftp://host/pasta").
+  /// Location, on one line (e.g. "bucket/folder" or "sftp://host/folder").
   String get where => switch (kind) {
     ServerBackupKind.s3 => [
       settings['bucket'],
@@ -91,7 +91,7 @@ class ServerBackupTarget {
 
 DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
 
-/// O que está a decorrer (backup ou restauro).
+/// What is in progress (backup or restore).
 class ServerBackupJob {
   const ServerBackupJob({
     required this.targetId,
@@ -126,11 +126,11 @@ class ServerBackupJob {
   final int bytesDone;
   final int bytesUploaded;
 
-  /// 0..1, ou `null` enquanto ainda não se sabe o total.
+  /// 0..1, or `null` while the total is still unknown.
   double? get progress => bytesTotal <= 0 ? null : bytesDone / bytesTotal;
 }
 
-/// Como acabou o último trabalho.
+/// How the last job ended.
 class ServerBackupResult {
   const ServerBackupResult({
     required this.targetId,
@@ -168,7 +168,7 @@ class ServerBackupResult {
   final int renamed;
 }
 
-/// Um ficheiro ou pasta dentro de um backup.
+/// A file or folder inside a backup.
 class ServerBackupItem {
   const ServerBackupItem(this.name, this.path, this.folder, this.size);
 
@@ -178,7 +178,7 @@ class ServerBackupItem {
   final int size;
 }
 
-/// Resultado de "Verificar".
+/// "Verify" result.
 class ServerBackupVerify {
   const ServerBackupVerify(
     this.chunks,
@@ -195,7 +195,7 @@ class ServerBackupVerify {
   bool get ok => missing == 0 && damaged == 0;
 }
 
-/// Backup do servidor para fora (só o admin).
+/// Off-site server backup (admin only).
 class ServerBackupRepository {
   ServerBackupRepository(this._api);
 
@@ -224,7 +224,7 @@ class ServerBackupRepository {
     );
   }
 
-  /// Junta um destino. `existing` = já lá havia um backup (servidor reinstalado).
+  /// Adds a destination. `existing` = a backup was already there (server reinstalled).
   Future<({ServerBackupTarget target, bool existing})> create({
     required String name,
     required ServerBackupKind kind,
@@ -275,8 +275,8 @@ class ServerBackupRepository {
 
   Future<void> run(int id) => _api.post('$_base/targets/$id/run');
 
-  /// O kit de recuperação do destino (nome do ficheiro e o JSON já formatado). Pede a
-  /// password da conta porque leva as chaves de acesso ao destino.
+  /// The destination's recovery kit (file name and the formatted JSON). Requires the
+  /// account password because it contains the destination's access keys.
   Future<({String fileName, String json})> recoveryKit(
     int id,
     String currentPassword,

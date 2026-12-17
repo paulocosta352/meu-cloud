@@ -14,9 +14,9 @@ import { setupRoutes } from './modules/setup/setup.routes.ts';
 import type { SetupService } from './modules/setup/setup.service.ts';
 
 /**
- * App do "modo de configuração": só o assistente inicial (e o site, que o mostra).
- * Corre enquanto falta escolher o armazenamento ou criar o administrador; depois o
- * servidor fecha-a e arranca a app completa na mesma porta.
+ * "Setup mode" app: only the setup wizard (and the site that serves it).
+ * Runs while storage hasn't been chosen or the administrator hasn't been created; then the
+ * server closes it and starts the full app on the same port.
  */
 export async function buildSetupApp(
   setup: SetupService,
@@ -48,7 +48,7 @@ export async function buildSetupApp(
   });
   await app.register(jwt, { secret: options.jwtSecret });
 
-  // A app (no telemóvel) liga-se pelo /health: responde, para se saber que é este servidor.
+  // The (mobile) app connects via /health: respond, so it knows it's this server.
   app.get(`${API_PREFIX}/health`, async () => ({
     status: 'setup',
     time: new Date().toISOString(),

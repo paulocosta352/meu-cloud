@@ -3,7 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../core/platform/browser_storage.dart';
 
-/// Guarda a língua escolhida em "A minha conta" (como o token: localStorage na web).
+/// Stores the language chosen in "My account" (like the token: localStorage on the web).
 class LanguageStorage {
   LanguageStorage([FlutterSecureStorage? storage, bool? useBrowserStorage])
     : _storage = storage ?? const FlutterSecureStorage(),
@@ -27,7 +27,7 @@ class LanguageStorage {
   }
 }
 
-/// A língua escolhida pela pessoa; `null` = a do dispositivo (por defeito).
+/// The user's chosen language; `null` = the device language (default).
 class LanguageSettings extends ValueNotifier<String?> {
   LanguageSettings([this._storage]) : super(null);
 

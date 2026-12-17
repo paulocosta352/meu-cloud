@@ -5,7 +5,7 @@ import 'package:meu_cloud/l10n/language_settings.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // Armazenamento em memória fornecido pelo próprio flutter_secure_storage.
+  // In-memory storage provided by flutter_secure_storage itself.
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   group('LanguageStorage', () {

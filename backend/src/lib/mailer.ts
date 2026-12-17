@@ -7,12 +7,12 @@ export interface EmailMessage {
   text: string;
 }
 
-/** Envia emails. Interface pequena para poder ser trocada nos testes. */
+/** Sends emails. Small interface so it can be swapped in tests. */
 export interface Mailer {
   send(message: EmailMessage): Promise<void>;
 }
 
-/** Envio real por SMTP (Gmail, Outlook, um serviço de email, etc.). */
+/** Real delivery over SMTP (Gmail, Outlook, an email service, etc.). */
 export class SmtpMailer implements Mailer {
   private readonly transport: Transporter;
   private readonly from: string;
@@ -33,8 +33,8 @@ export class SmtpMailer implements Mailer {
 }
 
 /**
- * Desenvolvimento: não envia nada, escreve o email nos logs do servidor.
- * Usado quando SMTP_HOST não está configurado.
+ * Development: sends nothing, writes the email to the server logs.
+ * Used when SMTP_HOST is not configured.
  */
 export class LogMailer implements Mailer {
   private readonly log: (text: string) => void;

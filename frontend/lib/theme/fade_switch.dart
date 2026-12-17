@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Duração das animações de estado da app (curta: a app não deve parecer lenta).
+/// Duration of the app's state animations (short: the app shouldn't feel slow).
 const Duration stateAnimationDuration = Duration(milliseconds: 250);
 
-/// O estado de um `FutureBuilder` para o [FadeSwitch]: a carregar, erro ou dados.
+/// A `FutureBuilder` state for [FadeSwitch]: loading, error or data.
 String snapshotState(AsyncSnapshot<Object?> snapshot) {
   if (snapshot.connectionState != ConnectionState.done) return 'loading';
   return snapshot.hasError ? 'error' : 'data';
 }
 
-/// Troca suave entre os estados de um ecrã (a carregar → conteúdo, erro, vazio).
+/// Smooth transition between a screen's states (loading → content, error, empty).
 ///
-/// [state] identifica o estado atual: só há animação quando muda (por exemplo
-/// `'loading'` → `'list'`), não quando o conteúdo do mesmo estado se atualiza.
+/// [state] identifies the current state: it only animates when it changes (e.g.
+/// `'loading'` → `'list'`), not when content within the same state updates.
 class FadeSwitch extends StatelessWidget {
   const FadeSwitch({super.key, required this.state, required this.child});
 
@@ -25,7 +25,7 @@ class FadeSwitch extends StatelessWidget {
       duration: stateAnimationDuration,
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
-      // Os filhos ocupam o espaço todo, como o child sem animação ocuparia.
+      // Children fill the whole space, as the child would without animation.
       layoutBuilder: (current, previous) => Stack(
         fit: StackFit.passthrough,
         alignment: Alignment.center,
@@ -36,8 +36,8 @@ class FadeSwitch extends StatelessWidget {
   }
 }
 
-/// Um `FutureBuilder` cujo resultado entra com o [FadeSwitch]: basta trocar
-/// `FutureBuilder` por `FadeFutureBuilder`.
+/// A `FutureBuilder` whose result fades in with [FadeSwitch]: just replace
+/// `FutureBuilder` with `FadeFutureBuilder`.
 class FadeFutureBuilder<T> extends StatelessWidget {
   const FadeFutureBuilder({
     super.key,

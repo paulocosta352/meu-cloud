@@ -2,7 +2,7 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { Container } from '../../container.ts';
 import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
 
-/** /api/v1/admin/game-disks — discos de jogos por iSCSI (só o admin; servidor Linux). */
+/** /api/v1/admin/game-disks — game disks over iSCSI (admin only; Linux server). */
 export function gameDiskRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { gameDiskService: games } = container;
@@ -55,7 +55,7 @@ export function gameDiskRoutes(container: Container, guards: AuthGuards): Fastif
       },
     );
 
-    // Apaga o disco e os jogos que lá estão: nome escrito e password do admin.
+    // Deletes the disk and the games on it: typed name and admin password.
     app.post<{ Params: { name: string }; Body: { confirmName: string; password: string } }>(
       '/:name/delete',
       {

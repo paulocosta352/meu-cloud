@@ -15,7 +15,7 @@ const tokenParams = {
   properties: { token: { type: 'string', minLength: 3, maxLength: 100 } },
 } as const;
 
-/** /api/v1/file-requests — os pedidos de ficheiros de quem tem sessão. */
+/** /api/v1/file-requests — signed-in users' file requests. */
 export function fileRequestsRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { fileRequestsService: requests } = container;
@@ -85,7 +85,7 @@ type PublicRequest = {
   Querystring: { access?: string; from?: string };
 };
 
-/** /api/v1/public/requests — o que vê quem recebeu o link (sem conta). */
+/** /api/v1/public/requests — what the link recipient sees (no account). */
 export function publicRequestsRoutes(container: Container): FastifyPluginAsync {
   return async (app) => {
     const { fileRequestsService: requests, config } = container;
@@ -99,7 +99,7 @@ export function publicRequestsRoutes(container: Container): FastifyPluginAsync {
       },
     } as const;
 
-    /** O pedido; se tiver password, exige o acesso dado pelo /unlock. */
+    /** The request; if it has a password, requires the access granted by /unlock. */
     function open(app: FastifyInstance, request: FastifyRequest<PublicRequest>): FileRequest {
       const r = requests.resolve(request.params.token);
       if (r.passwordHash === null) return r;
@@ -158,7 +158,7 @@ export function publicRequestsRoutes(container: Container): FastifyPluginAsync {
       },
     );
 
-    // Enviar ficheiros (multipart). Não devolve nada sobre o que está na pasta.
+    // Upload files (multipart). Returns nothing about what's in the folder.
     app.post<PublicRequest>(
       '/:token/upload',
       { schema: { params: tokenParams, querystring: publicQuery }, config: limited },

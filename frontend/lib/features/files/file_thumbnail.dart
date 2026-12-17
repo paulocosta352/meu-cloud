@@ -6,7 +6,7 @@ import 'file_entry.dart';
 import 'files_repository.dart';
 import '../../theme/app_theme.dart';
 
-/// Ícone de um ficheiro ou pasta (sem miniatura).
+/// Icon for a file or folder (no thumbnail).
 IconData iconFor(FileEntry entry) {
   if (entry.isFolder) return Icons.folder;
   if (entry.isImage) return Icons.image;
@@ -14,8 +14,8 @@ IconData iconFor(FileEntry entry) {
   return Icons.insert_drive_file;
 }
 
-/// Miniatura de uma foto ou vídeo (pedida ao servidor); ícone para o resto
-/// ou enquanto carrega / se falhar. Vídeos têm um ▶ por cima.
+/// Thumbnail of a photo or video (fetched from the server); an icon for everything else
+/// or while loading / on failure. Videos get a ▶ overlay.
 class FileThumbnail extends StatelessWidget {
   const FileThumbnail({
     super.key,
@@ -30,10 +30,10 @@ class FileThumbnail extends StatelessWidget {
   final Space space;
   final FilesRepository files;
 
-  /// Tamanho do quadrado no ecrã.
+  /// Size of the square on screen.
   final double size;
 
-  /// Tamanho pedido ao servidor (128, 256 ou 512).
+  /// Size requested from the server (128, 256 or 512).
   final int thumbnailSize;
 
   @override

@@ -5,12 +5,12 @@ export interface ShareLink {
   id: number;
   ownerId: number;
   space: Space;
-  /** Caminho partilhado, relativo à raiz do espaço. */
+  /** Shared path, relative to the space root. */
   path: string;
   type: 'file' | 'folder';
   passwordHash: string | null;
   createdAt: string;
-  /** `null` = nunca expira. */
+  /** `null` = never expires. */
   expiresAt: string | null;
 }
 
@@ -38,7 +38,7 @@ const toLink = (r: Row): ShareLink => ({
 
 export type NewShareLink = Omit<ShareLink, 'id'>;
 
-/** Acesso à tabela `share_links`. Só SQL aqui. */
+/** Access to the `share_links` table. SQL only here. */
 export class LinksRepository {
   private readonly db: Database;
 
@@ -81,7 +81,7 @@ export class LinksRepository {
     this.db.prepare('DELETE FROM share_links WHERE id = ?').run(id);
   }
 
-  /** Apaga os links expirados antes de [now] (ISO). Devolve quantos. */
+  /** Deletes links that expired before [now] (ISO). Returns how many. */
   deleteExpired(now: string): number {
     const result = this.db
       .prepare('DELETE FROM share_links WHERE expires_at IS NOT NULL AND expires_at <= ?')

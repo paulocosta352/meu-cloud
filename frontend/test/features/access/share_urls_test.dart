@@ -6,8 +6,8 @@ import 'package:meu_cloud/features/requests/requests_repository.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/request_json.dart';
 
-/// Os links partilhados e os pedidos de ficheiros usam o endereço público (domínio ou
-/// Tailscale com HTTPS) quando o servidor o tem, e o endereço normal quando não.
+/// Shared links and file requests use the public address (domain or
+/// Tailscale with HTTPS) when the server has one, and the normal address otherwise.
 void main() {
   late FakeApiClient api;
 

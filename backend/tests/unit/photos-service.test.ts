@@ -9,7 +9,7 @@ import type { PhotosStatus } from '../../src/modules/photos/photos.service.ts';
 import type { SpaceContext } from '../../src/modules/files/files.service.ts';
 import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
-/** Cria um JPEG com EXIF opcional (data e/ou GPS de Lisboa). */
+/** Creates a JPEG with optional EXIF (date and/or Lisbon GPS). */
 async function makeJpeg(file: string, opts: { date?: string; gps?: boolean; color?: string } = {}) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let img = sharp({
@@ -148,7 +148,7 @@ describe('PhotosService', () => {
       try {
         fs.symlinkSync(target, path.join(await root(ana), 'atalho.jpg'));
       } catch {
-        // sem permissão para atalhos neste sistema: o resto do teste continua válido
+        // no symlink permission on this system: the rest of the test is still valid
       }
       await finish(ana);
       expect(all(ana).items.map((i) => i.path)).toEqual(['a.jpg']);
@@ -185,7 +185,7 @@ describe('PhotosService', () => {
       await finish(ana);
       const query = 'SELECT path, taken_at FROM photo_index ORDER BY path';
       const before = db.prepare(query).all();
-      // Altera a data no EXIF sem mudar tamanho nem data do ficheiro: se relesse, a data mudava.
+      // Changes the EXIF date without changing file size or mtime: if it re-read, the date would change.
       const full = path.join(await root(ana), 'a.jpg');
       const stat = fs.statSync(full);
       const bytes = fs.readFileSync(full);

@@ -1,10 +1,10 @@
 #!/bin/sh
-# Faz o instalador .pkg do macOS a partir do pacote montado.
+# Builds the macOS .pkg installer from the assembled bundle.
 #
-#   packaging/macos/build-pkg.sh <pasta-do-pacote> <versão> <saída.pkg>
+#   packaging/macos/build-pkg.sh <bundle-dir> <version> <output.pkg>
 #
-# Sem assinatura da Apple, o macOS avisa ao abrir (clicar com o botão direito → Abrir).
-# Para assinar e notarizar é preciso uma conta Apple Developer (ver docs/install.md).
+# Without an Apple signature, macOS warns on open (right-click → Open).
+# Signing and notarization require an Apple Developer account (see docs/install.md).
 set -eu
 BUNDLE=$1
 VERSION=$2

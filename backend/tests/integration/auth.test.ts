@@ -32,7 +32,7 @@ describe('autenticação', () => {
       });
       expect(res.statusCode).toBe(201);
       const body = res.json();
-      expect(body.user).toMatchObject({ username: 'ana', role: 'user' }); // nome normalizado
+      expect(body.user).toMatchObject({ username: 'ana', role: 'user' }); // normalized name
       expect(body.user).not.toHaveProperty('passwordHash');
 
       const me = await t.app.inject({

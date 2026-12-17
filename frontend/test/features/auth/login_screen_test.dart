@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Credenciais inválidas'), findsOneWidget);
     expect(loggedIn, isEmpty);
-    // O botão volta a estar ativo.
+    // The button is enabled again.
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNotNull);
   });
@@ -318,7 +318,7 @@ void main() {
   });
 }
 
-/// Simula o browser sem WebCrypto: guardar o token falha.
+/// Simulates a browser without WebCrypto: saving the token fails.
 class _FailingTokenStorage extends FakeTokenStorage {
   @override
   Future<void> save(String token) async => throw StateError('sem WebCrypto');

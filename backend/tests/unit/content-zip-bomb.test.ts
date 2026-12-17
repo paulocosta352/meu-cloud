@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { extractText, MAX_UNZIPPED_BYTES } from '../../src/modules/content/content.service.ts';
 import { makeDocx, makeXlsx } from '../helpers/documents.ts';
 
-// "Bombas" ZIP: ficheiros pequenos em disco que descomprimem para muito mais do que o limite.
-// Zeros comprimem ~1000x, por isso o ficheiro fica com poucas dezenas de KB.
+// ZIP bombs: small files on disk that decompress to far more than the limit.
+// Zeros compress ~1000x, so the file is only a few tens of KB.
 
 async function bomb(entries: Record<string, string | Buffer>, file: string): Promise<void> {
   const zip = new JSZip();
@@ -20,9 +20,9 @@ async function bomb(entries: Record<string, string | Buffer>, file: string): Pro
   fs.writeFileSync(file, buf);
 }
 
-const BIG = Buffer.alloc(MAX_UNZIPPED_BYTES + 1024 * 1024); // 65 MB de zeros
+const BIG = Buffer.alloc(MAX_UNZIPPED_BYTES + 1024 * 1024); // 65 MB of zeros
 
-// Gerar e descomprimir dezenas de MB é lento com a suite inteira em paralelo.
+// Generating and decompressing tens of MB is slow with the whole suite running in parallel.
 describe('extractText (limite de descompressão)', { timeout: 30_000 }, () => {
   let dir: string;
   beforeEach(() => {

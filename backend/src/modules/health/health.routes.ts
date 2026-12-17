@@ -4,8 +4,8 @@ import type { AuthGuards } from '../../http/auth-guards.ts';
 import { pickLanguage } from '../../i18n/i18n.ts';
 
 /**
- * /api/v1/admin/health — saúde dos discos (só o admin): o estado da última verificação, os
- * alertas (ativos e resolvidos) e "verificar agora".
+ * /api/v1/admin/health — disk health (admin only): the status from the last check, the
+ * alerts (active and resolved) and "check now".
  */
 export function healthRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -13,7 +13,7 @@ export function healthRoutes(container: Container, guards: AuthGuards): FastifyP
     app.addHook('onRequest', guards.authenticate);
     app.addHook('onRequest', guards.requireAdmin);
 
-    // Ainda sem nenhuma verificação (servidor acabado de arrancar): verifica já.
+    // No check yet (server just started): check right away.
     app.get('/', async (request) => {
       const snapshot = health.snapshot ?? (await health.check());
       return {
@@ -22,7 +22,7 @@ export function healthRoutes(container: Container, guards: AuthGuards): FastifyP
       };
     });
 
-    // Pequeno, para a app mostrar o aviso sem ler os discos.
+    // Lightweight, so the app can show the warning without reading the disks.
     app.get('/alerts/count', async () => health.counts());
 
     app.post(

@@ -5,15 +5,15 @@ import 'package:flutter/services.dart';
 import '../../l10n/l10n.dart';
 import 'local_files.dart';
 
-/// Só no Android: o seletor de pastas do sistema (ver MainActivity.kt).
+/// Android only: the system folder picker (see MainActivity.kt).
 FolderPicker? createAndroidFolderPicker() =>
     !kIsWeb && defaultTargetPlatform == TargetPlatform.android
     ? AndroidFolderPicker()
     : null;
 
-/// "Enviar pasta" no Android, pelo Storage Access Framework. O sistema só dá acesso
-/// à pasta escolhida, sem permissões de armazenamento. Os ficheiros são lidos aos
-/// bocados ([chunkSize]), por isso um vídeo grande não vai todo para a memória.
+/// "Upload folder" on Android, via the Storage Access Framework. The system only grants
+/// access to the chosen folder, with no storage permissions. Files are read in
+/// chunks ([chunkSize]), so a large video is never loaded fully into memory.
 class AndroidFolderPicker implements FolderPicker {
   AndroidFolderPicker({
     this.channel = const MethodChannel('meu_cloud/folders'),
@@ -26,7 +26,7 @@ class AndroidFolderPicker implements FolderPicker {
   @override
   Future<FolderPick?> pickFolder() async {
     final data = await channel.invokeMapMethod<String, Object?>('pickFolder');
-    if (data == null) return null; // cancelou
+    if (data == null) return null; // cancelled
     return FolderPick(
       files: [
         for (final f in (data['files'] as List).cast<Map<Object?, Object?>>())

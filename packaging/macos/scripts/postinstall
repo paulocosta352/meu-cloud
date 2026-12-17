@@ -1,6 +1,6 @@
 #!/bin/sh
-# Depois de instalar: definições só para o root, liga o serviço e guarda o código do
-# assistente num ficheiro que o instalador e o utilizador conseguem encontrar.
+# After install: restricts settings to root, enables the service and writes the setup
+# code to a file the installer and the user can find.
 CONFIG="/Library/Application Support/MeuCloud"
 mkdir -p "$CONFIG" /Library/Logs/MeuCloud
 chmod 700 "$CONFIG"
@@ -16,11 +16,11 @@ while [ ! -f "$CONFIG/setup-code.txt" ] && [ $i -lt 30 ]; do
 done
 if [ -f "$CONFIG/setup-code.txt" ]; then
   CODE=$(head -n 1 "$CONFIG/setup-code.txt")
-  # Mostra o código ao utilizador que está a instalar (o instalador corre como root).
+  # Shows the code to the installing user (the installer runs as root).
   USER_NAME=$(stat -f %Su /dev/console 2>/dev/null)
   if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
-    # Em segundo plano: o instalador acaba logo, mesmo que ninguém carregue em OK
-    # (instalações automáticas, testes no GitHub Actions). A janela fecha-se sozinha ao fim de 10 min.
+    # In the background: the installer finishes right away, even if nobody clicks OK
+    # (unattended installs, GitHub Actions tests). The dialog closes itself after 10 min.
     (sudo -u "$USER_NAME" osascript -e "display dialog \"O meu-cloud está a correr.\n\nAbre http://localhost:3000 e usa o código:\n\n$CODE\" buttons {\"OK\"} default button 1 with title \"meu-cloud\" giving up after 600" >/dev/null 2>&1 &)
     sudo -u "$USER_NAME" open "http://localhost:3000" >/dev/null 2>&1 || true
   fi

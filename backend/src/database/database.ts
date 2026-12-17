@@ -5,12 +5,12 @@ import { runMigrations } from './migrations.ts';
 
 export type Database = DatabaseSync;
 
-/** Abre (ou cria) a base de dados SQLite e aplica as migrações pendentes. */
+/** Opens (or creates) the SQLite database and applies pending migrations. */
 export function openDatabase(file: string): Database {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
 
   const db = new DatabaseSync(file);
-  // WAL: leituras e escritas em simultâneo e mais resistente a cortes de energia.
+  // WAL: concurrent reads and writes, and more resilient to power loss.
   db.exec('PRAGMA journal_mode = WAL');
   db.exec('PRAGMA foreign_keys = ON');
   db.exec('PRAGMA busy_timeout = 5000');
@@ -20,8 +20,8 @@ export function openDatabase(file: string): Database {
 }
 
 /**
- * Corre `fn` dentro de uma transação: ou tudo é gravado, ou nada é.
- * (O `fn` tem de ser síncrono — o node:sqlite é síncrono.)
+ * Runs `fn` inside a transaction: either everything is saved, or nothing is.
+ * (`fn` must be synchronous — node:sqlite is synchronous.)
  */
 export function transaction<T>(db: Database, fn: () => T): T {
   db.exec('BEGIN IMMEDIATE');

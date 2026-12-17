@@ -28,7 +28,7 @@ interface LoginBody {
   password: string;
 }
 interface ForgotPasswordBody {
-  /** Nome de utilizador ou email. */
+  /** Username or email. */
   login: string;
 }
 interface ResetPasswordBody {
@@ -45,14 +45,14 @@ interface ChangePasswordBody {
   newPassword: string;
 }
 
-// Os schemas validam a FORMA do pedido; as regras (tamanhos, formato do nome)
-// são verificadas no serviço, para valerem também no CLI.
+// Schemas validate the request SHAPE; the rules (lengths, username format)
+// are checked in the service, so they also apply to the CLI.
 const text = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength }) as const;
 
 const registerSchema = {
   body: {
     type: 'object',
-    // Criar conta = aceitar os Termos deste servidor.
+    // Creating an account = accepting this server's Terms.
     required: ['inviteCode', 'username', 'email', 'password', 'acceptTerms'],
     additionalProperties: false,
     properties: {
@@ -129,11 +129,11 @@ const changePasswordSchema = {
   },
 } as const;
 
-/** /api/v1/auth — registo (com convite), login e conta própria. */
+/** /api/v1/auth — registration (with invite), login and own account. */
 export function authRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { authService, config } = container;
-    // Limite de tentativas por IP: trava quem tente adivinhar passwords ou convites.
+    // Per-IP attempt limit: slows down anyone guessing passwords or invites.
     const rateLimited = {
       rateLimit: { max: config.authRateLimitPerMinute, timeWindow: '1 minute' },
     };
@@ -142,7 +142,7 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       '/register',
       { schema: registerSchema, config: rateLimited },
       async (request, reply) => {
-        // acceptTerms já foi exigido pelo schema (só aceita true).
+        // acceptTerms is already enforced by the schema (only true is accepted).
         const registered = await authService.register(request.body);
         const user = container.usersRepository.acceptLegal(registered.id, LEGAL_VERSION)!;
         return reply.status(201).send({ token: issueToken(app, user), user: toPublicUser(user) });
@@ -158,7 +158,7 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
           request.body.password,
           request.ip,
         );
-        // A língua da app fica guardada: os emails para esta conta vão nessa língua.
+        // The app language is stored: emails to this account use that language.
         container.usersRepository.setLanguage(
           user.id,
           pickLanguage(request.headers['accept-language']),
@@ -167,7 +167,7 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
-    // Pede um código por email. Responde sempre 202 (não revela se a conta existe).
+    // Requests a code by email. Always responds 202 (doesn't reveal whether the account exists).
     app.post<{ Body: ForgotPasswordBody }>(
       '/forgot-password',
       { schema: forgotPasswordSchema, config: rateLimited },
@@ -182,7 +182,7 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
-    // Nova password com o código recebido. Devolve sessão iniciada (as antigas terminam).
+    // New password using the received code. Returns a signed-in session (old ones are ended).
     app.post<{ Body: ResetPasswordBody }>(
       '/reset-password',
       { schema: resetPasswordSchema, config: rateLimited },
@@ -207,18 +207,18 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
           currentPassword,
           newPassword,
         );
-        // As sessões antigas terminaram; devolvemos já um token novo a quem mudou.
+        // Old sessions have ended; we immediately return a new token to whoever changed it.
         return { token: issueToken(app, user) };
       },
     );
 
-    // Contas que ainda não aceitaram a versão atual (contas antigas ou Termos novos).
+    // Accounts that haven't accepted the current version yet (old accounts or new Terms).
     app.post('/accept-legal', { onRequest: guards.authenticate }, async (request) => {
       const user = container.usersRepository.acceptLegal(currentUser(request).id, LEGAL_VERSION)!;
       return { user: toPublicUser(user) };
     });
-    // "Terminar sessão nos outros aparelhos" (ex.: telemóvel perdido). Este aparelho
-    // recebe logo um token novo e continua com sessão.
+    // "Sign out of other devices" (e.g. lost phone). This device
+    // immediately gets a new token and stays signed in.
     app.post(
       '/logout-others',
       { onRequest: guards.authenticate, config: rateLimited },
@@ -228,15 +228,15 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
-    // Exportar os dados da conta (portabilidade, RGPD): primeiro um link assinado (o browser
-    // descarrega sem o cabeçalho Authorization), depois o ZIP em stream.
+    // Export account data (GDPR portability): first a signed link (the browser
+    // downloads without the Authorization header), then the streamed ZIP.
     app.post(
       '/export-link',
       { onRequest: guards.authenticate, config: rateLimited },
       async (request) => {
         const user = container.usersRepository.findById(currentUser(request).id)!;
-        // Tamanho aproximado (ficheiros pessoais + Cofre; o ZIP vai sem compressão): a
-        // app do telemóvel usa-o para avisar antes de descarregar algo grande demais.
+        // Approximate size (personal files + Vault; the ZIP is uncompressed): the
+        // mobile app uses it to warn before downloading something too large.
         const { bytes } = await container.usageTracker.usage(user.id);
         return {
           access: issueExportToken(app, user),
@@ -255,13 +255,13 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       async (request, reply) => {
         const lang = pickLanguage(request.headers['accept-language']);
         const { name, items } = await accountExport(container, currentUser(request).id, lang);
-        // Sem compressão (como os outros ZIPs): fotos e vídeos já vêm comprimidos; ZIP64.
+        // Uncompressed (like the other ZIPs): photos and videos are already compressed; ZIP64.
         const archive = new ZipArchive({ store: true });
         archive.on('warning', (err) => request.log.warn({ err }, 'Exportação: aviso'));
         archive.on('error', (err) => {
           request.log.error({ err }, 'Exportação: erro');
-          // Os cabeçalhos 200 já foram: cortar a ligação é a única forma de o browser
-          // (ou a app) saber que a descarga falhou, em vez de guardar um ZIP partido.
+          // The 200 headers are already sent: dropping the connection is the only way for the
+          // browser (or app) to know the download failed, instead of saving a broken ZIP.
           reply.raw.destroy(err);
         });
         for (const item of items) {
@@ -288,8 +288,8 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       },
     );
 
-    // Apagar a própria conta (exige a password). Os tokens deixam de servir porque o
-    // utilizador já não existe.
+    // Delete your own account (requires the password). Tokens stop working because the
+    // user no longer exists.
     app.post<{ Body: { currentPassword: string } }>(
       '/delete-account',
       { onRequest: guards.authenticate, schema: deleteAccountSchema, config: rateLimited },

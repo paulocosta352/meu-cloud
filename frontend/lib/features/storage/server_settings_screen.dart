@@ -20,8 +20,8 @@ import '../updates/updates_screen.dart';
 import 'migration_screen.dart';
 import 'storage_repository.dart';
 
-/// "Definições do servidor" (admin): todas as ferramentas do servidor numa lista, com uma
-/// frase a explicar cada uma (em vez de ícones escondidos).
+/// "Server settings" (admin): all server tools in one list, with a
+/// sentence explaining each one (instead of hidden icons).
 class ServerSettingsScreen extends StatelessWidget {
   const ServerSettingsScreen({
     super.key,

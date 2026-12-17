@@ -57,7 +57,7 @@ void main() {
     await tester.enterText(find.byType(TextField), text);
     await tester.pump(
       const Duration(milliseconds: 350),
-    ); // espera pelo debounce
+    ); // waits for the debounce
     await tester.pumpAndSettle();
   }
 
@@ -71,7 +71,7 @@ void main() {
     await tester.tap(find.byTooltip('Pesquisar'));
     await tester.pumpAndSettle();
     expect(find.text('Pesquisar em todo o espaço'), findsOneWidget);
-    // Enquanto não se escreve nada, continua a ver-se a pasta atual.
+    // While nothing is typed, the current folder is still shown.
     expect(find.text('a.txt'), findsOneWidget);
     expect(searches(), isEmpty);
   });

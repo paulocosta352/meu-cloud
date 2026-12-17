@@ -16,20 +16,20 @@ describe('email e recuperação de password', () => {
   const login = (username: string, password: string) => post('login', { username, password });
   const newInvite = () => t.container.invitesService.create(null, { role: 'user' }).code;
 
-  /** Cria a "ana" com email. */
+  /** Creates "ana" with an email. */
   async function anaWithEmail() {
     const ana = await t.createUser('ana');
     t.container.usersService.setEmail('ana', 'ana@exemplo.pt');
     return ana;
   }
 
-  /** Código de 6 dígitos do último email enviado. */
+  /** 6-digit code from the last email sent. */
   function lastCode(): string {
     const text = t.mailer.sent.at(-1)!.text;
     return /\b(\d{6})\b/.exec(text)![1]!;
   }
 
-  /** Um código de 6 dígitos garantidamente diferente do certo. */
+  /** A 6-digit code guaranteed to differ from the correct one. */
   const wrongCode = (code: string) => (code === '000000' ? '111111' : '000000');
 
   describe('registo com email', () => {
@@ -249,7 +249,7 @@ describe('email e recuperação de password', () => {
       const first = lastCode();
       await forgot('ana');
       const second = lastCode();
-      // Muito raramente os dois códigos aleatórios coincidem; aí só se verifica o segundo.
+      // Very rarely the two random codes match; in that case only the second is checked.
       if (first !== second) {
         expect((await reset('ana', first)).json().error.code).toBe('RESET_CODE_INVALID');
       }

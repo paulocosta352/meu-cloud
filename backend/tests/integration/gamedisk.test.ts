@@ -11,7 +11,7 @@ import {
   type TestUser,
 } from '../helpers/test-app.ts';
 
-// SEGURANÇA: o runner é sempre falso. Nada aqui corre targetcli ou zfs verdadeiros.
+// SAFETY: the runner is always fake. Nothing here runs real targetcli or zfs.
 
 const BASE = `${API}/admin/game-disks`;
 const PC = 'iqn.1991-05.com.microsoft:o-meu-pc';
@@ -58,7 +58,7 @@ describe('disco de jogos (rotas)', () => {
       if (cmd === 'targetcli' && args[0] === 'saveconfig') fs.writeFileSync(cfgFile, config());
       return { stdout: '', stderr: '' };
     };
-    // O ficheiro de configuração fica dentro da pasta temporária da app (apagada no fim).
+    // The config file lives inside the app's temporary folder (deleted at the end).
     t = await createTestApp(
       {},
       {

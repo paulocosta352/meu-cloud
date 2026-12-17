@@ -27,8 +27,8 @@ import '../../theme/app_theme.dart';
 
 const _gb = 1024 * 1024 * 1024;
 
-/// Onde estão os ficheiros, quanto espaço está ocupado e as quotas.
-/// O admin pode definir a quota da cloud e a de cada utilizador.
+/// Where the files are, how much space is used and the quotas.
+/// The admin can set the cloud quota and each user's quota.
 class StorageScreen extends StatefulWidget {
   const StorageScreen({
     super.key,
@@ -45,26 +45,26 @@ class StorageScreen extends StatefulWidget {
 
   final StorageRepository storage;
 
-  /// Rede do servidor (admin). Se definido, mostra o botão.
+  /// Server network (admin). If set, shows the button.
   final NetworkRepository? network;
 
-  /// Saúde dos discos (admin). Se definido, mostra o botão (com o número de alertas).
+  /// Disk health (admin). If set, shows the button (with the alert count).
   final HealthRepository? health;
 
-  /// Backup do servidor para fora (admin). Se definido, mostra o botão.
+  /// Off-site server backup (admin). If set, shows the button.
   final ServerBackupRepository? serverBackup;
 
-  /// Acesso de fora de casa e HTTPS (admin). Se definido, mostra o botão.
+  /// Remote access and HTTPS (admin). If set, shows the button.
   final AccessRepository? access;
 
-  /// Discos e redundância (admin). Se definido, mostra o botão.
+  /// Disks and redundancy (admin). If set, shows the button.
   final DisksRepository? disks;
 
-  /// Disco de jogos (admin). Se definido, mostra o botão.
+  /// Game disk (admin). If set, shows the button.
   final GameDiskRepository? games;
   final bool isAdmin;
 
-  /// Pastas dos discos (admin). Se definido, mostra o botão.
+  /// Disk folders (admin). If set, shows the button.
   final ExternalRepository? external;
 
   @override
@@ -84,7 +84,7 @@ class _StorageScreenState extends State<StorageScreen> {
     _loadAlerts();
   }
 
-  /// Quantos alertas de saúde dos discos há (para o número no botão).
+  /// How many disk health alerts there are (for the badge on the button).
   Future<void> _loadAlerts() async {
     final health = widget.health;
     if (!widget.isAdmin || health == null) return;
@@ -92,11 +92,11 @@ class _StorageScreenState extends State<StorageScreen> {
       final counts = await health.counts();
       if (mounted) setState(() => _alerts = counts);
     } on ApiException {
-      // Sem número: o botão continua lá.
+      // No badge: the button is still there.
     }
   }
 
-  /// [refresh] = o servidor recalcula tudo (botão Atualizar / puxar para baixo).
+  /// [refresh] = the server recomputes everything (Refresh button / pull to refresh).
   Future<void> _load({bool refresh = false}) async {
     setState(() => _loading = true);
     try {
@@ -122,7 +122,7 @@ class _StorageScreenState extends State<StorageScreen> {
       context: context,
       builder: (_) => _QuotaDialog(title: title, current: current),
     );
-    if (choice == null) return; // cancelou
+    if (choice == null) return; // cancelled
     try {
       await save(choice.bytes);
       await _load();
@@ -283,7 +283,7 @@ class _StorageScreenState extends State<StorageScreen> {
       ),
       body: Column(
         children: [
-          // Admin: todas as ferramentas do servidor numa lista clara.
+          // Admin: all server tools in a clear list.
           if (widget.isAdmin)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -337,7 +337,7 @@ class _StatusView extends StatelessWidget {
 
   final StorageStatus status;
 
-  /// Só definidos para o admin.
+  /// Only set for the admin.
   final VoidCallback? onEditCloudQuota;
   final void Function(UserUsage user)? onEditUserQuota;
 
@@ -469,7 +469,7 @@ class _StatusView extends StatelessWidget {
   }
 }
 
-/// "X de Y (Z%)" com barra, ou "X · sem limite".
+/// "X of Y (Z%)" with a bar, or "X · unlimited".
 class _QuotaRow extends StatelessWidget {
   const _QuotaRow({required this.used, required this.quota});
 
@@ -487,7 +487,7 @@ class _QuotaRow extends StatelessWidget {
     }
     final fraction = q > 0 ? used / q : 1.0;
     final colors = Theme.of(context).colorScheme;
-    // Perto do limite (90%), a barra fica vermelha.
+    // Near the limit (90%), the bar turns red.
     final color = fraction >= 0.9 ? colors.error : colors.primary;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -522,13 +522,13 @@ class _EditButton extends StatelessWidget {
   );
 }
 
-/// Resultado do diálogo: `bytes == null` = sem limite.
+/// Dialog result: `bytes == null` = unlimited.
 class _QuotaChoice {
   const _QuotaChoice(this.bytes);
   final int? bytes;
 }
 
-/// Pede a quota em GB (aceita vírgula ou ponto) ou "Sem limite".
+/// Asks for the quota in GB (accepts comma or dot) or "Unlimited".
 class _QuotaDialog extends StatefulWidget {
   const _QuotaDialog({required this.title, required this.current});
 
@@ -569,7 +569,7 @@ class _QuotaDialogState extends State<_QuotaDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(widget.title),
       content: TextField(
         controller: _controller,
@@ -709,7 +709,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// Barra horizontal com vários segmentos (ex.: cloud + outros) sobre um fundo "livre".
+/// Horizontal bar with several segments (e.g. cloud + other) over a "free" background.
 class _UsageBar extends StatelessWidget {
   const _UsageBar({
     required this.segments,

@@ -7,8 +7,8 @@ import '../../l10n/l10n.dart';
 import '../legal/legal.dart';
 import 'auth_repository.dart';
 
-/// "Criar conta" com o código de um convite. Se correr bem, o ecrã fecha
-/// devolvendo o [User] com sessão já iniciada.
+/// "Create account" with an invite code. On success, the screen closes
+/// returning the signed-in [User].
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key, required this.auth});
 
@@ -27,7 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   final _password = TextEditingController();
   final _confirm = TextEditingController();
 
-  /// Conta criada: o ecrã fecha-se sem perguntar.
+  /// Account created: the screen closes without asking.
   bool _done = false;
   bool _showPassword = false;
   String? _error;

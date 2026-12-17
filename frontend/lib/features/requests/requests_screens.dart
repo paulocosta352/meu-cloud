@@ -9,7 +9,7 @@ import '../links/links_repository.dart';
 import 'requests_repository.dart';
 import '../../theme/app_theme.dart';
 
-/// "Pedir ficheiros": criar o link para a pasta [path] e mostrá-lo para copiar.
+/// "Request files": create the link for folder [path] and show it for copying.
 class CreateRequestDialog extends StatefulWidget {
   const CreateRequestDialog({
     super.key,
@@ -81,7 +81,7 @@ class _CreateRequestDialogState extends State<CreateRequestDialog> {
     final l = context.l10n;
     final created = _created;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.requestCreateTitle(widget.folderName)),
       content: SizedBox(
         width: 420,
@@ -171,7 +171,7 @@ class _CreateRequestDialogState extends State<CreateRequestDialog> {
   }
 }
 
-/// "Os meus pedidos": copiar o link de novo ou desativá-lo.
+/// "My requests": copy the link again or deactivate it.
 class MyRequestsScreen extends StatefulWidget {
   const MyRequestsScreen({super.key, required this.requests, this.now});
 
@@ -297,13 +297,13 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   }
 }
 
-/// Página pública (web, `/r/<token>`): quem recebeu o link envia ficheiros sem conta.
+/// Public page (web, `/r/<token>`): whoever received the link uploads files without an account.
 class PublicRequestScreen extends StatefulWidget {
   const PublicRequestScreen({super.key, required this.client, this.pickFiles});
 
   final PublicRequestClient client;
 
-  /// Escolher ficheiros (os testes injetam um falso).
+  /// File picker (tests inject a fake).
   final Future<List<PlatformFile>> Function()? pickFiles;
 
   @override

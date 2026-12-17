@@ -1,20 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Trinco por ação para ecrãs: enquanto uma ação está a correr (um pedido ao
-/// servidor, um diálogo à espera...), um segundo toque na mesma ação é ignorado.
+/// Per-action lock for screens: while an action is running (a server request,
+/// a pending dialog...), a second tap on the same action is ignored.
 ///
 /// ```dart
 /// Future<void> _delete() => runLocked('delete', () async { ... });
 /// FilledButton(onPressed: isRunning('delete') ? null : _delete, ...)
 /// ```
-/// O trinco abre-se sempre no fim, mesmo quando a ação falha.
+/// The lock is always released at the end, even when the action fails.
 mixin ActionLock<T extends StatefulWidget> on State<T> {
   final Set<Object> _running = {};
 
-  /// A ação [key] está a correr (para desativar o botão).
+  /// Whether action [key] is running (to disable the button).
   bool isRunning(Object key) => _running.contains(key);
 
-  /// Corre [action] se a ação [key] ainda não estiver a correr; se estiver, não faz nada.
+  /// Runs [action] if action [key] isn't already running; otherwise does nothing.
   Future<void> runLocked(Object key, Future<void> Function() action) async {
     if (!_running.add(key)) return;
     if (mounted) setState(() {});

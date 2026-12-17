@@ -11,32 +11,32 @@ import 'backup_store.dart';
 import 'media_library.dart';
 import '../../core/errors/friendly_error.dart';
 
-/// Como acabou uma execução do backup.
+/// How a backup run ended.
 enum BackupOutcome {
-  /// Tudo copiado.
+  /// Everything copied.
   complete,
 
-  /// Parou antes do fim (limite de tempo em segundo plano); continua na próxima.
+  /// Stopped before the end (background time limit); resumes next time.
   partial,
 
-  /// Não correu: desligado, outro já estava a correr, ou à espera de Wi-Fi.
+  /// Didn't run: disabled, another run was already active, or waiting for Wi-Fi.
   skipped,
 
-  /// Parou com um erro (sem rede, sem espaço, sessão expirada...).
+  /// Stopped with an error (no network, no space, expired session...).
   failed,
 }
 
-/// Faz UMA passagem do backup: vê que fotos ainda não foram copiadas e envia-as.
+/// Performs ONE backup pass: finds the photos not yet copied and uploads them.
 ///
-/// Corre igual na app aberta e no processo em segundo plano. Passos:
-///   1. fica com o trinco (se outro já está a fazer o backup, desiste);
-///   2. confirma a conta (`/auth/me`): se for outra, não envia nada;
-///   3. confirma a rede (só Wi-Fi, se for essa a opção) e o acesso às fotos;
-///   4. para cada foto por copiar, da mais recente para a mais antiga:
-///      - se já existir no servidor com o mesmo nome e tamanho, só a marca como feita
-///        (ex.: a app foi reinstalada e perdeu a lista do que já tinha copiado);
-///      - se tiver um envio a meio, continua-o; senão, começa um;
-///      - guarda o id do envio ANTES de enviar, para poder continuar se a app fechar.
+/// Runs the same in the open app and in the background process. Steps:
+///   1. takes the lock (if another is already backing up, gives up);
+///   2. checks the account (`/auth/me`): if it's a different one, uploads nothing;
+///   3. checks the network (Wi-Fi only, if so configured) and photo access;
+///   4. for each photo still to copy, newest to oldest:
+///      - if it already exists on the server with the same name and size, just marks it done
+///        (e.g. the app was reinstalled and lost the list of what was already copied);
+///      - if it has an upload in progress, resumes it; otherwise starts one;
+///      - saves the upload id BEFORE uploading, so it can resume if the app closes.
 class BackupRunner {
   BackupRunner({
     required ApiClient api,
@@ -58,14 +58,14 @@ class BackupRunner {
   final ResumableUploader _uploader;
   final DateTime Function() _now;
 
-  /// Tempo máximo de uma execução. O Android dá cerca de 10 minutos a uma tarefa em
-  /// segundo plano; parar antes deixa tudo arrumado para a próxima continuar.
+  /// Maximum duration of a run. Android gives a background task about 10 minutes;
+  /// stopping earlier leaves everything tidy for the next run to continue.
   final Duration? timeLimit;
 
-  /// De quanto em quanto tempo se dá sinal de vida no trinco.
+  /// How often to send a heartbeat on the lock.
   final Duration heartbeat;
 
-  /// Erros que só afetam uma foto: regista-se e passa-se à seguinte.
+  /// Errors that only affect one photo: log it and move on to the next.
   static const _perFileErrors = {
     'INVALID_NAME',
     'INVALID_PATH',
@@ -91,7 +91,7 @@ class BackupRunner {
       );
       return await _run(settings);
     } on Object catch (e) {
-      // Erro inesperado (ex.: a galeria do Android falhou): fica registado no ecrã.
+      // Unexpected error (e.g. the Android gallery failed): recorded for the screen.
       return await _stop(
         BackupPhase.error,
         strings.backupUnexpected(friendlyError(e)),
@@ -105,7 +105,7 @@ class BackupRunner {
   Future<BackupOutcome> _run(BackupSettings settings) async {
     final started = _now();
 
-    // A conta: o token tem de ser da mesma pessoa que ligou o backup.
+    // The account: the token must belong to the same person who enabled the backup.
     try {
       final me = await _api.get('/auth/me');
       final user = me['user'] as Map<String, dynamic>;
@@ -150,7 +150,7 @@ class BackupRunner {
       ),
     );
 
-    // Ficheiros que já estão em cada pasta do servidor (nome -> tamanho).
+    // Files already in each server folder (name -> size).
     final folders = <String, Map<String, int>>{};
 
     for (final asset in todo) {
@@ -195,7 +195,7 @@ class BackupRunner {
               await store.writePending(pending);
             },
             onBytes: (sent) {
-              // Não escreve o estado a cada pedaço: no máximo uma vez por segundo.
+              // Don't write the status on every chunk: at most once per second.
               if (_now().difference(lastSave) < const Duration(seconds: 1)) {
                 return;
               }
@@ -237,7 +237,7 @@ class BackupRunner {
     );
   }
 
-  /// Se não é altura de enviar (sem rede, ou só Wi-Fi e está em dados), pára.
+  /// If it's not a good time to upload (no network, or Wi-Fi only and on mobile data), stops.
   Future<BackupOutcome?> _networkWait(BackupSettings settings) async {
     final kind = await network.current();
     if (kind == NetworkKind.none) {
@@ -261,7 +261,7 @@ class BackupRunner {
             e['name'] as String: e['size'] as int,
       };
     } on ApiException catch (e) {
-      if (e.code == 'FILE_NOT_FOUND') return {}; // a pasta ainda não existe
+      if (e.code == 'FILE_NOT_FOUND') return {}; // the folder doesn't exist yet
       rethrow;
     }
   }

@@ -1,5 +1,5 @@
-// Medição de performance do backend meu-cloud (app de teste com dados falsos).
-// Correr a partir de backend/: node tests/bench/api.bench.ts [resultado.json]
+// meu-cloud backend performance benchmark (test app with fake data).
+// Run from backend/: node tests/bench/api.bench.ts [result.json]
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -12,7 +12,7 @@ const admin = await ctx.createUser('admin', 'admin');
 const me = await ctx.createUser('ana', 'user');
 for (let i = 0; i < 20; i++) await ctx.createUser('user' + i, 'user');
 
-// Dados: 40 pastas x 125 ficheiros = 5000 ficheiros, mais uma pasta com 2000.
+// Data: 40 folders x 125 files = 5000 files, plus one folder with 2000.
 const dir = ctx.container.layout.userDir(me.user.id);
 fs.mkdirSync(dir, { recursive: true });
 for (let f = 0; f < 40; f++) {
@@ -29,7 +29,7 @@ const h = me.auth;
 const inj = (method: string, url: string, extra: { headers?: Record<string, string> } = {}) =>
   ctx.app.inject({ method, url: API + url, headers: { ...h, ...extra.headers } });
 
-// 100 favoritos
+// 100 favorites
 for (let i = 0; i < 100; i++) {
   await inj('POST', `/favorites?space=personal&path=${encodeURIComponent(`grande/foto ${i}.jpg`)}`);
 }
@@ -79,7 +79,7 @@ const cases: Case[] = [
 const N = Number(process.env.N ?? 15);
 const out: Record<string, { ms: number; bytes: number; sent: number; enc: string }> = {};
 for (const c of cases) {
-  await c.run(); // aquecer
+  await c.run(); // warm up
   const times: number[] = [];
   let last: { body: string; headers: Record<string, unknown>; rawPayload?: Buffer } | undefined;
   for (let i = 0; i < N; i++) {
@@ -100,7 +100,7 @@ for (const c of cases) {
   };
 }
 
-// Tamanho enviado com Accept-Encoding (para ver se há compressão)
+// Response size with Accept-Encoding (to check compression)
 for (const [name, url] of [
   ['files pasta 2000', '/files?space=personal&path=grande'],
   ['recent (7000 fich.)', '/files/recent?space=personal'],

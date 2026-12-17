@@ -103,7 +103,7 @@ void main() {
     await tester.pump();
   }
 
-  /// Deixa passar o tempo do temporizador de consultas.
+  /// Lets the polling timer interval pass.
   Future<void> tick(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pump();
@@ -201,7 +201,7 @@ void main() {
       );
       expect(bar.value, 0.25);
       expect(find.byType(DiskTile), findsNothing);
-      // Deixa o ecrã sem temporizadores pendentes.
+      // Leaves the screen with no pending timers.
       migration = {'state': 'idle'};
       await tick(tester);
     });

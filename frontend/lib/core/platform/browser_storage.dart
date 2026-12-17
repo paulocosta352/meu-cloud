@@ -1,6 +1,6 @@
-/// Guardar texto no `localStorage` do browser (só existe na versão web).
+/// Storing text in the browser's `localStorage` (web build only).
 ///
-/// Import condicional, como em `browser_download.dart`: no telemóvel usa o "stub".
+/// Conditional import, as in `browser_download.dart`: mobile uses the "stub".
 library;
 
 export 'browser_storage_stub.dart'

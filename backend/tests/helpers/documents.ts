@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { ZipArchive } from 'archiver';
 
-/** PDF mínimo válido, escrito à mão, com uma página e uma linha de texto. */
+/** Minimal valid hand-written PDF with one page and one line of text. */
 export function makePdf(text: string): Buffer {
   const stream = `BT /F1 18 Tf 20 100 Td (${text}) Tj ET`;
   const objects = [
@@ -25,7 +25,7 @@ export function makePdf(text: string): Buffer {
   return Buffer.from(out, 'latin1');
 }
 
-/** .docx mínimo (um zip com os 3 ficheiros obrigatórios) escrito com o archiver. */
+/** Minimal .docx (a zip with the 3 required files) written with archiver. */
 export async function makeDocx(file: string, text: string): Promise<void> {
   const zip = new ZipArchive();
   const out = fs.createWriteStream(file);
@@ -61,7 +61,7 @@ export async function makeDocx(file: string, text: string): Promise<void> {
   await closed;
 }
 
-/** Escreve um zip com os ficheiros dados (nome → conteúdo). */
+/** Writes a zip with the given files (name → content). */
 export async function makeZip(file: string, entries: Record<string, string>): Promise<void> {
   const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
@@ -69,7 +69,7 @@ export async function makeZip(file: string, entries: Record<string, string>): Pr
   fs.writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }));
 }
 
-/** .xlsx mínimo: textos partilhados e (opcionalmente) texto escrito na própria célula. */
+/** Minimal .xlsx: shared strings and (optionally) inline cell text. */
 export async function makeXlsx(
   file: string,
   shared: string[],
@@ -85,7 +85,7 @@ export async function makeXlsx(
   });
 }
 
-/** .pptx mínimo: um diapositivo por texto (slide1, slide2…) e notas opcionais. */
+/** Minimal .pptx: one slide per text (slide1, slide2…) and optional notes. */
 export async function makePptx(
   file: string,
   slides: string[],
@@ -103,7 +103,7 @@ export async function makePptx(
   await makeZip(file, entries);
 }
 
-/** Documento OpenDocument mínimo (.odt/.ods/.odp): só o content.xml. */
+/** Minimal OpenDocument file (.odt/.ods/.odp): content.xml only. */
 export async function makeOdf(file: string, text: string): Promise<void> {
   await makeZip(file, {
     'content.xml': `<office:document-content><text:p>${text}</text:p></office:document-content>`,

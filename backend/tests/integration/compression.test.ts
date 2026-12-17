@@ -7,7 +7,7 @@ describe('compressão das respostas HTTP', () => {
   let t: TestContext;
   let ana: TestUser;
 
-  /** Texto repetitivo (comprime bem) e com mais de 1 KB. */
+  /** Repetitive text (compresses well) larger than 1 KB. */
   const BIG = Buffer.from('linha de texto repetida para comprimir bem\n'.repeat(500));
 
   beforeEach(async () => {
@@ -24,7 +24,7 @@ describe('compressão das respostas HTTP', () => {
       payload: body.payload,
     });
     expect(res.statusCode).toBe(201);
-    // Muitos ficheiros: a listagem em JSON passa de 1 KB.
+    // Many files: the JSON listing exceeds 1 KB.
     for (let i = 0; i < 40; i++) {
       const b = multipart([{ filename: `ficheiro-com-nome-comprido-${i}.txt`, content: 'x' }]);
       await t.app.inject({

@@ -64,7 +64,7 @@ describe('favoritos e recentes', () => {
         space: 'personal',
         entry: { name: 'Fotos', type: 'folder' },
       });
-      // Marcar duas vezes não duplica.
+      // Marking twice doesn't duplicate.
       await req(ana, 'POST', '/favorites?path=Fotos');
 
       const list = (await req(ana, 'GET', '/favorites')).json().favorites;

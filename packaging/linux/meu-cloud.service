@@ -6,8 +6,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# Corre como root: cria conjuntos de discos (ZFS), lê a saúde dos discos (smartctl) e usa as
-# portas 80/443. As definições ficam em /etc/meu-cloud (só root as lê).
+# Runs as root: creates disk pools (ZFS), reads disk health (smartctl) and uses
+# ports 80/443. Settings live in /etc/meu-cloud (readable by root only).
 Environment=CONFIG_DIR=/etc/meu-cloud
 Environment=WEB_DIR=/opt/meu-cloud/app/web
 Environment=PORT=3000

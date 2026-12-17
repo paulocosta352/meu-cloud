@@ -7,8 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:meu_cloud/core/api/api_client.dart';
 import 'package:meu_cloud/core/api/api_exception.dart';
 
-/// O Dio do ApiClient é privado (não dá para trocar o HttpClientAdapter),
-/// por isso usamos um servidor HTTP local em loopback, sem rede externa.
+/// ApiClient's Dio is private (its HttpClientAdapter can't be swapped),
+/// so we use a local loopback HTTP server, with no external network.
 void main() {
   late HttpServer server;
   late ApiClient client;
@@ -389,7 +389,7 @@ void main() {
           ),
         ],
       );
-      // Fora do browser o XFile.fromData ignora o nome; só se verifica o conteúdo.
+      // Outside the browser XFile.fromData ignores the name; only the content is checked.
       expect(lastBody, contains('name="file"'));
       expect(lastBody, contains('dados-do-browser'));
     });

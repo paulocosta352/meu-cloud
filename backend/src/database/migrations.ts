@@ -1,13 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 /**
- * Migrações do esquema da base de dados, por ordem.
+ * Database schema migrations, in order.
  *
- * REGRA: nunca alterar uma migração que já foi aplicada; acrescentar sempre uma nova
- * no fim da lista. A versão aplicada fica guardada em `PRAGMA user_version`.
+ * RULE: never change a migration that has already been applied; always append a new one
+ * at the end of the list. The applied version is stored in `PRAGMA user_version`.
  */
 const MIGRATIONS: string[] = [
-  // 1 — utilizadores e convites
+  // 1 — users and invites
   `
   CREATE TABLE users (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -32,7 +32,7 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 2 — email nas contas e recuperação de password
+  // 2 — account email and password recovery
   `
   -- Opcional para as contas antigas; obrigatório no registo a partir daqui.
   ALTER TABLE users ADD COLUMN email TEXT;
@@ -52,7 +52,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX password_resets_user ON password_resets (user_id);
   `,
 
-  // 3 — quotas: limite por utilizador (NULL = sem limite) e definições gerais
+  // 3 — quotas: per-user limit (NULL = unlimited) and general settings
   `
   ALTER TABLE users ADD COLUMN quota_bytes INTEGER CHECK (quota_bytes IS NULL OR quota_bytes >= 0);
 
@@ -63,7 +63,7 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 4 — Lixo: itens apagados (o conteúdo fica em <storage>/trash/<id>/<nome>)
+  // 4 — Trash: deleted items (content lives in <storage>/trash/<id>/<name>)
   `
   CREATE TABLE trash_items (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,7 +82,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX trash_items_expires ON trash_items (expires_at);
   `,
 
-  // 5 — envios retomáveis (o conteúdo vai para <storage>/system/uploads/<id>.part)
+  // 5 — resumable uploads (content goes to <storage>/system/uploads/<id>.part)
   `
   CREATE TABLE uploads (
     id          TEXT    PRIMARY KEY,
@@ -97,7 +97,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX uploads_updated ON uploads (updated_at);
   `,
 
-  // 6 — links públicos (o token NÃO é guardado: é derivado do id com um segredo)
+  // 6 — public links (the token is NOT stored: it's derived from the id with a secret)
   `
   CREATE TABLE share_links (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -112,7 +112,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX share_links_owner ON share_links (owner_id);
   `,
 
-  // 7 — pastas partilhadas com outras pessoas da cloud
+  // 7 — folders shared with other people on the cloud
   `
   CREATE TABLE folder_shares (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -129,7 +129,7 @@ const MIGRATIONS: string[] = [
   ALTER TABLE uploads ADD COLUMN owner_id INTEGER REFERENCES users(id) ON DELETE CASCADE;
   `,
 
-  // 8 — favoritos (cada pessoa marca ficheiros/pastas do seu espaço pessoal ou do partilhado)
+  // 8 — favorites (each person marks files/folders in their personal or shared space)
   `
   CREATE TABLE favorites (
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -140,7 +140,7 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 9 — pastas que já existem nos discos, juntadas à cloud pelo admin (sem as copiar)
+  // 9 — existing folders on the disks, added to the cloud by the admin (without copying them)
   `
   CREATE TABLE external_folders (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -161,7 +161,7 @@ const MIGRATIONS: string[] = [
   ALTER TABLE uploads ADD COLUMN external_id INTEGER REFERENCES external_folders(id) ON DELETE CASCADE;
   `,
 
-  // 10 — versões anteriores de ficheiros substituídos (o conteúdo fica em system/versions/<id>)
+  // 10 — previous versions of replaced files (content lives in system/versions/<id>)
   `
   CREATE TABLE file_versions (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -178,7 +178,7 @@ const MIGRATIONS: string[] = [
   ALTER TABLE uploads ADD COLUMN replace_existing INTEGER NOT NULL DEFAULT 0;
   `,
 
-  // 11 — pedidos de ficheiros: link para alguém sem conta enviar ficheiros para uma pasta
+  // 11 — file requests: a link for someone without an account to upload files to a folder
   `
   CREATE TABLE file_requests (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -193,7 +193,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX file_requests_owner ON file_requests (owner_id);
   `,
 
-  // 12 — índice das fotos (data em que foram tiradas e GPS, lidos do EXIF)
+  // 12 — photo index (date taken and GPS, read from EXIF)
   `
   CREATE TABLE photo_index (
     space     TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
@@ -211,7 +211,7 @@ const MIGRATIONS: string[] = [
   CREATE INDEX photo_index_taken ON photo_index (space, owner_id, taken_at);
   `,
 
-  // 13 — pesquisa dentro dos ficheiros (texto de PDFs, Word e texto, num índice FTS5)
+  // 13 — full-text search inside files (text from PDFs, Word and plain text, in an FTS5 index)
   `
   CREATE TABLE content_files (
     space     TEXT    NOT NULL CHECK (space IN ('personal', 'shared')),
@@ -228,7 +228,7 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 14 — cofre encriptado: os dados da chave (opacos, encriptados pela app)
+  // 14 — encrypted vault: key data (opaque, encrypted by the app)
   `
   CREATE TABLE vaults (
     user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -237,7 +237,7 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 15 — alertas da saúde dos discos (ativos: resolved_at NULL; um por problema)
+  // 15 — disk health alerts (active: resolved_at NULL; one per problem)
   `
   CREATE TABLE health_alerts (
     id           INTEGER PRIMARY KEY,
@@ -252,7 +252,7 @@ const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX health_alerts_active ON health_alerts (key) WHERE resolved_at IS NULL;
   `,
 
-  // 16 — backup para fora: destinos (segredos encriptados), cache dos ficheiros e lista de backups
+  // 16 — off-site backup: destinations (encrypted secrets), file cache and backup list
   `
   CREATE TABLE backup_targets (
     id               INTEGER PRIMARY KEY,
@@ -285,12 +285,12 @@ const MIGRATIONS: string[] = [
   );
   `,
 
-  // 17 — língua de cada conta (para os emails irem na língua da app dessa pessoa)
+  // 17 — language of each account (so emails use that person's app language)
   `
   ALTER TABLE users ADD COLUMN language TEXT;
   `,
 
-  // 18 — que versão da Licença/Termos cada conta aceitou, e quando
+  // 18 — which License/Terms version each account accepted, and when
   `
   ALTER TABLE users ADD COLUMN legal_version TEXT;
   ALTER TABLE users ADD COLUMN legal_accepted_at TEXT;

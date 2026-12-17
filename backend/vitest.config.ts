@@ -4,8 +4,8 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
-    // Alguns testes lançam processos (Node, sharp, PowerShell) e, com a suite toda em
-    // paralelo numa máquina modesta, passam dos 5 s por omissão sem estarem errados.
+    // Some tests spawn processes (Node, sharp, PowerShell) and, with the whole suite running in
+    // parallel on a modest machine, exceed the default 5 s without being wrong.
     testTimeout: 20_000,
     coverage: {
       provider: 'v8',

@@ -217,7 +217,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Pessoal/docs/velho.txt · expirado'), findsOneWidget);
-      // Expirado: não há "Copiar".
+      // Expired: no "Copy".
       expect(find.byTooltip('Copiar link'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Copiar link'));

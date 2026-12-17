@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../core/platform/browser_storage.dart';
 
-/// Guarda o tema escolhido em "A minha conta" (como a língua: localStorage na
-/// web). Guarda `'light'` ou `'dark'`; sem nada guardado = o do dispositivo.
+/// Stores the theme chosen in "My account" (like the language: localStorage on the
+/// web). Stores `'light'` or `'dark'`; nothing stored = the device theme.
 class ThemeStorage {
   ThemeStorage([FlutterSecureStorage? storage, bool? useBrowserStorage])
     : _storage = storage ?? const FlutterSecureStorage(),
@@ -29,7 +29,7 @@ class ThemeStorage {
   }
 }
 
-/// O tema escolhido pela pessoa; [ThemeMode.system] = o do dispositivo.
+/// The user's chosen theme; [ThemeMode.system] = the device theme.
 class ThemeSettings extends ValueNotifier<ThemeMode> {
   ThemeSettings([this._storage]) : super(ThemeMode.system);
 
@@ -39,7 +39,7 @@ class ThemeSettings extends ValueNotifier<ThemeMode> {
     value = switch (await _storage?.read()) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system, // nada guardado ou valor desconhecido
+      _ => ThemeMode.system, // nothing stored or unknown value
     };
   }
 

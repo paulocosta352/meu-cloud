@@ -26,7 +26,7 @@ void main() {
 
   setUp(() {
     api = FakeApiClient();
-    // Os ecrãs abertos pedem dados ao servidor: aqui basta que mostrem o erro.
+    // The opened screens fetch data from the server: here it's enough that they show the error.
     api.responder = (_) async => throw const ApiException(
       code: 'X',
       message: 'Sem dados',
@@ -34,8 +34,8 @@ void main() {
     );
   });
 
-  /// Ecrã com todos os repositórios; cada parâmetro a `false` deixa esse a null.
-  /// Com [all] a `false` só leva o armazenamento (obrigatório).
+  /// Screen with every repository; each parameter set to `false` leaves that one null.
+  /// With [all] set to `false` only storage (required) is passed.
   Future<void> pumpScreen(
     WidgetTester tester, {
     bool all = true,
@@ -145,7 +145,7 @@ void main() {
   });
 
   group('navegação', () {
-    /// Toca no atalho, confirma que o ecrã abriu e que o botão de voltar regressa à lista.
+    /// Taps the shortcut, checks the screen opened and that back returns to the list.
     Future<void> tapAndExpect(
       WidgetTester tester, {
       required String title,

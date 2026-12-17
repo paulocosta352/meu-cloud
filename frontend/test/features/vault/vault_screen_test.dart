@@ -15,12 +15,12 @@ import 'package:meu_cloud/features/vault/vault_screen.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_vault_server.dart';
 
-/// Ficheiro escolhido com o conteúdo em memória (sem tocar no disco).
+/// Picked file with in-memory content (without touching the disk).
 final class _MemoryFile extends PlatformFile {
   _MemoryFile(this.name, String text, {this.chunk})
     : _data = Uint8List.fromList(utf8.encode(text));
 
-  /// Se indicado, o conteúdo é lido em pedaços deste tamanho (como um ficheiro grande).
+  /// If set, the content is read in chunks of this size (like a large file).
   final int? chunk;
 
   @override
@@ -53,7 +53,7 @@ final class _MemoryFile extends PlatformFile {
   }
 }
 
-/// XFile que diz ter mais do que o máximo do cofre (sem ocupar memória).
+/// XFile that claims to be larger than the vault maximum (without using memory).
 class _HugeXFile extends XFile {
   _HugeXFile(String name) : super.fromData(Uint8List(0), name: name);
 
@@ -61,7 +61,7 @@ class _HugeXFile extends XFile {
   Future<int> length() async => vaultMaxFileBytes + 1;
 }
 
-/// Ficheiro escolhido que ultrapassa o máximo do cofre.
+/// Picked file that exceeds the vault maximum.
 final class _HugeFile extends PlatformFile {
   _HugeFile(this.name);
 
@@ -120,7 +120,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Cria um cofre já com ficheiros (noutro "dispositivo"); o do ecrã começa fechado.
+  /// Creates a vault that already has files (on another "device"); the screen's starts locked.
   Future<void> seed(
     WidgetTester tester, {
     Map<String, String> files = const {},
@@ -136,7 +136,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, text);
   }
 
-  /// Toca num botão e espera pelo trabalho de criptografia (que corre fora do relógio falso).
+  /// Taps a button and waits for the crypto work (which runs outside the fake clock).
   Future<void> tapAndWork(WidgetTester tester, Finder finder) async {
     await tester.tap(finder);
     await tester.runAsync(
@@ -320,7 +320,7 @@ void main() {
       expect(find.text('nota.txt'), findsOneWidget);
       expect(find.text('b.txt'), findsOneWidget);
       expect(find.text('O cofre está vazio.'), findsNothing);
-      // index + 2 ficheiros
+      // index + 2 files
       expect(server.blobs, hasLength(3));
       for (final blob in server.blobs.values) {
         expect(
@@ -451,11 +451,11 @@ void main() {
     });
   });
 
-  // ------------------------------------------------------------------ recuperação
+  // ---------------------------------------------------------------------- recovery
 
   final recoveryFormat = RegExp(r'^([A-HJ-NP-Z2-9]{4}-){7}[A-HJ-NP-Z2-9]{4}$');
 
-  /// Cria o cofre noutro "dispositivo" e devolve a chave de recuperação.
+  /// Creates the vault on another "device" and returns the recovery key.
   Future<String> seedWithKey(
     WidgetTester tester, {
     Map<String, String> files = const {},
@@ -471,7 +471,7 @@ void main() {
     return key!;
   }
 
-  /// Cofre criado antes de existir a chave de recuperação.
+  /// Vault created before the recovery key existed.
   Future<void> seedOld(WidgetTester tester) => tester.runAsync(() async {
     final (meta, key) = await crypto.create(_password);
     server.meta = meta.toJson();
@@ -491,7 +491,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Marca "Guardei a chave" e fecha o diálogo da chave de recuperação.
+  /// Ticks "I saved the key" and closes the recovery key dialog.
   Future<void> confirmRecoveryDialog(WidgetTester tester) async {
     await tester.tap(find.byType(CheckboxListTile));
     await tester.pumpAndSettle();
@@ -499,7 +499,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// A chave de recuperação mostrada no diálogo.
+  /// The recovery key shown in the dialog.
   String shownRecovery(WidgetTester tester) =>
       tester.widget<SelectableText>(find.byType(SelectableText)).data!;
 
@@ -537,7 +537,7 @@ void main() {
         await tester.tap(find.byType(CheckboxListTile));
         await tester.pumpAndSettle();
         expect(ok().onPressed, isNotNull);
-        // Desmarcar volta a bloquear.
+        // Unticking locks it again.
         await tester.tap(find.byType(CheckboxListTile));
         await tester.pumpAndSettle();
         expect(ok().onPressed, isNull);
@@ -726,7 +726,7 @@ void main() {
           expect(VaultMetaData.fromJson(server.meta!).hasRecovery, isTrue);
           await confirmRecoveryDialog(tester);
 
-          // Agora o menu já oferece trocar a chave.
+          // Now the menu offers to change the key.
           await openMenu(tester);
           expect(find.text('Nova chave de recuperação'), findsOneWidget);
           expect(find.text('Criar chave de recuperação'), findsNothing);
@@ -827,7 +827,7 @@ void main() {
         await tapAndWork(tester, find.text('Guardar'));
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.text('Password do cofre mudada.'), findsOneWidget);
-        // O cofre continua aberto e com os mesmos ficheiros.
+        // The vault stays open with the same files.
         expect(find.text('a.txt'), findsOneWidget);
 
         final meta = VaultMetaData.fromJson(server.meta!);
@@ -1023,7 +1023,7 @@ void main() {
     });
   });
 
-  // ------------------------------------------------------- cofre grande (stream)
+  // ---------------------------------------------------- large vault (stream)
 
   group('vaultCanPreview', () {
     test('aceita fotos', () {
@@ -1100,7 +1100,7 @@ void main() {
         expect(find.text('grande.txt'), findsOneWidget);
 
         final id = server.blobs.keys.firstWhere((k) => k != 'index');
-        // O ficheiro enviado tem o tamanho previsto e o conteúdo certo.
+        // The uploaded file has the expected size and the right content.
         expect(
           server.blobs[id]!.length,
           crypto.encryptedLength(utf8.encode(text).length),
@@ -1135,7 +1135,7 @@ void main() {
       picked = [_MemoryFile('a.txt', 'aaa'), _MemoryFile('b.txt', 'bbb')];
       await tapAndWork(tester, find.text('Juntar ficheiros'));
       final puts = api.requests.where((r) => r.method == 'PUT').toList();
-      expect(puts, hasLength(4)); // (ficheiro + lista) x 2
+      expect(puts, hasLength(4)); // (file + list) x 2
       expect(puts.where((r) => r.path == '/vault/blobs/index'), hasLength(2));
     });
 
@@ -1157,7 +1157,7 @@ void main() {
         await openEmpty(tester);
         picked = [_HugeFile('enorme.bin')];
         await tapAndWork(tester, find.text('Juntar ficheiros'));
-        // O máximo é 4 GB: o texto não pode continuar a dizer 100 MB.
+        // The maximum is 4 GB: the text can't still say 100 MB.
         expect(find.textContaining('100 MB'), findsNothing);
       },
     );
@@ -1170,12 +1170,12 @@ void main() {
       await tapAndWork(tester, find.text('Juntar ficheiros'));
       expect(find.text('pequeno.txt'), findsOneWidget);
       expect(find.text('enorme.bin'), findsNothing);
-      expect(find.textContaining('enorme.bin'), findsOneWidget); // no aviso
+      expect(find.textContaining('enorme.bin'), findsOneWidget); // in the notice
     });
   });
 
   group('ver dentro da app', () {
-    // PNG de 1x1 pixel.
+    // 1x1 pixel PNG.
     final png = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
     );
@@ -1204,7 +1204,7 @@ void main() {
       await tapAndWork(tester, find.byTooltip('Ver'));
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.text('olá, cofre secreto'), findsOneWidget);
-      // Só se vê: nada é guardado.
+      // View only: nothing is saved.
       expect(saved, isEmpty);
     });
 
@@ -1243,7 +1243,7 @@ void main() {
       expect(find.textContaining('estragado ou foi alterado'), findsOneWidget);
     });
 
-    /// Põe na lista um ficheiro com o tamanho dado (sem ter os bytes: só conta o tamanho).
+    /// Adds a file of the given size to the list (without the bytes: only the size counts).
     Future<void> openWithSizedItem(WidgetTester tester, int size) async {
       await tester.runAsync(() async {
         final other = VaultRepository(api, crypto: crypto);
@@ -1298,7 +1298,7 @@ void main() {
       await openWithSizedItem(tester, vaultMaxPreviewBytes + 1);
       api.bytesRequests.clear();
       await tapAndWork(tester, find.byTooltip('Descarregar'));
-      // Tentou descarregar (o bloco não existe neste teste, por isso dá 404).
+      // Tried to download (the block doesn't exist in this test, so it returns 404).
       expect(api.bytesRequests.single.path, '/vault/blobs/grande');
     });
   });

@@ -1,5 +1,5 @@
-// Cópias .br e .gz dos ficheiros de texto da app web, para o servidor as
-// entregar já comprimidas. Num módulo à parte para poder ser testado.
+// .br and .gz copies of the web app's text files, so the server can
+// serve them precompressed. In a separate module so it can be tested.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";

@@ -9,7 +9,7 @@ import '../../helpers/fake_api_client.dart';
 
 Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 
-/// Todos os TextSpans de texto simples (para verificar o negrito).
+/// All plain-text TextSpans (to check bold).
 List<TextSpan> _spans(WidgetTester tester) {
   final out = <TextSpan>[];
   for (final rich in tester.widgetList<RichText>(find.byType(RichText))) {
@@ -308,7 +308,7 @@ void main() {
           ),
         ),
       );
-      // Por omissão marca "Li e aceito", como faria o utilizador.
+      // By default ticks "I have read and accept", as the user would.
       if (tick) {
         await tester.tap(find.byType(Checkbox));
         await tester.pump();
@@ -331,7 +331,7 @@ void main() {
       await tester.pump();
       expect(accept().onPressed, isNotNull);
 
-      // Desmarcar volta a desativar.
+      // Unticking disables it again.
       await tester.tap(find.byType(Checkbox));
       await tester.pump();
       expect(accept().onPressed, isNull);

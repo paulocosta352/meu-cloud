@@ -6,11 +6,11 @@ import 'package:web/web.dart' as web;
 
 import 'local_files.dart';
 
-/// No browser: seletores de ficheiros/pastas e arrastar-e-largar.
+/// In the browser: file/folder pickers and drag-and-drop.
 BrowserFiles? createBrowserFiles() => BrowserFilesWeb();
 
-/// Ficheiro do browser lido aos bocados ([web.Blob.slice]): só o pedaço pedido vai para
-/// a memória, mesmo que o ficheiro tenha vários GB.
+/// A browser file read in chunks ([web.Blob.slice]): only the requested chunk is loaded
+/// into memory, even if the file is several GB.
 LocalFile localFileFromBlob(web.File file, String relativePath) => LocalFile(
   relativePath: relativePath,
   size: file.size,
@@ -29,13 +29,13 @@ class BrowserFilesWeb implements BrowserFiles {
   @override
   Future<FolderPick?> pickFolder() => _pick(folder: true);
 
-  /// Abre o seletor do browser com um `<input type="file">` escondido.
+  /// Opens the browser picker with a hidden `<input type="file">`.
   Future<FolderPick?> _pick({required bool folder}) {
     final input = web.HTMLInputElement()
       ..type = 'file'
       ..multiple = true;
     input.style.setProperty('display', 'none');
-    // Escolher uma pasta inteira (Chrome, Edge, Firefox e Safari suportam).
+    // Pick a whole folder (supported by Chrome, Edge, Firefox and Safari).
     if (folder) input.setAttribute('webkitdirectory', '');
 
     final completer = Completer<FolderPick?>();
@@ -52,7 +52,7 @@ class BrowserFilesWeb implements BrowserFiles {
         final files = <LocalFile>[];
         for (var i = 0; i < (list?.length ?? 0); i++) {
           final file = list!.item(i)!;
-          // Numa pasta, o browser dá o caminho dentro dela (ex.: "Fotos/2024/a.jpg").
+          // For a folder, the browser gives the path inside it (e.g. "Fotos/2024/a.jpg").
           final path = folder && file.webkitRelativePath.isNotEmpty
               ? file.webkitRelativePath
               : file.name;
@@ -70,7 +70,7 @@ class BrowserFilesWeb implements BrowserFiles {
         );
       }).toJS,
     );
-    // Fechar o seletor sem escolher (os browsers atuais avisam com "cancel").
+    // Closing the picker without choosing (current browsers fire "cancel").
     input.addEventListener('cancel', ((web.Event _) => finish(null)).toJS);
 
     web.document.body!.append(input);
@@ -85,18 +85,18 @@ class BrowserFilesWeb implements BrowserFiles {
   }) {
     Timer? leaveTimer;
 
-    // Só reage a ficheiros vindos do computador (não a texto arrastado dentro da página).
+    // Only react to files from the computer (not text dragged within the page).
     bool hasFiles(web.DragEvent event) =>
         event.dataTransfer?.types.toDart.any((t) => t.toDart == 'Files') ??
         false;
 
     final onOver = ((web.DragEvent event) {
       if (!hasFiles(event)) return;
-      // Sem isto o browser abria o ficheiro em vez de o deixar largar aqui.
+      // Without this the browser would open the file instead of letting it drop here.
       event.preventDefault();
       event.dataTransfer?.dropEffect = 'copy';
       onDragOver(true);
-      // O "dragover" repete-se enquanto se arrasta por cima; se parar, saiu da página.
+      // "dragover" repeats while dragging over the page; if it stops, the drag left the page.
       leaveTimer?.cancel();
       leaveTimer = Timer(
         const Duration(milliseconds: 250),
@@ -112,8 +112,8 @@ class BrowserFilesWeb implements BrowserFiles {
       final transfer = event.dataTransfer;
       if (transfer == null) return;
 
-      // As entradas têm de ser obtidas JÁ: depois deste evento o browser deixa de dar
-      // acesso ao que foi largado. O conteúdo das pastas é lido a seguir.
+      // Entries must be obtained NOW: after this event the browser no longer gives
+      // access to what was dropped. Folder contents are read afterwards.
       final roots = <DroppedEntry>[];
       final items = transfer.items;
       for (var i = 0; i < items.length; i++) {
@@ -140,7 +140,7 @@ class BrowserFilesWeb implements BrowserFiles {
   }
 }
 
-/// Ficheiro ou pasta largado (API "File and Directory Entries" do browser).
+/// A dropped file or folder (the browser's "File and Directory Entries" API).
 class _WebEntry implements DroppedEntry {
   _WebEntry(this._entry);
 
@@ -156,7 +156,7 @@ class _WebEntry implements DroppedEntry {
   Future<List<DroppedEntry>> children() async {
     final reader = (_entry as web.FileSystemDirectoryEntry).createReader();
     final all = <DroppedEntry>[];
-    // O browser devolve o conteúdo aos poucos (ex.: 100 de cada vez): lê até vir vazio.
+    // The browser returns contents in batches (e.g. 100 at a time): read until empty.
     while (true) {
       final batch = await _readEntries(reader);
       if (batch.isEmpty) return all;
@@ -190,7 +190,7 @@ Future<List<web.FileSystemEntry>> _readEntries(
   return completer.future;
 }
 
-/// Browsers sem `webkitGetAsEntry`: só ficheiros soltos (sem pastas).
+/// Browsers without `webkitGetAsEntry`: loose files only (no folders).
 class _FileOnlyEntry implements DroppedEntry {
   _FileOnlyEntry(this._file);
 

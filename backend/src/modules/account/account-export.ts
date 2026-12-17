@@ -5,7 +5,7 @@ import { AppError } from '../../errors/app-error.ts';
 import type { Language } from '../../i18n/i18n.ts';
 import { toPublicUser } from '../users/users.types.ts';
 
-/** Uma entrada do ZIP: um ficheiro do disco, um texto gerado, ou uma pasta vazia. */
+/** A ZIP entry: a file on disk, generated text, or an empty folder. */
 export type ExportItem =
   { name: string; absolute: string } | { name: string; text: string } | { name: string; dir: true };
 
@@ -40,7 +40,7 @@ Files in the shared space are not included: they belong to everyone.
 
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
 
-/** Tira dos objetos os campos secretos (tokens, hashes de passwords). */
+/** Strips secret fields from objects (tokens, password hashes). */
 function withoutSecrets<T extends object>(items: T[]): Partial<T>[] {
   return items.map((item) => {
     const copy = { ...item } as Record<string, unknown>;
@@ -50,9 +50,9 @@ function withoutSecrets<T extends object>(items: T[]): Partial<T>[] {
 }
 
 /**
- * Tudo o que é da conta, para descarregar num ZIP (direito de portabilidade do RGPD):
- * dados da conta, links, partilhas, favoritos, pedidos, ficheiros pessoais e o Cofre
- * (encriptado, como está). Os ficheiros não são lidos aqui: o ZIP lê-os em stream.
+ * Everything belonging to the account, downloadable as a ZIP (GDPR right to data portability):
+ * account data, links, shares, favorites, requests, personal files and the Vault
+ * (encrypted, as-is). Files aren't read here: the ZIP streams them.
  */
 export async function accountExport(
   container: Container,
@@ -92,7 +92,7 @@ export async function accountExport(
     },
   ];
 
-  // Ficheiros pessoais (todas as pastas, sem limite de quantidade; envios a meio ficam de fora).
+  // Personal files (all folders, no count limit; in-progress uploads are excluded).
   const personal = await container.layout.spaceRoot('personal', userId);
   items.push({ name: 'ficheiros/', dir: true });
   const walk = async (dir: string, name: string): Promise<void> => {
@@ -105,12 +105,12 @@ export async function accountExport(
         items.push({ name: `${name}${d.name}/`, dir: true });
         await walk(absolute, `${name}${d.name}/`);
       }
-      // Atalhos (symlinks) não são seguidos: nunca saem da pasta da conta.
+      // Symlinks are not followed: they never leave the account folder.
     }
   };
   await walk(personal, 'ficheiros/');
 
-  // O Cofre, tal como está (encriptado): sem a password ninguém o lê, nem o servidor.
+  // The Vault, as-is (encrypted): without the password nobody can read it, not even the server.
   const vault = container.vaultService.getMeta(userId);
   if (vault) {
     items.push({ name: 'cofre/meta.json', text: json(vault) });

@@ -14,27 +14,27 @@ import {
 import { chunksOf, gearTable } from './backup.chunker.ts';
 import type { BackupTarget } from './backup.targets.ts';
 
-/** Quantos blocos se enviam ao mesmo tempo (a nuvem é muito mais rápida assim). */
+/** How many chunks are uploaded concurrently (cloud storage is much faster this way). */
 const PARALLEL_UPLOADS = 4;
 
-/** Um ficheiro (ou pasta vazia) dentro de um backup. */
+/** A file (or empty folder) inside a backup. */
 export interface SnapshotEntry {
-  /** Caminho lógico: "cloud/users/3/fotos/a.jpg", "external/2/Filmes/x.mkv", "database/meu-cloud.db". */
+  /** Logical path: "cloud/users/3/fotos/a.jpg", "external/2/Filmes/x.mkv", "database/meu-cloud.db". */
   p: string;
-  /** Tamanho e data de modificação (ms). */
+  /** Size and modification time (ms). */
   s: number;
   m: number;
-  /** Blocos, por ordem. */
+  /** Chunks, in order. */
   c: string[];
-  /** Pasta vazia (sem blocos). */
+  /** Empty folder (no chunks). */
   d?: true;
 }
 
-/** Uma "fotografia" de tudo num momento: a lista de ficheiros e os blocos de cada um. */
+/** A "snapshot" of everything at one moment: the file list and each file's chunks. */
 export interface Snapshot {
   version: 1;
   createdAt: string;
-  /** As pastas dos discos incluídas: id → nome e caminho no servidor de origem. */
+  /** Disk folders included: id → name and path on the source server. */
   externals: Record<string, { name: string; path: string }>;
   entries: SnapshotEntry[];
 }
@@ -44,24 +44,24 @@ export class WrongPasswordError extends Error {}
 const chunkName = (id: string) => `data/${id.slice(0, 2)}/${id}`;
 const snapshotName = (id: string) => `snapshots/${id}`;
 
-/** Nome de um backup a partir da data (ordena bem e não tem ":" — Windows não gosta). */
+/** Backup name from the date (sorts well and has no ":" — Windows dislikes it). */
 export function snapshotIdFor(date: Date): string {
   return date.toISOString().replace(/[:.]/g, '-');
 }
 
 /**
- * Um backup encriptado num destino. No destino ficam:
- *   config              as chaves, encriptadas com a password (sem ela não se lê nada)
- *   data/ab/ab12…       os blocos de ficheiros (cada um uma vez, mesmo que se repita)
- *   snapshots/<data>    a lista de ficheiros de cada backup (comprimida e encriptada)
+ * An encrypted backup at a destination. The destination holds:
+ *   config              the keys, encrypted with the password (nothing is readable without it)
+ *   data/ab/ab12…       file chunks (each stored once, even if repeated)
+ *   snapshots/<date>    each backup's file list (compressed and encrypted)
  */
 export class BackupRepo {
   readonly target: BackupTarget;
   private readonly keys: RepoKeys;
-  /** Blocos que já estão no destino (lidos no início de cada backup). */
+  /** Chunks already at the destination (read at the start of each backup). */
   private known: Set<string> | null = null;
 
-  /** Onde cortar os blocos (FastCDC): derivada de uma chave secreta deste backup. */
+  /** Where to cut chunks (FastCDC): derived from a secret key of this backup. */
   readonly gear: Uint32Array;
 
   private constructor(target: BackupTarget, keys: RepoKeys) {
@@ -71,8 +71,8 @@ export class BackupRepo {
   }
 
   /**
-   * Abre o backup que já estiver no destino (com a password) ou cria um novo se estiver vazio.
-   * Assim, depois de reinstalar o servidor, basta indicar o mesmo destino e a mesma password.
+   * Opens the backup already at the destination (with the password) or creates a new one if empty.
+   * So after reinstalling the server, just point to the same destination and password.
    */
   static async openOrCreate(
     target: BackupTarget,
@@ -90,7 +90,7 @@ export class BackupRepo {
     return { repo: new BackupRepo(target, keys), created: true };
   }
 
-  /** Lê do destino que blocos já existem. */
+  /** Reads which chunks already exist at the destination. */
   async loadKnown(): Promise<Set<string>> {
     const names = await this.target.list('data/');
     this.known = new Set(names.map((n) => n.slice(n.lastIndexOf('/') + 1)));
@@ -101,7 +101,7 @@ export class BackupRepo {
     return this.known?.has(id) ?? false;
   }
 
-  /** Guarda um bloco (se ainda não existir). Devolve o id e se foi mesmo enviado. */
+  /** Stores a chunk (if not already present). Returns the id and whether it was actually uploaded. */
   async putChunk(data: Buffer): Promise<{ id: string; uploaded: boolean }> {
     const id = chunkId(this.keys, data);
     if (this.known?.has(id)) return { id, uploaded: false };
@@ -138,14 +138,14 @@ export class BackupRepo {
     ) as Snapshot;
   }
 
-  /** Os backups no destino, do mais antigo para o mais recente. */
+  /** The backups at the destination, oldest to newest. */
   async listSnapshots(): Promise<string[]> {
     return (await this.target.list('snapshots/')).map((n) => n.slice('snapshots/'.length)).sort();
   }
 
   /**
-   * Fica só com os [keep] backups mais recentes e apaga os blocos que nenhum deles usa.
-   * Devolve quantos backups e blocos apagou.
+   * Keeps only the [keep] most recent backups and deletes chunks none of them use.
+   * Returns how many backups and chunks were deleted.
    */
   async prune(keep: number): Promise<{ snapshots: number; chunks: number }> {
     const all = await this.listSnapshots();
@@ -169,9 +169,9 @@ export class BackupRepo {
   }
 }
 
-// ---------------------------------------------------------------- ler e escrever ficheiros
+// ---------------------------------------------------------------- reading and writing files
 
-/** Envia um ficheiro em blocos (vários ao mesmo tempo). Chama [onBytes] a cada bloco enviado. */
+/** Uploads a file in chunks (several at once). Calls [onBytes] for each uploaded chunk. */
 export async function backupFile(
   repo: BackupRepo,
   file: string,
@@ -182,7 +182,7 @@ export async function backupFile(
   const pending = new Set<Promise<void>>();
   try {
     let index = 0;
-    // Blocos de tamanho variável, cortados pelo conteúdo (ver backup.chunker.ts).
+    // Variable-size, content-defined chunks (see backup.chunker.ts).
     for await (const data of chunksOf(handle, repo.gear)) {
       const slot = index++;
       const size = data.length;
@@ -201,7 +201,7 @@ export async function backupFile(
   return ids;
 }
 
-/** Reconstrói um ficheiro a partir dos blocos (escreve ao lado e muda o nome no fim). */
+/** Rebuilds a file from its chunks (writes alongside and renames at the end). */
 export async function restoreFile(
   repo: BackupRepo,
   entry: SnapshotEntry,
@@ -220,7 +220,7 @@ export async function restoreFile(
   await fsp.utimes(to, when, when).catch(() => undefined);
 }
 
-/** Percorre uma pasta: ficheiros e pastas vazias, com caminhos relativos em "/". */
+/** Walks a folder: files and empty folders, with "/"-separated relative paths. */
 export async function walk(
   root: string,
   skip: (rel: string) => boolean,
@@ -231,7 +231,7 @@ export async function walk(
     try {
       entries = await fsp.readdir(dir, { withFileTypes: true });
     } catch {
-      return; // sem permissão: fica de fora
+      return; // no permission: skipped
     }
     if (entries.length === 0 && rel) out.push({ rel, full: dir, dir: true, size: 0, mtimeMs: 0 });
     for (const e of entries) {
@@ -250,7 +250,7 @@ export async function walk(
             mtimeMs: Math.floor(st.mtimeMs),
           });
         } catch {
-          // apagado entretanto
+          // deleted in the meantime
         }
       }
     }

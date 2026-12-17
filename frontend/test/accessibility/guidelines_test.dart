@@ -31,15 +31,15 @@ import '../helpers/fake_vault_server.dart';
 import '../helpers/photos_json.dart';
 import '../helpers/updates_json.dart';
 
-/// Auditoria de acessibilidade (WCAG 2.1 AA / European Accessibility Act):
-/// alvos de toque, etiquetas e contraste em cada ecrã principal, nos dois temas.
+/// Accessibility audit (WCAG 2.1 AA / European Accessibility Act):
+/// touch targets, labels and contrast on every main screen, in both themes.
 ///
-/// Os casos marcados com `skip: 'a11y: ...'` são falhas reais já identificadas;
-/// ao corrigir o código, tira-se o skip.
+/// Cases marked `skip: 'a11y: ...'` are real, known failures;
+/// remove the skip once the code is fixed.
 
 enum _Theme { light, dark }
 
-/// Monta o ecrã no tema pedido e deixa-o pronto a auditar.
+/// Pumps the screen in the requested theme, ready to audit.
 typedef _Pump = Future<void> Function(
   WidgetTester tester,
   Widget Function(Widget) app,
@@ -83,7 +83,7 @@ Map<String, dynamic> _file(String path, int size, [String? mime]) => {
 };
 
 void main() {
-  /// Regista um teste por tema. [skipLight]/[skipDark] marcam falhas conhecidas.
+  /// Registers one test per theme. [skipLight]/[skipDark] mark known failures.
   void screen(String name, _Pump pump, {String? skipLight, String? skipDark}) {
     for (final t in _Theme.values) {
       final skip = t == _Theme.light ? skipLight : skipDark;

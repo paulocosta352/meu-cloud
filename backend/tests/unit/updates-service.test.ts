@@ -13,7 +13,7 @@ import {
   type UpdateManifest,
 } from '../../src/modules/updates/updates.service.ts';
 
-// SEGURANÇA: o fetch e o instalador são sempre falsos. Nada de rede nem de processos reais.
+// SAFETY: fetch and the installer are always fake. No network, no real processes.
 
 const keys = crypto.generateKeyPairSync('ed25519');
 const PUBLIC = keys.publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
@@ -200,7 +200,7 @@ describe('UpdatesService', () => {
     });
 
     it('devolve UPDATE_CHECK_FAILED quando o download falha', async () => {
-      const svc = make(); // sem ficheiros publicados: o fetch falso responde 404
+      const svc = make(); // no published files: the fake fetch returns 404
       await expect(svc.check()).rejects.toMatchObject({ code: 'UPDATE_CHECK_FAILED' });
       expect(svc.status().state).toBe('failed');
     });

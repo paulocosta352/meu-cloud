@@ -182,7 +182,7 @@ abstract class AppLocalizations {
   /// **'Partilhado'**
   String get spaceShared;
 
-  /// Separador decimal nos tamanhos (1,5 MB).
+  /// Decimal separator in file sizes (1,5 MB).
   ///
   /// In pt, this message translates to:
   /// **','**

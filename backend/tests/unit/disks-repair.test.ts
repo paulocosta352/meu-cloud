@@ -8,7 +8,7 @@ import {
   type PoolMember,
 } from '../../src/modules/disks/disks.repair.ts';
 
-// SEGURANÇA: só funções puras; nenhum comando corre aqui.
+// SAFETY: pure functions only; no commands run here.
 
 const ONLINE = [
   '  pool: tank',

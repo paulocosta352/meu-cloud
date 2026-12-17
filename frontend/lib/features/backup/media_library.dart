@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-/// Acesso às fotos do telemóvel que o utilizador deu à app.
+/// Access to the phone photos the user granted to the app.
 enum MediaAccess { granted, limited, denied }
 
-/// Um álbum da galeria (no Android, uma pasta: Câmara, Screenshots, WhatsApp...).
+/// A gallery album (on Android, a folder: Camera, Screenshots, WhatsApp...).
 class MediaAlbum {
   const MediaAlbum({
     required this.id,
@@ -19,12 +19,12 @@ class MediaAlbum {
   final String name;
   final int count;
 
-  /// O álbum das fotos tiradas com a câmara (escolhido por defeito).
+  /// The album of photos taken with the camera (selected by default).
   final bool isCamera;
 }
 
-/// Bytes de uma foto ou vídeo, lidos por bocados (um vídeo de vários GB nunca fica
-/// todo em memória).
+/// Bytes of a photo or video, read in chunks (a multi-GB video is never held
+/// entirely in memory).
 class MediaFile {
   const MediaFile({required this.size, required this.openRead});
 
@@ -32,7 +32,7 @@ class MediaFile {
   final Stream<List<int>> Function(int start, int end) openRead;
 }
 
-/// Uma foto ou vídeo da galeria.
+/// A photo or video from the gallery.
 class MediaAsset {
   const MediaAsset({
     required this.id,
@@ -42,40 +42,40 @@ class MediaAsset {
     this.isVideo = false,
   });
 
-  /// Id estável na galeria (é assim que se sabe o que já foi copiado).
+  /// Stable id in the gallery (this is how we know what has been copied).
   final String id;
 
-  /// Nome do ficheiro (ex.: IMG_20261125_101500.jpg).
+  /// File name (e.g. IMG_20261125_101500.jpg).
   final String name;
   final DateTime createdAt;
   final bool isVideo;
 
-  /// Abre o ficheiro original, ou `null` se já não existir (ex.: apagado entretanto).
+  /// Opens the original file, or `null` if it no longer exists (e.g. deleted meanwhile).
   final Future<MediaFile?> Function() open;
 }
 
-/// A galeria do telemóvel. Interface para os testes usarem uma galeria falsa.
+/// The phone gallery. Interface so tests can use a fake gallery.
 abstract class MediaLibrary {
-  /// Acesso atual; com [request], pede-o ao utilizador (janela do Android).
+  /// Current access; with [request], asks the user for it (Android prompt).
   Future<MediaAccess> access({bool request = false});
 
   Future<List<MediaAlbum>> albums();
 
-  /// Fotos (e vídeos, se [includeVideos]) dos álbuns [albumIds], das mais recentes
-  /// para as mais antigas.
+  /// Photos (and videos, if [includeVideos]) from albums [albumIds], newest
+  /// to oldest.
   Future<List<MediaAsset>> assets(
     List<String> albumIds, {
     required bool includeVideos,
   });
 
-  /// Abre as definições da app no Android (para dar acesso depois de o ter recusado).
+  /// Opens the app settings on Android (to grant access after having denied it).
   Future<void> openSettings();
 }
 
-/// A galeria real, com o plugin photo_manager (MediaStore do Android).
+/// The real gallery, using the photo_manager plugin (Android MediaStore).
 class PhotoManagerLibrary implements MediaLibrary {
-  // mediaLocation: pede também ACCESS_MEDIA_LOCATION. Sem ela, o Android (10+) tira
-  // a localização GPS das fotos lidas — e a cópia não seria igual ao original.
+  // mediaLocation: also requests ACCESS_MEDIA_LOCATION. Without it, Android (10+) strips
+  // the GPS location from photos it reads — and the copy wouldn't match the original.
   static const _option = PermissionRequestOption(
     androidPermission: AndroidPermission(
       type: RequestType.common,
@@ -109,7 +109,7 @@ class PhotoManagerLibrary implements MediaLibrary {
           isCamera: p.name.toLowerCase() == 'camera',
         ),
     ];
-    // Câmara primeiro, depois os maiores.
+    // Camera first, then the largest.
     albums.sort((a, b) {
       if (a.isCamera != b.isCamera) return a.isCamera ? -1 : 1;
       return b.count.compareTo(a.count);
@@ -162,18 +162,18 @@ class PhotoManagerLibrary implements MediaLibrary {
   Future<void> openSettings() => PhotoManager.openSetting();
 }
 
-/// Tipo de rede atual.
+/// Current network type.
 enum NetworkKind {
   none,
 
-  /// Dados móveis (ou outra rede que pode ser paga ao MB).
+  /// Mobile data (or another network that may be billed per MB).
   mobile,
 
-  /// Wi-Fi ou cabo.
+  /// Wi-Fi or cable.
   unmetered,
 }
 
-/// Rede atual. Interface para os testes.
+/// Current network. Interface for tests.
 abstract class NetworkInfo {
   Future<NetworkKind> current();
 }
@@ -182,7 +182,7 @@ class ConnectivityNetworkInfo implements NetworkInfo {
   @override
   Future<NetworkKind> current() async {
     final results = await Connectivity().checkConnectivity();
-    // Com uma VPN (ex.: Tailscale), a lista traz a VPN E a rede por baixo.
+    // With a VPN (e.g. Tailscale), the list includes the VPN AND the underlying network.
     if (results.contains(ConnectivityResult.wifi) ||
         results.contains(ConnectivityResult.ethernet)) {
       return NetworkKind.unmetered;

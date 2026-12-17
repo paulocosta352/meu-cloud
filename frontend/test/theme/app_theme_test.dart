@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/theme/app_colors.dart';
 import 'package:meu_cloud/theme/app_theme.dart';
 
-/// Contraste WCAG entre duas cores (1 a 21).
+/// WCAG contrast between two colors (1 to 21).
 double contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);

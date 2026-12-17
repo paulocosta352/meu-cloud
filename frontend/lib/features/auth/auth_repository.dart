@@ -2,7 +2,7 @@ import '../../core/api/api_client.dart';
 import '../legal/legal.dart';
 import 'token_storage.dart';
 
-/// Utilizador autenticado (espelha o `user` da API).
+/// Authenticated user (mirrors the API's `user`).
 class User {
   const User({
     required this.id,
@@ -15,7 +15,7 @@ class User {
   final String username;
   final String role;
 
-  /// Já aceitou a versão atual dos Termos? (servidores antigos não dizem: sim)
+  /// Has the current version of the Terms been accepted? (older servers don't say: yes)
   final bool legalAccepted;
 
   bool get isAdmin => role == 'admin';
@@ -28,7 +28,7 @@ class User {
   );
 }
 
-/// Login, registo, sessão guardada e logout.
+/// Login, registration, stored session and logout.
 class AuthRepository {
   AuthRepository(this._api, this._tokens);
 
@@ -62,13 +62,13 @@ class AuthRepository {
     return _startSession(data);
   }
 
-  /// "Esqueci-me da password": o servidor envia um código para o email da conta.
-  /// [login] pode ser o nome de utilizador ou o email.
+  /// "Forgot password": the server sends a code to the account's email.
+  /// [login] can be the username or the email.
   Future<void> requestPasswordReset(String login) async {
     await _api.post('/auth/forgot-password', data: {'login': login});
   }
 
-  /// Define uma nova password com o código recebido por email e inicia sessão.
+  /// Sets a new password with the code received by email and signs in.
   Future<User> resetPassword({
     required String login,
     required String code,
@@ -81,7 +81,7 @@ class AuthRepository {
     return _startSession(data);
   }
 
-  /// Ao abrir a app: se houver token guardado e ainda válido, devolve o utilizador.
+  /// On app start: if a stored token exists and is still valid, returns the user.
   Future<User?> restoreSession() async {
     final token = await _tokens.read();
     if (token == null) return null;
@@ -90,13 +90,13 @@ class AuthRepository {
       final data = await _api.get('/auth/me');
       return User.fromJson(data['user'] as Map<String, dynamic>);
     } on Exception {
-      await logout(); // token expirado ou revogado
+      await logout(); // token expired or revoked
       return null;
     }
   }
 
-  /// Muda a password da conta. O servidor termina as outras sessões e devolve
-  /// um token novo para esta, que fica guardado.
+  /// Changes the account password. The server ends the other sessions and returns
+  /// a new token for this one, which is stored.
   Future<void> changePassword(
     String currentPassword,
     String newPassword,
@@ -110,18 +110,18 @@ class AuthRepository {
     await _tokens.save(token);
   }
 
-  /// Texto da Licença ou dos Termos (não precisa de sessão).
+  /// License or Terms text (no session required).
   Future<String> legalText(LegalDoc doc, String lang) =>
       loadLegal(_api, doc, lang);
 
-  /// Aceita a versão atual dos Termos. Devolve o utilizador atualizado.
+  /// Accepts the current version of the Terms. Returns the updated user.
   Future<User> acceptLegal() async {
     final data = await _api.post('/auth/accept-legal');
     return User.fromJson(data['user'] as Map<String, dynamic>);
   }
 
-  /// Termina a sessão em todos os outros aparelhos (ex.: telemóvel perdido). Este
-  /// aparelho recebe um token novo e continua com sessão.
+  /// Signs out on every other device (e.g. lost phone). This
+  /// device gets a new token and stays signed in.
   Future<void> logoutOthers() async {
     final data = await _api.post('/auth/logout-others');
     final token = data['token'] as String;
@@ -129,7 +129,7 @@ class AuthRepository {
     await _tokens.save(token);
   }
 
-  /// Muda o email da conta (usado para recuperar a password).
+  /// Changes the account email (used for password recovery).
   Future<void> changeEmail(String currentPassword, String email) async {
     await _api.post(
       '/auth/change-email',
@@ -137,7 +137,7 @@ class AuthRepository {
     );
   }
 
-  /// Apaga a própria conta (exige a password) e esquece a sessão.
+  /// Deletes the user's own account (requires the password) and forgets the session.
   Future<void> deleteAccount(String password) async {
     await _api.post(
       '/auth/delete-account',
@@ -151,7 +151,7 @@ class AuthRepository {
     await _tokens.clear();
   }
 
-  /// Fica com a sessão que o assistente inicial devolveu (`{token, user}`).
+  /// Adopts the session returned by the setup wizard (`{token, user}`).
   Future<User> startSession(Map<String, dynamic> data) => _startSession(data);
 
   Future<User> _startSession(Map<String, dynamic> data) async {

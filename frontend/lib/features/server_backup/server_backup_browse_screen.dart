@@ -7,7 +7,7 @@ import 'server_backup_repository.dart';
 import 'server_backup_screen.dart';
 import '../../core/ui/action_lock.dart';
 
-/// Os backups de um destino, do mais recente para o mais antigo.
+/// A destination's backups, newest to oldest.
 class ServerSnapshotsScreen extends StatefulWidget {
   const ServerSnapshotsScreen({
     super.key,
@@ -81,7 +81,7 @@ class _ServerSnapshotsScreenState extends State<ServerSnapshotsScreen> {
   }
 }
 
-/// O que está dentro de um backup, pasta a pasta, com "Restaurar" em cada item.
+/// What's inside a backup, folder by folder, with "Restore" on each item.
 class ServerBackupBrowseScreen extends StatefulWidget {
   const ServerBackupBrowseScreen({
     super.key,
@@ -125,7 +125,7 @@ class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen>
         );
   }
 
-  /// Nomes do topo do backup em linguagem de gente.
+  /// Backup top-level names in plain language.
   String _label(ServerBackupItem i) {
     final l = context.l10n;
     if (widget.path.isEmpty) {
@@ -175,7 +175,7 @@ class _ServerBackupBrowseScreenState extends State<ServerBackupBrowseScreen>
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.serverBackupRestoreStarted)));
-      // De volta ao ecrã do backup, que mostra o progresso.
+      // Back to the backup screen, which shows the progress.
       Navigator.of(context).popUntil(
         (route) =>
             route.settings.name == ServerBackupScreen.routeName ||

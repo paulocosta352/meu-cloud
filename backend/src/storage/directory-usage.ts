@@ -7,9 +7,9 @@ export interface DirectoryUsage {
 }
 
 /**
- * Espaço ocupado por uma pasta (soma recursiva do tamanho dos ficheiros).
- * Atalhos (symlinks) não são seguidos, para não contar nada fora do armazenamento
- * nem entrar em ciclos. Uma pasta que não existe conta como vazia.
+ * Space used by a folder (recursive sum of file sizes).
+ * Symlinks aren't followed, so nothing outside the storage is counted
+ * and no cycles occur. A folder that doesn't exist counts as empty.
  */
 export async function directoryUsage(dir: string): Promise<DirectoryUsage> {
   const total: DirectoryUsage = { bytes: 0, files: 0 };
@@ -27,7 +27,7 @@ export async function directoryUsage(dir: string): Promise<DirectoryUsage> {
       total.bytes += sub.bytes;
       total.files += sub.files;
     } else if (entry.isFile()) {
-      // O ficheiro pode ter sido apagado entretanto: ignora-se.
+      // The file may have been deleted in the meantime: ignore it.
       const stat = await fsp.stat(full).catch(() => null);
       if (stat) {
         total.bytes += stat.size;

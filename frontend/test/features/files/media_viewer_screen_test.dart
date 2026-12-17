@@ -68,7 +68,7 @@ void main() {
     await pump(tester, initial: 1);
     expect(find.text('b.jpg'), findsOneWidget);
     expect(find.text('2 de 4'), findsOneWidget);
-    // Só pede o endereço da página que aparece.
+    // Only requests the URL of the page that is shown.
     expect(resolved, ['b.jpg']);
   });
 
@@ -88,7 +88,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(find.text('1 de 4'), findsOneWidget);
-    // Na primeira, ← não faz nada.
+    // On the first one, ← does nothing.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(find.text('1 de 4'), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
 
   testWidgets('ecrã largo: botões Anterior/Seguinte', (tester) async {
     await pump(tester, size: const Size(1200, 800));
-    expect(find.byTooltip('Anterior'), findsNothing); // é a primeira
+    expect(find.byTooltip('Anterior'), findsNothing); // it's the first one
     await tester.tap(find.byTooltip('Seguinte'));
     await tester.pumpAndSettle();
     expect(find.text('2 de 4'), findsOneWidget);
@@ -116,7 +116,7 @@ void main() {
       tester.widget<PageView>(find.byType(PageView)).physics,
       isA<NeverScrollableScrollPhysics>(),
     );
-    // Duplo toque outra vez: volta ao normal e deslizar volta a funcionar.
+    // Double tap again: back to normal and swiping works again.
     await tester.tap(photo);
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(photo);

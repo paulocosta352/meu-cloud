@@ -86,7 +86,7 @@ describe('mudar o nome', () => {
     write(anaDir(), 'p/a.txt');
     const res = await rename('p/a.txt', '../../fora.txt');
     expect(res.statusCode).toBe(200);
-    // Só a última parte conta: fica na mesma pasta.
+    // Only the last segment counts: it stays in the same folder.
     expect(res.json().item.path).toBe('p/fora.txt');
   });
 

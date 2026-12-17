@@ -60,7 +60,7 @@ void main() {
         case 'POST /admin/disks/job/use':
           if (useError != null) throw useError!;
           return {};
-        // ecrã "Mudar de disco" (abre depois de "Usar para o meu-cloud")
+        // "Change disk" screen (opens after "Use for meu-cloud")
         case 'GET /admin/storage/disks':
           return {
             'current': '/mnt/a/MeuCloud',
@@ -92,7 +92,7 @@ void main() {
         ),
       ),
     );
-    // Com um trabalho a correr a barra de progresso nunca "assenta".
+    // With a job running the progress bar never "settles".
     if (settle) {
       await tester.pumpAndSettle();
     } else {
@@ -101,7 +101,7 @@ void main() {
     }
   }
 
-  /// Desmonta o ecrã (cancela o polling) antes de o teste acabar.
+  /// Unmounts the screen (cancels polling) before the test ends.
   Future<void> disposeScreen(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
   }
@@ -389,7 +389,7 @@ void main() {
       expect(find.textContaining('tamanhos diferentes'), findsNothing);
       await pick(tester, ['Disco C', 'Disco D']);
       expect(find.textContaining('tamanhos diferentes'), findsOneWidget);
-      // o espaço útil é o do mais pequeno (1 TB)
+      // usable space is that of the smallest one (1 TB)
       expect(
         find.textContaining('Espaço útil: cerca de 1,0 TB'),
         findsOneWidget,
@@ -468,7 +468,7 @@ void main() {
         await pick(tester, ['D1', 'D2', 'D3']);
         await tester.tap(find.widgetWithText(ChoiceChip, 'Paridade'));
         await tester.pumpAndSettle();
-        await pick(tester, ['D3']); // ficam 2: paridade já não existe
+        await pick(tester, ['D3']); // 2 left: parity no longer exists
         expect(find.widgetWithText(ChoiceChip, 'Paridade'), findsNothing);
         expect(
           tester
@@ -564,8 +564,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await pick(tester, ['Antigo']); // desmarca
-      await pick(tester, ['Antigo']); // volta a marcar
+      await pick(tester, ['Antigo']); // untick
+      await pick(tester, ['Antigo']); // tick again
       expect(reviewAction(tester), isNull);
     });
 
@@ -779,7 +779,7 @@ void main() {
       expect(find.text('A criar o conjunto de discos…'), findsOneWidget);
       expect(find.text('A criar "meucloud"…'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      // a escolha limpa-se
+      // the selection is cleared
       expect(find.textContaining('Conjunto novo'), findsNothing);
       await disposeScreen(tester);
     });
@@ -816,7 +816,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Password errada'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsNothing);
-      // a escolha mantém-se para tentar de novo
+      // the selection is kept to retry
       expect(find.text('Conjunto novo com 2 discos'), findsOneWidget);
     });
   });
@@ -861,7 +861,7 @@ void main() {
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Usar para o meu-cloud'), findsOneWidget);
       expect(find.text('Fechar'), findsOneWidget);
-      // os discos voltam a poder escolher-se
+      // the disks become selectable again
       expect(
         tester.widget<CheckboxListTile>(tile('Disco B')).onChanged,
         isNotNull,

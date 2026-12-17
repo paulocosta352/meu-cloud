@@ -29,7 +29,7 @@ function toUser(row: UserRow): User {
   };
 }
 
-/** Acesso à tabela `users`. Só SQL aqui — sem regras de negócio. */
+/** Access to the `users` table. SQL only here — no business rules. */
 export class UsersRepository {
   private readonly db: Database;
 
@@ -57,7 +57,7 @@ export class UsersRepository {
     return this.findById(id);
   }
 
-  /** Define a quota (bytes; `null` = sem limite). Devolve `false` se o utilizador não existir. */
+  /** Sets the quota (bytes; `null` = unlimited). Returns `false` if the user doesn't exist. */
   setQuota(id: number, quotaBytes: number | null): boolean {
     const result = this.db
       .prepare('UPDATE users SET quota_bytes = ? WHERE id = ?')
@@ -87,12 +87,12 @@ export class UsersRepository {
     return this.findById(Number(result.lastInsertRowid))!;
   }
 
-  /** Guarda a língua da app desta pessoa (para os emails). */
+  /** Stores this person's app language (for emails). */
   setLanguage(id: number, language: string): void {
     this.db.prepare('UPDATE users SET language = ? WHERE id = ?').run(language, id);
   }
 
-  /** Muda a password e incrementa token_version (invalida todos os tokens antigos). */
+  /** Changes the password and increments token_version (invalidates all old tokens). */
   updatePassword(id: number, passwordHash: string): User | undefined {
     this.db
       .prepare('UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?')
@@ -100,7 +100,7 @@ export class UsersRepository {
     return this.findById(id);
   }
 
-  /** Regista que aceitou esta versão da Licença/Termos (agora). */
+  /** Records that they accepted this License/Terms version (now). */
   acceptLegal(id: number, version: string): User | undefined {
     this.db
       .prepare('UPDATE users SET legal_version = ?, legal_accepted_at = ? WHERE id = ?')
@@ -108,7 +108,7 @@ export class UsersRepository {
     return this.findById(id);
   }
 
-  /** Incrementa token_version: todas as sessões (tokens) desta conta deixam de servir. */
+  /** Increments token_version: every session (token) of this account stops working. */
   revokeSessions(id: number): User | undefined {
     this.db.prepare('UPDATE users SET token_version = token_version + 1 WHERE id = ?').run(id);
     return this.findById(id);

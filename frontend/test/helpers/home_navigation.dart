@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Toca num separador da navegação principal (barra em baixo ou lateral),
-/// pelo nome: 'Ficheiros', 'Fotos', 'Recentes' ou 'Mais'.
+/// Taps a main navigation tab (bottom bar or side rail),
+/// by name: 'Ficheiros', 'Fotos', 'Recentes' or 'Mais'.
 Future<void> tapHomeTab(WidgetTester tester, String label) async {
   final inBar = find.descendant(
     of: find.byWidgetPredicate(
@@ -14,12 +14,12 @@ Future<void> tapHomeTab(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-/// Abre o separador "Mais" e toca na opção [label] (ex.: 'Lixo').
+/// Opens the "Mais" tab and taps the [label] option (e.g. 'Lixo').
 Future<void> openFromMore(WidgetTester tester, String label) async {
   await tapHomeTab(tester, 'Mais');
   await tester.tap(find.widgetWithText(ListTile, label));
   await tester.pumpAndSettle();
 }
 
-/// A opção [label] existe no separador "Mais" (abre-o para ver).
+/// Whether the [label] option exists in the "Mais" tab (opens it to check).
 Finder moreItem(String label) => find.widgetWithText(ListTile, label);

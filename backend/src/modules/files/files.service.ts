@@ -13,11 +13,11 @@ import type { UsageKey, UsageTracker } from '../../storage/usage-tracker.ts';
 
 export interface FileEntry {
   name: string;
-  /** Caminho relativo à raiz do espaço, com "/" (ex.: "fotos/praia.jpg"). */
+  /** Path relative to the space root, with "/" (e.g. "fotos/praia.jpg"). */
   path: string;
   type: 'file' | 'folder';
   size: number | null;
-  /** Pastas: quantos itens tem dentro (para avisar antes de apagar). Ficheiros: null. */
+  /** Folders: how many items they contain (to warn before deleting). Files: null. */
   itemCount: number | null;
   mimeType: string | null;
   modifiedAt: string;
@@ -31,29 +31,29 @@ export interface FileToServe {
   modifiedAt: Date;
 }
 
-/** Uma parte de um envio multipart (compatível com @fastify/multipart). */
+/** One part of a multipart upload (compatible with @fastify/multipart). */
 export interface UploadPart {
   filename: string;
   file: NodeJS.ReadableStream & { truncated?: boolean };
 }
 
-/** Para onde vai cada pedido: quem é o utilizador e em que espaço está a trabalhar. */
+/** Where each request goes: who the user is and which space they're working in. */
 export interface SpaceContext {
-  /** Dono do espaço (numa pasta partilhada, o dono da pasta). */
+  /** Owner of the space (in a shared folder, the folder's owner). */
   userId: number;
   space: Space;
-  /** Pasta partilhada: caminho da pasta no espaço do dono, que passa a ser a "raiz". */
+  /** Shared folder: the folder's path in the owner's space, which becomes the "root". */
   root?: string;
-  /** Quem faz o pedido, se não for o dono (pasta partilhada). */
+  /** Who makes the request, if not the owner (shared folder). */
   actorId?: number;
   /**
-   * Pasta de um disco do servidor juntada à cloud pelo admin: a raiz é esta pasta (absoluta),
-   * fora do armazenamento. Não conta para as quotas e apagar lá é definitivo.
+   * A server disk folder attached to the cloud by the admin: the root is this (absolute) folder,
+   * outside the storage. It doesn't count toward quotas and deleting there is permanent.
    */
   external?: { id: number; base: string };
 }
 
-/** Limite de bytes de um envio (quota) e o erro a lançar quando é ultrapassado. */
+/** Byte limit for an upload (quota) and the error to throw when it's exceeded. */
 export interface UploadLimit {
   bytes: number;
   error: () => AppError;
@@ -61,25 +61,25 @@ export interface UploadLimit {
 
 const TEMP_SUFFIX = '.part';
 
-/** Uma entrada de um ZIP: ficheiro (com o caminho no disco) ou pasta vazia. */
+/** A ZIP entry: a file (with its path on disk) or an empty folder. */
 export interface ZipItem {
-  /** Caminho dentro do ZIP, com "/" (pastas acabam em "/"). */
+  /** Path inside the ZIP, with "/" (folders end in "/"). */
   name: string;
-  /** Ficheiro no disco; `null` = pasta (para manter as pastas vazias). */
+  /** File on disk; `null` = folder (to keep empty folders). */
   absolute: string | null;
 }
 
-/** Quantos ficheiros recentes se devolvem, e quantos se olham no máximo. */
+/** How many recent files are returned, and the most that are scanned. */
 export const RECENT_LIMIT = 50;
 const RECENT_MAX_SCANNED = 100_000;
 
-/** Máximo de ficheiros num ZIP (evita pedidos que percorrem o disco inteiro). */
+/** Max files in a ZIP (avoids requests that walk the whole disk). */
 export const ZIP_MAX_ITEMS = 50_000;
 
-/** Máximo de resultados de uma pesquisa (evita respostas enormes). */
+/** Max search results (avoids huge responses). */
 export const SEARCH_LIMIT = 200;
 
-/** Minúsculas e sem acentos: "Férias" -> "ferias". */
+/** Lowercase and accent-free: "Férias" -> "ferias". */
 export function normalizeForSearch(text: string): string {
   return text
     .normalize('NFD')
@@ -87,7 +87,7 @@ export function normalizeForSearch(text: string): string {
     .toLowerCase();
 }
 
-/** Deixa passar os dados mas falha assim que o total passar de [maxBytes]. */
+/** Passes the data through but fails as soon as the total exceeds [maxBytes]. */
 function byteLimiter(maxBytes: number, onExceeded: () => Error, counter: { bytes: number }) {
   return new Transform({
     transform(chunk: Buffer, _encoding, callback) {
@@ -103,7 +103,7 @@ function isMissing(err: unknown): boolean {
   return code === 'ENOENT' || code === 'ENOTDIR';
 }
 
-/** Operações sobre ficheiros dentro de um espaço (pessoal ou partilhado). */
+/** File operations within a space (personal or shared). */
 export class FilesService {
   private readonly layout: StorageLayout;
   private readonly tracker: UsageTracker | undefined;
@@ -132,13 +132,13 @@ export class FilesService {
 
     const entries = await Promise.all(
       dirents
-        .filter((d) => !d.name.endsWith(TEMP_SUFFIX)) // envios a decorrer
+        .filter((d) => !d.name.endsWith(TEMP_SUFFIX)) // uploads in progress
         .filter((d) => d.isFile() || d.isDirectory())
         .map((d) => this.describe(base, path.join(dir, d.name))),
     );
     const visible = entries.filter((e): e is FileEntry => e !== null);
 
-    // Pastas primeiro, depois por nome (ordem "natural": foto2 antes de foto10).
+    // Folders first, then by name ("natural" order: foto2 before foto10).
     visible.sort((a, b) =>
       a.type === b.type
         ? a.name.localeCompare(b.name, 'pt', { numeric: true, sensitivity: 'base' })
@@ -150,8 +150,8 @@ export class FilesService {
   }
 
   /**
-   * Grava os ficheiros enviados. Cada um é escrito primeiro para um ficheiro temporário
-   * ".part" e só é renomeado no fim: nunca ficam ficheiros meio escritos com o nome final.
+   * Saves the uploaded files. Each is first written to a temporary ".part"
+   * file and only renamed at the end: half-written files never carry the final name.
    */
   async upload(
     ctx: SpaceContext,
@@ -170,14 +170,14 @@ export class FilesService {
     }
 
     const saved: FileEntry[] = [];
-    // Bytes já enviados neste pedido (todos os ficheiros), para aplicar a quota ao total.
+    // Bytes already received in this request (all files), to apply the quota to the total.
     const counter = { bytes: 0 };
     for await (const part of parts) {
       const name = sanitizeName(part.filename);
       const temp = path.join(dir, `.${crypto.randomUUID()}${TEMP_SUFFIX}`);
       try {
         if (limit && limit.bytes !== Infinity) {
-          // A quota é verificada ENQUANTO os dados chegam: nunca se escreve além do limite.
+          // The quota is checked WHILE data arrives: nothing is ever written beyond the limit.
           await pipeline(
             part.file,
             byteLimiter(limit.bytes, limit.error, counter),
@@ -187,7 +187,7 @@ export class FilesService {
           await pipeline(part.file, fs.createWriteStream(temp));
         }
         if (part.file.truncated) throw new AppError('FILE_TOO_LARGE', { details: { name } });
-        // O nome final só é escolhido no fim, para reduzir colisões entre envios em paralelo.
+        // The final name is only chosen at the end, to reduce collisions between parallel uploads.
         const finalPath = path.join(dir, uniqueName(dir, name));
         await fsp.rename(temp, finalPath);
         const entry = (await this.describe(base, finalPath))!;
@@ -203,7 +203,7 @@ export class FilesService {
     return saved;
   }
 
-  /** Informação de um ficheiro para o enviar ao cliente (download ou visualização). */
+  /** File info for sending it to the client (download or preview). */
   async getFile(ctx: SpaceContext, relPath: string): Promise<FileToServe> {
     const base = await this.layout.rootOf(ctx);
     const absolutePath = resolveInside(base, relPath);
@@ -224,9 +224,9 @@ export class FilesService {
   }
 
   /**
-   * Procura por nome em [relPath] e em todas as subpastas.
-   * Cada palavra de [query] tem de aparecer no nome, sem distinguir maiúsculas nem
-   * acentos ("ferias 2024" encontra "Férias de verão 2024"). Pára ao fim de [limit].
+   * Searches by name in [relPath] and all subfolders.
+   * Every word of [query] must appear in the name, ignoring case and
+   * accents ("ferias 2024" finds "Férias de verão 2024"). Stops after [limit].
    */
   async search(
     ctx: SpaceContext,
@@ -241,7 +241,7 @@ export class FilesService {
 
     const found: string[] = [];
     let truncated = false;
-    // Percorre em largura: os resultados mais perto da pasta atual aparecem primeiro.
+    // Breadth-first: results closest to the current folder come first.
     const queue = [start];
     while (queue.length > 0 && !truncated) {
       const dir = queue.shift()!;
@@ -259,14 +259,14 @@ export class FilesService {
         found.push(full);
       }
     }
-    // Descreve os resultados todos de uma vez (em paralelo), pela mesma ordem.
+    // Describes all results at once (in parallel), in the same order.
     const described = await Promise.all(found.map((f) => this.describe(base, f)));
     return { entries: described.filter((e): e is FileEntry => e !== null), truncated };
   }
 
   /**
-   * Muda o nome de um ficheiro ou pasta (fica na mesma pasta).
-   * Permite mudar só maiúsculas/minúsculas ("foto.JPG" -> "foto.jpg"), mesmo no Windows.
+   * Renames a file or folder (it stays in the same folder).
+   * Allows changing only the case ("foto.JPG" -> "foto.jpg"), even on Windows.
    */
   async rename(ctx: SpaceContext, relPath: string, rawName: string): Promise<FileEntry> {
     const base = await this.layout.rootOf(ctx);
@@ -303,9 +303,9 @@ export class FilesService {
   }
 
   /**
-   * Copia ou move [relPaths] (do espaço de [from]) para a pasta [toPath] do espaço [toSpace].
-   * Valida tudo antes de mexer em algum. Nomes ocupados no destino ficam "nome (1)".
-   * [limit] = quota disponível no destino (só conta o que passa a ocupar espaço novo).
+   * Copies or moves [relPaths] (from [from]'s space) to folder [toPath] in space [toSpace].
+   * Validates everything before touching anything. Names taken at the destination become "name (1)".
+   * [limit] = available quota at the destination (only what takes up new space counts).
    */
   async transfer(
     op: 'copy' | 'move',
@@ -316,7 +316,7 @@ export class FilesService {
     limit?: UploadLimit,
   ): Promise<FileEntry[]> {
     const srcBase = await this.layout.rootOf(from);
-    // Numa pasta partilhada (ou de um disco) só se copia/move lá dentro.
+    // In a shared folder (or a disk folder) copy/move only stays inside it.
     const destBase =
       from.root !== undefined || from.external
         ? srcBase
@@ -333,7 +333,7 @@ export class FilesService {
           key: 'error.cannotMoveRoot',
         });
       if (!fs.existsSync(src)) throw new AppError('FILE_NOT_FOUND', { details: { path: rel } });
-      // Uma pasta não pode ir para dentro dela própria.
+      // A folder can't go inside itself.
       if (destDir === src || destDir.startsWith(src + path.sep)) {
         throw new AppError('INVALID_DESTINATION', {
           key: 'error.folderIntoItself',
@@ -343,7 +343,7 @@ export class FilesService {
       return src;
     });
 
-    // Quota: copiar ocupa espaço novo; mover só se mudar de espaço.
+    // Quota: copying takes new space; moving only if it changes space.
     const changesSpace = from.space !== toSpace;
     if (limit && limit.bytes !== Infinity && (op === 'copy' || changesSpace)) {
       let needed = 0;
@@ -353,7 +353,7 @@ export class FilesService {
 
     const result: FileEntry[] = [];
     for (const src of sources) {
-      // Mover para a pasta onde já está: não faz nada.
+      // Moving to the folder it's already in: no-op.
       if (op === 'move' && !changesSpace && path.dirname(src) === destDir) {
         result.push((await this.describe(destBase, src))!);
         continue;
@@ -365,7 +365,7 @@ export class FilesService {
         try {
           await fsp.rename(src, dest);
         } catch (err) {
-          // Discos diferentes (pode acontecer no futuro com vários discos): copia e apaga.
+          // Different disks (could happen in the future with multiple disks): copy and delete.
           if ((err as NodeJS.ErrnoException).code !== 'EXDEV') throw err;
           await fsp.cp(src, dest, { recursive: true, errorOnExist: true, force: false });
           await fsp.rm(src, { recursive: true, force: true });
@@ -379,11 +379,11 @@ export class FilesService {
     return result;
   }
 
-  /** Apaga um ficheiro ou uma pasta (com tudo o que tiver dentro). */
+  /** Deletes a file or a folder (with everything inside it). */
   /**
-   * O que vai num ZIP com [relPaths] (ficheiros e pastas, com tudo o que têm dentro).
-   * Devolve também o nome sugerido: o da pasta/ficheiro, se for um só, senão "meu-cloud".
-   * Os nomes dentro do ZIP começam no item escolhido (não revelam as pastas acima).
+   * What goes into a ZIP with [relPaths] (files and folders, with everything inside).
+   * Also returns the suggested name: the folder/file's own, if there's just one, else "meu-cloud".
+   * Names inside the ZIP start at the chosen item (they don't reveal the folders above).
    */
   async zipItems(
     ctx: SpaceContext,
@@ -406,7 +406,7 @@ export class FilesService {
       if (stat.isFile()) return add({ name, absolute });
       add({ name: `${name}/`, absolute: null });
       for (const d of await fsp.readdir(absolute, { withFileTypes: true })) {
-        if (d.name.endsWith(TEMP_SUFFIX)) continue; // envios a decorrer
+        if (d.name.endsWith(TEMP_SUFFIX)) continue; // uploads in progress
         if (d.isFile() || d.isDirectory()) {
           await walk(path.join(absolute, d.name), `${name}/${d.name}`);
         }
@@ -417,7 +417,7 @@ export class FilesService {
       const absolute = resolveInside(base, rel);
       if (absolute === base) throw new AppError('INVALID_PATH');
       let top = path.basename(absolute);
-      // Dois itens com o mesmo nome (de pastas diferentes): "nome (1)".
+      // Two items with the same name (from different folders): "name (1)".
       for (let i = 1; used.has(top); i++) top = `${path.basename(absolute)} (${i})`;
       used.add(top);
       await walk(absolute, top);
@@ -427,8 +427,8 @@ export class FilesService {
   }
 
   /**
-   * Os ficheiros modificados (ou enviados) há menos tempo, em todo o espaço. Percorre o
-   * disco (como a pesquisa) e fica com os [limit] mais recentes.
+   * The most recently modified (or uploaded) files across the whole space. Walks the
+   * disk (like search) and keeps the [limit] most recent.
    */
   async recent(ctx: SpaceContext, limit = RECENT_LIMIT): Promise<FileEntry[]> {
     const base = await this.layout.rootOf(ctx);
@@ -444,7 +444,7 @@ export class FilesService {
         if (d.isDirectory()) queue.push(full);
         else if (d.isFile()) inDir.push(full);
       }
-      // As datas dos ficheiros de uma pasta leem-se em paralelo (não um a um).
+      // Dates of a folder's files are read in parallel (not one by one).
       const stats = await Promise.all(inDir.map((f) => fsp.stat(f).catch(() => null)));
       stats.forEach((stat, i) => {
         if (stat) files.push({ full: inDir[i]!, mtime: stat.mtimeMs });
@@ -457,7 +457,7 @@ export class FilesService {
     return entries.filter((e): e is FileEntry => e !== null);
   }
 
-  /** Descreve [relPath] se existir (`null` se não). Para os favoritos. */
+  /** Describes [relPath] if it exists (`null` otherwise). For favorites. */
   async find(ctx: SpaceContext, relPath: string): Promise<FileEntry | null> {
     const base = await this.layout.rootOf(ctx);
     return this.describe(base, resolveInside(base, relPath));
@@ -472,7 +472,7 @@ export class FilesService {
     this.tracker?.invalidate(this.usageKey(ctx));
   }
 
-  /** Entrada de um ficheiro que já está dentro do espaço (ex.: envio acabado de concluir). */
+  /** Entry for a file already inside the space (e.g. a just-completed upload). */
   async describeEntry(ctx: SpaceContext, absolute: string): Promise<FileEntry> {
     const base = await this.layout.rootOf(ctx);
     const entry = await this.describe(base, absolute);
@@ -482,7 +482,7 @@ export class FilesService {
 
   private async describe(base: string, absolute: string): Promise<FileEntry | null> {
     const stat = await fsp.stat(absolute).catch(() => null);
-    if (!stat) return null; // apagado entretanto
+    if (!stat) return null; // deleted in the meantime
     const name = path.basename(absolute);
     const isDir = stat.isDirectory();
     const itemCount = isDir
@@ -500,7 +500,7 @@ export class FilesService {
   }
 }
 
-/** Espaço ocupado por um ficheiro ou por uma pasta inteira. */
+/** Space used by a file or a whole folder. */
 async function directoryUsageOrFile(target: string): Promise<{ bytes: number }> {
   const stat = await fsp.stat(target);
   return stat.isDirectory() ? directoryUsage(target) : { bytes: stat.size };

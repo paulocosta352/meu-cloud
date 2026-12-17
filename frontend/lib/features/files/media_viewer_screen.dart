@@ -6,17 +6,17 @@ import 'file_entry.dart';
 import 'video_viewer_screen.dart';
 import '../../l10n/l10n.dart';
 
-/// Endereço (e cabeçalhos) para mostrar um ficheiro.
+/// URL (and headers) to display a file.
 typedef ViewSource = ({Uri url, Map<String, String> headers});
 
-/// Visualizador em ecrã inteiro: desliza entre as fotos, vídeos e PDFs da pasta.
+/// Full-screen viewer: swipe between the folder's photos, videos and PDFs.
 ///
-/// - Fotos com zoom (dois dedos, roda do rato ou duplo toque). Com zoom, deslizar move a
-///   foto em vez de mudar de página.
-/// - Setas ← → do teclado (web/computador) e botões laterais em ecrãs largos.
-/// - PDFs dentro da app; vídeos abrem no leitor.
-/// O endereço de cada ficheiro só é pedido quando a página aparece ([resolve]: na web é
-/// um link assinado de curta duração).
+/// - Photos with zoom (pinch, mouse wheel or double tap). When zoomed, dragging pans the
+///   photo instead of changing page.
+/// - Keyboard ← → arrows (web/desktop) and side buttons on wide screens.
+/// - PDFs inside the app; videos open in the player.
+/// Each file's URL is only requested when its page appears ([resolve]: on the web it is
+/// a short-lived signed link).
 class MediaViewerScreen extends StatefulWidget {
   const MediaViewerScreen({
     super.key,
@@ -32,10 +32,10 @@ class MediaViewerScreen extends StatefulWidget {
   final Future<ViewSource> Function(FileEntry entry) resolve;
   final void Function(FileEntry entry)? onDownload;
 
-  /// Para os testes: o PDF real precisa do motor nativo.
+  /// For tests: the real PDF needs the native engine.
   final Widget Function(ViewSource source)? pdfBuilder;
 
-  /// Pode ser mostrado neste visualizador.
+  /// Can be shown in this viewer.
   static bool canShow(FileEntry e) => e.isImage || e.isVideo || e.isPdf;
 
   @override
@@ -49,7 +49,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   late int _index = widget.initialIndex;
   final _sources = <String, Future<ViewSource>>{};
 
-  /// Com zoom numa foto, deslizar move a foto (não muda de página).
+  /// When a photo is zoomed, dragging pans the photo (doesn't change page).
   bool _zoomed = false;
 
   @override
@@ -211,7 +211,7 @@ class _ZoomableImageState extends State<_ZoomableImage> {
     super.dispose();
   }
 
-  /// Duplo toque: aproxima 2,5× no sítio tocado, ou volta ao normal.
+  /// Double tap: zooms 2.5× at the tapped spot, or resets.
   void _toggleZoom() {
     if (_transform.value.getMaxScaleOnAxis() > 1.01) {
       _transform.value = Matrix4.identity();

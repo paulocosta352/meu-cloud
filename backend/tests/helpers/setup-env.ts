@@ -11,20 +11,20 @@ export const SETUP_CODE = 'ABCD-2345';
 export const JWT_SECRET = 'segredo-de-teste-com-pelo-menos-32-caracteres';
 
 export interface SetupEnv {
-  /** Pasta temporária onde tudo vive (apagada no close). */
+  /** Temporary folder where everything lives (deleted on close). */
   root: string;
   configDir: string;
   settings: SettingsFile;
   env: Record<string, string | undefined>;
   setup: SetupService;
-  /** Containers abertos pelo assistente (fechados no close). */
+  /** Containers opened by the setup assistant (closed on close). */
   containers: Container[];
-  /** Caminho de uma pasta que ainda não existe, dentro de [root]. */
+  /** Path to a folder that does not exist yet, inside [root]. */
   newDir(name?: string): string;
   close(): void;
 }
 
-/** Um SetupService real, com pastas temporárias e bcrypt rápido. */
+/** A real SetupService, with temporary folders and fast bcrypt. */
 export function createSetupEnv(options: { container?: Container; code?: string } = {}): SetupEnv {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-setup-'));
   const configDir = path.join(root, 'config');
@@ -56,7 +56,7 @@ export function createSetupEnv(options: { container?: Container; code?: string }
         try {
           c.close();
         } catch {
-          // já fechado
+          // already closed
         }
       }
       fs.rmSync(root, { recursive: true, force: true });
@@ -64,7 +64,7 @@ export function createSetupEnv(options: { container?: Container; code?: string }
   };
 }
 
-/** Prepara uma cloud já usada (marcador + uma conta) em [dir], como numa reinstalação. */
+/** Prepares a previously used cloud (marker + one account) in [dir], as in a reinstall. */
 export async function seedExistingCloud(dir: string): Promise<void> {
   new StorageLayout(dir, true).initialize();
   const config = loadConfig(

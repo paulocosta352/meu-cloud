@@ -12,7 +12,7 @@ export interface InviteInfo extends Invite {
   status: InviteStatus;
 }
 
-/** Convite acabado de criar: é a ÚNICA vez que o código aparece (só o hash é guardado). */
+/** A freshly created invite: the ONLY time the code is shown (only the hash is stored). */
 export interface CreatedInvite extends InviteInfo {
   code: string;
 }

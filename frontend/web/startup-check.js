@@ -1,13 +1,13 @@
-// Antes de arrancar a app: o motor gráfico do Flutter precisa de WebGL. Sem ele (ou se a
-// app não arrancar a tempo), mostra um aviso em vez de uma página branca.
-// Ficheiro à parte (e não <script> no HTML): a Content-Security-Policy só deixa correr
-// scripts do próprio servidor.
+// Runs before the app starts: Flutter's rendering engine needs WebGL. Without it (or if
+// the app fails to start in time), shows a notice instead of a blank page.
+// A separate file (not an inline <script>): the Content-Security-Policy only allows
+// scripts served by the server itself.
 (function () {
   'use strict';
 
   var START_TIMEOUT_MS = 25000;
   var pt = !/^en\b/i.test(navigator.language || '');
-  // Língua da página (WCAG 3.1.1): os leitores de ecrã usam-na para a pronúncia.
+  // Page language (WCAG 3.1.1): screen readers use it for pronunciation.
   document.documentElement.lang = pt ? 'pt' : 'en';
   var TEXT = pt
     ? {
@@ -100,9 +100,9 @@
   function run() {
     if (!hasWebGL()) {
       showWarning(TEXT.noWebgl);
-      return; // nem se carrega a app: só daria uma página branca
+      return; // don't even load the app: it would only show a blank page
     }
-    // Há WebGL (ou o browser diz que há): arranca a app e confirma que aparece a tempo.
+    // WebGL is available (or the browser claims so): start the app and check it shows up in time.
     var script = document.createElement('script');
     script.src = 'flutter_bootstrap.js';
     script.async = true;
@@ -111,7 +111,7 @@
       if (started()) return;
       var box = showWarning(TEXT.slow);
       if (!box) return;
-      // Numa ligação lenta a app pode ainda acabar de carregar: aí o aviso sai da frente.
+      // On a slow connection the app may still finish loading: then the notice is removed.
       var timer = setInterval(function () {
         if (!started()) return;
         clearInterval(timer);

@@ -44,7 +44,7 @@ describe('versões de ficheiros', () => {
       headers: { ...(who ? who.auth : {}), ...extra },
       ...(payload ? { payload } : {}),
     });
-  /** Envia [content] como ficheiro [name] numa pasta, em dois pedaços, com ou sem replace. */
+  /** Uploads [content] as file [name] into a folder, in two chunks, with or without replace. */
   const upload = async (
     who: TestUser,
     name: string,
@@ -304,7 +304,7 @@ describe('versões de ficheiros', () => {
         canEdit: true,
       });
       shareEdit = edit.json().share.id;
-      // Ana substitui o ficheiro na pasta partilhada: a versão é dela.
+      // Ana replaces the file in the shared folder: the version is hers.
       await upload(ana, 'a.txt', 'atual', { replace: true, folder: 'Fam' });
       versionId = (await versionsOf(ana, 'Fam/a.txt'))[0]!.id;
     });

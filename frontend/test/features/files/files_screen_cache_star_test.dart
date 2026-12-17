@@ -29,7 +29,7 @@ void main() {
 
   setUp(() => api = FakeApiClient());
 
-  /// A estrela da linha (o menu de ações tem outra, enquanto fecha).
+  /// The row's star (the actions menu has another one while closing).
   final rowStar = find.byWidgetPredicate(
     (w) => w is Icon && w.icon == Icons.star && w.semanticLabel == 'Favorito',
   );
@@ -73,14 +73,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('a.txt'), findsOneWidget);
 
-      // A raiz muda no servidor, mas a resposta demora.
+      // The root changes on the server, but the response is slow.
       rootEntries = [_entry('docs', folder: true), _entry('novo.txt')];
       slowRoot = Completer();
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
-      // Sem esperar: vê-se a lista antiga e não o círculo a rodar.
+      // Without waiting: the old list shows, not the spinner.
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.text('velho.txt'), findsOneWidget);
       expect(find.text('novo.txt'), findsNothing);

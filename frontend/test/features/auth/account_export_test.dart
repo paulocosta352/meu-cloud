@@ -19,10 +19,22 @@ void main() {
 
   setUp(() {
     api = FakeApiClient();
+    // Por omissão a exportação é pequena; os testes de erro mudam só a descarga.
+    api.responder = (r) async => {'access': 'tok', 'estimatedBytes': 4};
     picker = FakeFilePicker();
     FilePickerPlatform.instance = picker;
   });
   tearDown(() => FilePickerPlatform.instance = originalPicker);
+
+  List<RecordedRequest> downloads() =>
+      api.requests.where((r) => r.method == 'DOWNLOAD').toList();
+
+  void failDownload(ApiException error) {
+    api.responder = (r) async {
+      if (r.method == 'DOWNLOAD') throw error;
+      return {'access': 'tok', 'estimatedBytes': 4};
+    };
+  }
 
   Future<void> pumpAndExport(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -59,9 +71,10 @@ void main() {
   ) async {
     api.downloadBytes = [9, 8, 7, 6];
     await pumpAndExport(tester);
-    final r = api.requests.single;
-    expect(r.method, 'DOWNLOAD');
-    expect(r.path, '/auth/export');
+    expect(api.requests.map((r) => '${r.method} ${r.path}'), [
+      'POST /auth/export-link',
+      'DOWNLOAD /auth/export',
+    ]);
     expect(picker.saveCalls, 1);
     expect(picker.savedFileName, 'meu-cloud-export.zip');
     expect(picker.savedMimeType, 'application/zip');
@@ -75,7 +88,7 @@ void main() {
 
   testWidgets('apaga a pasta temporária no fim', (tester) async {
     await pumpAndExport(tester);
-    final savePath = api.requests.single.data! as String;
+    final savePath = downloads().single.data! as String;
     expect(File(savePath).existsSync(), isFalse);
     expect(Directory(File(savePath).parent.path).existsSync(), isFalse);
   });
@@ -83,8 +96,9 @@ void main() {
   testWidgets('erro da API na descarga mostra a mensagem e não guarda nada', (
     tester,
   ) async {
-    api.responder = (_) async =>
-        throw const ApiException(code: 'X', message: 'Exportação indisponível');
+    failDownload(
+      const ApiException(code: 'X', message: 'Exportação indisponível'),
+    );
     await pumpAndExport(tester);
     await waitNextSnackBar(tester);
     expect(find.text('Exportação indisponível'), findsOneWidget);
@@ -92,7 +106,7 @@ void main() {
   });
 
   testWidgets('erro de rede mostra a frase de rede', (tester) async {
-    api.responder = (_) async => throw ApiException.network();
+    failDownload(ApiException.network());
     await pumpAndExport(tester);
     await waitNextSnackBar(tester);
     expect(find.text(ApiException.network().message), findsOneWidget);
@@ -102,13 +116,30 @@ void main() {
   testWidgets('limpa a pasta temporária mesmo quando a descarga falha', (
     tester,
   ) async {
-    api.responder = (_) async =>
-        throw const ApiException(code: 'X', message: 'falhou');
+    failDownload(const ApiException(code: 'X', message: 'falhou'));
     await pumpAndExport(tester);
-    final savePath = api.requests.single.data! as String;
+    final savePath = downloads().single.data! as String;
     expect(Directory(File(savePath).parent.path).existsSync(), isFalse);
   });
 
-  // Não coberto: o limite de 300 MB (`accountExportTooBig`) exigiria um ficheiro
-  // temporário de >300 MB (o limite é uma constante privada); fica por testar.
+  testWidgets('acima de 300 MB avisa e não descarrega nada', (tester) async {
+    api.responder = (r) async => {
+      'access': 'tok',
+      'estimatedBytes': 80 * 1024 * 1024 * 1024,
+    };
+    await pumpAndExport(tester);
+    expect(downloads(), isEmpty);
+    expect(picker.saveCalls, 0);
+    expect(find.textContaining('300 MB'), findsOneWidget);
+  });
+
+  testWidgets('erro ao pedir o tamanho mostra a mensagem e não descarrega', (
+    tester,
+  ) async {
+    api.responder = (_) async =>
+        throw const ApiException(code: 'X', message: 'Sem ligação ao servidor');
+    await pumpAndExport(tester);
+    expect(find.text('Sem ligação ao servidor'), findsOneWidget);
+    expect(downloads(), isEmpty);
+  });
 }

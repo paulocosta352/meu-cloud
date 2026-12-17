@@ -126,6 +126,13 @@ describe('resolveInside (atalhos / symlinks)', () => {
     expectAppError(() => resolveInside(root, 'fuga/novo.txt'), 'INVALID_PATH');
   });
 
+  it('rejeita um atalho partido (destino ainda não existe), que escreveria fora', () => {
+    link(path.join(outside, 'ainda-nao-existe'), path.join(root, 'partido'));
+    expectAppError(() => resolveInside(root, 'partido'), 'INVALID_PATH');
+    expectAppError(() => resolveInside(root, 'partido/novo.txt'), 'INVALID_PATH');
+    expect(fs.existsSync(path.join(outside, 'ainda-nao-existe'))).toBe(false);
+  });
+
   it('aceita um atalho que aponta para outra pasta dentro da raiz', () => {
     fs.mkdirSync(path.join(root, 'real'));
     link(path.join(root, 'real'), path.join(root, 'atalho'));

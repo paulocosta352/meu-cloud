@@ -74,32 +74,39 @@ describe('release-manifest.mjs', () => {
     );
   });
 
-  it('o script assina o latest.json de forma verificável com a chave pública', async () => {
-    const { execFileSync } = await import('node:child_process');
-    put('meu-cloud_1.2.0_amd64.deb', 'deb-bytes');
-    const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
-    const script = path.resolve(__dirname, '../../../packaging/release-manifest.mjs');
-    execFileSync(
-      process.execPath,
-      [script, '--dir', dir, '--version', 'v1.2.0', '--base-url', 'https://x.test/d/'],
-      {
-        env: {
-          ...process.env,
-          UPDATE_SIGNING_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+  // Lança o Node num processo à parte: com a suite toda em paralelo pode passar dos 5 s.
+  it(
+    'o script assina o latest.json de forma verificável com a chave pública',
+    { timeout: 30_000 },
+    async () => {
+      const { execFileSync } = await import('node:child_process');
+      put('meu-cloud_1.2.0_amd64.deb', 'deb-bytes');
+      const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+      const script = path.resolve(__dirname, '../../../packaging/release-manifest.mjs');
+      execFileSync(
+        process.execPath,
+        [script, '--dir', dir, '--version', 'v1.2.0', '--base-url', 'https://x.test/d/'],
+        {
+          env: {
+            ...process.env,
+            UPDATE_SIGNING_KEY: privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+          },
+          stdio: 'pipe',
         },
-        stdio: 'pipe',
-      },
-    );
-    const json = fs.readFileSync(path.join(dir, 'latest.json'));
-    const sig = fs.readFileSync(path.join(dir, 'latest.json.sig'), 'utf8').trim();
-    expect(crypto.verify(null, json, publicKey, Buffer.from(sig, 'base64'))).toBe(true);
-    const manifest = JSON.parse(json.toString());
-    expect(manifest.version).toBe('1.2.0');
-    expect(manifest.assets['linux-deb-x64'].url).toBe('https://x.test/d/meu-cloud_1.2.0_amd64.deb');
-    // Um byte alterado invalida a assinatura.
-    const tampered = Buffer.from(json.toString().replace('1.2.0', '9.9.9'));
-    expect(crypto.verify(null, tampered, publicKey, Buffer.from(sig, 'base64'))).toBe(false);
-  });
+      );
+      const json = fs.readFileSync(path.join(dir, 'latest.json'));
+      const sig = fs.readFileSync(path.join(dir, 'latest.json.sig'), 'utf8').trim();
+      expect(crypto.verify(null, json, publicKey, Buffer.from(sig, 'base64'))).toBe(true);
+      const manifest = JSON.parse(json.toString());
+      expect(manifest.version).toBe('1.2.0');
+      expect(manifest.assets['linux-deb-x64'].url).toBe(
+        'https://x.test/d/meu-cloud_1.2.0_amd64.deb',
+      );
+      // Um byte alterado invalida a assinatura.
+      const tampered = Buffer.from(json.toString().replace('1.2.0', '9.9.9'));
+      expect(crypto.verify(null, tampered, publicKey, Buffer.from(sig, 'base64'))).toBe(false);
+    },
+  );
 
   it('o script falha sem a variável UPDATE_SIGNING_KEY', async () => {
     const { execFileSync } = await import('node:child_process');

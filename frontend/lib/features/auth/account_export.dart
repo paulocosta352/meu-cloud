@@ -30,6 +30,14 @@ Future<void> exportAccount(BuildContext context, ApiClient api) async {
       messenger.showSnackBar(SnackBar(content: Text(l.accountExportStarted)));
       return;
     }
+    // Pergunta primeiro o tamanho: sem isto, uma conta com dezenas de GB enchia o
+    // telemóvel (e gastava os dados móveis) só para no fim dizer que é grande demais.
+    final info = await api.post('/auth/export-link');
+    final estimated = (info['estimatedBytes'] as num?)?.toInt() ?? 0;
+    if (estimated > _maxSaveBytes) {
+      messenger.showSnackBar(SnackBar(content: Text(l.accountExportTooBig)));
+      return;
+    }
     messenger.showSnackBar(SnackBar(content: Text(l.accountExportPreparing)));
     final tempDir = await Directory.systemTemp.createTemp('meu-cloud-');
     try {

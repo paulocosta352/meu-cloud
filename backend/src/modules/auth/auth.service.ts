@@ -19,8 +19,63 @@ import type { PasswordResetsRepository } from './password-resets.repository.ts';
 export const RESET_CODE_MINUTES = 15;
 export const RESET_MAX_ATTEMPTS = 5;
 /** Passwords erradas seguidas (de qualquer IP) antes de bloquear a conta por um tempo. */
+/** Falhas seguidas do mesmo IP numa conta antes de bloquear esse IP nessa conta. */
 export const LOGIN_MAX_FAILURES = 10;
+/**
+ * Falhas numa conta, somando todos os IPs, antes de a bloquear para todos. É alto de
+ * propósito: trava quem tenta de muitos IPs, sem deixar que 10 tentativas de um estranho
+ * tranquem o dono da conta.
+ */
+export const LOGIN_ACCOUNT_MAX_FAILURES = 100;
 export const LOGIN_LOCK_MINUTES = 15;
+const LOGIN_FAILURES_CAP = 10_000;
+
+/** Contadores de falhas com janela de tempo e tamanho limitado (só em memória). */
+class FailureCounter {
+  private readonly entries = new Map<string, { count: number; since: number }>();
+  private readonly windowMs: number;
+
+  constructor(windowMs: number) {
+    this.windowMs = windowMs;
+  }
+
+  /** Segundos que faltam para desbloquear, ou 0 se não está bloqueado. */
+  lockedFor(key: string, max: number, now: number): number {
+    const entry = this.entries.get(key);
+    if (!entry) return 0;
+    if (now - entry.since >= this.windowMs) {
+      this.entries.delete(key);
+      return 0;
+    }
+    return entry.count >= max ? Math.ceil((entry.since + this.windowMs - now) / 1000) : 0;
+  }
+
+  add(key: string, now: number): void {
+    const entry = this.entries.get(key) ?? { count: 0, since: now };
+    entry.count++;
+    this.entries.set(key, entry);
+    if (this.entries.size <= LOGIN_FAILURES_CAP) return;
+    // Primeiro as que já expiraram; só depois as mais antigas. Assim um atacante não
+    // consegue apagar o contador de uma conta inventando milhares de nomes.
+    for (const [k, e] of this.entries) {
+      if (now - e.since >= this.windowMs) this.entries.delete(k);
+    }
+    while (this.entries.size > LOGIN_FAILURES_CAP) {
+      const oldest = this.entries.keys().next().value;
+      if (oldest === undefined) break;
+      this.entries.delete(oldest);
+    }
+  }
+
+  delete(key: string): void {
+    this.entries.delete(key);
+  }
+
+  /** Apaga todas as chaves que começam por [prefix]. */
+  deletePrefix(prefix: string): void {
+    for (const k of this.entries.keys()) if (k.startsWith(prefix)) this.entries.delete(k);
+  }
+}
 
 export interface AuthServiceDeps {
   db: Database;
@@ -45,7 +100,8 @@ export class AuthService {
   private readonly now: () => Date;
   private readonly onMailError: (err: unknown) => void;
   /** Falhas de login por nome (em memória: um reinício limpa, o que é aceitável). */
-  private readonly loginFailures = new Map<string, { count: number; since: number }>();
+  private readonly clientFailures = new FailureCounter(LOGIN_LOCK_MINUTES * 60_000);
+  private readonly accountFailures = new FailureCounter(LOGIN_LOCK_MINUTES * 60_000);
 
   constructor(deps: AuthServiceDeps) {
     this.onMailError = deps.onMailError ?? ((err) => console.error('Falha ao enviar email:', err));
@@ -88,35 +144,34 @@ export class AuthService {
     });
   }
 
-  async login(rawUsername: string, password: string): Promise<User> {
+  async login(rawUsername: string, password: string, ip = 'unknown'): Promise<User> {
     const username = normalizeUsername(rawUsername);
-    // Contra quem tenta adivinhar a password a partir de muitos IPs (o limite por IP
-    // não chega). Conta também nomes que não existem, para não revelar quais existem.
+    // Dois contadores: por conta+IP (bloqueia quem tenta adivinhar sem trancar o dono)
+    // e por conta (trava quem usa muitos IPs). Conta também nomes que não existem, para
+    // não revelar quais existem.
     const now = this.now().getTime();
-    const lockMs = LOGIN_LOCK_MINUTES * 60_000;
-    const failures = this.loginFailures.get(username);
-    if (failures && now - failures.since >= lockMs) this.loginFailures.delete(username);
-    else if (failures && failures.count >= LOGIN_MAX_FAILURES) {
-      throw new AppError('RATE_LIMITED', {
-        details: { retryAfterSeconds: Math.ceil((failures.since + lockMs - now) / 1000) },
-      });
-    }
+    const clientKey = `${username}|${ip}`;
+    const wait = Math.max(
+      this.clientFailures.lockedFor(clientKey, LOGIN_MAX_FAILURES, now),
+      this.accountFailures.lockedFor(username, LOGIN_ACCOUNT_MAX_FAILURES, now),
+    );
+    if (wait > 0) throw new AppError('RATE_LIMITED', { details: { retryAfterSeconds: wait } });
 
     const user = this.users.findByUsername(username);
     const ok = await this.hasher.verify(password, user?.passwordHash);
     if (!ok || !user) {
-      const entry = this.loginFailures.get(username) ?? { count: 0, since: now };
-      entry.count++;
-      this.loginFailures.set(username, entry);
-      // Não deixar o mapa crescer sem fim (nomes inventados por um atacante).
-      if (this.loginFailures.size > 10_000) {
-        const oldest = this.loginFailures.keys().next().value;
-        if (oldest !== undefined) this.loginFailures.delete(oldest);
-      }
+      this.clientFailures.add(clientKey, now);
+      this.accountFailures.add(username, now);
       throw new AppError('INVALID_CREDENTIALS');
     }
-    this.loginFailures.delete(username);
+    this.clientFailures.delete(clientKey);
     return user;
+  }
+
+  /** Depois de recuperar a password por email, a conta deixa de estar bloqueada. */
+  private clearLoginFailures(username: string): void {
+    this.clientFailures.deletePrefix(`${username}|`);
+    this.accountFailures.delete(username);
   }
 
   /**
@@ -165,10 +220,12 @@ export class AuthService {
 
     validateCredentials(user.username, input.newPassword);
     const passwordHash = await this.hasher.hash(input.newPassword);
-    return transaction(this.db, () => {
+    const updated = transaction(this.db, () => {
       this.resets.markUsed(reset.id, now);
       return this.users.updatePassword(user.id, passwordHash)!;
     });
+    this.clearLoginFailures(user.username);
+    return updated;
   }
 
   /** Muda a password. Devolve o utilizador atualizado (com nova token_version). */

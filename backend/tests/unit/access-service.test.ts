@@ -17,6 +17,8 @@ import {
   AccessService,
   allowedOnPublicDomain,
   isPrivateAddress,
+  ipv6Prefix64,
+  serverIpv6Prefixes,
   DEFAULT_ACCESS,
   type AccessSettings,
   type AccessStatus,
@@ -610,6 +612,7 @@ describe('isRestrictedHost', () => {
 
   it('quem vem da internet fica restrito mesmo com outro Host (não se contorna)', () => {
     saveAccess({ domain: 'cloud.exemplo.pt', domainPublicOnly: true });
+    ctx.svc.localIpv6Prefixes = () => new Set();
     expect(ctx.svc.isRestrictedHost('1.2.3.4', '203.0.113.9')).toBe(true);
     expect(ctx.svc.isRestrictedHost('localhost', '::ffff:8.8.8.8')).toBe(true);
     expect(ctx.svc.isRestrictedHost('localhost', '2001:db8::1')).toBe(true);
@@ -617,6 +620,44 @@ describe('isRestrictedHost', () => {
     expect(ctx.svc.isRestrictedHost('192.168.1.10', '192.168.1.50')).toBe(false);
     expect(ctx.svc.isRestrictedHost('servidor', '100.101.2.3')).toBe(false);
     expect(ctx.svc.isRestrictedHost('servidor', 'fd7a:115c:a1e0::1')).toBe(false);
+  });
+
+  it('em casa com IPv6, os aparelhos do mesmo prefixo /64 do servidor têm acesso completo', () => {
+    saveAccess({ domain: 'cloud.exemplo.pt', domainPublicOnly: true });
+    ctx.svc.localIpv6Prefixes = () => new Set(['2001:0db8:0012:0034']);
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:34::abcd')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:34:1:2:3:4')).toBe(false);
+    // Outro prefixo é a internet.
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:35::abcd')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('servidor', '2a00:1450::1')).toBe(true);
+  });
+});
+
+describe('ipv6Prefix64 e serverIpv6Prefixes', () => {
+  it('normaliza o prefixo /64, com e sem ::', () => {
+    expect(ipv6Prefix64('2001:db8:12:34::1')).toBe('2001:0db8:0012:0034');
+    expect(ipv6Prefix64('2001:DB8:12:34:5:6:7:8')).toBe('2001:0db8:0012:0034');
+    expect(ipv6Prefix64('2001:db8::1')).toBe('2001:0db8:0000:0000');
+    expect(ipv6Prefix64('fe80::1%eth0')).toBe('fe80:0000:0000:0000');
+    expect(ipv6Prefix64('192.168.1.1')).toBeNull();
+    expect(ipv6Prefix64('::ffff:8.8.8.8')).toBeNull();
+    expect(ipv6Prefix64('1:2:3')).toBeNull();
+    expect(ipv6Prefix64('zz::1')).toBeNull();
+  });
+
+  it('usa só os IPv6 globais do servidor', () => {
+    const info = (address: string, family: 'IPv4' | 'IPv6', internal = false) =>
+      ({ address, family, internal, netmask: '', mac: '', cidr: null }) as os.NetworkInterfaceInfo;
+    const prefixes = serverIpv6Prefixes({
+      eth0: [
+        info('192.168.1.10', 'IPv4'),
+        info('fe80::1', 'IPv6'),
+        info('2001:db8:12:34::10', 'IPv6'),
+      ],
+      lo: [info('::1', 'IPv6', true)],
+      tailscale0: [info('fd7a:115c:a1e0::5', 'IPv6')],
+    });
+    expect([...prefixes]).toEqual(['2001:0db8:0012:0034']);
   });
 });
 

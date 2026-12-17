@@ -322,4 +322,14 @@ describe('email e recuperação de password', () => {
       expect(same.statusCode).toBe(200);
     });
   });
+
+  it('recuperar a password desbloqueia a conta bloqueada por passwords erradas', async () => {
+    await anaWithEmail();
+    for (let i = 0; i < 10; i++) await login('ana', 'errada');
+    expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(429);
+
+    expect((await forgot('ana')).statusCode).toBeLessThan(300);
+    expect((await reset('ana', lastCode())).statusCode).toBeLessThan(300);
+    expect((await login('ana', 'password-nova')).statusCode).toBe(200);
+  });
 });

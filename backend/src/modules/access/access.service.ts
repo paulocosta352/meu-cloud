@@ -2,6 +2,7 @@ import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import os from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';
 import type { SettingsFile } from '../../config/settings-file.ts';
@@ -95,6 +96,38 @@ export function isPrivateAddress(raw: string): boolean {
     // fc00::/7 (inclui a Tailscale fd7a:115c:a1e0::)
     /^f[cd][0-9a-f]{2}:/.test(ip)
   );
+}
+
+/** Os 4 primeiros grupos (o prefixo /64) de um IPv6, por extenso; null se não for IPv6. */
+export function ipv6Prefix64(raw: string): string | null {
+  const ip = raw.toLowerCase().split('%')[0]!;
+  if (!ip.includes(':') || ip.startsWith('::ffff:')) return null;
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail !== undefined && tail !== '' ? tail.split(':') : [];
+  const missing = 8 - left.length - right.length;
+  if (missing < 0 || (tail === undefined && missing !== 0)) return null;
+  const groups = [...left, ...Array<string>(missing).fill('0'), ...right];
+  if (groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups
+    .slice(0, 4)
+    .map((g) => g.padStart(4, '0'))
+    .join(':');
+}
+
+/** Prefixos /64 dos IPv6 globais do próprio servidor (as redes IPv6 de casa). */
+export function serverIpv6Prefixes(
+  interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]> = os.networkInterfaces(),
+): Set<string> {
+  const prefixes = new Set<string>();
+  for (const list of Object.values(interfaces)) {
+    for (const info of list ?? []) {
+      if (info.family !== 'IPv6' || info.internal || isPrivateAddress(info.address)) continue;
+      const prefix = ipv6Prefix64(info.address);
+      if (prefix) prefixes.add(prefix);
+    }
+  }
+  return prefixes;
 }
 
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -392,9 +425,22 @@ export class AccessService {
     if (!s.domain || !s.domainPublicOnly) return false;
     // O Host é escrito por quem pede: sozinho não chega (bastava mandar outro nome ou o
     // IP). Quem vem da internet (IP público) fica SEMPRE só com os links públicos.
-    if (remoteAddress !== undefined && !isPrivateAddress(remoteAddress)) return true;
+    if (remoteAddress !== undefined && !this.isLocalAddress(remoteAddress)) return true;
     return hostname.toLowerCase() === s.domain;
   }
+
+  /**
+   * Endereço da rede de casa: privado, ou um IPv6 global com o mesmo prefixo /64 do
+   * servidor (em casa com IPv6, os aparelhos usam endereços globais desse prefixo).
+   */
+  private isLocalAddress(ip: string): boolean {
+    if (isPrivateAddress(ip)) return true;
+    const prefix = ipv6Prefix64(ip);
+    return prefix !== null && this.localIpv6Prefixes().has(prefix);
+  }
+
+  /** Prefixos IPv6 da rede de casa (substituível nos testes). */
+  localIpv6Prefixes: () => Set<string> = () => serverIpv6Prefixes();
 
   private hasCert(which: 'tailscale' | 'domain'): boolean {
     const pair = readCert(this.files(which));

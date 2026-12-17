@@ -153,7 +153,11 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       '/login',
       { schema: loginSchema, config: rateLimited },
       async (request) => {
-        const user = await authService.login(request.body.username, request.body.password);
+        const user = await authService.login(
+          request.body.username,
+          request.body.password,
+          request.ip,
+        );
         // A língua da app fica guardada: os emails para esta conta vão nessa língua.
         container.usersRepository.setLanguage(
           user.id,
@@ -231,7 +235,14 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
       { onRequest: guards.authenticate, config: rateLimited },
       async (request) => {
         const user = container.usersRepository.findById(currentUser(request).id)!;
-        return { access: issueExportToken(app, user), expiresIn: FILE_LINK_TTL };
+        // Tamanho aproximado (ficheiros pessoais + Cofre; o ZIP vai sem compressão): a
+        // app do telemóvel usa-o para avisar antes de descarregar algo grande demais.
+        const { bytes } = await container.usageTracker.usage(user.id);
+        return {
+          access: issueExportToken(app, user),
+          expiresIn: FILE_LINK_TTL,
+          estimatedBytes: bytes,
+        };
       },
     );
 
@@ -247,7 +258,12 @@ export function authRoutes(container: Container, guards: AuthGuards): FastifyPlu
         // Sem compressão (como os outros ZIPs): fotos e vídeos já vêm comprimidos; ZIP64.
         const archive = new ZipArchive({ store: true });
         archive.on('warning', (err) => request.log.warn({ err }, 'Exportação: aviso'));
-        archive.on('error', (err) => request.log.error({ err }, 'Exportação: erro'));
+        archive.on('error', (err) => {
+          request.log.error({ err }, 'Exportação: erro');
+          // Os cabeçalhos 200 já foram: cortar a ligação é a única forma de o browser
+          // (ou a app) saber que a descarga falhou, em vez de guardar um ZIP partido.
+          reply.raw.destroy(err);
+        });
         for (const item of items) {
           if ('absolute' in item) archive.file(item.absolute, { name: item.name });
           else if ('text' in item) archive.append(item.text, { name: item.name });

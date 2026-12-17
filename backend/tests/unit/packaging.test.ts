@@ -224,26 +224,31 @@ describe('packaging: .gitignore', () => {
 describe('packaging: build-bundle.mjs', () => {
   const script = path.join(PKG, 'build-bundle.mjs');
 
-  it('sem app web compilada falha com erro claro antes de descarregar ou criar nada', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-bundle-'));
-    try {
-      const web = path.join(tmp, 'web-inexistente');
-      const out = path.join(tmp, 'saida');
-      const r = spawnSync(
-        process.execPath,
-        [script, '--web', web, '--out', out, '--version', '0.0.0'],
-        { encoding: 'utf8', timeout: 20_000 },
-      );
-      expect(r.status).toBe(1);
-      expect(r.stderr).toContain('Erro: Não há app web em');
-      expect(r.stderr).toContain('flutter build web');
-      // Não chegou a descarregar o Node nem a criar a pasta de saída.
-      expect(r.stdout).not.toContain('Node ');
-      expect(fs.existsSync(out)).toBe(false);
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
+  // Lança o Node num processo à parte: com a suite toda em paralelo pode passar dos 5 s.
+  it(
+    'sem app web compilada falha com erro claro antes de descarregar ou criar nada',
+    { timeout: 30_000 },
+    () => {
+      const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-bundle-'));
+      try {
+        const web = path.join(tmp, 'web-inexistente');
+        const out = path.join(tmp, 'saida');
+        const r = spawnSync(
+          process.execPath,
+          [script, '--web', web, '--out', out, '--version', '0.0.0'],
+          { encoding: 'utf8', timeout: 20_000 },
+        );
+        expect(r.status).toBe(1);
+        expect(r.stderr).toContain('Erro: Não há app web em');
+        expect(r.stderr).toContain('flutter build web');
+        // Não chegou a descarregar o Node nem a criar a pasta de saída.
+        expect(r.stdout).not.toContain('Node ');
+        expect(fs.existsSync(out)).toBe(false);
+      } finally {
+        fs.rmSync(tmp, { recursive: true, force: true });
+      }
+    },
+  );
 
   it('pasta web sem index.html também falha com erro claro', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-bundle-'));

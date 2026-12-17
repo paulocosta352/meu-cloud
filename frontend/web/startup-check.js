@@ -57,7 +57,7 @@
 
   var shown = false;
   function showWarning(reason) {
-    if (shown) return;
+    if (shown) return null;
     shown = true;
     var box = document.createElement('div');
     box.id = 'startup-warning';
@@ -94,6 +94,7 @@
     card.appendChild(button);
     box.appendChild(card);
     document.body.appendChild(box);
+    return box;
   }
 
   function run() {
@@ -107,7 +108,15 @@
     script.async = true;
     document.body.appendChild(script);
     setTimeout(function () {
-      if (!started()) showWarning(TEXT.slow);
+      if (started()) return;
+      var box = showWarning(TEXT.slow);
+      if (!box) return;
+      // Numa ligação lenta a app pode ainda acabar de carregar: aí o aviso sai da frente.
+      var timer = setInterval(function () {
+        if (!started()) return;
+        clearInterval(timer);
+        if (box.parentNode) box.parentNode.removeChild(box);
+      }, 1000);
     }, START_TIMEOUT_MS);
   }
 

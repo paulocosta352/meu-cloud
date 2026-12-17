@@ -59,12 +59,14 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
           throw new AppError('UNAUTHENTICATED');
         }
         const space = query.space ?? 'personal';
-        const valid =
-          payload.scope === 'export'
-            ? request.routeOptions.config.accountExport === true
-            : payload.scope === 'zip'
-              ? sameZip(payload, query, space)
-              : payload.scope === 'file' && payload.space === space && payload.path === query.path;
+        // A exportação da conta só aceita o token de exportação, e esse token só serve
+        // nessa rota: um link de um ficheiro ou de um ZIP nunca descarrega a conta inteira.
+        const exportRoute = request.routeOptions.config.accountExport === true;
+        const valid = exportRoute
+          ? payload.scope === 'export'
+          : payload.scope === 'zip'
+            ? sameZip(payload, query, space)
+            : payload.scope === 'file' && payload.space === space && payload.path === query.path;
         if (!valid) throw new AppError('UNAUTHENTICATED');
         return setUser(request, payload);
       }

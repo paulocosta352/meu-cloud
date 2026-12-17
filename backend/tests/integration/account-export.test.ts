@@ -107,4 +107,27 @@ describe('exportar os dados da conta', () => {
     });
     expect(zip.statusCode).toBe(401);
   });
+
+  it('um link de um ficheiro não descarrega a exportação da conta', async () => {
+    const file = await t.app.inject({
+      method: 'POST',
+      url: `${API}/files/link?space=personal&path=nota.txt`,
+      headers: ana.auth,
+    });
+    expect(file.statusCode).toBe(200);
+    const access = encodeURIComponent(file.json().access as string);
+    // Mesmo repetindo o espaço e o caminho do link, a exportação recusa-o.
+    const res = await t.app.inject({
+      url: `${API}/auth/export?access=${access}&space=personal&path=nota.txt`,
+    });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('o link diz o tamanho aproximado (ficheiros pessoais + Cofre)', async () => {
+    const res = await link(ana);
+    expect(res.statusCode).toBe(200);
+    // nota.txt (3 bytes de "olá" em UTF-8 = 4) + praia.jpg (3) + o .part (4)
+    expect(res.json().estimatedBytes).toBeGreaterThanOrEqual(7);
+    expect(res.json().estimatedBytes).toBeLessThan(100);
+  });
 });

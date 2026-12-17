@@ -36,7 +36,9 @@ function realpathOrNull(p: string): string | null {
 
 /**
  * Caminho real da parte que já existe (para criar "a/b/novo", vê onde "a/b" fica).
- * O que ainda não existe junta-se tal e qual: não pode ser um atalho.
+ * O que ainda não existe junta-se tal e qual. Um atalho "partido" (aponta para algo que
+ * ainda não existe) também não se resolve, mas escrever nele criaria o ficheiro no
+ * destino do atalho, possivelmente fora da pasta: é recusado.
  */
 function realpathOfExisting(p: string): string | null {
   const rest: string[] = [];
@@ -44,10 +46,19 @@ function realpathOfExisting(p: string): string | null {
   for (;;) {
     const real = realpathOrNull(current);
     if (real) return path.join(real, ...rest.reverse());
+    if (isSymlink(current)) throw new AppError('INVALID_PATH');
     const parent = path.dirname(current);
     if (parent === current) return null;
     rest.push(path.basename(current));
     current = parent;
+  }
+}
+
+function isSymlink(p: string): boolean {
+  try {
+    return fs.lstatSync(p).isSymbolicLink();
+  } catch {
+    return false;
   }
 }
 

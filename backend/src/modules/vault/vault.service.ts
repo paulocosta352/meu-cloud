@@ -6,7 +6,6 @@ import { pipeline } from 'node:stream/promises';
 import type { Database } from '../../database/database.ts';
 import { AppError } from '../../errors/app-error.ts';
 import type { StorageLayout } from '../../storage/storage-layout.ts';
-import { directoryUsage } from '../../storage/directory-usage.ts';
 import type { QuotaService } from '../storage/quota.service.ts';
 
 /** Nome de um bloco do cofre (a app escolhe-os ao acaso; nunca o nome do ficheiro). */
@@ -53,11 +52,11 @@ export class VaultService {
    */
   private async limitFor(userId: number, target: string): Promise<number> {
     if (!this.quotas) return this.maxBlobBytes;
+    // A quota já conta o Cofre (UsageTracker soma ficheiros + Cofre).
     const allowance = await this.quotas.allowance('personal', userId);
     if (allowance.bytes === Infinity) return this.maxBlobBytes;
-    const vault = await directoryUsage(this.dirOf(userId));
     const replaced = (await fsp.stat(target).catch(() => null))?.size ?? 0;
-    return Math.min(this.maxBlobBytes, Math.max(0, allowance.bytes - vault.bytes + replaced));
+    return Math.min(this.maxBlobBytes, Math.max(0, allowance.bytes + replaced));
   }
 
   private dirOf(userId: number): string {
@@ -92,6 +91,7 @@ export class VaultService {
   async destroy(userId: number): Promise<void> {
     this.db.prepare('DELETE FROM vaults WHERE user_id = ?').run(userId);
     await fsp.rm(this.dirOf(userId), { recursive: true, force: true });
+    this.quotas?.usageChanged(userId);
   }
 
   async listBlobs(userId: number): Promise<{ id: string; size: number }[]> {
@@ -106,8 +106,30 @@ export class VaultService {
     return out;
   }
 
+  /**
+   * Envios de blocos da mesma pessoa, um de cada vez: cada um vê a quota já com o
+   * anterior somado (em paralelo, todos viam a mesma folga e passavam o limite juntos).
+   */
+  private readonly uploads = new Map<number, Promise<unknown>>();
+
   /** Guarda um bloco (substitui se já existir). Escrita atómica: temporário + rename. */
-  async putBlob(userId: number, id: string, body: Readable): Promise<{ id: string; size: number }> {
+  putBlob(userId: number, id: string, body: Readable): Promise<{ id: string; size: number }> {
+    const previous = this.uploads.get(userId) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(() => this.writeBlob(userId, id, body));
+    this.uploads.set(userId, run);
+    void run
+      .finally(() => {
+        if (this.uploads.get(userId) === run) this.uploads.delete(userId);
+      })
+      .catch(() => undefined);
+    return run;
+  }
+
+  private async writeBlob(
+    userId: number,
+    id: string,
+    body: Readable,
+  ): Promise<{ id: string; size: number }> {
     if (!this.getMeta(userId)) throw new AppError('VAULT_NOT_FOUND');
     const target = this.fileOf(userId, id);
     await fsp.mkdir(path.dirname(target), { recursive: true });
@@ -136,6 +158,7 @@ export class VaultService {
       await fsp.rm(temp, { force: true });
       throw err;
     }
+    this.quotas?.usageChanged(userId);
     return { id, size };
   }
 
@@ -151,5 +174,6 @@ export class VaultService {
 
   async deleteBlob(userId: number, id: string): Promise<void> {
     await fsp.rm(this.fileOf(userId, id), { force: true });
+    this.quotas?.usageChanged(userId);
   }
 }

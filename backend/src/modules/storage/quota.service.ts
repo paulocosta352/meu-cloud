@@ -44,6 +44,11 @@ export class QuotaService {
     if (!this.users.setQuota(userId, bytes)) throw new AppError('USER_NOT_FOUND');
   }
 
+  /** O espaço de [userId] mudou fora dos uploads normais (ex.: Cofre): recalcular. */
+  usageChanged(userId: number): void {
+    this.tracker.invalidate(userId);
+  }
+
   /** Quanto o utilizador ainda pode enviar para [space]. */
   async allowance(space: Space, userId: number): Promise<Allowance> {
     let result: Allowance = { bytes: Infinity, limitedBy: null };

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { WEB_CSP } from '../../src/app.ts';
 import { hashInviteCode } from '../../src/lib/invite-code.ts';
 import { API, DEFAULT_PASSWORD, createTestApp, type TestContext } from '../helpers/test-app.ts';
 
@@ -309,14 +310,71 @@ describe('autenticação', () => {
     expect(res.headers['x-content-type-options']).toBe('nosniff');
   });
 
-  it('bloqueia a conta depois de 10 passwords erradas (de qualquer IP)', async () => {
-    await t.createUser('ana');
-    for (let i = 0; i < 10; i++) {
-      await t.container.authService.login('ana', 'errada').catch(() => undefined);
-    }
-    // Mesmo com a password certa, fica bloqueada por agora.
-    await expect(t.container.authService.login('ana', DEFAULT_PASSWORD)).rejects.toMatchObject({
-      code: 'RATE_LIMITED',
+  it('a CSP deixa carregar o mapa das Fotos e as fontes do Flutter, e mais nada de fora', () => {
+    const csp = Object.fromEntries(
+      WEB_CSP.split('; ').map((d) => {
+        const [name, ...values] = d.split(' ');
+        return [name, values];
+      }),
+    );
+    expect(csp['img-src']).toContain('https://tile.openstreetmap.org');
+    expect(csp['connect-src']).toEqual(
+      expect.arrayContaining(['https://tile.openstreetmap.org', 'https://fonts.gstatic.com']),
+    );
+    expect(csp['font-src']).toContain('https://fonts.gstatic.com');
+    expect(csp['script-src']).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+    expect(csp['default-src']).toEqual(["'self'"]);
+  });
+
+  describe('bloqueio depois de passwords erradas', () => {
+    const fail = (ip: string, times = 1) =>
+      Promise.all(
+        Array.from({ length: times }, () =>
+          t.container.authService.login('ana', 'errada', ip).catch(() => undefined),
+        ),
+      );
+    const loginFrom = (ip: string) => t.container.authService.login('ana', DEFAULT_PASSWORD, ip);
+
+    beforeEach(() => t.createUser('ana'));
+
+    it('10 erradas do mesmo IP bloqueiam esse IP, mesmo com a password certa', async () => {
+      await fail('203.0.113.9', 10);
+      await expect(loginFrom('203.0.113.9')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    });
+
+    it('um estranho a errar não tranca o dono da conta, que entra de outro IP', async () => {
+      await fail('203.0.113.9', 10);
+      await expect(loginFrom('192.168.1.20')).resolves.toMatchObject({ username: 'ana' });
+    });
+
+    it('100 erradas somando vários IPs bloqueiam a conta para todos', async () => {
+      for (let i = 0; i < 25; i++) await fail(`198.51.100.${i}`, 4);
+      await expect(loginFrom('192.168.1.20')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    });
+
+    it('a rota de login usa o IP do pedido', async () => {
+      for (let i = 0; i < 10; i++) {
+        await t.app.inject({
+          method: 'POST',
+          url: `${API}/auth/login`,
+          payload: { username: 'ana', password: 'errada' },
+          remoteAddress: '203.0.113.9',
+        });
+      }
+      const blocked = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/login`,
+        payload: { username: 'ana', password: DEFAULT_PASSWORD },
+        remoteAddress: '203.0.113.9',
+      });
+      expect(blocked.statusCode).toBe(429);
+      const owner = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/login`,
+        payload: { username: 'ana', password: DEFAULT_PASSWORD },
+        remoteAddress: '192.168.1.20',
+      });
+      expect(owner.statusCode).toBe(200);
     });
   });
 });

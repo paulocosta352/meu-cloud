@@ -48,14 +48,16 @@ const TRASH_PURGE_INTERVAL_MS = 60 * 1000;
  * Política de conteúdo da app web (Flutter): só código do próprio servidor. O
  * 'wasm-unsafe-eval' é para o motor gráfico (WebAssembly); nada de scripts de fora.
  */
+// Fora do servidor, a app web só vai buscar os mosaicos do mapa das Fotos (OpenStreetMap) e
+// as fontes de recurso do Flutter (fonts.gstatic.com); o Flutter usa fetch para ambos.
 export const WEB_CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
   "media-src 'self' blob:",
-  "font-src 'self' data:",
-  "connect-src 'self' blob: data:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self' blob: data: https://tile.openstreetmap.org https://fonts.gstatic.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

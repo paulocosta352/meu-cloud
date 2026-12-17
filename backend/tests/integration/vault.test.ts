@@ -2,6 +2,7 @@ import { VAULT_MAX_BLOB_BYTES } from '../../src/modules/vault/vault.service.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { multipart } from '../helpers/multipart.ts';
 import {
   API,
   createTestApp,
@@ -107,6 +108,35 @@ describe('cofre encriptado (rotas)', () => {
       expect(over.json().error.code).toBe('QUOTA_EXCEEDED');
       // Substituir um bloco liberta o tamanho do antigo.
       expect((await putBlob(ana, 'a', Buffer.alloc(900))).statusCode).toBe(201);
+    });
+
+    it('os ficheiros normais também contam com o que está no Cofre', async () => {
+      t.container.quotaService.setUserQuota(ana.user.id, 1000);
+      expect((await putBlob(ana, 'a', Buffer.alloc(900))).statusCode).toBe(201);
+      const body = multipart([{ filename: 'f.bin', content: Buffer.alloc(500, 1) }]);
+      const res = await t.app.inject({
+        method: 'POST',
+        url: `${API}/files/upload?space=personal`,
+        headers: { ...ana.auth, ...body.headers },
+        payload: body.payload,
+      });
+      expect(res.statusCode).toBe(413);
+      expect(res.json().error.code).toBe('QUOTA_EXCEEDED');
+    });
+
+    it('vários blocos enviados ao mesmo tempo não passam a quota juntos', async () => {
+      t.container.quotaService.setUserQuota(ana.user.id, 1000);
+      const results = await Promise.all(
+        ['a', 'b', 'c', 'd', 'e'].map((id) => putBlob(ana, id, Buffer.alloc(300))),
+      );
+      const ok = results.filter((r) => r.statusCode === 201).length;
+      expect(ok).toBe(3);
+      expect(results.filter((r) => r.statusCode === 413)).toHaveLength(2);
+      const dir = path.join(t.container.layout.root, 'vaults', String(ana.user.id));
+      const total = fs
+        .readdirSync(dir)
+        .reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0);
+      expect(total).toBeLessThanOrEqual(1000);
     });
 
     it('PUT devolve 201 com id e tamanho', async () => {

@@ -38,6 +38,12 @@ export class UsageTracker {
     const cached = this.cache.get(key);
     if (cached && this.now() - cached.at < this.ttlMs) return { ...cached.usage };
     const usage = await directoryUsage(this.dirFor(key));
+    if (key !== 'shared') {
+      // O Cofre também é espaço da pessoa: conta para a mesma quota que os ficheiros.
+      const vault = await directoryUsage(path.join(this.layout.root, 'vaults', String(key)));
+      usage.bytes += vault.bytes;
+      usage.files += vault.files;
+    }
     this.cache.set(key, { usage, at: this.now() });
     return { ...usage };
   }

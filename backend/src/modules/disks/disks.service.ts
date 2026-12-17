@@ -35,7 +35,7 @@ import {
   type Step,
 } from './disks.layouts.ts';
 
-/** Um conjunto de discos que já existe (pool ZFS, espaço de armazenamento, AppleRAID). */
+/** An existing disk pool (ZFS pool, storage space, AppleRAID). */
 export interface ExistingPool {
   name: string;
   health: string;
@@ -45,9 +45,9 @@ export interface ExistingPool {
 
 export interface DisksOverview {
   platform: NodeJS.Platform;
-  /** O servidor corre como administrador/root (preciso para criar conjuntos). */
+  /** The server runs as administrator/root (required to create pools). */
   privileged: boolean;
-  /** Falta uma ferramenta (ex.: ZFS no Linux). */
+  /** A tool is missing (e.g. ZFS on Linux). */
   missingTool: string | null;
   disks: PhysicalDisk[];
   pools: ExistingPool[];
@@ -60,7 +60,7 @@ export interface PoolPlan {
   disks: PhysicalDisk[];
   usableBytes: number;
   tolerates: number;
-  /** Os comandos exatos que vão correr. */
+  /** The exact commands that will run. */
   commands: string[];
   mount: string | null;
   expiresAt: string;
@@ -68,17 +68,17 @@ export interface PoolPlan {
 
 interface StoredPlan extends PoolPlan {
   identities: string[];
-  /** Troca de disco: os comandos já montados (a criação monta-os ao executar). */
+  /** Disk replacement: the commands already built (creation builds them when executing). */
   steps?: Step[];
 }
 
 export interface PoolJob {
-  /** create = conjunto novo; replace = troca de um disco. */
+  /** create = new pool; replace = swap a disk. */
   kind: 'create' | 'replace';
   state: 'running' | 'done' | 'error';
   name: string;
   log: { label: string; command: string; ok: boolean; output: string }[];
-  /** Onde ficou montado (quando acabou bem). */
+  /** Where it was mounted (when it succeeded). */
   mount: string | null;
   error: string | null;
 }
@@ -96,21 +96,21 @@ interface DisksDeps {
   migration: MigrationService;
   runner?: Runner;
   platform?: NodeJS.Platform;
-  /** Para testes: diz se o servidor é administrador (senão pergunta ao sistema). */
+  /** For tests: whether the server is admin (otherwise asks the system). */
   privileged?: () => Promise<boolean>;
-  /** Linux: /dev/disk/by-id → caminho estável de cada disco. */
+  /** Linux: /dev/disk/by-id → stable path for each disk. */
   byIdDir?: string;
 }
 
 /**
- * Discos e redundância pela app: lista os discos físicos e cria conjuntos (um disco, espelho,
- * paridade) com a ferramenta do próprio sistema — ZFS no Linux, Storage Spaces no Windows,
- * AppleRAID no macOS.
+ * Disks and redundancy from the app: lists physical disks and creates pools (single disk, mirror,
+ * parity) with the system's own tooling — ZFS on Linux, Storage Spaces on Windows,
+ * AppleRAID on macOS.
  *
- * Apaga discos, por isso as regras estão aqui e não só na app: nunca o disco do sistema nem
- * discos montados ou noutros conjuntos; discos com dados só se o admin os marcar um a um;
- * plano com prazo e os números de série de cada disco; password do admin e o nome do
- * conjunto escrito à mão; e o disco tem de ser o MESMO na altura de apagar.
+ * It erases disks, so the rules live here and not just in the app: never the system disk nor
+ * disks that are mounted or in other pools; disks with data only if the admin ticks them one by one;
+ * a plan with an expiry and each disk's serial number; the admin password and the pool
+ * name typed by hand; and the disk must be the SAME one at the moment of erasing.
  */
 export class DisksService {
   private readonly deps: DisksDeps;
@@ -129,7 +129,7 @@ export class DisksService {
     return this.job ? { ...this.job, log: [...this.job.log] } : null;
   }
 
-  // ------------------------------------------------------------ ler
+  // ------------------------------------------------------------ read
 
   async privileged(): Promise<boolean> {
     if (this.deps.privileged) return this.deps.privileged();
@@ -149,18 +149,18 @@ export class DisksService {
     const dir = this.deps.byIdDir ?? '/dev/disk/by-id';
     try {
       for (const name of fs.readdirSync(dir)) {
-        // Partições (-partN) e nomes "wwn-" ficam de fora: queremos um nome legível por disco.
+        // Partitions (-partN) and "wwn-" names are skipped: we want one readable name per disk.
         if (/-part\d+$/.test(name) || name.startsWith('wwn-')) continue;
         const real = fs.realpathSync(path.join(dir, name));
         if (!map.has(real)) map.set(real, path.join(dir, name));
       }
     } catch {
-      // sem /dev/disk/by-id: usa-se /dev/sdX
+      // no /dev/disk/by-id: use /dev/sdX
     }
     return map;
   }
 
-  /** Os discos físicos desta máquina. */
+  /** This machine's physical disks. */
   async inventory(): Promise<PhysicalDisk[]> {
     const run = this.runner;
     switch (this.platform) {
@@ -198,7 +198,7 @@ export class DisksService {
     }
   }
 
-  /** Os conjuntos que já existem. Falhas (ferramenta em falta) dão lista vazia. */
+  /** The existing pools. Failures (missing tool) yield an empty list. */
   async pools(): Promise<ExistingPool[]> {
     const run = this.runner;
     try {
@@ -263,7 +263,7 @@ export class DisksService {
     return [];
   }
 
-  /** Ferramenta em falta para criar conjuntos (ZFS não vem instalado no Linux). */
+  /** Missing tool for creating pools (ZFS isn't installed by default on Linux). */
   private async missingTool(): Promise<string | null> {
     if (this.platform !== 'linux') return null;
     try {
@@ -284,17 +284,17 @@ export class DisksService {
     return { platform: this.platform, privileged, missingTool, disks, pools };
   }
 
-  // ------------------------------------------------------------ planear e criar
+  // ------------------------------------------------------------ plan and create
 
   /**
-   * Valida a escolha e devolve o plano: espaço útil, quantos discos podem avariar e os
-   * comandos exatos. Nada é apagado aqui.
+   * Validates the selection and returns the plan: usable space, how many disks can fail and the
+   * exact commands. Nothing is erased here.
    */
   async plan(input: {
     diskIds: string[];
     layout: PoolLayout;
     name: string;
-    /** Discos com dados que o admin marcou, um a um, como "pode apagar". */
+    /** Disks with data that the admin ticked, one by one, as "may erase". */
     wipe: string[];
   }): Promise<PoolPlan> {
     const name = input.name.trim();
@@ -333,7 +333,7 @@ export class DisksService {
       expiresAt: new Date(Date.now() + PLAN_TTL_MS).toISOString(),
       identities: disks.map(diskIdentity),
     };
-    // Só um plano de cada vez: um novo anula os anteriores.
+    // Only one plan at a time: a new one cancels the previous ones.
     this.plans.clear();
     this.plans.set(planId, plan);
     const { identities: _identities, ...view } = plan;
@@ -342,8 +342,8 @@ export class DisksService {
   }
 
   /**
-   * Cria o conjunto (apaga os discos). Exige o plano ainda válido, o nome escrito à mão, a
-   * password do admin e que cada disco seja ainda o mesmo (modelo, número de série, tamanho).
+   * Creates the pool (erases the disks). Requires a still-valid plan, the name typed by hand, the
+   * admin password, and that each disk is still the same (model, serial number, size).
    */
   async create(input: {
     planId: string;
@@ -360,7 +360,7 @@ export class DisksService {
       throw new AppError('DISKS_WRONG_PASSWORD');
     }
     if (!(await this.privileged())) throw new AppError('DISKS_NOT_PRIVILEGED');
-    // Os discos ainda são os mesmos? (trocados de porta, desligados, montados entretanto...)
+    // Are the disks still the same? (moved to another port, unplugged, mounted in the meantime...)
     const now = await this.inventory();
     for (const [i, identity] of plan.identities.entries()) {
       const disk = now.find((d) => diskIdentity(d) === identity);
@@ -382,9 +382,9 @@ export class DisksService {
     return this.status!;
   }
 
-  // ------------------------------------------------------------ trocar um disco
+  // ------------------------------------------------------------ replace a disk
 
-  /** Os discos de um conjunto e a reconstrução em curso. */
+  /** A pool's disks and any rebuild in progress. */
   async poolDetail(name: string): Promise<PoolDetail> {
     if (!(await this.pools()).some((p) => p.name === name))
       throw new AppError('DISKS_POOL_NOT_FOUND');
@@ -409,8 +409,8 @@ export class DisksService {
   }
 
   /**
-   * Plano para trocar [member] (avariado ou não) por um disco livre. Usa o mesmo circuito da
-   * criação: depois, `create` com o nome do conjunto escrito e a password.
+   * Plan to replace [member] (failed or not) with a free disk. Uses the same flow as
+   * creation: afterwards, `create` with the typed pool name and the password.
    */
   async planReplace(input: {
     pool: string;
@@ -474,7 +474,7 @@ export class DisksService {
       }
     }
     if (job.kind === 'replace') {
-      // A reconstrução continua sozinha no sistema: a app acompanha-a pelo estado do conjunto.
+      // The rebuild continues on its own in the system: the app follows it via the pool status.
       job.state = 'done';
       return;
     }
@@ -487,7 +487,7 @@ export class DisksService {
     }
   }
 
-  /** Onde o conjunto novo ficou (no Windows, a letra que o sistema escolheu). */
+  /** Where the new pool ended up (on Windows, the letter the system picked). */
   private async findMount(name: string): Promise<string> {
     const known = mountFor(this.platform, name);
     if (known) return known;
@@ -506,7 +506,7 @@ export class DisksService {
     if (this.job?.state !== 'running') this.job = null;
   }
 
-  /** Passa o meu-cloud para o conjunto novo (mudança de disco: copia e mantém o antigo). */
+  /** Moves meu-cloud onto the new pool (disk switch: copies and keeps the old one). */
   useForStorage(): ReturnType<MigrationService['start']> {
     const job = this.job;
     if (!job || job.state !== 'done' || !job.mount) throw new AppError('DISKS_PLAN_EXPIRED');

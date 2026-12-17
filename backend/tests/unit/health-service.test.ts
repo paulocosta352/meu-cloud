@@ -392,7 +392,7 @@ describe('HealthService', () => {
         { name: 'b', state: 'ONLINE', capacityPercent: 85 },
       ];
       await svc().check();
-      // a: crítico (estado) + aviso (cheio); b: aviso (cheio)
+      // a: critical (state) + warning (full); b: warning (full)
       expect(svc().counts()).toEqual({ warning: 2, critical: 1 });
     });
   });

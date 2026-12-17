@@ -5,9 +5,9 @@ import path from 'node:path';
 const LOCK = path.join(os.tmpdir(), 'meu-cloud-tests-port80.lock');
 
 /**
- * Os testes do acesso podem abrir a porta 80 (a do domínio público). Os ficheiros de teste
- * correm em paralelo, por isso quem a usa pede primeiro este "trinco" (um ficheiro criado
- * em exclusivo) e devolve-o no fim. Devolve a função que o liberta.
+ * Access tests may open port 80 (the public domain port). Test files
+ * run in parallel, so whoever uses it first acquires this lock (a file created
+ * exclusively) and releases it at the end. Returns the release function.
  */
 export async function acquirePort80Lock(timeoutMs = 120_000): Promise<() => void> {
   const started = Date.now();
@@ -17,11 +17,11 @@ export async function acquirePort80Lock(timeoutMs = 120_000): Promise<() => void
       fs.closeSync(fd);
       return () => fs.rmSync(LOCK, { force: true });
     } catch {
-      // Trinco abandonado (teste anterior interrompido): apaga-o.
+      // Stale lock (previous test was interrupted): remove it.
       try {
         if (Date.now() - fs.statSync(LOCK).mtimeMs > 60_000) fs.rmSync(LOCK, { force: true });
       } catch {
-        // desapareceu entretanto: tenta outra vez
+        // gone in the meantime: try again
       }
       if (Date.now() - started > timeoutMs) throw new Error('trinco da porta 80 ocupado');
       await new Promise((r) => setTimeout(r, 50));

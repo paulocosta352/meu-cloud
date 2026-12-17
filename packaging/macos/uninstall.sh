@@ -1,6 +1,6 @@
 #!/bin/sh
-# Desinstala o meu-cloud no macOS. NÃO apaga os teus ficheiros, nem as definições
-# (/Library/Application Support/MeuCloud), nem o armazenamento.
+# Uninstalls meu-cloud on macOS. Does NOT delete your files, settings
+# (/Library/Application Support/MeuCloud) or storage.
 #
 #   sudo /usr/local/meu-cloud/uninstall.sh
 set -eu

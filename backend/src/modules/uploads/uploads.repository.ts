@@ -1,19 +1,19 @@
 import type { Database } from '../../database/database.ts';
 import type { Space } from '../../storage/storage-layout.ts';
 
-/** Um envio retomável em curso. Quanto já chegou é o tamanho do ficheiro temporário. */
+/** A resumable upload in progress. How much has arrived is the temporary file's size. */
 export interface PendingUpload {
   id: string;
-  /** Quem enviou (só essa pessoa vê e continua o envio). */
+  /** Who is uploading (only that person sees and resumes the upload). */
   userId: number;
-  /** Dono do espaço onde o ficheiro fica (outra pessoa, numa pasta partilhada). */
+  /** Owner of the space where the file goes (someone else, in a shared folder). */
   ownerId: number;
   space: Space;
-  /** Pasta de um disco juntada pelo admin (o ficheiro termina lá). */
+  /** Disk folder attached by the admin (the file ends up there). */
   externalId?: number | null;
-  /** "Substituir": o ficheiro com o mesmo nome passa a versão em vez de ficar "nome (1)". */
+  /** "Replace": the file with the same name becomes a version instead of becoming "name (1)". */
   replace?: boolean;
-  /** Pasta de destino, relativa à raiz do espaço. */
+  /** Destination folder, relative to the space root. */
   folder: string;
   name: string;
   size: number;
@@ -51,7 +51,7 @@ function toUpload(row: UploadRow): PendingUpload {
   };
 }
 
-/** Acesso à tabela `uploads`. Só SQL aqui. */
+/** Access to the `uploads` table. SQL only here. */
 export class UploadsRepository {
   private readonly db: Database;
 
@@ -91,7 +91,7 @@ export class UploadsRepository {
     this.db.prepare('UPDATE uploads SET updated_at = ? WHERE id = ?').run(nowIso, id);
   }
 
-  /** Envios parados desde antes de [beforeIso] (abandonados). */
+  /** Uploads stalled since before [beforeIso] (abandoned). */
   staleBefore(beforeIso: string): PendingUpload[] {
     const rows = this.db.prepare('SELECT * FROM uploads WHERE updated_at < ?').all(beforeIso);
     return (rows as unknown as UploadRow[]).map(toUpload);

@@ -105,7 +105,13 @@ describe('sistema e tratamento de erros', () => {
       method: 'POST',
       url: `${API}/auth/register`,
       headers,
-      payload: { inviteCode: 'x', username: 'A', email: 'a@exemplo.pt', password: '1' },
+      payload: {
+        acceptTerms: true,
+        inviteCode: 'x',
+        username: 'A',
+        email: 'a@exemplo.pt',
+        password: '1',
+      },
     });
     expect(reg.json().error.details).toContainEqual({
       field: 'password',

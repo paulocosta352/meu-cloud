@@ -4,20 +4,20 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Bytes recebidos e enviados por todas as placas de rede (desde que o sistema arrancou). */
+/** Bytes received and sent across all network interfaces (since the system booted). */
 export interface Counters {
   rxBytes: number;
   txBytes: number;
 }
 
-/** Um ponto do gráfico: bytes por segundo recebidos e enviados nesse segundo. */
+/** A chart point: bytes per second received and sent in that second. */
 export interface TrafficSample {
   at: string;
   rxPerSecond: number;
   txPerSecond: number;
 }
 
-/** Lê /proc/net/dev (Linux), sem a placa "lo" (o próprio computador). */
+/** Reads /proc/net/dev (Linux), excluding the "lo" interface (loopback). */
 export function parseProcNetDev(text: string): Counters | null {
   let rx = 0;
   let tx = 0;
@@ -34,7 +34,7 @@ export function parseProcNetDev(text: string): Counters | null {
   return found ? { rxBytes: rx, txBytes: tx } : null;
 }
 
-/** Lê a saída de `netstat -e` (Windows): a linha "Bytes" tem recebidos e enviados. */
+/** Parses `netstat -e` output (Windows): the "Bytes" row has received and sent. */
 export function parseNetstatE(text: string): Counters | null {
   for (const line of text.split(/\r?\n/)) {
     const m = /^\s*Bytes\s+(\d+)\s+(\d+)/.exec(line);
@@ -43,7 +43,7 @@ export function parseNetstatE(text: string): Counters | null {
   return null;
 }
 
-/** Lê a saída de `netstat -ib` (macOS): soma Ibytes e Obytes por placa (uma vez cada). */
+/** Parses `netstat -ib` output (macOS): sums Ibytes and Obytes per interface (once each). */
 export function parseNetstatIb(text: string): Counters | null {
   const lines = text.split('\n');
   const header = lines[0]?.trim().split(/\s+/) ?? [];
@@ -57,7 +57,7 @@ export function parseNetstatIb(text: string): Counters | null {
     const cols = line.trim().split(/\s+/);
     const name = cols[0];
     if (!name || name.startsWith('lo') || seen.has(name) || !cols[2]?.startsWith('<Link')) continue;
-    // Linhas "Link" têm menos uma coluna (sem endereço): conta a partir do fim.
+    // "Link" rows have one fewer column (no address): count from the end.
     const offset = cols.length - header.length;
     const inBytes = Number(cols[iIn + offset]);
     const outBytes = Number(cols[iOut + offset]);
@@ -69,7 +69,7 @@ export function parseNetstatIb(text: string): Counters | null {
   return seen.size > 0 ? { rxBytes: rx, txBytes: tx } : null;
 }
 
-/** Contadores da máquina, no sistema onde o servidor corre. `null` = não foi possível ler. */
+/** Machine counters, on the system the server runs on. `null` = couldn't be read. */
 export async function readCounters(
   platform: NodeJS.Platform = process.platform,
 ): Promise<Counters | null> {
@@ -78,19 +78,19 @@ export async function readCounters(
     if (platform === 'win32') return parseNetstatE((await run('netstat', ['-e'])).stdout);
     if (platform === 'darwin') return parseNetstatIb((await run('netstat', ['-ib'])).stdout);
   } catch {
-    // Sem permissões ou sem o programa: o ecrã diz que não está disponível.
+    // No permissions or no program: the screen says it's unavailable.
   }
   return null;
 }
 
-/** Quanto tempo se continua a medir depois de o último ecrã deixar de perguntar. */
+/** How long measuring continues after the last screen stops polling. */
 const IDLE_MS = 30_000;
-/** Pontos guardados (um por segundo). */
+/** Points kept (one per second). */
 const HISTORY = 60;
 
 /**
- * Tráfego de rede do servidor em tempo real (todas as placas, sem a interna). Mede uma vez por
- * segundo, mas só enquanto alguém está a ver: o primeiro pedido liga, e 30 s sem pedidos desliga.
+ * Live server network traffic (all interfaces, excluding loopback). Samples once per
+ * second, but only while someone is watching: the first request starts it, and 30 s without requests stops it.
  */
 export class NetworkMonitor {
   private readonly read: () => Promise<Counters | null>;
@@ -104,14 +104,14 @@ export class NetworkMonitor {
     this.read = read;
   }
 
-  /** O histórico (até 60 s) e se é possível medir neste sistema. */
+  /** The history (up to 60 s) and whether measuring is possible on this system. */
   traffic(now = Date.now()): { available: boolean; samples: TrafficSample[] } {
     this.lastAsked = now;
     if (!this.timer) this.start();
     return { available: this.available, samples: [...this.samples] };
   }
 
-  /** Lê os contadores e acrescenta um ponto (chamado a cada segundo). */
+  /** Reads the counters and appends a point (called every second). */
   async tick(now = Date.now()): Promise<void> {
     if (now - this.lastAsked > IDLE_MS) {
       this.stop();
@@ -130,7 +130,7 @@ export class NetworkMonitor {
     if (seconds <= 0) return;
     this.samples.push({
       at: new Date(now).toISOString(),
-      // Contadores que voltam a zero (placa reiniciada) não dão valores negativos.
+      // Counters that wrap back to zero (interface restarted) don't produce negative values.
       rxPerSecond: Math.max(0, (counters.rxBytes - previous.counters.rxBytes) / seconds),
       txPerSecond: Math.max(0, (counters.txBytes - previous.counters.txBytes) / seconds),
     });
@@ -151,7 +151,7 @@ export class NetworkMonitor {
   }
 }
 
-/** Resultado do teste de internet do servidor. */
+/** Result of the server's internet speed test. */
 export interface InternetSpeed {
   latencyMs: number;
   downloadMbps: number;
@@ -165,8 +165,8 @@ const SPEED_HOST = 'https://speed.cloudflare.com';
 const mbps = (bytes: number, ms: number) => (ms > 0 ? (bytes * 8) / (ms / 1000) / 1_000_000 : 0);
 
 /**
- * Mede a internet do próprio servidor nos servidores de teste da Cloudflare: latência (o
- * melhor de 5 pedidos vazios), descarga e envio (dados de teste, nada da cloud).
+ * Measures the server's own internet connection against Cloudflare's test servers: latency (the
+ * best of 5 empty requests), download and upload (test data, nothing from the cloud).
  */
 export async function testInternet(
   options: { downloadBytes?: number; uploadBytes?: number; fetchFn?: typeof fetch } = {},

@@ -1,10 +1,10 @@
 import '../../core/api/api_client.dart';
 import '../setup/setup_repository.dart';
 
-/// Quem vê a pasta além das pessoas escolhidas.
+/// Who sees the folder besides the chosen people.
 enum EveryoneAccess { none, view, edit }
 
-/// Acesso de uma pessoa a uma pasta de disco.
+/// A person's access to a disk folder.
 class ExternalAccess {
   const ExternalAccess({
     required this.userId,
@@ -17,7 +17,7 @@ class ExternalAccess {
   final bool canEdit;
 }
 
-/// Uma pasta de um disco do servidor juntada à cloud (como o admin a vê).
+/// A folder on a server disk added to the cloud (as the admin sees it).
 class ExternalFolder {
   const ExternalFolder({
     required this.id,
@@ -33,7 +33,7 @@ class ExternalFolder {
   final String path;
   final EveryoneAccess everyone;
 
-  /// O disco está ligado e a pasta existe.
+  /// The disk is connected and the folder exists.
   final bool available;
   final List<ExternalAccess> access;
 
@@ -54,7 +54,7 @@ class ExternalFolder {
   );
 }
 
-/// Uma subpasta (ao escolher a pasta a juntar).
+/// A subfolder (when choosing the folder to add).
 class Subfolder {
   const Subfolder(this.name, this.path);
 
@@ -62,7 +62,7 @@ class Subfolder {
   final String path;
 }
 
-/// Uma conta da cloud (para escolher com quem partilhar).
+/// A cloud account (to choose who to share with).
 class CloudUser {
   const CloudUser(this.id, this.username);
 
@@ -70,7 +70,7 @@ class CloudUser {
   final String username;
 }
 
-/// Pastas que já existem nos discos, juntadas à cloud sem as copiar (só admin).
+/// Folders that already exist on the disks, added to the cloud without copying (admin only).
 class ExternalRepository {
   ExternalRepository(this._api);
 
@@ -84,7 +84,7 @@ class ExternalRepository {
     ];
   }
 
-  /// Os discos do servidor (para começar a procurar a pasta).
+  /// The server's disks (to start browsing for the folder).
   Future<List<SetupDisk>> disks() async {
     final data = await _api.get('/admin/external/browse');
     return [
@@ -128,10 +128,10 @@ class ExternalRepository {
     return ExternalFolder.fromJson(data['folder'] as Map<String, dynamic>);
   }
 
-  /// Deixa de fazer parte da cloud (os ficheiros no disco ficam).
+  /// Removes it from the cloud (the files on disk stay).
   Future<void> remove(int id) => _api.delete('/admin/external/$id');
 
-  /// `null` retira o acesso; senão dá/muda (só ver ou pode editar).
+  /// `null` removes access; otherwise grants/changes it (view only or can edit).
   Future<ExternalFolder> setAccess(int id, int userId, bool? canEdit) async {
     final data = await _api.put(
       '/admin/external/$id/access/$userId',

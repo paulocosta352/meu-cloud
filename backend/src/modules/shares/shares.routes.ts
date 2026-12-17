@@ -16,8 +16,8 @@ const canEditBody = {
 } as const;
 
 /**
- * /api/v1/shares — partilhar pastas do espaço pessoal com outras pessoas da cloud.
- * O conteúdo de uma pasta partilhada usa as rotas de /files e /uploads com `?share=<id>`.
+ * /api/v1/shares — share personal-space folders with other people on the cloud.
+ * A shared folder's contents use the /files and /uploads routes with `?share=<id>`.
  */
 export function sharesRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -47,15 +47,15 @@ export function sharesRoutes(container: Container, guards: AuthGuards): FastifyP
       },
     );
 
-    // As que eu criei.
+    // The ones I created.
     app.get('/', async (request) => ({
       shares: sharesService.listOutgoing(currentUser(request).id),
     }));
 
-    // As que partilharam comigo.
+    // The ones shared with me.
     app.get('/incoming', async (request) => ({
       shares: sharesService.listIncoming(currentUser(request).id),
-      // Pastas dos discos do servidor que o admin partilhou comigo.
+      // Server disk folders the admin shared with me.
       disks: container.externalFoldersService.listForUser(currentUser(request).id),
     }));
 
@@ -71,7 +71,7 @@ export function sharesRoutes(container: Container, guards: AuthGuards): FastifyP
       }),
     );
 
-    // O dono deixa de partilhar, ou quem recebeu sai da pasta.
+    // The owner stops sharing, or the recipient leaves the folder.
     app.delete<{ Params: { id: number } }>(
       '/:id',
       { schema: { params: idParams } },

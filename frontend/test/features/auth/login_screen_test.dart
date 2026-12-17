@@ -83,7 +83,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Credenciais inválidas'), findsOneWidget);
     expect(loggedIn, isEmpty);
-    // O botão volta a estar ativo.
+    // The button is enabled again.
     final button = tester.widget<FilledButton>(find.byType(FilledButton));
     expect(button.onPressed, isNotNull);
   });
@@ -309,13 +309,16 @@ void main() {
     await tester.enterText(field('Email'), 'p@exemplo.pt');
     await tester.enterText(field('Password'), 'segredo123');
     await tester.enterText(field('Repetir password'), 'segredo123');
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
     await tester.tap(find.widgetWithText(FilledButton, 'Criar conta'));
     await tester.pumpAndSettle();
     expect(loggedIn.single.username, 'paulo');
   });
 }
 
-/// Simula o browser sem WebCrypto: guardar o token falha.
+/// Simulates a browser without WebCrypto: saving the token fails.
 class _FailingTokenStorage extends FakeTokenStorage {
   @override
   Future<void> save(String token) async => throw StateError('sem WebCrypto');

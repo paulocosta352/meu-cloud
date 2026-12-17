@@ -15,7 +15,7 @@ import {
 } from '../../src/modules/gamedisk/gamedisk.service.ts';
 import type { UsersRepository } from '../../src/modules/users/users.repository.ts';
 
-// SEGURANÇA: nenhum destes testes corre targetcli/zfs verdadeiros. O runner é falso e regista tudo.
+// SAFETY: none of these tests run real targetcli/zfs. The runner is fake and records everything.
 
 const PC = 'iqn.1991-05.com.microsoft:o-meu-pc';
 const PASSWORD = 'password-certa';
@@ -39,7 +39,7 @@ function saveConfig(
           },
         ],
       },
-      // alvo que não é do meu-cloud: tem de ser ignorado
+      // target not owned by meu-cloud: must be ignored
       { wwn: 'iqn.2000-01.com.outro:alvo', tpgs: [] },
     ],
   });
@@ -179,7 +179,7 @@ describe('GameDiskService', () => {
   let hasTargetcli: boolean;
   let privileged: boolean;
   let failOn: ((c: Call) => Error | null) | null;
-  /** Conteúdo que o "saveconfig" falso grava. */
+  /** Content written by the fake "saveconfig". */
   let afterSave: string | null;
 
   const runner: Runner = async (cmd, args) => {
@@ -238,7 +238,7 @@ describe('GameDiskService', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   });
 
-  // O configfs usa ':' nos nomes das pastas: não dá para o simular no Windows.
+  // configfs uses ':' in folder names: it can't be simulated on Windows.
   const itLinux = it.skipIf(process.platform === 'win32');
 
   function setConnected(on: boolean, target = `${IQN_PREFIX}jogos`) {

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:meu_cloud/core/platform/local_files.dart';
 
-/// Ficheiro local em memória (para simular o que se escolhe ou larga no browser).
+/// In-memory local file (to simulate what is picked or dropped in the browser).
 LocalFile memFile(String relativePath, String content) {
   final bytes = utf8.encode(content);
   return LocalFile(
@@ -12,8 +12,8 @@ LocalFile memFile(String relativePath, String content) {
   );
 }
 
-/// BrowserFiles falso: devolve escolhas preparadas e deixa o teste "arrastar" e
-/// "largar" chamando [onDragOver] e [onDrop].
+/// Fake BrowserFiles: returns canned picks and lets the test "drag" and
+/// "drop" by calling [onDragOver] and [onDrop].
 class FakeBrowserFiles implements BrowserFiles {
   FolderPick? nextFiles;
   FolderPick? nextFolder;

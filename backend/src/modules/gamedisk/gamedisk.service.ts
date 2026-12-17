@@ -7,42 +7,42 @@ import type { PasswordHasher } from '../../lib/password-hasher.ts';
 import type { UsersRepository } from '../users/users.repository.ts';
 import { systemRunner, type Runner } from '../disks/disks.inventory.ts';
 
-/** Prefixo dos nomes iSCSI criados pelo meu-cloud (os outros alvos do servidor não se mexem). */
+/** Prefix of iSCSI names created by meu-cloud (the server's other targets are left alone). */
 export const IQN_PREFIX = 'iqn.2026-11.pt.meucloud:';
-/** Onde o targetcli guarda a configuração (JSON, só root lê). */
+/** Where targetcli stores its configuration (JSON, readable by root only). */
 export const SAVECONFIG = '/etc/rtslib-fb-target/saveconfig.json';
 
 export const GAME_DISK_NAME_RE = /^[a-z][a-z0-9]{2,23}$/;
-/** Nome iSCSI do PC (Windows: "iqn.1991-05.com.microsoft:o-meu-pc"). */
+/** The PC's iSCSI name (Windows: "iqn.1991-05.com.microsoft:o-meu-pc"). */
 export const INITIATOR_RE =
   /^(iqn\.\d{4}-\d{2}\.[a-z0-9][a-z0-9.-]*(:[\x21-\x7e]+)?|eui\.[0-9a-f]{16})$/;
 
-/** Um disco de jogos. */
+/** A game disk. */
 export interface GameDisk {
   name: string;
-  /** Nome iSCSI do disco (o PC liga-se a este). */
+  /** The disk's iSCSI name (the PC connects to it). */
   target: string;
-  /** zvol (pool/nome) ou ficheiro. */
+  /** zvol (pool/name) or file. */
   backing: { kind: 'zvol' | 'file'; path: string };
   sizeBytes: number | null;
-  /** O único PC autorizado. */
+  /** The only authorized PC. */
   initiator: string | null;
   chapUser: string | null;
-  /** Há um PC ligado agora. */
+  /** A PC is connected right now. */
   connected: boolean;
 }
 
 export interface GameDiskOverview {
   platform: NodeJS.Platform;
-  /** Linux com o targetcli instalado. */
+  /** Linux with targetcli installed. */
   supported: boolean;
-  /** Porque não é suportado: 'platform' (Windows/macOS) ou 'targetcli' (falta instalar). */
+  /** Why it isn't supported: 'platform' (Windows/macOS) or 'targetcli' (needs installing). */
   reason: 'platform' | 'targetcli' | null;
   privileged: boolean;
   disks: GameDisk[];
-  /** Conjuntos ZFS onde se pode criar o disco (volume ZFS). */
+  /** ZFS pools where the disk can be created (ZFS volume). */
   pools: string[];
-  /** Endereços deste servidor na rede (para o PC se ligar). */
+  /** This server's network addresses (for the PC to connect to). */
   addresses: string[];
 }
 
@@ -57,7 +57,7 @@ interface SaveConfig {
   }[];
 }
 
-/** Lê o saveconfig.json do targetcli e fica com os discos de jogos do meu-cloud. */
+/** Reads targetcli's saveconfig.json and keeps meu-cloud's game disks. */
 export function parseSaveConfig(text: string): Omit<GameDisk, 'connected'>[] {
   const cfg = JSON.parse(text) as SaveConfig;
   const objects = new Map(
@@ -83,13 +83,13 @@ export function parseSaveConfig(text: string): Omit<GameDisk, 'connected'>[] {
   return disks;
 }
 
-/** Password CHAP: o Windows exige 12 a 16 caracteres. Sem letras parecidas (0/O, 1/l). */
+/** CHAP password: Windows requires 12 to 16 characters. No look-alike characters (0/O, 1/l). */
 export function chapSecret(): string {
   const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   return Array.from(crypto.randomBytes(16), (b) => alphabet[b % alphabet.length]).join('');
 }
 
-/** Os comandos para criar um disco de jogos (função pura: testável sem tocar em nada). */
+/** The commands to create a game disk (pure function: testable without touching anything). */
 export function createSteps(input: {
   name: string;
   sizeGb: number;
@@ -145,13 +145,13 @@ interface GameDiskDeps {
   platform?: NodeJS.Platform;
   privileged?: () => Promise<boolean>;
   saveConfigFile?: string;
-  /** Pasta do configfs (para saber se o PC está ligado). */
+  /** configfs folder (to tell whether the PC is connected). */
   configfs?: string;
 }
 
 /**
- * Disco de jogos: um disco no servidor que o PC vê como local pela rede (iSCSI), para instalar
- * jogos. Só em Linux (targetcli/LIO). Um PC autorizado por disco, com password CHAP.
+ * Game disk: a disk on the server that the PC sees as local over the network (iSCSI), for installing
+ * games. Linux only (targetcli/LIO). One authorized PC per disk, with a CHAP password.
  */
 export class GameDiskService {
   private readonly deps: GameDiskDeps;
@@ -203,7 +203,7 @@ export class GameDiskService {
     }
   }
 
-  /** Endereços IPv4 desta máquina (sem o próprio computador). */
+  /** This machine's IPv4 addresses (excluding loopback). */
   addresses(): string[] {
     return Object.values(os.networkInterfaces())
       .flat()
@@ -255,7 +255,7 @@ export class GameDiskService {
     if (!(await this.privileged())) throw new AppError('DISKS_NOT_PRIVILEGED');
   }
 
-  /** Cria um disco de jogos. Devolve as instruções para o PC (com a password CHAP, só agora). */
+  /** Creates a game disk. Returns the instructions for the PC (with the CHAP password, shown only now). */
   async create(input: {
     name: string;
     sizeGb: number;
@@ -294,7 +294,7 @@ export class GameDiskService {
     return { disk: { ...disk, connected: false }, secret, addresses: this.addresses() };
   }
 
-  /** Apaga um disco de jogos e TUDO o que lá está (password do admin e nome escrito). */
+  /** Deletes a game disk and EVERYTHING on it (admin password and typed name). */
   async remove(input: {
     name: string;
     confirmName: string;

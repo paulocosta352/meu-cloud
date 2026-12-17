@@ -16,6 +16,9 @@ import {
 import {
   AccessService,
   allowedOnPublicDomain,
+  isPrivateAddress,
+  ipv6Prefix64,
+  serverIpv6Prefixes,
   DEFAULT_ACCESS,
   type AccessSettings,
   type AccessStatus,
@@ -24,12 +27,12 @@ import { acquirePort80Lock } from '../helpers/port80-lock.ts';
 import { makeCert, type PemPair } from '../helpers/certs.ts';
 
 const TS_NAME = 'srv.test.ts.net';
-const DOMAIN = 'cloud.exemplo.invalid'; // .invalid: nunca existe, o DNS falha logo
+const DOMAIN = 'cloud.exemplo.invalid'; // .invalid: never exists, DNS fails immediately
 
 let tsPair: PemPair;
 let domainPair: PemPair;
 
-/** Porta alta livre (abre e fecha um servidor na porta 0). */
+/** A free high port (opens and closes a server on port 0). */
 function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
     const s = net.createServer();
@@ -41,11 +44,11 @@ function freePort(): Promise<number> {
   });
 }
 
-/** Ocupa a porta 80 (se der) para o serviço nunca a conseguir abrir nos testes. */
+/** Occupies port 80 (if possible) so the service can never open it in tests. */
 function block80(): Promise<() => Promise<void>> {
   return new Promise((resolve) => {
     const s = net.createServer();
-    s.once('error', () => resolve(async () => {})); // sem permissão ou já ocupada: serve igual
+    s.once('error', () => resolve(async () => {})); // no permission or already taken: works just as well
     s.listen(80, () => resolve(() => new Promise<void>((r) => s.close(() => r()))));
   });
 }
@@ -55,11 +58,11 @@ beforeAll(() => {
   domainPair = makeCert([DOMAIN], 30);
 });
 
-// Só um ficheiro de teste de cada vez mexe na porta 80.
+// Only one test file at a time touches port 80.
 const releasePort80 = await acquirePort80Lock();
 afterAll(() => releasePort80());
 
-/** A porta 80 pode abrir-se aqui? (Sem privilégios, ou ocupada, os testes dela são saltados.) */
+/** Can port 80 be opened here? (Without privileges, or if taken, its tests are skipped.) */
 const port80Free = await new Promise<boolean>((resolve) => {
   const s = net.createServer();
   s.once('error', () => resolve(false));
@@ -67,10 +70,10 @@ const port80Free = await new Promise<boolean>((resolve) => {
 });
 
 interface TsConfig {
-  /** Erro a lançar em todos os comandos (ex.: ENOENT). */
+  /** Error thrown by every command (e.g. ENOENT). */
   fail?: Error;
   state: Record<string, unknown>;
-  /** O que o `tailscale cert` escreve nos ficheiros. */
+  /** What `tailscale cert` writes to the files. */
   certPair: PemPair | { cert: string; key: string };
   certError?: Error;
 }
@@ -149,7 +152,7 @@ function placeCert(which: 'tailscale' | 'domain', pair: PemPair): void {
 
 const saveAccess = (changes: Partial<AccessSettings>) => ctx.settingsFile.save({ access: changes });
 
-/** Espera que o pedido de certificado em segundo plano acabe. */
+/** Waits for the background certificate request to finish. */
 async function settled(which: 'tailscale' | 'domain'): Promise<AccessStatus> {
   for (let i = 0; i < 500; i++) {
     const s = await ctx.svc.status();
@@ -161,7 +164,7 @@ async function settled(which: 'tailscale' | 'domain'): Promise<AccessStatus> {
 
 const handler: http.RequestListener = (_req, res) => res.end('ola');
 
-/** Pedido HTTPS real a 127.0.0.1 com o nome (SNI) escolhido; devolve o certificado visto. */
+/** Real HTTPS request to 127.0.0.1 with the chosen name (SNI); returns the certificate served. */
 function httpsGet(port: number, servername: string) {
   return new Promise<{ body: string; sans: string }>((resolve, reject) => {
     const req = https.request(
@@ -224,7 +227,7 @@ describe('definições', () => {
       tailscale: false,
     });
     expect(saved.jwtSecret).toBe('x'.repeat(40));
-    // Um serviço novo lê o que ficou guardado.
+    // A new service reads what was saved.
     const again = new AccessService({ settings: ctx.settingsFile, certDir: ctx.dir });
     expect(again.settings.httpsPort).toBe(8443);
   });
@@ -314,7 +317,7 @@ describe('Tailscale', () => {
     const port = await freePort();
     await ctx.svc.setHttpsPort(port);
     await ctx.svc.start(handler);
-    expect((await ctx.svc.status()).https.listening).toBe(false); // ainda sem certificados
+    expect((await ctx.svc.status()).https.listening).toBe(false); // no certificates yet
 
     ctx.svc.enableTailscale();
     const s = await settled('tailscale');
@@ -606,6 +609,87 @@ describe('isRestrictedHost', () => {
   it('é falso quando não há domínio', () => {
     expect(ctx.svc.isRestrictedHost('cloud.exemplo.pt')).toBe(false);
   });
+
+  it('quem vem da internet fica restrito mesmo com outro Host (não se contorna)', () => {
+    saveAccess({ domain: 'cloud.exemplo.pt', domainPublicOnly: true });
+    ctx.svc.localIpv6Prefixes = () => new Set();
+    expect(ctx.svc.isRestrictedHost('1.2.3.4', '203.0.113.9')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('localhost', '::ffff:8.8.8.8')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('localhost', '2001:db8::1')).toBe(true);
+    // Local network and Tailscale: full access via the other names.
+    expect(ctx.svc.isRestrictedHost('192.168.1.10', '192.168.1.50')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', '100.101.2.3')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', 'fd7a:115c:a1e0::1')).toBe(false);
+  });
+
+  it('em casa com IPv6, os aparelhos do mesmo prefixo /64 do servidor têm acesso completo', () => {
+    saveAccess({ domain: 'cloud.exemplo.pt', domainPublicOnly: true });
+    ctx.svc.localIpv6Prefixes = () => new Set(['2001:0db8:0012:0034']);
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:34::abcd')).toBe(false);
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:34:1:2:3:4')).toBe(false);
+    // Any other prefix is the internet.
+    expect(ctx.svc.isRestrictedHost('servidor', '2001:db8:12:35::abcd')).toBe(true);
+    expect(ctx.svc.isRestrictedHost('servidor', '2a00:1450::1')).toBe(true);
+  });
+});
+
+describe('ipv6Prefix64 e serverIpv6Prefixes', () => {
+  it('normaliza o prefixo /64, com e sem ::', () => {
+    expect(ipv6Prefix64('2001:db8:12:34::1')).toBe('2001:0db8:0012:0034');
+    expect(ipv6Prefix64('2001:DB8:12:34:5:6:7:8')).toBe('2001:0db8:0012:0034');
+    expect(ipv6Prefix64('2001:db8::1')).toBe('2001:0db8:0000:0000');
+    expect(ipv6Prefix64('fe80::1%eth0')).toBe('fe80:0000:0000:0000');
+    expect(ipv6Prefix64('192.168.1.1')).toBeNull();
+    expect(ipv6Prefix64('::ffff:8.8.8.8')).toBeNull();
+    expect(ipv6Prefix64('1:2:3')).toBeNull();
+    expect(ipv6Prefix64('zz::1')).toBeNull();
+  });
+
+  it('usa só os IPv6 globais do servidor', () => {
+    const info = (address: string, family: 'IPv4' | 'IPv6', internal = false) =>
+      ({ address, family, internal, netmask: '', mac: '', cidr: null }) as os.NetworkInterfaceInfo;
+    const prefixes = serverIpv6Prefixes({
+      eth0: [
+        info('192.168.1.10', 'IPv4'),
+        info('fe80::1', 'IPv6'),
+        info('2001:db8:12:34::10', 'IPv6'),
+      ],
+      lo: [info('::1', 'IPv6', true)],
+      tailscale0: [info('fd7a:115c:a1e0::5', 'IPv6')],
+    });
+    expect([...prefixes]).toEqual(['2001:0db8:0012:0034']);
+  });
+});
+
+describe('isPrivateAddress', () => {
+  it('distingue a rede local, a própria máquina e a Tailscale da internet', () => {
+    for (const ip of [
+      '10.0.0.1',
+      '127.0.0.1',
+      '172.16.0.1',
+      '172.31.255.1',
+      '192.168.0.2',
+      '169.254.1.1',
+      '100.64.0.1',
+      '100.127.0.1',
+      '::1',
+      'fe80::1',
+      'fd00::1',
+      '::ffff:192.168.1.2',
+    ]) {
+      expect(isPrivateAddress(ip), ip).toBe(true);
+    }
+    for (const ip of [
+      '8.8.8.8',
+      '172.32.0.1',
+      '100.128.0.1',
+      '100.63.0.1',
+      '2001:db8::1',
+      '::ffff:1.1.1.1',
+    ]) {
+      expect(isPrivateAddress(ip), ip).toBe(false);
+    }
+  });
 });
 
 describe('publicUrl', () => {
@@ -661,7 +745,7 @@ describe('renew', () => {
 
   it('não pede nada quando o certificado ainda está longe de expirar', async () => {
     saveAccess({ tailscale: true });
-    placeCert('tailscale', tsPair); // 30 dias; renova com menos de 14
+    placeCert('tailscale', tsPair); // 30 days; renews with fewer than 14 left
     await ctx.svc.renew();
     await settled('tailscale');
     expect(issues()).toBe(0);
@@ -705,7 +789,7 @@ describe('renew', () => {
     const unblock = await block80();
     try {
       saveAccess({ domain: DOMAIN, email: 'a@exemplo.pt' });
-      placeCert('domain', domainPair); // 30 dias: já dentro da janela de 30
+      placeCert('domain', domainPair); // 30 days: already inside the 30-day window
       await ctx.svc.renew(Date.now() + 86_400_000);
       const s = await settled('domain');
       expect(s.domain.state).toBe('error');

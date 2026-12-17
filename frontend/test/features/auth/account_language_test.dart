@@ -7,13 +7,13 @@ import 'package:meu_cloud/l10n/l10n.dart';
 import 'package:meu_cloud/l10n/language_picker.dart';
 import 'package:meu_cloud/l10n/language_settings.dart';
 
-/// "A minha conta": o seletor de língua.
+/// "My account": the language picker.
 void main() {
   const ana = User(id: 2, username: 'ana', role: 'user');
 
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
-  /// A app reage à língua escolhida, como em main.dart.
+  /// The app reacts to the chosen language, as in main.dart.
   Future<void> pump(WidgetTester tester, {LanguageSettings? language}) async {
     await tester.pumpWidget(
       ValueListenableBuilder<String?>(
@@ -65,7 +65,7 @@ void main() {
     await pump(tester, language: LanguageSettings());
     await tester.tap(find.byType(LanguagePicker));
     await tester.pumpAndSettle();
-    expect(find.text('A do dispositivo'), findsNWidgets(2)); // subtítulo + item
+    expect(find.text('A do dispositivo'), findsNWidgets(2)); // subtitle + item
     expect(find.text('Português'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
   });

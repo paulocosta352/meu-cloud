@@ -31,10 +31,10 @@ void main() {
 
   test('a velocidade usa só a janela recente (3 s)', () {
     at(0, 0);
-    at(1000, 100); // início lento (100 B/s)
-    at(5000, 4100); // depois 1000 B/s
+    at(1000, 100); // slow start (100 B/s)
+    at(5000, 4100); // then 1000 B/s
     at(6000, 5100);
-    // As amostras antigas saem da janela: conta só o ritmo recente.
+    // Old samples leave the window: only the recent rate counts.
     expect(stats.bytesPerSecond, 1000);
   });
 

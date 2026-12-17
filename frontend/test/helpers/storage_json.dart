@@ -1,4 +1,4 @@
-/// Resposta de exemplo de GET /storage.
+/// Sample response of GET /storage.
 Map<String, dynamic> storageJson({
   bool admin = false,
   int? cloudQuota,

@@ -13,8 +13,8 @@ import { ROLES, toPublicUser, type PublicUser, type Role, type User } from './us
 
 const usernameRegex = new RegExp(USERNAME_PATTERN);
 
-// Validação simples e prática: algo@algo.algo, sem espaços. A prova real de que o email
-// existe é o código de recuperação chegar lá.
+// Simple, practical validation: something@something.something, no spaces. The real proof that the email
+// exists is the recovery code arriving there.
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const EMAIL_MAX_LENGTH = 254;
 
@@ -22,7 +22,7 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** Lança VALIDATION_ERROR se o email não for válido. */
+/** Throws VALIDATION_ERROR if the email isn't valid. */
 export function validateEmail(email: string): void {
   if (!EMAIL_REGEX.test(email) || email.length > EMAIL_MAX_LENGTH) {
     throw new AppError('VALIDATION_ERROR', {
@@ -35,7 +35,7 @@ export function normalizeUsername(username: string): string {
   return username.trim().toLowerCase();
 }
 
-/** Valida as regras de nome e password. Lança VALIDATION_ERROR com os detalhes. */
+/** Validates username and password rules. Throws VALIDATION_ERROR with the details. */
 export function validateCredentials(username: string, password: string): void {
   const details: FieldIssue[] = [];
   if (!usernameRegex.test(username)) {
@@ -54,7 +54,7 @@ export function validateCredentials(username: string, password: string): void {
   if (details.length > 0) throw new AppError('VALIDATION_ERROR', { details });
 }
 
-/** Regras de negócio sobre utilizadores (gestão pelo admin e pelo CLI). */
+/** Business rules for users (managed by the admin and the CLI). */
 export class UsersService {
   private readonly users: UsersRepository;
   private readonly hasher: PasswordHasher;
@@ -70,7 +70,7 @@ export class UsersService {
     return this.users.list().map(toPublicUser);
   }
 
-  /** Cria um utilizador diretamente (usado pelo CLI para criar o primeiro admin). */
+  /** Creates a user directly (used by the CLI to create the first admin). */
   async create(rawUsername: string, password: string, role: Role = 'user'): Promise<User> {
     const username = normalizeUsername(rawUsername);
     validateCredentials(username, password);
@@ -81,7 +81,7 @@ export class UsersService {
     return this.users.insert({ username, passwordHash, role });
   }
 
-  /** Define uma nova password (CLI: recuperação de conta). Termina as sessões ativas. */
+  /** Sets a new password (CLI: account recovery). Ends active sessions. */
   async resetPassword(rawUsername: string, newPassword: string): Promise<void> {
     const user = this.users.findByUsername(normalizeUsername(rawUsername));
     if (!user) throw new AppError('USER_NOT_FOUND');
@@ -89,7 +89,7 @@ export class UsersService {
     this.users.updatePassword(user.id, await this.hasher.hash(newPassword));
   }
 
-  /** Define o email de um utilizador (CLI: contas criadas antes de haver email). */
+  /** Sets a user's email (CLI: accounts created before email existed). */
   setEmail(rawUsername: string, rawEmail: string): User {
     const user = this.users.findByUsername(normalizeUsername(rawUsername));
     if (!user) throw new AppError('USER_NOT_FOUND');
@@ -101,14 +101,14 @@ export class UsersService {
   }
 
   /**
-   * Remove um utilizador. Por defeito os ficheiros pessoais ficam no disco
-   * (podem ser recuperados); com `deleteFiles` são apagados de vez.
+   * Removes a user. By default personal files stay on disk
+   * (they can be recovered); with `deleteFiles` they're permanently deleted.
    */
   /**
-   * Apaga a PRÓPRIA conta: o registo (os favoritos, links, partilhas e o Lixo pessoal vão
-   * atrás, por ON DELETE CASCADE) e os ficheiros pessoais, de vez. O que pôs no espaço
-   * partilhado fica, porque é de todos. O último admin não se pode apagar: o servidor
-   * ficava sem ninguém para gerir contas e convites.
+   * Deletes the user's OWN account: the record (favorites, links, shares and the personal Trash follow,
+   * via ON DELETE CASCADE) and personal files, permanently. What they put in the shared
+   * space stays, because it belongs to everyone. The last admin can't be deleted: the server
+   * would be left with nobody to manage accounts and invites.
    */
   async deleteOwnAccount(userId: number): Promise<void> {
     const user = this.users.findById(userId);

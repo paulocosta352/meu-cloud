@@ -8,8 +8,8 @@ import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import 'network_repository.dart';
 
-/// "Rede" (admin): tráfego do servidor em tempo real (atualizado a cada segundo) e testes de
-/// velocidade entre a app e o servidor e da internet do servidor.
+/// "Network" (admin): real-time server traffic (updated every second) and speed tests
+/// between the app and the server and of the server's internet connection.
 class NetworkScreen extends StatefulWidget {
   const NetworkScreen({
     super.key,
@@ -250,7 +250,7 @@ class _ResultRow extends StatelessWidget {
   }
 }
 
-/// Duas linhas (recebido e enviado) dos últimos 60 s, à escala do maior valor.
+/// Two lines (received and sent) over the last 60 s, scaled to the largest value.
 class _TrafficChart extends CustomPainter {
   _TrafficChart(this.samples, this.rxColor, this.txColor);
 

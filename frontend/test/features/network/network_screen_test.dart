@@ -37,7 +37,7 @@ void main() {
   });
 
   Future<void> pumpScreen(WidgetTester tester) async {
-    // Ecrã alto: a lista inteira (os dois botões e os erros) fica visível.
+    // Tall screen: the whole list (both buttons and the errors) is visible.
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -186,7 +186,7 @@ void main() {
     testWidgets('mostra "a testar" e depois a descarga e o envio', (
       tester,
     ) async {
-      // Descarga: 10 MB em 1 s = 80 Mbps. Envio: 10 MB em 2 s = 40 Mbps.
+      // Download: 10 MB in 1 s = 80 Mbps. Upload: 10 MB in 2 s = 40 Mbps.
       final start = DateTime.utc(2025, 1, 1);
       final offsets = [0, 1, 1, 3];
       var i = 0;

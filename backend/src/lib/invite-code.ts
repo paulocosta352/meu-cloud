@@ -1,11 +1,11 @@
 import crypto from 'node:crypto';
 
-// Sem 0/O e 1/I/L para não haver confusões ao ditar ou escrever o código.
+// No 0/O or 1/I/L, to avoid confusion when reading out or typing the code.
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const GROUPS = 3;
 const GROUP_SIZE = 4;
 
-/** Gera um código de convite legível, ex.: "K7RM-2XQP-9HTA" (~60 bits de aleatoriedade). */
+/** Generates a readable invite code, e.g. "K7RM-2XQP-9HTA" (~60 bits of randomness). */
 export function generateInviteCode(): string {
   const groups: string[] = [];
   for (let g = 0; g < GROUPS; g++) {
@@ -16,12 +16,12 @@ export function generateInviteCode(): string {
   return groups.join('-');
 }
 
-/** Normaliza o que o utilizador escreveu: maiúsculas, sem espaços nem hífens. */
+/** Normalizes what the user typed: uppercase, no spaces or hyphens. */
 export function normalizeInviteCode(code: string): string {
   return code.toUpperCase().replace(/[^A-Z0-9]/g, '');
 }
 
-/** Hash guardado na base de dados (se a BD for roubada, os códigos não ficam expostos). */
+/** Hash stored in the database (if the DB is stolen, the codes aren't exposed). */
 export function hashInviteCode(code: string): string {
   return crypto.createHash('sha256').update(normalizeInviteCode(code)).digest('hex');
 }

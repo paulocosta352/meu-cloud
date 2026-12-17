@@ -11,7 +11,7 @@ import '../storage/storage_repository.dart';
 import '../../theme/app_theme.dart';
 import 'disks_repository.dart';
 
-/// Espaço útil e avarias aguentadas (as mesmas contas do servidor; é só uma previsão).
+/// Usable space and tolerated failures (same calculation as the server; only an estimate).
 (int usable, int tolerates) estimate(
   String platform,
   PoolLayout layout,
@@ -29,9 +29,9 @@ import 'disks_repository.dart';
   };
 }
 
-/// "Discos" (admin): ver os discos físicos e os conjuntos, e criar um conjunto novo (um
-/// disco, espelho ou paridade) com a ferramenta do próprio sistema. Apaga os discos
-/// escolhidos, por isso tem várias confirmações (e o servidor volta a verificar tudo).
+/// "Disks" (admin): view the physical disks and sets, and create a new set (single
+/// disk, mirror or parity) using the OS's own tooling. Wipes the selected
+/// disks, so it has several confirmations (and the server re-checks everything).
 class DisksScreen extends StatefulWidget {
   const DisksScreen({
     super.key,
@@ -81,7 +81,7 @@ class _DisksScreenState extends State<DisksScreen> {
         _overview = overview;
         _job = job;
         _error = null;
-        // Discos que deixaram de existir ou de estar livres saem da escolha.
+        // Disks that no longer exist or are no longer free are removed from the selection.
         final free = {
           for (final d in overview.disks)
             if (d.blocked == null) d.id,
@@ -108,12 +108,12 @@ class _DisksScreenState extends State<DisksScreen> {
           _load();
         }
       } on ApiException {
-        // tenta no próximo
+        // retry on the next one
       }
     });
   }
 
-  /// Mantém o tipo escolhido se ainda for possível; senão escolhe o mais seguro.
+  /// Keeps the chosen type if still possible; otherwise picks the safest.
   void _fixLayout() {
     final options = availableLayouts(
       _overview?.platform ?? '',
@@ -572,13 +572,13 @@ class _JobCard extends StatelessWidget {
   }
 }
 
-/// O plano: o que vai ser apagado, o espaço útil e os comandos exatos.
+/// The plan: what will be wiped, the usable space and the exact commands.
 class _PlanScreen extends StatelessWidget {
   const _PlanScreen({required this.plan, this.replacing = false});
 
   final PoolPlan plan;
 
-  /// Troca de disco: sem o resumo do espaço útil (o conjunto fica igual).
+  /// Disk replacement: no usable-space summary (the set stays the same).
   final bool replacing;
 
   @override
@@ -646,7 +646,7 @@ class _PlanScreen extends StatelessWidget {
   }
 }
 
-/// Última confirmação: escrever o nome do conjunto e a password do admin.
+/// Final confirmation: type the set name and the admin password.
 class _ConfirmDialog extends StatefulWidget {
   const _ConfirmDialog({required this.name});
 
@@ -672,7 +672,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
     final l = context.l10n;
     final matches = _typed.text.trim() == widget.name;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(l.disksConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -713,7 +713,7 @@ class _ConfirmDialogState extends State<_ConfirmDialog> {
   }
 }
 
-/// Um conjunto: os discos, a reconstrução em curso e "Trocar" em cada disco.
+/// A set: its disks, the rebuild in progress and "Replace" on each disk.
 class PoolScreen extends StatefulWidget {
   const PoolScreen({
     super.key,
@@ -740,7 +740,7 @@ class _PoolScreenState extends State<PoolScreen> {
   void initState() {
     super.initState();
     _load();
-    // Enquanto o ecrã está aberto vai atualizando (a reconstrução demora).
+    // While the screen is open, keep refreshing (the rebuild takes a while).
     _poll = Timer.periodic(widget.pollEvery, (_) => _load());
   }
 
@@ -892,7 +892,7 @@ class _PoolScreenState extends State<PoolScreen> {
   }
 }
 
-/// Escolher o disco novo para a troca (e confirmar que se pode apagar, se tiver dados).
+/// Choose the new disk for the replacement (and confirm it can be wiped, if it has data).
 class _ChooseDiskDialog extends StatefulWidget {
   const _ChooseDiskDialog({required this.member, required this.free});
 

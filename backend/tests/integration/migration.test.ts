@@ -45,7 +45,7 @@ describe('mudar de disco (rotas)', () => {
     expect(state()).toBe(wanted);
   };
 
-  /** Mantém a cópia a decorrer até `release()`. */
+  /** Keeps the copy running until `release()`. */
   const holdCopy = () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));

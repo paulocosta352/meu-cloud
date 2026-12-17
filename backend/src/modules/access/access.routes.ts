@@ -3,9 +3,9 @@ import type { Container } from '../../container.ts';
 import type { AuthGuards } from '../../http/auth-guards.ts';
 
 /**
- * /api/v1/admin/access — acesso de fora de casa (só o admin): estado, Tailscale com HTTPS,
- * domínio público com Let's Encrypt e a porta HTTPS. Os certificados pedem-se em segundo
- * plano: a app vai perguntando o estado.
+ * /api/v1/admin/access — remote access (admin only): status, Tailscale with HTTPS,
+ * public domain with Let's Encrypt, and the HTTPS port. Certificates are requested in the
+ * background: the app polls the status.
  */
 export function accessRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -86,7 +86,7 @@ export function accessRoutes(container: Container, guards: AuthGuards): FastifyP
   };
 }
 
-/** /api/v1/access/public-url — para a app montar os links públicos com o endereço certo. */
+/** /api/v1/access/public-url — so the app builds public links with the right address. */
 export function publicUrlRoute(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     app.get('/public-url', { onRequest: [guards.authenticate] }, async () => ({

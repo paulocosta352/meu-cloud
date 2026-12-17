@@ -1,10 +1,10 @@
 #!/bin/sh
-# Instala o meu-cloud em qualquer Linux com systemd (para quem não usa .deb):
+# Installs meu-cloud on any Linux with systemd (for non-.deb systems):
 #
-#   tar -xzf meu-cloud-<versão>-linux-<arch>.tar.gz
+#   tar -xzf meu-cloud-<version>-linux-<arch>.tar.gz
 #   cd meu-cloud && sudo ./install.sh
 #
-# Para desinstalar: sudo /opt/meu-cloud/uninstall.sh (os teus ficheiros ficam).
+# To uninstall: sudo /opt/meu-cloud/uninstall.sh (your files are kept).
 set -eu
 if [ "$(id -u)" -ne 0 ]; then
   echo "Corre com sudo: sudo ./install.sh"

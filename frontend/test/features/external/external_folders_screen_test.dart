@@ -162,7 +162,7 @@ void main() {
   });
 
   group('juntar uma pasta', () {
-    /// Servidor falso: discos -> subpastas, e o POST cria a pasta.
+    /// Fake server: disks -> subfolders, and POST creates the folder.
     void server({bool failCreate = false}) {
       api.responder = (r) async {
         if (r.path == '/admin/external/browse') {
@@ -223,7 +223,7 @@ void main() {
       expect(find.text('/mnt/d'), findsOneWidget);
       expect(find.text('/mnt/e'), findsOneWidget);
       expect(find.text('400 MB livres de 1000 MB'), findsNWidgets(2));
-      // Ainda não há pasta escolhida.
+      // No folder chosen yet.
       expect(find.text('Usar esta pasta'), findsNothing);
     });
 
@@ -295,7 +295,7 @@ void main() {
         await tester.tap(find.text('Usar esta pasta'));
         await tester.pumpAndSettle();
 
-        // Diálogo com o caminho e o nome sugerido (a última parte do caminho).
+        // Dialog with the path and the suggested name (last part of the path).
         expect(find.byType(AlertDialog), findsOneWidget);
         expect(find.text('/mnt/d/Antigas'), findsOneWidget);
         expect(find.widgetWithText(TextField, 'Antigas'), findsOneWidget);
@@ -314,7 +314,7 @@ void main() {
           'path': '/mnt/d/Antigas',
           'everyone': 'none',
         });
-        // Depois de criar, abre o ecrã da pasta para escolher quem a vê.
+        // After creating, opens the folder screen to choose who can see it.
         expect(find.byType(ExternalFolderScreen), findsOneWidget);
       },
     );
@@ -372,7 +372,7 @@ void main() {
       expect(find.text('Essa pasta já foi juntada'), findsOneWidget);
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.byType(ExternalFolderScreen), findsNothing);
-      // O botão volta a ficar ativo para tentar de novo.
+      // The button is enabled again to retry.
       final button = tester.widget<FilledButton>(
         find.widgetWithText(FilledButton, 'Juntar'),
       );
@@ -389,7 +389,7 @@ void main() {
       folderJson(everyone: everyone, available: available, access: access),
     );
 
-    /// Servidor falso que guarda o estado: PUT atualiza a pasta devolvida.
+    /// Stateful fake server: PUT updates the returned folder.
     void server({
       String everyone = 'none',
       List<Map<String, dynamic>> access = const [],
@@ -516,7 +516,7 @@ void main() {
       final put = sent('PUT').single;
       expect(put.path, '/admin/external/4');
       expect(put.data, {'everyone': 'edit'});
-      // O ecrã passa a mostrar o valor devolvido pelo servidor.
+      // The screen now shows the value returned by the server.
       expect(find.text('Todos podem editar'), findsOneWidget);
     });
 

@@ -45,10 +45,10 @@ void main() {
 
     expect(find.text('Disponível'), findsOneWidget);
     expect(find.text('Pasta no servidor'), findsNothing);
-    expect(find.text('1000 MB'), findsOneWidget); // total do disco
-    expect(find.text('600 MB'), findsOneWidget); // livre
-    expect(find.text('250 MB'), findsOneWidget); // outros
-    expect(find.text('42'), findsOneWidget); // ficheiros na cloud
+    expect(find.text('1000 MB'), findsOneWidget); // disk total
+    expect(find.text('600 MB'), findsOneWidget); // free
+    expect(find.text('250 MB'), findsOneWidget); // other
+    expect(find.text('42'), findsOneWidget); // files in the cloud
     await tester.scrollUntilVisible(find.text('O meu espaço'), 100);
     expect(find.text('50,0 MB · 10 ficheiro(s)'), findsOneWidget);
     expect(find.text('Por utilizador'), findsNothing);
@@ -136,7 +136,7 @@ void main() {
       final put = api.requests.singleWhere((r) => r.method == 'PUT');
       expect(put.path, '/admin/storage/quota');
       expect(put.data, {'quotaBytes': (1.5 * gb).round()});
-      // Volta a carregar o estado depois de guardar.
+      // Reloads the status after saving.
       expect(api.requests.where((r) => r.path == '/storage'), hasLength(2));
     });
 
@@ -146,7 +146,7 @@ void main() {
       api.responder = (_) async => storageJson(admin: true, anaQuota: 2 * gb);
       await pumpAdmin(tester);
       await tester.pumpAndSettle();
-      // Vai até ao fim da lista (o botão da ana é o último).
+      // Scrolls to the end of the list (ana's button is the last one).
       await tester.scrollUntilVisible(
         find.textContaining('Atualizado às'),
         200,
@@ -154,7 +154,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Alterar quota de ana'));
       await tester.pumpAndSettle();
-      // O campo vem preenchido com a quota atual.
+      // The field is prefilled with the current quota.
       expect(find.text('Quota de ana'), findsOneWidget);
       expect(find.widgetWithText(TextField, '2'), findsOneWidget);
       await tester.tap(find.text('Sem limite'));
@@ -307,7 +307,7 @@ void main() {
       await tester.pump();
       expect(find.byType(NetworkScreen), findsOneWidget);
       expect(api.requests.last.path, '/network/traffic');
-      // Sai do ecrã para parar o relógio que atualiza o tráfego.
+      // Leaves the screen to stop the traffic refresh timer.
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -362,7 +362,7 @@ void main() {
       expect(find.byType(ServerSettingsScreen), findsOneWidget);
       expect(find.text('Discos e redundância'), findsOneWidget);
       expect(find.text('Mudar de disco'), findsOneWidget);
-      // Não foram dados: não há atalhos para eles.
+      // Not provided: no shortcuts to them.
       expect(find.text('Saúde dos discos'), findsNothing);
       expect(find.text('Rede'), findsNothing);
     });

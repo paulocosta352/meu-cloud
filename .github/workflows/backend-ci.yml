@@ -1,6 +1,6 @@
-# Integração contínua: a cada push/pull request que mexa no backend,
-# o GitHub verifica tipos, lint, formatação e corre todos os testes
-# em Linux e Windows.
+# Continuous integration: on every push/pull request that touches the backend,
+# GitHub checks types, lint and formatting and runs the full test suite
+# on Linux and Windows.
 name: Backend CI
 
 on:

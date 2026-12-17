@@ -62,7 +62,7 @@ void main() {
         ),
       ),
     );
-    // Com a barra indeterminada há uma animação infinita: não dá para esperar que assente.
+    // The indeterminate bar animates forever: can't wait for it to settle.
     if (settle) {
       await tester.pumpAndSettle();
     } else {
@@ -71,7 +71,7 @@ void main() {
     }
   }
 
-  /// Fecha o ecrã para o temporizador de polling não ficar pendente.
+  /// Closes the screen so the polling timer isn't left pending.
   Future<void> closeScreen(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 200));
@@ -246,7 +246,7 @@ void main() {
 
       expect(find.text('Backup para Disco USB'), findsNothing);
       expect(find.text('Backup terminado'), findsOneWidget);
-      // Depois de acabar recarrega os destinos e deixa de perguntar o estado.
+      // Once done it reloads the destinations and stops polling the status.
       expect(count('GET', '/admin/backup/targets'), 2);
       final statusCalls = count('GET', '/admin/backup/status');
       await tester.pump(const Duration(milliseconds: 300));
@@ -460,7 +460,7 @@ void main() {
         return before(r);
       };
       await openMenu(tester, 'Verificar');
-      // O aviso "A verificar…" é escondido: a mensagem de erro aparece logo.
+      // The "Checking…" notice is hidden: the error message appears right away.
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Já está um backup a decorrer'), findsOneWidget);
@@ -491,7 +491,7 @@ void main() {
       final patch = api.requests.singleWhere((r) => r.method == 'PATCH');
       expect(patch.path, '/admin/backup/targets/1');
       expect(patch.data, {'scheduleHour': 5});
-      // recarrega a lista
+      // reloads the list
       expect(count('GET', '/admin/backup/targets'), 2);
     });
 

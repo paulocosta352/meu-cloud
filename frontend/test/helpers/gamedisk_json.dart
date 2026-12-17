@@ -1,4 +1,4 @@
-/// Um disco de jogos, como o devolve GET /admin/game-disks.
+/// A game disk, as returned by GET /admin/game-disks.
 Map<String, dynamic> gameDiskJson({
   String name = 'jogos',
   String kind = 'zvol',
@@ -16,7 +16,7 @@ Map<String, dynamic> gameDiskJson({
   'connected': connected,
 };
 
-/// Resposta de exemplo de GET /admin/game-disks.
+/// Sample response of GET /admin/game-disks.
 Map<String, dynamic> gameOverviewJson({
   bool supported = true,
   String? reason,

@@ -1,11 +1,11 @@
-# Instaladores do meu-cloud para Windows, Linux e macOS.
+# meu-cloud installers for Windows, Linux and macOS.
 #
-# Corre quando se cria uma versão (git tag v1.0.0 && git push origin v1.0.0) e publica os
-# instaladores na página "Releases" do GitHub. Também se pode correr à mão (Actions → Release
-# → Run workflow): aí os instaladores ficam só como artefactos, sem publicar.
+# Runs when a version is tagged (git tag v1.0.0 && git push origin v1.0.0) and publishes the
+# installers on the GitHub "Releases" page. It can also be run manually (Actions → Release
+# → Run workflow): the installers are then kept only as artifacts, not published.
 #
-# Cada instalador é feito no próprio sistema: as dependências nativas (sharp) e o Node
-# incluído são desse sistema e dessa arquitetura.
+# Each installer is built on its own OS: the native dependencies (sharp) and the bundled
+# Node match that OS and architecture.
 name: Release
 
 on:
@@ -18,7 +18,7 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.1'
-  # WinSW 2.12.0 (o "embrulho" que transforma o Node num serviço do Windows).
+  # WinSW 2.12.0 (the wrapper that turns Node into a Windows service).
   WINSW_URL: https://github.com/winsw/winsw/releases/download/v2.12.0/WinSW-x64.exe
   WINSW_SHA256: 05b82d46ad331cc16bdc00de5c6332c1ef818df8ceefcd49c726553209b3a0da
 
@@ -42,6 +42,22 @@ jobs:
           name: web
           retention-days: 1
           path: frontend/build/web
+      # Software bill of materials (SBOM, Cyber Resilience Act): server npm packages and app
+      # Dart packages, in CycloneDX. Published alongside the installers.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: SBOM (CycloneDX)
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          (cd backend && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+          node packaging/third-party.mjs sbom --backend backend --pubspec-lock frontend/pubspec.lock \
+            --version "$VERSION" --out "meu-cloud-$VERSION-sbom.cdx.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-sbom
+          retention-days: 1
+          path: meu-cloud-*-sbom.cdx.json
 
   package:
     name: ${{ matrix.name }}
@@ -109,17 +125,17 @@ jobs:
             }
             throw 'O servidor não respondeu depois de instalar'
           }
-          # 1) Instalar sem janelas: o serviço tem de arrancar sozinho e o assistente responder.
+          # 1) Silent install: the service must start on its own and the setup assistant must respond.
           Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait
           Wait-Server
           if ((Get-Service MeuCloud).Status -ne 'Running') { throw 'Serviço meu-cloud parado' }
           if (-not (Test-Path 'C:\ProgramData\MeuCloud\config\setup-code.txt')) { throw 'Sem setup-code.txt' }
           $page = Invoke-WebRequest http://127.0.0.1:3000/ -UseBasicParsing
           if ($page.Content -notmatch '<html') { throw 'A app web não abriu' }
-          # 2) Instalar por cima (atualização): continua a funcionar.
+          # 2) Install over it (upgrade): still works.
           Start-Process $setup '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-' -Wait
           Wait-Server
-          # 3) Desinstalar: o serviço sai, as definições ficam.
+          # 3) Uninstall: the service is removed, the settings are kept.
           Start-Process 'C:\Program Files\MeuCloud\unins000.exe' '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
           for ($i = 0; $i -lt 30 -and (Get-Service MeuCloud -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
           if (Get-Service MeuCloud -ErrorAction SilentlyContinue) { throw 'O serviço ficou depois de desinstalar' }
@@ -133,7 +149,7 @@ jobs:
         run: |
           V="${{ steps.v.outputs.version }}"
           sh packaging/linux/build-deb.sh dist/meu-cloud "$V" "${{ matrix.deb }}" "dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
-          # .tar.gz para as outras distribuições: o pacote + install.sh/uninstall.sh.
+          # .tar.gz for other distributions: the bundle + install.sh/uninstall.sh.
           mkdir -p dist/meu-cloud/packaging
           cp packaging/linux/meu-cloud.service packaging/linux/after-install.sh packaging/linux/before-remove.sh dist/meu-cloud/packaging/
           cp packaging/linux/install.sh packaging/linux/uninstall.sh dist/meu-cloud/
@@ -153,21 +169,21 @@ jobs:
             done
             echo "O servidor não respondeu"; sudo journalctl -u meu-cloud --no-pager | tail -50; exit 1
           }
-          # 1) .deb: instala, o serviço arranca, o código fica no ficheiro, a app web abre.
+          # 1) .deb: installs, the service starts, the code is written to the file, the web app loads.
           sudo apt-get install -y "./dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
           wait_server
           systemctl is-active --quiet meu-cloud
           sudo test -s /etc/meu-cloud/setup-code.txt
           test "$(sudo stat -c %a /etc/meu-cloud)" = 700
           curl -fs http://127.0.0.1:3000/ | grep -qi '<html'
-          # 2) Instalar por cima (atualização).
+          # 2) Install over it (upgrade).
           sudo apt-get install -y --reinstall "./dist/meu-cloud_${V}_${{ matrix.deb }}.deb"
           wait_server
-          # 3) Desinstalar: o serviço sai, as definições ficam.
+          # 3) Uninstall: the service is removed, the settings are kept.
           sudo apt-get remove -y meu-cloud
           if systemctl is-active --quiet meu-cloud; then echo "O serviço ficou ativo depois de remover"; exit 1; fi
           sudo test -d /etc/meu-cloud
-          # 4) .tar.gz com install.sh (outras distribuições) e uninstall.sh.
+          # 4) .tar.gz with install.sh (other distributions) and uninstall.sh.
           T=$(mktemp -d)
           tar -xzf "dist/meu-cloud-${V}-linux-${{ matrix.deb }}.tar.gz" -C "$T"
           sudo "$T/meu-cloud/install.sh"
@@ -200,16 +216,16 @@ jobs:
             done
             echo "O servidor não respondeu"; sudo tail -50 /Library/Logs/MeuCloud/meu-cloud.log || true; exit 1
           }
-          # 1) Instalar: o LaunchDaemon arranca, o código fica no ficheiro, a app web abre.
+          # 1) Install: the LaunchDaemon starts, the code is written to the file, the web app loads.
           sudo installer -pkg "$PKG" -target /
           wait_server
           sudo launchctl print system/pt.meucloud.server >/dev/null
           sudo test -s "$CONFIG/setup-code.txt"
           curl -fs http://127.0.0.1:3000/ | grep -qi '<html'
-          # 2) Instalar por cima (atualização).
+          # 2) Install over it (upgrade).
           sudo installer -pkg "$PKG" -target /
           wait_server
-          # 3) Desinstalar: o serviço sai, as definições ficam.
+          # 3) Uninstall: the service is removed, the settings are kept.
           sudo /usr/local/meu-cloud/uninstall.sh
           if sudo launchctl print system/pt.meucloud.server >/dev/null 2>&1; then echo "O serviço ficou depois de desinstalar"; exit 1; fi
           test ! -d /usr/local/meu-cloud
@@ -229,9 +245,9 @@ jobs:
 
   publish:
     name: Publicar a versão
-    # Publica mesmo que falte uma plataforma (ex.: o GitHub sem Mac ARM livre): o latest.json só
-    # lista as que têm instalador, e essas máquinas apenas não veem a atualização. O job falha se
-    # não houver nenhum instalador (o manifesto recusa).
+    # Publishes even if a platform is missing (e.g. no free ARM Mac runner on GitHub): latest.json only
+    # lists those with an installer, and the other machines simply don't see the update. The job fails if
+    # there are no installers at all (the manifest refuses).
     if: always() && startsWith(github.ref, 'refs/tags/v') && needs.package.result != 'skipped'
     needs: package
     runs-on: ubuntu-latest
@@ -254,10 +270,10 @@ jobs:
           files: out/*
           generate_release_notes: true
 
-      # Atualizações: o repositório do código é privado, por isso os instaladores e o manifesto
-      # assinado vão também para um repositório PÚBLICO só de instaladores. Os servidores instalados
-      # leem .../releases/latest/download/latest.json (sem token) e confirmam a assinatura Ed25519
-      # com a chave pública embutida (backend). Chave privada: segredo UPDATE_SIGNING_KEY.
+      # Updates: the installers and the signed manifest are also published to a PUBLIC
+      # installers-only repository. Installed servers
+      # read .../releases/latest/download/latest.json (no token) and verify the Ed25519 signature
+      # with the embedded public key (backend). Private key: the UPDATE_SIGNING_KEY secret.
       - uses: actions/checkout@v4
         with:
           path: src

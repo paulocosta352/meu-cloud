@@ -6,22 +6,22 @@ import { AppError } from '../../errors/app-error.ts';
 import type { FileToServe } from './files.service.ts';
 import { loadSharp, type Sharp } from './sharp-loader.ts';
 
-/** Tamanhos permitidos (px do lado maior); a app pede o que precisa para a vista atual. */
+/** Allowed sizes (px of the longer side); the app requests what the current view needs. */
 export const THUMBNAIL_SIZES = [128, 256, 512] as const;
 export type ThumbnailSize = (typeof THUMBNAIL_SIZES)[number];
 
-/** Quantas miniaturas se geram ao mesmo tempo (uma pasta com 500 fotos não pode parar o servidor). */
+/** How many thumbnails are generated concurrently (a folder with 500 photos can't stall the server). */
 const MAX_CONCURRENT = 3;
 
 /**
- * Miniaturas de fotos (sharp) e de vídeos (primeiro segundo, com ffmpeg).
+ * Thumbnails for photos (sharp) and videos (first second, with ffmpeg).
  *
- * O sharp carrega-se só na 1.ª miniatura e só se funcionar neste processador (ver
- * sharp-loader.ts): num processador sem SSE4.2 o servidor arranca na mesma, sem miniaturas.
+ * sharp is loaded only on the 1st thumbnail and only if it works on this CPU (see
+ * sharp-loader.ts): on a CPU without SSE4.2 the server still starts, without thumbnails.
  *
- * Ficam em cache em disco (<storage>/system/thumbnails). A chave inclui o caminho, o
- * tamanho do ficheiro e a data de modificação: se o ficheiro mudar, a miniatura antiga
- * simplesmente deixa de ser usada.
+ * Cached on disk (<storage>/system/thumbnails). The key includes the path, the
+ * file size and the modification time: if the file changes, the old thumbnail
+ * simply stops being used.
  */
 export class ThumbnailService {
   private readonly cacheDir: string;
@@ -45,7 +45,7 @@ export class ThumbnailService {
     return mimeType.startsWith('image/') || mimeType.startsWith('video/');
   }
 
-  /** Miniatura WebP de [file]. Lança PREVIEW_UNAVAILABLE se não for possível. */
+  /** WebP thumbnail of [file]. Throws PREVIEW_UNAVAILABLE if not possible. */
   async thumbnail(file: FileToServe, size: ThumbnailSize): Promise<Buffer> {
     if (!ThumbnailService.canPreview(file.mimeType)) throw new AppError('PREVIEW_UNAVAILABLE');
 
@@ -65,23 +65,23 @@ export class ThumbnailService {
 
   private async generate(file: FileToServe, size: number): Promise<Buffer> {
     const sharp = await this.getSharp();
-    if (!sharp) throw new AppError('PREVIEW_UNAVAILABLE'); // processador sem suporte
+    if (!sharp) throw new AppError('PREVIEW_UNAVAILABLE'); // unsupported CPU
     try {
       const source = file.mimeType.startsWith('video/')
         ? await this.videoFrame(file.absolutePath)
         : file.absolutePath;
       return await sharp(source, { failOn: 'none' })
-        .rotate() // respeita a orientação EXIF das fotos do telemóvel
+        .rotate() // honors the EXIF orientation of phone photos
         .resize(size, size, { fit: 'inside', withoutEnlargement: true })
         .webp({ quality: 70 })
         .toBuffer();
     } catch (err) {
       if (err instanceof AppError) throw err;
-      throw new AppError('PREVIEW_UNAVAILABLE'); // formato não suportado ou ficheiro danificado
+      throw new AppError('PREVIEW_UNAVAILABLE'); // unsupported format or damaged file
     }
   }
 
-  /** Extrai uma imagem do vídeo (aos 1 s; se for mais curto, a primeira). */
+  /** Extracts a frame from the video (at 1 s; if shorter, the first one). */
   private async videoFrame(file: string): Promise<Buffer> {
     if (!this.ffmpegPath) throw new AppError('PREVIEW_UNAVAILABLE');
     const at1s = await this.ffmpeg(['-ss', '1', '-i', file]);
@@ -109,7 +109,7 @@ export class ThumbnailService {
       const chunks: Buffer[] = [];
       child.stdout.on('data', (c: Buffer) => chunks.push(c));
       child.on('error', (err: NodeJS.ErrnoException) => {
-        // ffmpeg não instalado: deixa de tentar (os vídeos ficam só com ícone).
+        // ffmpeg not installed: stop trying (videos just get an icon).
         if (err.code === 'ENOENT') this.ffmpegPath = undefined;
         reject(new AppError('PREVIEW_UNAVAILABLE'));
       });
@@ -117,7 +117,7 @@ export class ThumbnailService {
     });
   }
 
-  /** Limita quantas gerações correm em paralelo; as outras esperam a vez. */
+  /** Limits how many generations run in parallel; the rest wait their turn. */
   private async limited<T>(task: () => Promise<T>): Promise<T> {
     if (this.running >= MAX_CONCURRENT) {
       await new Promise<void>((resolve) => this.queue.push(resolve));

@@ -11,8 +11,8 @@ import 'analysis_models.dart';
 import '../../core/ui/action_lock.dart';
 import '../../theme/app_theme.dart';
 
-/// "Análise de espaço": o que ocupa mais, por tipo, os maiores e os mais antigos, e os
-/// ficheiros duplicados (com "manter um e apagar os outros").
+/// "Space analysis": what takes up the most, by type, the largest and the oldest, and
+/// duplicate files (with "keep one and delete the rest").
 class SpaceAnalysisScreen extends StatefulWidget {
   const SpaceAnalysisScreen({
     super.key,
@@ -23,14 +23,14 @@ class SpaceAnalysisScreen extends StatefulWidget {
     this.pollEvery = const Duration(seconds: 1),
   });
 
-  /// Repositório já no sítio certo (espaço, pasta partilhada ou pasta de disco).
+  /// Repository already pointed at the right place (space, shared folder or disk folder).
   final FilesRepository files;
   final Space space;
 
-  /// Pasta de disco: apagar é definitivo (não há Lixo).
+  /// Disk folder: deleting is permanent (no Trash).
   final bool permanentDelete;
 
-  /// Pasta só para ver: não se apaga nada.
+  /// Read-only folder: nothing gets deleted.
   final bool readOnly;
   final Duration pollEvery;
 
@@ -44,11 +44,11 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
   String? _error;
   Timer? _timer;
 
-  /// Pastas abertas no "o que ocupa mais" (vazio = raiz).
+  /// Folders opened in "what takes up the most" (empty = root).
   final _folderPath = <String>[];
   List<FolderUsage>? _folders;
 
-  /// Caminhos já apagados nesta sessão (saem das listas sem voltar a analisar).
+  /// Paths deleted in this session (removed from the lists without re-analysing).
   final _deleted = <String>{};
 
   @override
@@ -66,7 +66,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
   Future<void> _load() async {
     try {
       var status = await widget.files.analysis(widget.space);
-      // Primeira vez: começa logo.
+      // First time: start right away.
       if (status.state == 'idle') {
         status = await widget.files.startAnalysis(widget.space);
       }
@@ -139,7 +139,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
     _loadFolders();
   }
 
-  /// Apaga [paths] (para o Lixo, ou de vez numa pasta de disco) depois de confirmar.
+  /// Deletes [paths] (to the Trash, or permanently in a disk folder) after confirming.
   Future<void> _delete(List<String> paths) => runLocked('delete', () async {
     if (paths.isEmpty) return;
     final l = context.l10n;
@@ -199,7 +199,7 @@ class _SpaceAnalysisScreenState extends State<SpaceAnalysisScreen>
             : const CircularProgressIndicator(),
       );
     } else if (status.running && _error != null) {
-      // Erro a meio da análise: mostra-o (o botão de refresh fica ativo).
+      // Error mid-analysis: show it (the refresh button stays enabled).
       body = Center(
         child: Padding(padding: const EdgeInsets.all(24), child: Text(_error!)),
       );

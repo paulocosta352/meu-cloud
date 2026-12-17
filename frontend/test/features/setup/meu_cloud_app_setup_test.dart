@@ -20,7 +20,7 @@ void main() {
 
   setUp(() => api = FakeApiClient());
 
-  /// A app segue a língua do dispositivo: fixa-se o português.
+  /// The app follows the device language: Portuguese is pinned.
   void usePortuguese(WidgetTester tester) {
     tester.platformDispatcher.localesTestValue = const [Locale('pt')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);

@@ -128,7 +128,7 @@ void main() {
         });
         expect(find.text('http://fake/r/1.abc'), findsOneWidget);
         expect(find.textContaining('Desativas o link'), findsOneWidget);
-        // Já não mostra o formulário.
+        // The form is no longer shown.
         expect(find.byType(TextField), findsNothing);
       },
     );
@@ -283,7 +283,7 @@ void main() {
       expect(find.text('Pessoal/Casamento · expirado'), findsOneWidget);
       expect(tester.widget<ListTile>(find.byType(ListTile)).enabled, isFalse);
       expect(find.byTooltip('Copiar link'), findsNothing);
-      // Mas ainda se pode desativar.
+      // But it can still be disabled.
       expect(find.byTooltip('Desativar'), findsOneWidget);
     });
 
@@ -319,7 +319,7 @@ void main() {
         find.textContaining('O link de "Fotos" deixa de funcionar'),
         findsOneWidget,
       );
-      // Ainda não apagou.
+      // Not deleted yet.
       expect(api.requests.where((r) => r.method == 'DELETE'), isEmpty);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Desativar'));
@@ -487,7 +487,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Password errada'), findsNothing);
       expect(find.text('Escolher ficheiros e enviar'), findsOneWidget);
-      // Depois de desbloquear, a informação foi pedida com o acesso.
+      // After unlocking, the info was requested with the access token.
       expect(api.requests.last.query, {'access': 'ACESSO'});
     });
 
@@ -621,7 +621,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sem espaço no destino'), findsOneWidget);
         expect(find.textContaining('recebido(s)'), findsNothing);
-        // Volta a poder enviar.
+        // Can upload again.
         expect(find.text('Escolher ficheiros e enviar'), findsOneWidget);
         expect(find.byType(LinearProgressIndicator), findsNothing);
       },

@@ -47,7 +47,7 @@ describe('administração (convites e utilizadores)', () => {
       const list = await t.app.inject({ url: `${API}/invites`, headers: admin.auth });
       const listed = list.json().invites;
       expect(listed).toHaveLength(1);
-      expect(listed[0]).not.toHaveProperty('code'); // o código nunca volta a aparecer
+      expect(listed[0]).not.toHaveProperty('code'); // the code is never shown again
 
       const revoked = await t.app.inject({
         method: 'DELETE',
@@ -60,6 +60,7 @@ describe('administração (convites e utilizadores)', () => {
         method: 'POST',
         url: `${API}/auth/register`,
         payload: {
+          acceptTerms: true,
           inviteCode: invite.code,
           username: 'rui',
           email: 'rui@exemplo.pt',
@@ -75,6 +76,7 @@ describe('administração (convites e utilizadores)', () => {
         method: 'POST',
         url: `${API}/auth/register`,
         payload: {
+          acceptTerms: true,
           inviteCode: code,
           username: 'rui',
           email: 'rui@exemplo.pt',

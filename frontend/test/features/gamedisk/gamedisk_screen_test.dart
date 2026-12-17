@@ -171,7 +171,7 @@ void main() {
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('500'), findsOneWidget);
       expect(find.textContaining('Conjunto ZFS "tank"'), findsOneWidget);
-      // com conjunto escolhido não há campo da pasta
+      // with a set chosen there is no folder field
       expect(find.text('/srv/jogos'), findsNothing);
     });
 
@@ -240,7 +240,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Já existe um disco com esse nome'), findsOneWidget);
       expect(find.text('Disco criado: liga-o no PC'), findsNothing);
-      // o botão volta a ficar utilizável
+      // the button is usable again
       expect(find.text('Criar'), findsOneWidget);
     });
 

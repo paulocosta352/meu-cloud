@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Como juntar os discos.
+/// How to combine the disks.
 enum PoolLayout { single, mirror, parity, parity2 }
 
 PoolLayout _layout(Object? v) => PoolLayout.values.firstWhere(
@@ -8,7 +8,7 @@ PoolLayout _layout(Object? v) => PoolLayout.values.firstWhere(
   orElse: () => PoolLayout.single,
 );
 
-/// Uma partição que já existe num disco.
+/// A partition that already exists on a disk.
 class DiskPartition {
   const DiskPartition(
     this.name,
@@ -25,7 +25,7 @@ class DiskPartition {
   final String? mount;
 }
 
-/// Um disco físico do servidor.
+/// A physical disk on the server.
 class PhysicalDisk {
   const PhysicalDisk({
     required this.id,
@@ -64,16 +64,16 @@ class PhysicalDisk {
   final String? serial;
   final int sizeBytes;
 
-  /// hdd, ssd, nvme, usb ou unknown.
+  /// hdd, ssd, nvme, usb or unknown.
   final String kind;
   final List<DiskPartition> partitions;
   final bool hasData;
 
-  /// system, mounted, pool ou unsupported: o disco nunca se pode escolher.
+  /// system, mounted, pool or unsupported: the disk can never be selected.
   final String? blocked;
 }
 
-/// Um conjunto de discos que já existe.
+/// An existing disk set.
 class ExistingPool {
   const ExistingPool(this.name, this.health, this.sizeBytes, this.mount);
 
@@ -112,7 +112,7 @@ class DisksOverview {
     ],
   );
 
-  /// linux, win32 ou darwin.
+  /// linux, win32 or darwin.
   final String platform;
   final bool privileged;
   final String? missingTool;
@@ -120,7 +120,7 @@ class DisksOverview {
   final List<ExistingPool> pools;
 }
 
-/// Os tipos possíveis para [count] discos (as mesmas regras do servidor).
+/// The possible types for [count] disks (same rules as the server).
 List<PoolLayout> availableLayouts(String platform, int count) => [
   if (count == 1) PoolLayout.single,
   if (count >= 2) PoolLayout.mirror,
@@ -129,7 +129,7 @@ List<PoolLayout> availableLayouts(String platform, int count) => [
   if (count >= 4 && platform == 'linux') PoolLayout.parity2,
 ];
 
-/// O plano devolvido pelo servidor (ainda não apagou nada).
+/// The plan returned by the server (nothing deleted yet).
 class PoolPlan {
   const PoolPlan({
     required this.planId,
@@ -166,7 +166,7 @@ class PoolPlan {
   final String? mount;
 }
 
-/// Um passo já corrido da criação.
+/// A completed step of the creation.
 class PoolLogEntry {
   const PoolLogEntry(this.label, this.command, this.ok, this.output);
 
@@ -176,7 +176,7 @@ class PoolLogEntry {
   final String output;
 }
 
-/// A criação de um conjunto (a decorrer ou acabada).
+/// Creation of a set (in progress or finished).
 class PoolJob {
   const PoolJob({
     required this.state,
@@ -203,7 +203,7 @@ class PoolJob {
     error: j['error'] as String?,
   );
 
-  /// running, done ou error.
+  /// running, done or error.
   final String state;
   final String name;
   final List<PoolLogEntry> log;
@@ -214,7 +214,7 @@ class PoolJob {
   bool get done => state == 'done';
 }
 
-/// Discos e redundância (só o admin).
+/// Disks and redundancy (admin only).
 class DisksRepository {
   DisksRepository(this._api);
 
@@ -264,15 +264,15 @@ class DisksRepository {
 
   Future<void> dismiss() => _api.post('$_base/job/dismiss');
 
-  /// Passa o meu-cloud para o conjunto novo (começa a mudança de disco).
+  /// Moves meu-cloud to the new set (starts the disk migration).
   Future<void> useForStorage() => _api.post('$_base/job/use');
 
-  /// Os discos de um conjunto e a reconstrução em curso.
+  /// The disks of a set and the rebuild in progress.
   Future<PoolDetail> poolDetail(String name) async => PoolDetail.fromJson(
     await _api.get('$_base/pools/${Uri.encodeComponent(name)}'),
   );
 
-  /// Plano para trocar [member] por [newDiskId] (depois, `create` como na criação).
+  /// Plan to replace [member] with [newDiskId] (then `create`, as when creating).
   Future<PoolPlan> planReplace({
     required String pool,
     required String member,
@@ -286,7 +286,7 @@ class DisksRepository {
   );
 }
 
-/// Um disco dentro de um conjunto.
+/// A disk within a set.
 class PoolMember {
   const PoolMember(this.id, this.name, this.state, this.ok);
 
@@ -296,7 +296,7 @@ class PoolMember {
   final bool ok;
 }
 
-/// O estado de um conjunto: os discos e a reconstrução.
+/// The state of a set: the disks and the rebuild.
 class PoolDetail {
   const PoolDetail({
     required this.name,

@@ -1,14 +1,14 @@
 import bcrypt from 'bcryptjs';
 
-/** Regras de nomes e passwords (usadas pelos schemas HTTP e pelos serviços). */
+/** Username and password rules (used by the HTTP schemas and the services). */
 export const USERNAME_PATTERN = '^[a-z0-9_-]{3,32}$';
 export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 72; // limite do bcrypt
+export const PASSWORD_MAX_LENGTH = 72; // bcrypt limit
 
-/** Gera e verifica hashes de passwords (bcrypt). */
+/** Generates and verifies password hashes (bcrypt). */
 export class PasswordHasher {
   private readonly rounds: number;
-  /** Hash "falso" para comparar quando o utilizador não existe (tempo de resposta igual). */
+  /** "Dummy" hash to compare against when the user doesn't exist (same response time). */
   private readonly dummyHash: string;
 
   constructor(rounds: number) {
@@ -21,9 +21,9 @@ export class PasswordHasher {
   }
 
   /**
-   * Compara uma password com um hash. Se `hash` for undefined (utilizador inexistente),
-   * compara na mesma com um hash falso: assim um atacante não consegue descobrir que
-   * nomes existem só pelo tempo que a resposta demora.
+   * Compares a password with a hash. If `hash` is undefined (nonexistent user),
+   * it still compares against a dummy hash: that way an attacker can't tell which
+   * usernames exist just from how long the response takes.
    */
   async verify(password: string, hash: string | undefined): Promise<boolean> {
     const ok = await bcrypt.compare(password, hash ?? this.dummyHash);

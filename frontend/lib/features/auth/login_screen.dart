@@ -20,17 +20,17 @@ class LoginScreen extends StatefulWidget {
     this.onServerReady,
   });
 
-  /// Chamado depois de ligar ao servidor (telemóvel). Devolve `true` se o servidor ainda
-  /// não está configurado e a app abriu o assistente (o login não continua).
+  /// Called after connecting to the server (mobile). Returns `true` if the server is not
+  /// set up yet and the app opened the setup wizard (login does not continue).
   final Future<bool> Function()? onServerReady;
 
   final AuthRepository auth;
 
-  /// Se definido, mostra o seletor de língua.
+  /// If set, shows the language picker.
   final LanguageSettings? language;
 
-  /// Se definido, mostra o campo "Servidor" (telemóvel). Na web é `null`:
-  /// a API é o próprio servidor que serviu a página.
+  /// If set, shows the "Server" field (mobile). On the web it is `null`:
+  /// the API is the same server that served the page.
   final ServerSettings? server;
   final void Function(User user) onLoggedIn;
 
@@ -47,7 +47,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _showPassword = false;
   String? _error;
 
-  /// Liga-se ao servidor escrito no campo. Devolve `false` (e mostra o erro) se falhar.
+  /// Connects to the server typed in the field. Returns `false` (and shows the error) on failure.
   Future<bool> _connectServer() async {
     final server = widget.server;
     if (server == null) return true;
@@ -71,8 +71,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _register() =>
       _openAuthScreen((_) => RegisterScreen(auth: widget.auth));
 
-  /// Abre "Esqueci-me" ou "Criar conta" (primeiro liga ao servidor, se for
-  /// preciso). Se o ecrã devolver um utilizador, já tem sessão: entra na app.
+  /// Opens "Forgot password" or "Create account" (connecting to the server first, if
+  /// needed). If the screen returns a user, they are signed in: enter the app.
   Future<void> _openAuthScreen(WidgetBuilder builder) async {
     if (widget.server != null) {
       if (ServerSettings.normalize(_server.text) == null) {
@@ -117,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
     } on ApiException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      // Ex.: falha ao guardar a sessão no dispositivo. Nunca falhar em silêncio.
+      // E.g. failure to store the session on the device. Never fail silently.
       setState(() => _error = context.l10n.loginFailed(friendlyError(e)));
     } finally {
       if (mounted) setState(() => _loading = false);

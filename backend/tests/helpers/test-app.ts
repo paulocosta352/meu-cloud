@@ -21,13 +21,13 @@ import { StorageLayout } from '../../src/storage/storage-layout.ts';
 
 export const API = '/api/v1';
 export const DEFAULT_PASSWORD = 'password-de-teste';
-/** Parâmetros do scrypt leves, só para os testes do backup. */
+/** Lightweight scrypt parameters, for backup tests only. */
 export const LIGHT_KDF = { N: 1024, r: 8, p: 1 } as const;
 
 export interface TestUser {
   user: User;
   token: string;
-  /** Cabeçalhos prontos a usar: { authorization: 'Bearer ...' } */
+  /** Ready-to-use headers: { authorization: 'Bearer ...' } */
   auth: { authorization: string };
 }
 
@@ -35,34 +35,34 @@ export interface TestContext {
   app: FastifyInstance;
   container: Container;
   storageDir: string;
-  /** Emails "enviados" durante o teste. */
+  /** Emails "sent" during the test. */
   mailer: FakeMailer;
-  /** Discos e pools "lidos" pela saúde dos discos (inventados; mudar à vontade). */
+  /** Disks and pools "read" by disk health (made up; change freely). */
   probes: FakeHealthProbes;
   createUser(username: string, role?: Role, password?: string): Promise<TestUser>;
   close(): Promise<void>;
 }
 
 /**
- * Cria uma app isolada para um teste: pasta de armazenamento temporária e
- * base de dados em memória. Nada toca nos teus ficheiros reais.
+ * Creates an isolated app for a test: temporary storage folder and
+ * in-memory database. Nothing touches your real files.
  */
 export async function createTestApp(
   overrides: Partial<AppConfig> = {},
   options: {
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
-    /** Tailscale e Let's Encrypt a fingir; por defeito: Tailscale "não instalada". */
+    /** Fake Tailscale and Let's Encrypt; default: Tailscale "not installed". */
     access?: { tailscale?: Tailscale; acme?: AcmeIssuer };
-    /** Limite do cofre (por defeito o de produção, 4 GB). */
+    /** Vault limit (defaults to the production value, 4 GB). */
     vaultMaxBytes?: number;
-    /** Discos a fingir; por defeito qualquer comando falha e o servidor não é admin. */
+    /** Fake disks; by default every command fails and the server is not admin. */
     disks?: {
       runner?: DisksRunner;
       platform?: NodeJS.Platform;
       privileged?: () => Promise<boolean>;
       byIdDir?: string;
     };
-    /** Disco de jogos a fingir; por defeito qualquer comando falha e o servidor não é admin. */
+    /** Fake game disk; by default every command fails and the server is not admin. */
     gameDisk?: {
       runner?: DisksRunner;
       platform?: NodeJS.Platform;
@@ -90,13 +90,13 @@ export async function createTestApp(
     trashRetentionHours: 2,
     versionsKeep: 10,
     versionsDays: 30,
-    healthCheckMinutes: 0, // sem verificações automáticas nos testes
-    bcryptRounds: 4, // rápido nos testes; em produção é 12
+    healthCheckMinutes: 0, // no automatic checks in tests
+    bcryptRounds: 4, // fast in tests; 12 in production
     smtp: undefined,
     mailFrom: 'Meu Cloud <teste@meu-cloud.local>',
-    webDir: path.join(storageDir, 'sem-interface-web'), // os testes da API não servem o site
-    ffmpegPath: undefined, // sem miniaturas de vídeo nos testes
-    tesseractPath: 'meu-cloud-sem-tesseract', // sem OCR nos testes
+    webDir: path.join(storageDir, 'sem-interface-web'), // API tests don't serve the website
+    ffmpegPath: undefined, // no video thumbnails in tests
+    tesseractPath: 'meu-cloud-sem-tesseract', // no OCR in tests
     ...overrides,
   };
 
@@ -106,9 +106,9 @@ export async function createTestApp(
   const container = createContainer(config, {
     mailer,
     healthProbes: probes,
-    // scrypt leve: com o valor de produção cada teste de backup demoraria segundos.
+    // Lightweight scrypt: with production values each backup test would take seconds.
     backup: { kdf: LIGHT_KDF, ...options.backup },
-    // Nenhum teste corre o `tailscale` verdadeiro nem fala com a Let's Encrypt.
+    // No test runs the real `tailscale` or talks to Let's Encrypt.
     access: {
       tailscale: new Tailscale(async () => {
         throw Object.assign(new Error('tailscale: não existe nos testes'), { code: 'ENOENT' });
@@ -121,8 +121,8 @@ export async function createTestApp(
       ...options.access,
     },
     vaultMaxBytes: options.vaultMaxBytes,
-    // SEGURANÇA: nenhum teste corre comandos de discos verdadeiros (lsblk, zpool, diskutil,
-    // Clear-Disk...). Por defeito qualquer comando falha.
+    // SAFETY: no test runs real disk commands (lsblk, zpool, diskutil,
+    // Clear-Disk...). By default every command fails.
     disks: {
       runner: async (cmd) => {
         throw Object.assign(new Error(`${cmd}: comandos de discos não correm nos testes`), {
@@ -133,7 +133,7 @@ export async function createTestApp(
       byIdDir: path.join(storageDir, 'sem-by-id'),
       ...options.disks,
     },
-    // SEGURANÇA: o disco de jogos também nunca corre targetcli/zfs verdadeiros nos testes.
+    // SAFETY: the game disk never runs real targetcli/zfs in tests either.
     gameDisk: {
       runner: async (cmd) => {
         throw Object.assign(new Error(`${cmd}: não corre nos testes`), { code: 'ENOENT' });
@@ -165,7 +165,7 @@ export async function createTestApp(
   };
 }
 
-/** Mailer de teste: guarda os emails em memória em vez de os enviar. */
+/** Test mailer: keeps emails in memory instead of sending them. */
 export class FakeMailer implements Mailer {
   readonly sent: EmailMessage[] = [];
 
@@ -174,7 +174,7 @@ export class FakeMailer implements Mailer {
   }
 }
 
-/** Leituras dos discos inventadas: os testes nunca leem os discos da máquina. */
+/** Made-up disk readings: tests never read the machine's disks. */
 export class FakeHealthProbes implements HealthProbes {
   source: DiskSource = null;
   diskList: DiskHealth[] = [];

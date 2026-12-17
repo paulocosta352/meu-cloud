@@ -49,10 +49,10 @@ import { StorageLayout } from './storage/storage-layout.ts';
 import { UsageTracker } from './storage/usage-tracker.ts';
 
 /**
- * "Contentor" de dependências: cria todas as peças da aplicação e liga-as entre si.
- * Cada classe recebe aquilo de que precisa no construtor (injeção de dependências),
- * o que torna fácil testá-las isoladamente e trocar peças no futuro.
- * É partilhado pelo servidor HTTP e pelo CLI.
+ * Dependency "container": creates every part of the application and wires them together.
+ * Each class receives what it needs through its constructor (dependency injection),
+ * which makes them easy to test in isolation and to swap out in the future.
+ * Shared by the HTTP server and the CLI.
  */
 export interface Container {
   config: AppConfig;
@@ -97,16 +97,16 @@ export function createContainer(
   overrides: {
     mailer?: Mailer;
     healthProbes?: HealthProbes;
-    /** Testes: limite pequeno do cofre (para testar o "grande demais" sem 4 GB). */
+    /** Tests: small vault limit (to test "too large" without 4 GB). */
     vaultMaxBytes?: number;
-    /** Testes: discos a fingir (NUNCA correr comandos de discos a sério nos testes). */
+    /** Tests: fake disks (NEVER run real disk commands in tests). */
     disks?: {
       runner?: DisksRunner;
       platform?: NodeJS.Platform;
       privileged?: () => Promise<boolean>;
       byIdDir?: string;
     };
-    /** Testes: disco de jogos a fingir (NUNCA correr targetcli/zfs a sério nos testes). */
+    /** Tests: fake game disk (NEVER run real targetcli/zfs in tests). */
     gameDisk?: {
       runner?: DisksRunner;
       platform?: NodeJS.Platform;
@@ -114,17 +114,17 @@ export function createContainer(
       saveConfigFile?: string;
       configfs?: string;
     };
-    /** Testes: Tailscale e Let's Encrypt a fingir. */
+    /** Tests: fake Tailscale and Let's Encrypt. */
     access?: Pick<ConstructorParameters<typeof AccessService>[0], 'tailscale' | 'acme'>;
-    /** Testes: scrypt mais leve e destinos inventados. */
+    /** Tests: lighter scrypt and fake destinations. */
     backup?: Pick<BackupDeps, 'kdf' | 'makeTarget'>;
-    /** Testes: manifesto, rede e instalador a fingir (NUNCA instalar a sério nos testes). */
+    /** Tests: fake manifest, network and installer (NEVER actually install in tests). */
     updates?: Partial<Omit<UpdatesServiceOptions, 'settings'>>;
   } = {},
 ): Container {
   const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
-  // Verificar o disco ANTES de abrir a BD: se o DAS não estiver montado, não queremos
-  // criar uma base de dados nova e vazia na pasta de montagem.
+  // Check the disk BEFORE opening the DB: if the DAS isn't mounted, we don't want
+  // to create a new, empty database in the mount point.
   layout.assertAvailable();
   const db = openDatabase(config.databaseFile);
   const hasher = new PasswordHasher(config.bcryptRounds);
@@ -139,7 +139,7 @@ export function createContainer(
   });
   const filesService = new FilesService(layout, usageTracker);
   const quotaService = new QuotaService(usersRepository, new SettingsRepository(db), usageTracker);
-  // Sem SMTP configurado, os emails vão para os logs (útil em desenvolvimento).
+  // Without SMTP configured, emails go to the logs (handy in development).
   const mailer =
     overrides.mailer ??
     (config.smtp ? new SmtpMailer(config.smtp, config.mailFrom) : new LogMailer());
@@ -158,7 +158,7 @@ export function createContainer(
     databaseFile: config.databaseFile,
     serverSecret: config.jwtSecret,
     onRestored: () => usageTracker.invalidate(),
-    // A mudar de disco, os backups automáticos esperam.
+    // While switching disks, automatic backups wait.
     paused: () => migrationService.readOnly,
     ...overrides.backup,
   });
@@ -234,11 +234,16 @@ export function createContainer(
       externals,
       users: usersRepository,
       mailer,
-      // Os testes dão leituras inventadas (não leem os discos da máquina).
+      // Tests supply fake readings (they don't read the machine's disks).
       probes: overrides.healthProbes ?? systemProbes(),
       extraProblems: () => backupService.problems(),
     }),
-    vaultService: new VaultService(db, layout, overrides.vaultMaxBytes ?? VAULT_MAX_BLOB_BYTES),
+    vaultService: new VaultService(
+      db,
+      layout,
+      overrides.vaultMaxBytes ?? VAULT_MAX_BLOB_BYTES,
+      quotaService,
+    ),
     fileRequestsService: new FileRequestsService({
       db,
       layout,

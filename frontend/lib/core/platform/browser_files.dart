@@ -1,7 +1,7 @@
-/// Escolher ficheiros/pastas e arrastar-e-largar, no browser (só na versão web).
+/// File/folder picking and drag-and-drop in the browser (web build only).
 ///
-/// Import condicional, como em `browser_download.dart`: fora do browser,
-/// [createBrowserFiles] devolve `null` e a app usa o seletor normal.
+/// Conditional import, as in `browser_download.dart`: outside the browser,
+/// [createBrowserFiles] returns `null` and the app uses the regular picker.
 library;
 
 export 'browser_files_stub.dart'

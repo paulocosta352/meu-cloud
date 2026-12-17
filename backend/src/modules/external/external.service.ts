@@ -6,7 +6,7 @@ import { AppError } from '../../errors/app-error.ts';
 import type { StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 
-/** Quem vê a pasta além das pessoas escolhidas: ninguém, todos (só ver) ou todos (editar). */
+/** Who sees the folder besides the chosen people: nobody, everyone (view) or everyone (edit). */
 export type EveryoneAccess = 'none' | 'view' | 'edit';
 
 export interface ExternalFolder {
@@ -23,13 +23,13 @@ export interface ExternalAccess {
   canEdit: boolean;
 }
 
-/** Como o admin vê uma pasta (caminho, quem tem acesso e se o disco está ligado). */
+/** How the admin sees a folder (path, who has access and whether the disk is connected). */
 export interface ExternalFolderView extends ExternalFolder {
   available: boolean;
   access: ExternalAccess[];
 }
 
-/** Como cada pessoa vê a pasta no separador "Comigo" (sem o caminho no servidor). */
+/** How each person sees the folder in the "Comigo" (shared with me) tab (without the server path). */
 export interface IncomingExternal {
   id: number;
   name: string;
@@ -56,9 +56,9 @@ const toFolder = (r: Row): ExternalFolder => ({
 const isDir = (dir: string) => fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory() ?? false;
 
 /**
- * Pastas que já existiam nos discos do servidor (ex.: D:\Fotos antigas) e que o admin junta
- * à cloud SEM as copiar nem mexer: os ficheiros ficam onde estão. O admin escolhe quem as vê
- * (todos, ou pessoa a pessoa) e se podem editar. Aparecem no separador "Comigo".
+ * Folders that already existed on the server's disks (e.g. D:\Fotos antigas) and that the admin adds
+ * to the cloud WITHOUT copying or touching them: the files stay where they are. The admin chooses who sees them
+ * (everyone, or person by person) and whether they can edit. They appear in the "Comigo" tab.
  */
 export class ExternalFoldersService {
   private readonly db: Database;
@@ -80,7 +80,7 @@ export class ExternalFoldersService {
     return this.view(this.find(id));
   }
 
-  /** Junta [dir] à cloud com o nome [name]. A pasta tem de existir e estar fora da cloud. */
+  /** Adds [dir] to the cloud under the name [name]. The folder must exist and be outside the cloud. */
   create(
     name: string,
     dir: string,
@@ -108,13 +108,13 @@ export class ExternalFoldersService {
     return this.get(id);
   }
 
-  /** Deixa de fazer parte da cloud. Os ficheiros no disco NÃO são apagados. */
+  /** No longer part of the cloud. Files on disk are NOT deleted. */
   remove(id: number): void {
     this.find(id);
     this.db.prepare('DELETE FROM external_folders WHERE id = ?').run(id);
   }
 
-  /** Dá (ou muda) o acesso de uma pessoa; `null` retira-o. */
+  /** Grants (or changes) a person's access; `null` revokes it. */
   setAccess(id: number, userId: number, canEdit: boolean | null): ExternalFolderView {
     this.find(id);
     if (canEdit === null) {
@@ -134,7 +134,7 @@ export class ExternalFoldersService {
     return this.get(id);
   }
 
-  /** As pastas que [userId] pode ver. */
+  /** The folders [userId] can see. */
   listForUser(userId: number): IncomingExternal[] {
     return this.list()
       .map((f) => ({ f, canEdit: this.permission(f, userId) }))
@@ -148,8 +148,8 @@ export class ExternalFoldersService {
   }
 
   /**
-   * Contexto para trabalhar na pasta [id]. Com [write], exige poder editar. A raiz é a
-   * própria pasta no disco: nada fora dela é alcançável.
+   * Context for working in folder [id]. With [write], requires edit access. The root is the
+   * folder itself on disk: nothing outside it is reachable.
    */
   contextFor(actorId: number, id: number, write: boolean): SpaceContext {
     const folder = this.db.prepare('SELECT * FROM external_folders WHERE id = ?').get(id) as
@@ -165,12 +165,12 @@ export class ExternalFoldersService {
     };
   }
 
-  /** Caminho da pasta [id] (para terminar um envio que ficou a meio). */
+  /** Path of folder [id] (to finish an interrupted upload). */
   baseOf(id: number): string {
     return this.find(id).path;
   }
 
-  /** `null` = sem acesso; senão, se pode editar. */
+  /** `null` = no access; otherwise, whether they can edit. */
   private permission(folder: ExternalFolderView, userId: number): boolean | null {
     const own = folder.access.find((a) => a.userId === userId);
     const viaEveryone = folder.everyone === 'none' ? null : folder.everyone === 'edit';
@@ -207,7 +207,7 @@ export class ExternalFoldersService {
     }
     const clean = path.resolve(dir);
     if (!isDir(clean)) throw new AppError('FILE_NOT_FOUND', { details: { path: dir } });
-    // Uma pasta da própria cloud (ou que a contém) daria acesso aos ficheiros de todos.
+    // A folder of the cloud itself (or one containing it) would expose everyone's files.
     const root = this.layout.root;
     const inside = (a: string, b: string) => {
       const rel = path.relative(b, a);
@@ -222,7 +222,7 @@ export class ExternalFoldersService {
   }
 }
 
-/** Subpastas de [dir] (para o admin escolher a pasta a juntar). Ignora as escondidas. */
+/** Subfolders of [dir] (for the admin to pick the folder to attach). Skips hidden ones. */
 export async function listSubfolders(dir: string): Promise<{ name: string; path: string }[]> {
   if (!path.isAbsolute(dir)) {
     throw new AppError('STORAGE_PATH_INVALID', { key: 'error.storagePathRelative' });

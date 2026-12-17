@@ -187,7 +187,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
-      // Volta-se ao separador "Mais"; a lista de ficheiros já foi pedida de novo.
+      // Back to the "More" tab; the file list has already been re-requested.
       await tapHomeTab(tester, 'Ficheiros');
       expect(find.text('Docs'), findsOneWidget);
       expect(

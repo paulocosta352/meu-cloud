@@ -7,7 +7,7 @@ import {
 } from '../i18n/i18n.ts';
 import { ERROR_CATALOG, type ErrorCode } from './error-catalog.ts';
 
-/** Detalhe de um campo inválido; a mensagem é uma chave dos ficheiros de frases. */
+/** Details of an invalid field; the message is a key in the phrase files. */
 export interface FieldIssue {
   field: string;
   key: MessageKey;
@@ -15,19 +15,19 @@ export interface FieldIssue {
 }
 
 export interface AppErrorOptions {
-  /** Frase a usar em vez da do código (`error.<CÓDIGO>`). */
+  /** Phrase to use instead of the code's default (`error.<CODE>`). */
   key?: MessageKey;
   params?: MessageParams;
-  /** Texto já pronto, que não se traduz (ex.: mensagens técnicas do Fastify). */
+  /** Ready-made text that isn't translated (e.g. Fastify's technical messages). */
   message?: string;
   details?: unknown;
 }
 
 /**
- * Erro "conhecido" da aplicação. Qualquer parte do código pode fazer
+ * A "known" application error. Any part of the code can do
  *   throw new AppError('FILE_NOT_FOUND')
- * e o handler central transforma-o numa resposta HTTP com o formato padrão, na língua de
- * quem fez o pedido. `message` fica sempre em português (é o que vai para os logs).
+ * and the central handler turns it into an HTTP response in the standard format, in the
+ * requester's language. `message` is always in Portuguese (it's what goes to the logs).
  */
 export class AppError extends Error {
   override name = 'AppError';
@@ -45,13 +45,13 @@ export class AppError extends Error {
     this.message = this.messageIn(DEFAULT_LANGUAGE);
   }
 
-  /** A mensagem na língua [lang]. */
+  /** The message in language [lang]. */
   messageIn(lang: Language): string {
     const { key, params, message } = this.options;
     return message ?? t(lang, key ?? `error.${this.code}`, params);
   }
 
-  /** Os detalhes, com as mensagens dos campos ([FieldIssue]) na língua [lang]. */
+  /** The details, with the field messages ([FieldIssue]) in language [lang]. */
   detailsIn(lang: Language): unknown {
     if (!Array.isArray(this.details)) return this.details;
     return this.details.map((d: unknown) =>
@@ -64,13 +64,13 @@ function isFieldIssue(d: unknown): d is FieldIssue {
   return typeof d === 'object' && d !== null && 'field' in d && 'key' in d;
 }
 
-/** Formato de TODAS as respostas de erro da API. */
+/** Shape of EVERY API error response. */
 export interface ErrorResponseBody {
   error: {
     code: ErrorCode;
     message: string;
     details?: unknown;
-    /** Identificador do pedido: aparece nos logs, útil para investigar problemas. */
+    /** Request identifier: shown in the logs, useful for troubleshooting. */
     requestId: string;
   };
 }

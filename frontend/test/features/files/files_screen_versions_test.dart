@@ -28,7 +28,7 @@ Map<String, dynamic> _folder(String name) => {
   'modifiedAt': '2026-01-01T00:00:00Z',
 };
 
-/// "Substituir" ficheiros que já existem e o menu "Versões" no explorador.
+/// "Replace" existing files and the "Versions" menu in the explorer.
 void main() {
   late FakeApiClient api;
   late FakeBrowserFiles browser;

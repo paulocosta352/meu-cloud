@@ -1,23 +1,27 @@
+import { LEGAL_VERSION } from '../../legal/vendor.ts';
+
 export const ROLES = ['user', 'admin'] as const;
 export type Role = (typeof ROLES)[number];
 
-/** Utilizador tal como existe na base de dados (inclui o hash — nunca enviar ao cliente). */
+/** User as stored in the database (includes the hash — never send to the client). */
 export interface User {
   id: number;
   username: string;
-  /** Para recuperar a password. Pode faltar em contas antigas. */
+  /** For password recovery. May be missing on old accounts. */
   email: string | null;
   passwordHash: string;
   role: Role;
   tokenVersion: number;
-  /** Limite do espaço pessoal em bytes; `null` = sem limite. */
+  /** Personal space limit in bytes; `null` = unlimited. */
   quotaBytes: number | null;
   createdAt: string;
-  /** Língua da app desta pessoa (pt, en…), guardada ao entrar; `null` = ainda não se sabe. */
+  /** This person's app language (pt, en…), stored on sign-in; `null` = not known yet. */
   language: string | null;
+  /** License/Terms version they accepted (`null` = none yet). */
+  legalVersion: string | null;
 }
 
-/** O que é seguro mostrar ao cliente. */
+/** What is safe to show the client. */
 export interface PublicUser {
   id: number;
   username: string;
@@ -25,9 +29,11 @@ export interface PublicUser {
   role: Role;
   quotaBytes: number | null;
   createdAt: string;
+  /** Have they accepted the current Terms version? (otherwise the app asks before continuing) */
+  legalAccepted: boolean;
 }
 
-/** O utilizador autenticado num pedido. */
+/** The authenticated user in a request. */
 export interface AuthUser {
   id: number;
   username: string;
@@ -42,5 +48,6 @@ export function toPublicUser(user: User): PublicUser {
     role: user.role,
     quotaBytes: user.quotaBytes,
     createdAt: user.createdAt,
+    legalAccepted: user.legalVersion === LEGAL_VERSION,
   };
 }

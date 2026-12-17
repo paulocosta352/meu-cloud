@@ -22,17 +22,17 @@ describe('links assinados para ficheiros', () => {
   const requestLink = (who: TestUser, query: string) =>
     t.app.inject({ method: 'POST', url: `${API}/files/link${query}`, headers: who.auth });
 
-  /** Pede um link e devolve o token `access`. */
+  /** Requests a link and returns the `access` token. */
   const linkFor = async (who: TestUser, query: string): Promise<string> => {
     const res = await requestLink(who, query);
     expect(res.statusCode).toBe(200);
     return res.json().access;
   };
 
-  /** Pedido SEM cabeçalho Authorization (como o leitor de vídeo ou um download no browser). */
+  /** Request WITHOUT an Authorization header (like the video player or a browser download). */
   const anon = (url: string) => t.app.inject({ url: `${API}${url}` });
 
-  /** Pedido com o token no cabeçalho Authorization. */
+  /** Request with the token in the Authorization header. */
   const withBearer = (token: string, url: string, method: 'GET' | 'POST' = 'GET') =>
     t.app.inject({ method, url: `${API}${url}`, headers: { authorization: `Bearer ${token}` } });
 

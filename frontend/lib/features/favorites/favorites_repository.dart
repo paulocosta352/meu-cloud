@@ -1,7 +1,7 @@
 import '../../core/api/api_client.dart';
 import '../files/file_entry.dart';
 
-/// Um ficheiro ou pasta num espaço (para abrir a partir dos favoritos e recentes).
+/// A file or folder in a space (to open from favorites and recents).
 class SpacedEntry {
   const SpacedEntry(this.space, this.entry);
 
@@ -15,7 +15,7 @@ String favoriteKey(Space space, String path) => '${space.name}:$path';
 
 Space _space(Object? name) => name == 'shared' ? Space.shared : Space.personal;
 
-/// Favoritos e recentes.
+/// Favorites and recents.
 class FavoritesRepository {
   FavoritesRepository(this._api);
 
@@ -38,7 +38,7 @@ class FavoritesRepository {
   Future<void> remove(Space space, String path) =>
       _api.delete('/favorites', query: {'space': space.name, 'path': path});
 
-  /// Os ficheiros mudados há menos tempo nos dois espaços, juntos e ordenados.
+  /// The most recently modified files across both spaces, merged and sorted.
   Future<List<SpacedEntry>> recent() async {
     final results = await Future.wait([
       for (final space in Space.values)

@@ -3,8 +3,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/platform/browser_storage.dart';
 
-/// Guarda, neste aparelho, que o tutorial de boas-vindas já foi visto (como o
-/// tema: localStorage na web, armazenamento seguro no telemóvel).
+/// Stores, on this device, that the welcome tutorial has been seen (like the
+/// theme: localStorage on the web, secure storage on mobile).
 class OnboardingStorage {
   OnboardingStorage([FlutterSecureStorage? storage, bool? useBrowserStorage])
     : _storage = storage ?? const FlutterSecureStorage(),
@@ -23,7 +23,7 @@ class OnboardingStorage {
       : _storage.write(key: _key, value: 'yes');
 }
 
-/// O tutorial já foi visto neste aparelho (`true`) ou ainda não (`false`).
+/// Whether the tutorial has been seen on this device (`true`) or not yet (`false`).
 class OnboardingSettings extends ValueNotifier<bool> {
   OnboardingSettings([this._storage]) : super(false);
 
@@ -33,7 +33,7 @@ class OnboardingSettings extends ValueNotifier<bool> {
     value = await _storage?.read() ?? false;
   }
 
-  /// Visto (ou saltado): não volta a aparecer sozinho.
+  /// Seen (or skipped): won't show again on its own.
   Future<void> markSeen() async {
     value = true;
     await _storage?.save();

@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '../../legal/vendor.ts';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,10 +9,10 @@ import { AppError } from '../../errors/app-error.ts';
 import { MARKER_FILENAME, StorageLayout } from '../../storage/storage-layout.ts';
 import type { User } from '../users/users.types.ts';
 
-/** Sem letras e números que se confundem (0/O, 1/I/L): fácil de ler e escrever. */
+/** No look-alike letters and digits (0/O, 1/I/L): easy to read and type. */
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/** Código de uso único, ex.: "K7QP-2M9X" (31^8 ≈ 850 mil milhões de combinações). */
+/** Single-use code, e.g. "K7QP-2M9X" (31^8 ≈ 850 billion combinations). */
 export function generateSetupCode(): string {
   const chars = Array.from(
     { length: 8 },
@@ -20,26 +21,26 @@ export function generateSetupCode(): string {
   return `${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`;
 }
 
-/** Sem traço nem espaços e em maiúsculas: "k7qp 2m9x" vale o mesmo que "K7QP-2M9X". */
+/** No dash or spaces and uppercase: "k7qp 2m9x" equals "K7QP-2M9X". */
 const normalizeCode = (code: string) => code.replace(/[\s-]/g, '').toUpperCase();
 
 export interface SetupDeps {
   env: Record<string, string | undefined>;
   settings: SettingsFile;
-  /** Definições já conhecidas (o segredo dos tokens vem daqui). */
+  /** Settings already known (the token secret comes from here). */
   saved: SavedSettings;
-  /** Armazenamento já escolhido (só falta o administrador). */
+  /** Storage already chosen (only the administrator is missing). */
   container?: Container;
   createContainer: (config: AppConfig) => Container;
   code?: string;
 }
 
 /**
- * Assistente inicial: escolher onde ficam os ficheiros e criar o administrador.
+ * Setup wizard: choose where files are stored and create the administrator.
  *
- * Só funciona com o código que o servidor mostra na sua janela (e só enquanto o assistente
- * está aberto). Quem não tem acesso ao servidor não o vê, por isso não consegue configurá-lo
- * nem tornar-se administrador, mesmo que chegue à página primeiro.
+ * Only works with the code the server shows in its window (and only while the wizard
+ * is open). Anyone without access to the server can't see it, so they can't configure it
+ * or become administrator, even if they reach the page first.
  */
 export class SetupService {
   readonly code: string;
@@ -52,7 +53,7 @@ export class SetupService {
     this.current = deps.container;
   }
 
-  /** O contentor da app, depois de escolhido o armazenamento. */
+  /** The app container, once storage has been chosen. */
   get container(): Container | undefined {
     return this.current;
   }
@@ -69,7 +70,7 @@ export class SetupService {
     return !this.needsStorage && !this.needsAdmin;
   }
 
-  /** Compara em tempo constante (não revela quantos caracteres estão certos). */
+  /** Constant-time comparison (doesn't reveal how many characters are correct). */
   checkCode(code: string | undefined): void {
     const a = Buffer.from(normalizeCode(code ?? ''));
     const b = Buffer.from(normalizeCode(this.code));
@@ -79,8 +80,8 @@ export class SetupService {
   }
 
   /**
-   * Usa [dir] para guardar a cloud. Se já lá estiver uma cloud (reinstalação), continua a
-   * usá-la; senão a pasta tem de estar vazia ou não existir. Grava a escolha em settings.json.
+   * Uses [dir] to store the cloud. If a cloud is already there (reinstall), keeps
+   * using it; otherwise the folder must be empty or not exist. Saves the choice in settings.json.
    */
   async chooseStorage(dir: string): Promise<{ path: string; existing: boolean }> {
     if (!this.needsStorage) throw new AppError('SETUP_DONE');
@@ -103,7 +104,7 @@ export class SetupService {
     if (!existing) new StorageLayout(root, true).initialize();
 
     const saved = this.deps.settings.save({ storageDir: root });
-    // STORAGE_DIR no ambiente ganharia ao que se escolheu: aqui manda a escolha.
+    // STORAGE_DIR in the environment would override the choice: here the choice wins.
     const config = loadConfig(
       { ...this.deps.env, STORAGE_DIR: undefined },
       { ...saved, jwtSecret: this.deps.saved.jwtSecret },
@@ -112,11 +113,12 @@ export class SetupService {
     return { path: root, existing };
   }
 
-  /** Cria o primeiro administrador (só quando ainda não há nenhuma conta). */
+  /** Creates the first administrator (only when there are no accounts yet). */
   async createAdmin(username: string, password: string, email?: string): Promise<User> {
     const container = this.current;
     if (!container || !this.needsAdmin) throw new AppError('SETUP_DONE');
     const user = await container.usersService.create(username, password, 'admin');
+    container.usersRepository.acceptLegal(user.id, LEGAL_VERSION);
     return email?.trim() ? container.usersService.setEmail(user.username, email) : user;
   }
 }

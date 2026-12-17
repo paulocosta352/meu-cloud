@@ -9,10 +9,10 @@ import type { UsageTracker } from '../../storage/usage-tracker.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 import type { TrashItem, TrashRepository } from './trash.repository.ts';
 
-/** Quanto tempo um item fica no Lixo, por defeito (TRASH_RETENTION_HOURS muda-o). */
+/** How long an item stays in the Trash by default (TRASH_RETENTION_HOURS changes it). */
 export const TRASH_RETENTION_MS = 2 * 60 * 60 * 1000;
 
-/** Item do Lixo como é enviado ao cliente. */
+/** A Trash item as sent to the client. */
 export interface PublicTrashItem {
   id: number;
   name: string;
@@ -38,11 +38,11 @@ function toPublic(item: TrashItem): PublicTrashItem {
 }
 
 /**
- * Lixo: em vez de apagar, o item é MOVIDO (rename, instantâneo e atómico no mesmo disco)
- * para trash/<id>/<nome>. Pode ser restaurado durante o prazo configurado (2 h por defeito); depois disso, ou se for
- * apagado manualmente, sai do disco de vez.
+ * Trash: instead of deleting, the item is MOVED (rename, instant and atomic on the same disk)
+ * to trash/<id>/<name>. It can be restored within the configured period (2 h by default); after that, or if
+ * deleted manually, it's removed from disk for good.
  *
- * Cada espaço tem o seu Lixo: o pessoal só é visto pelo dono; o partilhado por todos.
+ * Each space has its own Trash: the personal one is only seen by its owner; the shared one by everyone.
  */
 export class TrashService {
   private readonly layout: StorageLayout;
@@ -62,12 +62,12 @@ export class TrashService {
     this.retentionMs = retentionMs;
   }
 
-  /** Prazo do Lixo em horas, para a app o mostrar. */
+  /** Trash retention in hours, for the app to display. */
   get retentionHours(): number {
     return this.retentionMs / 3_600_000;
   }
 
-  /** Move [relPaths] para o Lixo. Valida TODOS antes de mover algum. */
+  /** Moves [relPaths] to the Trash. Validates ALL of them before moving any. */
   async moveToTrash(
     ctx: SpaceContext,
     relPaths: string[],
@@ -75,8 +75,8 @@ export class TrashService {
   ): Promise<PublicTrashItem[]> {
     if (ctx.external) return this.deleteOnDisk(ctx, relPaths);
     const base = await this.layout.rootOf(ctx);
-    // No Lixo, o sítio original fica relativo à raiz do ESPAÇO (numa pasta partilhada, a
-    // raiz do pedido é a pasta): assim o dono restaura-o para o sítio certo.
+    // In the Trash, the original location is relative to the SPACE root (in a shared folder, the
+    // request root is the folder): that way the owner restores it to the right place.
     const spaceBase = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const targets = relPaths.map((rel) => {
       const target = resolveInside(base, rel);
@@ -84,7 +84,7 @@ export class TrashService {
       if (!fs.existsSync(target)) throw new AppError('FILE_NOT_FOUND', { details: { path: rel } });
       return target;
     });
-    // Se o mesmo item (ou uma pasta e algo dentro dela) vier repetido, move-se só o de cima.
+    // If the same item (or a folder and something inside it) is repeated, only the topmost is moved.
     const unique = targets.filter(
       (t, i) =>
         targets.indexOf(t) === i && !targets.some((other) => t.startsWith(other + path.sep)),
@@ -128,8 +128,8 @@ export class TrashService {
   }
 
   /**
-   * Devolve os itens ao sítio original (recria as pastas que faltarem). Se já existir
-   * algo com o mesmo nome, fica "nome (1)".
+   * Returns items to their original location (recreating missing folders). If something
+   * with the same name already exists, it becomes "name (1)".
    */
   async restore(ctx: SpaceContext, ids: number[]): Promise<{ id: number; path: string }[]> {
     const items = ids.map((id) => this.get(ctx, id));
@@ -149,15 +149,15 @@ export class TrashService {
     return restored;
   }
 
-  /** Apaga de vez os itens indicados. */
+  /** Permanently deletes the given items. */
   async deletePermanently(ctx: SpaceContext, ids: number[]): Promise<void> {
     const items = ids.map((id) => this.get(ctx, id));
     for (const item of items) await this.purge(item);
   }
 
   /**
-   * Pastas de discos juntadas pelo admin: o Lixo fica no disco da cloud e mover para lá seria
-   * copiar (outro disco). Por isso apagar lá é definitivo; a app avisa antes.
+   * Disk folders attached by the admin: the Trash lives on the cloud disk and moving there would mean
+   * copying (another disk). So deleting there is permanent; the app warns beforehand.
    */
   private async deleteOnDisk(ctx: SpaceContext, relPaths: string[]): Promise<PublicTrashItem[]> {
     const base = await this.layout.rootOf(ctx);
@@ -171,7 +171,7 @@ export class TrashService {
     return [];
   }
 
-  /** Esvazia o Lixo do espaço. */
+  /** Empties the space's Trash. */
   async empty(ctx: SpaceContext): Promise<number> {
     const items = this.repo.list(ctx.space, this.ownerFor(ctx));
     for (const item of items) await this.purge(item);
@@ -179,8 +179,8 @@ export class TrashService {
   }
 
   /**
-   * Apaga o que passou do prazo. Corre periodicamente (ver app.ts). Também limpa
-   * pastas em trash/ sem registo (ex.: contas removidas, que apagam os registos).
+   * Deletes whatever is past the retention period. Runs periodically (see app.ts). Also cleans up
+   * folders in trash/ with no record (e.g. removed accounts, whose records are deleted).
    */
   async purgeExpired(now = new Date()): Promise<number> {
     const expired = this.repo.expired(now.toISOString());
@@ -201,7 +201,7 @@ export class TrashService {
     this.repo.delete(item.id);
   }
 
-  /** Item do Lixo deste espaço (outros espaços/utilizadores = "não encontrado"). */
+  /** Trash item in this space (other spaces/users = "not found"). */
   private get(ctx: SpaceContext, id: number): TrashItem {
     const item = this.repo.findById(id);
     if (!item || item.space !== ctx.space || item.ownerId !== this.ownerFor(ctx)) {

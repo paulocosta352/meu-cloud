@@ -26,7 +26,7 @@ void main() {
   final target = ServerBackupTarget.fromJson(backupTargetJson());
   final snapshot = ServerSnapshot.fromJson(snapshotJson());
 
-  /// O conteúdo de cada pasta do backup, por caminho.
+  /// The contents of each backup folder, by path.
   final tree = <String, List<Map<String, dynamic>>>{
     '': [
       backupItemJson('cloud', 'cloud', folder: true, size: 1000),
@@ -230,7 +230,7 @@ void main() {
         expect(find.text('Partilhado'), findsOneWidget);
         expect(find.text('Sistema (versões, cofre, …)'), findsOneWidget);
         expect(browsedPaths(), ['', 'cloud']);
-        // a ajuda só aparece no topo
+        // the help only shows at the top
         expect(find.textContaining('linha de comandos'), findsNothing);
       },
     );
@@ -316,8 +316,8 @@ void main() {
       'no topo não há botão, dentro de meu-cloud há e na base de dados não',
       (tester) async {
         await pumpBrowse(tester);
-        // topo: meu-cloud e Pastas dos discos sim, Base de dados não
-        // ("cloud" e "external" não começam por "cloud/" nem "external/")
+        // top: meu-cloud and Disk folders yes, Database no
+        // ("cloud" and "external" don't start with "cloud/" or "external/")
         expect(restoreButtons(), findsNothing);
         await enter(tester, 'meu-cloud');
         expect(restoreButtons(), findsNWidgets(3));

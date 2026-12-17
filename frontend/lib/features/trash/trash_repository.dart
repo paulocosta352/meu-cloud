@@ -1,7 +1,7 @@
 import '../../core/api/api_client.dart';
 import '../files/file_entry.dart';
 
-/// Um item no Lixo (espelha a API).
+/// An item in the Trash (mirrors the API).
 class TrashItem {
   const TrashItem({
     required this.id,
@@ -23,13 +23,13 @@ class TrashItem {
   final DateTime deletedAt;
   final DateTime expiresAt;
 
-  /// Pasta onde estava ("" = raiz).
+  /// Folder it was in ("" = root).
   String get originalFolder {
     final i = originalPath.lastIndexOf('/');
     return i < 0 ? '' : originalPath.substring(0, i);
   }
 
-  /// Quanto falta para ser apagado de vez (nunca negativo).
+  /// Time left before permanent deletion (never negative).
   Duration timeLeft(DateTime now) {
     final left = expiresAt.difference(now);
     return left.isNegative ? Duration.zero : left;
@@ -47,17 +47,17 @@ class TrashItem {
   );
 }
 
-/// O conteúdo do Lixo e o prazo até os itens saírem de vez.
+/// Trash contents and the deadline before items are permanently removed.
 class TrashListing {
   const TrashListing(this.items, this.retentionHours);
 
   final List<TrashItem> items;
 
-  /// Horas no Lixo antes de serem apagados (null = servidor antigo, não disse).
+  /// Hours in the Trash before deletion (null = older server, didn't say).
   final int? retentionHours;
 }
 
-/// Lixo de um espaço: listar, restaurar, apagar de vez e esvaziar.
+/// A space's Trash: list, restore, delete permanently and empty.
 class TrashRepository {
   TrashRepository(this._api);
 
@@ -73,7 +73,7 @@ class TrashRepository {
     );
   }
 
-  /// Devolve os itens ao sítio original. Retorna os caminhos onde ficaram.
+  /// Returns items to their original location. Returns the paths where they ended up.
   Future<List<String>> restore(Space space, List<int> ids) async {
     final data = await _api.post(
       '/trash/restore',

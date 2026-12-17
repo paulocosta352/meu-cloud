@@ -6,11 +6,12 @@ import '../../core/api/api_exception.dart';
 import '../../core/format/format.dart';
 import '../../l10n/l10n.dart';
 import '../auth/auth_repository.dart';
+import '../legal/legal.dart';
 import 'setup_repository.dart';
 
-/// Assistente da primeira vez: código do servidor → onde guardar os ficheiros →
-/// conta de administrador. Pensado para qualquer pessoa: um passo de cada vez, com o
-/// mais indicado já escolhido.
+/// First-run wizard: server code → where to store the files →
+/// administrator account. Designed for anyone: one step at a time, with the
+/// best option preselected.
 class SetupScreen extends StatefulWidget {
   const SetupScreen({
     super.key,
@@ -25,11 +26,11 @@ class SetupScreen extends StatefulWidget {
   final AuthRepository auth;
   final SetupStatus status;
 
-  /// Acabou. Com [User] = já entrou como administrador; `null` = ir para o login
-  /// (reinstalação: a cloud que já existia tem as suas contas).
+  /// Finished. With [User] = already signed in as administrator; `null` = go to the login
+  /// (reinstall: the existing cloud has its own accounts).
   final void Function(User? user) onDone;
 
-  /// Intervalo entre perguntas ao servidor enquanto ele passa para a app completa.
+  /// Interval between server polls while it switches to the full app.
   final Duration waitForServer;
 
   @override
@@ -53,7 +54,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   List<SetupDisk>? _disks;
 
-  /// Disco escolhido (`null` = "Outra pasta").
+  /// Chosen disk (`null` = "Other folder").
   SetupDisk? _disk;
   bool _other = false;
 
@@ -114,7 +115,7 @@ class _SetupScreenState extends State<SetupScreen> {
     if (result.needsAdmin) {
       setState(() => _step = _Step.admin);
     } else {
-      // Já lá havia uma cloud com contas: entra-se com elas.
+      // A cloud with accounts was already there: sign in with them.
       await _waitForServer();
       widget.onDone(null);
     }
@@ -134,13 +135,13 @@ class _SetupScreenState extends State<SetupScreen> {
     });
   }
 
-  /// O servidor fecha o assistente e arranca a app completa (demora um instante).
+  /// The server closes the wizard and starts the full app (takes a moment).
   Future<void> _waitForServer() async {
     for (var i = 0; i < 40; i++) {
       try {
         if (await widget.setup.status() == null) return;
       } on ApiException {
-        // A meio da troca: ainda não responde.
+        // Mid-switch: not responding yet.
       }
       await Future<void>.delayed(widget.waitForServer);
     }
@@ -320,6 +321,11 @@ class _SetupScreenState extends State<SetupScreen> {
             validator: (v) => v != _password.text ? l.forgotMismatch : null,
             onFieldSubmitted: (_) => _createAdmin(),
           ),
+          const SizedBox(height: 12),
+          LegalAcceptField(
+            load: widget.setup.legalText,
+            docs: const [LegalDoc.license, LegalDoc.terms],
+          ),
         ],
       ),
     ),
@@ -327,7 +333,7 @@ class _SetupScreenState extends State<SetupScreen> {
   ];
 }
 
-/// Um disco numa lista para escolher (assistente inicial e "Mudar de disco").
+/// A disk in a selection list (setup wizard and "Change disk").
 class DiskTile extends StatelessWidget {
   const DiskTile({super.key, required this.disk});
 

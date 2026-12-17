@@ -53,7 +53,7 @@ void main() {
       await tester.pump();
     }
 
-    /// Texto do subtítulo dividido em (texto, negrito?).
+    /// Subtitle text split into (text, bold?).
     List<(String, bool)> subtitleParts(WidgetTester tester) {
       final text = tester.widget<Text>(
         find.byWidgetPredicate((w) => w is Text && w.textSpan != null),

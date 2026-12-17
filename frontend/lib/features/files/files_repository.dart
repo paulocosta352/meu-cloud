@@ -11,19 +11,19 @@ import '../versions/versions_screen.dart';
 import 'file_entry.dart';
 import 'resumable_uploader.dart';
 
-/// Operações sobre ficheiros e pastas num espaço.
+/// File and folder operations within a space.
 class FilesRepository {
   FilesRepository(this._api, {this.shareId, this.externalId});
 
   final ApiClient _api;
 
-  /// Pasta partilhada por outra pessoa (`?share=`): os caminhos são relativos a ela.
+  /// Folder shared by someone else (`?share=`): paths are relative to it.
   final int? shareId;
 
-  /// Pasta de um disco do servidor juntada pelo admin (`?external=`).
+  /// Server disk folder added by the admin (`?external=`).
   final int? externalId;
 
-  /// O mesmo repositório, mas a trabalhar dentro da pasta partilhada [id].
+  /// The same repository, but working inside shared folder [id].
   FilesRepository forShare(int id, {bool disk = false}) => FilesRepository(
     _api,
     shareId: disk ? null : id,
@@ -36,7 +36,7 @@ class FilesRepository {
     'external': ?externalId?.toString(),
   };
 
-  /// Conteúdo de uma pasta ('' = raiz do espaço).
+  /// Folder contents ('' = space root).
   Future<List<FileEntry>> list(Space space, String path) async {
     final data = await _api.get(
       '/files',
@@ -48,8 +48,8 @@ class FilesRepository {
         .toList();
   }
 
-  /// Procura por nome em [path] e em todas as subpastas (sem distinguir
-  /// maiúsculas nem acentos). [truncated] = há mais resultados do que os devolvidos.
+  /// Searches by name in [path] and all subfolders (case- and
+  /// accent-insensitive). [truncated] = there are more results than returned.
   Future<({List<FileEntry> entries, bool truncated})> search(
     Space space,
     String path,
@@ -65,24 +65,24 @@ class FilesRepository {
     return (entries: entries, truncated: data['truncated'] == true);
   }
 
-  /// URL para ver um ficheiro (imagem, vídeo...) diretamente.
-  /// Com [access] (link assinado) funciona sem o cabeçalho Authorization.
+  /// URL to view a file (image, video...) directly.
+  /// With [access] (signed link) it works without the Authorization header.
   Uri viewUrl(Space space, String path, {String? access}) => _api.uri(
     '/files/view',
     query: {..._scope(space), 'path': path, 'access': ?access},
   );
 
-  /// URL para descarregar um ficheiro (o servidor envia-o como anexo).
+  /// URL to download a file (the server sends it as an attachment).
   Uri downloadUrl(Space space, String path, {String? access}) => _api.uri(
     '/files/download',
     query: {..._scope(space), 'path': path, 'access': ?access},
   );
 
-  /// Nome do ZIP: o do item, se for um só; senão "meu-cloud.zip".
+  /// ZIP name: the item's name if there is only one; otherwise "meu-cloud.zip".
   static String zipName(List<FileEntry> entries) =>
       entries.length == 1 ? '${entries.single.name}.zip' : 'meu-cloud.zip';
 
-  /// Endereço para descarregar [paths] num ZIP (na web, com o link de [zipAccess]).
+  /// URL to download [paths] as a ZIP (on the web, with the [zipAccess] link).
   Uri zipUrl(Space space, List<String> paths, {String? access}) => _api
       .uri('/files/zip')
       .replace(
@@ -93,7 +93,7 @@ class FilesRepository {
         },
       );
 
-  /// Link assinado para um ZIP destes [paths] (15 min). Necessário no browser.
+  /// Signed link for a ZIP of these [paths] (15 min). Required in the browser.
   Future<String> zipAccess(Space space, List<String> paths) async {
     final data = await _api.post(
       '/files/zip-link',
@@ -103,7 +103,7 @@ class FilesRepository {
     return data['access'] as String;
   }
 
-  /// Descarrega [paths] num ZIP para [savePath] (o tamanho total não se sabe à partida).
+  /// Downloads [paths] as a ZIP to [savePath] (the total size isn't known up front).
   Future<void> downloadZip({
     required Space space,
     required List<String> paths,
@@ -116,8 +116,8 @@ class FilesRepository {
     onProgress: (received, total) => onBytes?.call(received, total),
   );
 
-  /// Pede um link assinado (15 min, só para este ficheiro). Necessário no browser,
-  /// onde o leitor de vídeo e os downloads não conseguem enviar o token no cabeçalho.
+  /// Requests a signed link (15 min, for this file only). Required in the browser,
+  /// where the video player and downloads can't send the token in a header.
   Future<String> fileAccess(Space space, String path) async {
     final data = await _api.post(
       '/files/link',
@@ -128,19 +128,19 @@ class FilesRepository {
 
   Map<String, String> get authHeaders => _api.authHeaders;
 
-  /// Miniaturas já pedidas (a lista é redesenhada muitas vezes: não repetir pedidos).
-  /// A chave inclui a data de modificação: se o ficheiro mudar, pede-se outra.
+  /// Thumbnails already requested (the list is rebuilt often: don't repeat requests).
+  /// The key includes the modification time: if the file changes, a new one is fetched.
   final _thumbnails =
-      <String, Future<Uint8List?>>{}; // LinkedHashMap: mantém a ordem
+      <String, Future<Uint8List?>>{}; // LinkedHashMap: keeps insertion order
   static const _maxCachedThumbnails = 500;
 
-  /// Miniatura WebP de uma foto/vídeo, ou `null` se o servidor não a conseguir gerar.
+  /// WebP thumbnail of a photo/video, or `null` if the server can't generate it.
   Future<Uint8List?> thumbnail(Space space, FileEntry entry, int size) {
     final key =
         '${space.name}|$shareId|${entry.path}|$size|${entry.modifiedAt.millisecondsSinceEpoch}';
     final cached = _thumbnails.remove(key);
     if (cached != null) {
-      return _thumbnails[key] = cached; // passa para o fim (recente)
+      return _thumbnails[key] = cached; // moves to the end (most recent)
     }
     final future = _api
         .getBytes(
@@ -151,12 +151,12 @@ class FilesRepository {
         .catchError((Object _) => null, test: (e) => e is ApiException);
     _thumbnails[key] = future;
     if (_thumbnails.length > _maxCachedThumbnails) {
-      _thumbnails.remove(_thumbnails.keys.first); // a mais antiga
+      _thumbnails.remove(_thumbnails.keys.first); // the oldest
     }
     return future;
   }
 
-  /// Muda o nome de um ficheiro ou pasta (fica na mesma pasta).
+  /// Renames a file or folder (stays in the same folder).
   Future<void> rename(Space space, String path, String name) async {
     await _api.post(
       '/files/rename',
@@ -165,7 +165,7 @@ class FilesRepository {
     );
   }
 
-  /// Copia ou move [paths] (do espaço [from]) para a pasta [toPath] de [toSpace].
+  /// Copies or moves [paths] (from space [from]) to folder [toPath] in [toSpace].
   Future<void> transfer({
     required bool move,
     required Space from,
@@ -183,7 +183,7 @@ class FilesRepository {
     );
   }
 
-  /// Move vários ficheiros/pastas para o Lixo de uma vez.
+  /// Moves several files/folders to the Trash at once.
   Future<void> trashMany(Space space, List<String> paths) async {
     await _api.post(
       '/files/trash',
@@ -192,18 +192,18 @@ class FilesRepository {
     );
   }
 
-  /// Estado (e resultado) da análise de espaço deste espaço.
+  /// State (and result) of this space's space analysis.
   Future<AnalysisStatus> analysis(Space space) async => AnalysisStatus.fromJson(
     await _api.get('/analysis', query: _scope(space)),
   );
 
-  /// Começa (ou recomeça) a análise de espaço.
+  /// Starts (or restarts) the space analysis.
   Future<AnalysisStatus> startAnalysis(Space space) async =>
       AnalysisStatus.fromJson(
         await _api.post('/analysis', query: _scope(space)),
       );
 
-  /// Subpastas de [path] com o espaço de cada uma (da última análise).
+  /// Subfolders of [path] with the space each takes (from the last analysis).
   Future<List<FolderUsage>> analysisFolders(Space space, String path) async {
     final data = await _api.get(
       '/analysis/folders',
@@ -219,7 +219,7 @@ class FilesRepository {
     ];
   }
 
-  /// Versões anteriores de um ficheiro (da mais recente para a mais antiga).
+  /// Previous versions of a file (newest to oldest).
   Future<List<FileVersion>> versions(Space space, String path) async {
     final data = await _api.get(
       '/versions',
@@ -231,7 +231,7 @@ class FilesRepository {
     ];
   }
 
-  /// Volta à versão [id] (o atual também fica guardado como versão).
+  /// Restores version [id] (the current one is also kept as a version).
   Future<void> restoreVersion(Space space, String path, int id) async {
     await _api.post(
       '/versions/restore',
@@ -240,7 +240,7 @@ class FilesRepository {
     );
   }
 
-  /// Fotos: atualiza o índice (só o que mudou) e diz como vai.
+  /// Photos: updates the index (only what changed) and reports progress.
   Future<PhotosStatus> scanPhotos(Space space) async => PhotosStatus.fromJson(
     await _api.post('/photos/scan', query: {'space': space.name}),
   );
@@ -249,7 +249,7 @@ class FilesRepository {
     await _api.get('/photos/status', query: {'space': space.name}),
   );
 
-  /// Fotos da mais recente para a mais antiga, aos bocados ([offset], [limit]).
+  /// Photos newest to oldest, paginated ([offset], [limit]).
   Future<({List<PhotoItem> items, int total})> photos(
     Space space, {
     int offset = 0,
@@ -268,7 +268,7 @@ class FilesRepository {
     );
   }
 
-  /// Fotos com local (para o mapa).
+  /// Photos with a location (for the map).
   Future<List<PhotoItem>> photoPlaces(Space space) async {
     final data = await _api.get('/photos/places', query: {'space': space.name});
     return [
@@ -277,12 +277,12 @@ class FilesRepository {
     ];
   }
 
-  /// Atualiza o índice da pesquisa dentro dos ficheiros (só lê o que mudou).
+  /// Updates the full-text search index (only reads what changed).
   Future<void> scanContent(Space space) async {
     await _api.post('/content/scan', query: {'space': space.name});
   }
 
-  /// Ficheiros (PDF, Word, texto) que têm [q] lá dentro, em [path] e subpastas.
+  /// Files (PDF, Word, text) containing [q], in [path] and subfolders.
   Future<List<ContentHit>> searchContent(
     Space space,
     String q,
@@ -313,8 +313,8 @@ class FilesRepository {
     );
   }
 
-  /// Descarrega o ficheiro [path] para [savePath]. [onProgress] recebe 0.0 a 1.0;
-  /// [onBytes] recebe os bytes recebidos e o total (para calcular a velocidade).
+  /// Downloads file [path] to [savePath]. [onProgress] receives 0.0 to 1.0;
+  /// [onBytes] receives the bytes received and the total (to compute speed).
   Future<void> download({
     required Space space,
     required String path,
@@ -333,10 +333,10 @@ class FilesRepository {
     );
   }
 
-  /// Envia ficheiros para [path] em pedaços, retomando depois de falhas de rede.
-  /// É o envio que a app usa. Cada item pode ir para uma subpasta (enviar pastas).
-  /// [onBytes] recebe os bytes confirmados e o total; [onFileUploaded] é chamado a
-  /// cada ficheiro concluído.
+  /// Uploads files to [path] in chunks, resuming after network failures.
+  /// This is the upload the app uses. Each item may go to a subfolder (folder uploads).
+  /// [onBytes] receives the confirmed bytes and the total; [onFileUploaded] is called for
+  /// each completed file.
   Future<UploadReport> uploadItems({
     required Space space,
     required String path,
@@ -357,11 +357,11 @@ class FilesRepository {
             onFileUploaded: onFileUploaded,
           );
 
-  /// Envio retomável a usar (os testes injetam um com esperas instantâneas).
+  /// Resumable uploader to use (tests inject one with instant delays).
   ResumableUploader? uploader;
 
-  /// Envia ficheiros para [path] num só pedido (multipart). [onProgress] recebe um valor de 0.0 a 1.0;
-  /// [onBytes] recebe os bytes enviados e o total (para calcular a velocidade).
+  /// Uploads files to [path] in a single request (multipart). [onProgress] receives a value from 0.0 to 1.0;
+  /// [onBytes] receives the bytes sent and the total (to compute speed).
   Future<void> upload({
     required Space space,
     required String path,

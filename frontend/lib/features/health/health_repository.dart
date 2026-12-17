@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Estado de um disco, de um espaço ou de um alerta.
+/// Status of a disk, a space or an alert.
 enum HealthStatus { ok, warning, critical, unknown }
 
 HealthStatus _status(Object? value) => switch (value) {
@@ -10,7 +10,7 @@ HealthStatus _status(Object? value) => switch (value) {
   _ => HealthStatus.unknown,
 };
 
-/// Um disco físico do servidor. Os campos `null` são os que o sistema não deu.
+/// A physical disk on the server. `null` fields are those the system didn't report.
 class DiskHealth {
   const DiskHealth({
     required this.name,
@@ -38,7 +38,7 @@ class DiskHealth {
 
   final String name;
 
-  /// hdd, ssd, nvme ou unknown.
+  /// hdd, ssd, nvme or unknown.
   final String kind;
   final HealthStatus status;
   final String? serial;
@@ -49,7 +49,7 @@ class DiskHealth {
   final int? badSectors;
 }
 
-/// Um pool ZFS.
+/// A ZFS pool.
 class PoolHealth {
   const PoolHealth(this.name, this.state, this.capacityPercent);
 
@@ -60,7 +60,7 @@ class PoolHealth {
   final int capacityPercent;
 }
 
-/// Espaço livre num disco onde o meu-cloud guarda coisas.
+/// Free space on a disk where meu-cloud stores data.
 class SpaceHealth {
   const SpaceHealth(this.name, this.totalBytes, this.freeBytes, this.status);
 
@@ -70,7 +70,7 @@ class SpaceHealth {
   final HealthStatus status;
 }
 
-/// Um alerta (ativo ou já resolvido). A mensagem vem do servidor, na língua da app.
+/// An alert (active or already resolved). The message comes from the server, in the app language.
 class HealthAlert {
   const HealthAlert({
     required this.critical,
@@ -94,7 +94,7 @@ class HealthAlert {
   final DateTime? resolvedAt;
 }
 
-/// O que a última verificação viu.
+/// What the last check saw.
 class HealthReport {
   const HealthReport({
     required this.checkedAt,
@@ -140,7 +140,7 @@ class HealthReport {
 
   final DateTime checkedAt;
 
-  /// smartctl, windows, ou `null` (o servidor não consegue ler os discos).
+  /// smartctl, windows, or `null` (the server can't read the disks).
   final String? source;
   final bool storageAvailable;
   final List<DiskHealth> disks;
@@ -150,7 +150,7 @@ class HealthReport {
   final List<HealthAlert> resolved;
 }
 
-/// Quantos alertas ativos há.
+/// How many active alerts there are.
 class AlertCounts {
   const AlertCounts(this.warning, this.critical);
 
@@ -160,7 +160,7 @@ class AlertCounts {
   int get total => warning + critical;
 }
 
-/// Saúde dos discos do servidor (só o admin).
+/// Server disk health (admin only).
 class HealthRepository {
   HealthRepository(this._api);
 
@@ -169,7 +169,7 @@ class HealthRepository {
   Future<HealthReport> report() async =>
       HealthReport.fromJson(await _api.get('/admin/health'));
 
-  /// Verifica agora (lê os discos outra vez; pode demorar uns segundos).
+  /// Checks now (reads the disks again; may take a few seconds).
   Future<HealthReport> checkNow() async =>
       HealthReport.fromJson(await _api.post('/admin/health/check'));
 

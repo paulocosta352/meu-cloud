@@ -7,7 +7,7 @@ import type { StorageLayout } from '../../storage/storage-layout.ts';
 import type { FileEntry, FilesService, FileToServe, SpaceContext } from '../files/files.service.ts';
 import type { LinksRepository, ShareLink } from './links.repository.ts';
 
-/** Validades possíveis ao criar um link (dias); `null` = nunca expira. */
+/** Allowed validity periods when creating a link (days); `null` = never expires. */
 export const LINK_EXPIRY_DAYS = [1, 7, 30] as const;
 
 export interface CreateLinkOptions {
@@ -15,7 +15,7 @@ export interface CreateLinkOptions {
   password?: string;
 }
 
-/** Um link, como o dono o vê (inclui o token para poder copiar o link outra vez). */
+/** A link as its owner sees it (includes the token so the link can be copied again). */
 export interface LinkView {
   id: number;
   token: string;
@@ -28,7 +28,7 @@ export interface LinkView {
   expiresAt: string | null;
 }
 
-/** O que quem abre o link vê sobre o item partilhado (sem caminhos do dono). */
+/** What someone opening the link sees about the shared item (no owner paths). */
 export interface PublicInfo {
   name: string;
   type: 'file' | 'folder';
@@ -39,13 +39,13 @@ export interface PublicInfo {
 }
 
 /**
- * Links públicos: qualquer pessoa com o link vê/descarrega um ficheiro ou pasta, sem conta.
+ * Public links: anyone with the link can view/download a file or folder, no account needed.
  *
- * O token é `<id>.<assinatura>`, onde a assinatura é um HMAC do id com um segredo do
- * servidor. Assim:
- *   - o token NÃO fica guardado na BD (uma fuga da BD não dá acesso aos ficheiros);
- *   - o dono pode copiar o link outra vez (o servidor volta a calculá-lo);
- *   - revogar = apagar a linha: o id deixa de existir e a assinatura deixa de servir.
+ * The token is `<id>.<signature>`, where the signature is an HMAC of the id with a server
+ * secret. This way:
+ *   - the token is NOT stored in the DB (a DB leak grants no access to files);
+ *   - the owner can copy the link again (the server recomputes it);
+ *   - revoking = deleting the row: the id no longer exists and the signature stops working.
  */
 export class LinksService {
   private readonly repo: LinksRepository;
@@ -97,7 +97,7 @@ export class LinksService {
     };
   }
 
-  /** Cria um link para [relPath] (ficheiro ou pasta) do espaço de [ctx]. */
+  /** Creates a link to [relPath] (file or folder) in [ctx]'s space. */
   async create(ctx: SpaceContext, relPath: string, options: CreateLinkOptions): Promise<LinkView> {
     const base = await this.layout.spaceRoot(ctx.space, ctx.userId);
     const entry = await this.files.describeEntry(ctx, resolveInside(base, relPath));
@@ -120,19 +120,19 @@ export class LinksService {
     return this.view(link);
   }
 
-  /** Links criados por [userId] (incluindo os expirados, para os poder apagar). */
+  /** Links created by [userId] (including expired ones, so they can be deleted). */
   listMine(userId: number): LinkView[] {
     return this.repo.listByOwner(userId).map((l) => this.view(l));
   }
 
-  /** Revoga um link. Só o dono (ou um admin). */
+  /** Revokes a link. Owner (or an admin) only. */
   revoke(userId: number, isAdmin: boolean, id: number): void {
     const link = this.repo.findById(id);
     if (!link || (link.ownerId !== userId && !isAdmin)) throw new AppError('LINK_NOT_FOUND');
     this.repo.delete(id);
   }
 
-  /** Encontra o link de um token válido e não expirado. */
+  /** Finds the link for a valid, unexpired token. */
   resolve(token: string): ShareLink {
     const [idText, signature] = token.split('.');
     const id = Number(idText);
@@ -140,7 +140,7 @@ export class LinksService {
     if (!link || !signature) throw new AppError('LINK_NOT_FOUND');
     const expected = Buffer.from(this.sign(link));
     const given = Buffer.from(signature);
-    // Comparação em tempo constante: não revela quantos caracteres estão certos.
+    // Constant-time comparison: doesn't reveal how many characters are correct.
     if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) {
       throw new AppError('LINK_NOT_FOUND');
     }
@@ -150,7 +150,7 @@ export class LinksService {
     return link;
   }
 
-  /** Confere a password de um link protegido. */
+  /** Checks the password of a protected link. */
   async checkPassword(link: ShareLink, password: string): Promise<void> {
     if (!link.passwordHash) return;
     if (!(await this.hasher.verify(password, link.passwordHash))) {
@@ -162,16 +162,16 @@ export class LinksService {
     return { userId: link.ownerId, space: link.space };
   }
 
-  /** Caminho no espaço do dono para [sub], que tem de ficar DENTRO do item partilhado. */
+  /** Path in the owner's space for [sub], which must stay INSIDE the shared item. */
   private async inside(link: ShareLink, sub: string): Promise<string> {
     if (link.type === 'file' && sub !== '') throw new AppError('INVALID_PATH');
     const base = await this.layout.spaceRoot(link.space, link.ownerId);
     const root = resolveInside(base, link.path);
-    const absolute = resolveInside(root, sub); // `../` não sai da pasta partilhada
+    const absolute = resolveInside(root, sub); // `../` can't escape the shared folder
     return path.relative(base, absolute).split(path.sep).join('/');
   }
 
-  /** Caminho relativo à pasta partilhada (quem abre o link não vê as pastas do dono). */
+  /** Path relative to the shared folder (whoever opens the link doesn't see the owner's folders). */
   private publicPath(link: ShareLink, spacePath: string): string {
     if (link.type === 'file') return '';
     return spacePath === link.path ? '' : spacePath.slice(link.path.length + 1);
@@ -182,7 +182,7 @@ export class LinksService {
     const entry = await this.files
       .describeEntry(this.ctx(link), resolveInside(base, link.path))
       .catch(() => {
-        throw new AppError('LINK_NOT_FOUND'); // o item foi apagado ou mudou de sítio
+        throw new AppError('LINK_NOT_FOUND'); // the item was deleted or moved
       });
     return {
       name: entry.name,
@@ -208,7 +208,7 @@ export class LinksService {
     return this.files.getFile(this.ctx(link), await this.inside(link, sub));
   }
 
-  /** Limpeza periódica dos links expirados. */
+  /** Periodic cleanup of expired links. */
   purgeExpired(): number {
     return this.repo.deleteExpired(this.now().toISOString());
   }

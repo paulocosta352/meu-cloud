@@ -8,7 +8,7 @@ import 'package:meu_cloud/features/files/resumable_uploader.dart';
 import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_backup.dart';
 
-/// Servidor falso: conta, listagem de pastas e envios retomáveis.
+/// Fake server: account, folder listing and resumable uploads.
 class _Server {
   _Server(this.api) {
     api.responder = handle;
@@ -17,22 +17,22 @@ class _Server {
   final FakeApiClient api;
   int userId = 1;
 
-  /// Ficheiros que já existem: pasta -> nome -> tamanho.
+  /// Files that already exist: folder -> name -> size.
   final files = <String, Map<String, int>>{};
   final sizes = <String, int>{};
   final offsets = <String, int>{};
   var nextId = 0;
 
-  /// Erro a lançar ao criar o envio de um ficheiro com este nome.
+  /// Error to throw when creating the upload of a file with this name.
   final createErrors = <String, ApiException>{};
 
-  /// Erro a lançar em todos os PATCH (ex.: rede em baixo), depois de [bytesBeforeFailure].
+  /// Error to throw on every PATCH (e.g. network down), after [bytesBeforeFailure].
   ApiException? patchError;
   int bytesBeforeFailure = 0;
 
   ApiException? meError;
 
-  /// Envios criados com sucesso (dados do POST /uploads).
+  /// Successfully created uploads (POST /uploads data).
   List<Map<dynamic, dynamic>> get created => [
     for (final r in api.requests)
       if (r.method == 'POST' &&
@@ -144,7 +144,7 @@ void main() {
           memAsset('1', 'IMG_mar.jpg', mar, content: 'março'),
           memAsset('2', 'IMG_nov.jpg', nov, content: 'novembro'),
         ],
-        'wa': [memAsset('3', 'nao.jpg', nov)], // álbum não escolhido
+        'wa': [memAsset('3', 'nao.jpg', nov)], // album not selected
       };
 
       expect(await runner().run(), BackupOutcome.complete);
@@ -172,7 +172,7 @@ void main() {
       expect(store.status.remaining, 0);
       expect(store.status.lastCompleteAt, clock);
       expect(store.locked, isFalse);
-      // Durante a execução, o estado mostrou o progresso.
+      // While running, the status showed progress.
       expect(
         store.statuses.any(
           (s) => s.isRunning && s.currentName == 'IMG_nov.jpg',
@@ -209,7 +209,7 @@ void main() {
       await runner().run();
       expect(server.created.map((d) => d['name']), ['mudou.jpg']);
       expect(store.done, {'1', '2'});
-      // A pasta é listada uma vez, não por foto.
+      // The folder is listed once, not per photo.
       expect(api.requests.where((r) => r.path == '/files'), hasLength(1));
     },
   );
@@ -220,7 +220,7 @@ void main() {
       library.byAlbum = {
         'cam': [memAsset('1', 'video.mp4', nov, content: 'abcdefghi')],
       };
-      // A rede cai a meio do primeiro pedaço (já tinham chegado 2 bytes).
+      // The network drops midway through the first chunk (2 bytes had arrived).
       server
         ..patchError = ApiException.network()
         ..bytesBeforeFailure = 2;
@@ -230,12 +230,12 @@ void main() {
       expect(store.pending['1']?.uploadId, 'u0');
       expect(store.done, isEmpty);
 
-      // "A app voltou a abrir": a rede voltou.
+      // "The app reopened": the network is back.
       server.patchError = null;
       api.requests.clear();
       expect(await runner().run(), BackupOutcome.complete);
 
-      expect(server.created, isEmpty); // não começou outro envio
+      expect(server.created, isEmpty); // no other upload was started
       expect(server.patches.first.query, {'offset': 2, 'length': 3});
       expect(server.offsets['u0'], 9);
       expect(store.done, {'1'});
@@ -409,7 +409,7 @@ void main() {
           memAsset('3', 'c.jpg', mar),
         ],
       };
-      // Cada foto enviada "demora" 5 minutos.
+      // Each uploaded photo "takes" 5 minutes.
       final normal = server.handle;
       api.responder = (r) {
         if (r.method == 'POST' && r.path == '/uploads') {

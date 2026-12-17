@@ -2,29 +2,29 @@ import '../../core/api/api_client.dart';
 import '../setup/setup_repository.dart';
 import 'storage_status.dart';
 
-/// Estado do armazenamento e quotas.
+/// Storage status and quotas.
 class StorageRepository {
   StorageRepository(this._api);
 
   final ApiClient _api;
 
-  /// Com [refresh], o servidor recalcula o espaço de raiz em vez de usar a cache.
+  /// With [refresh], the server recomputes the space from scratch instead of using the cache.
   Future<StorageStatus> status({bool refresh = false}) async =>
       StorageStatus.fromJson(
         await _api.get('/storage', query: {if (refresh) 'refresh': 'true'}),
       );
 
-  /// Quota da cloud inteira (admin). `null` = sem limite.
+  /// Quota for the whole cloud (admin). `null` = unlimited.
   Future<void> setCloudQuota(int? bytes) async {
     await _api.put('/admin/storage/quota', data: {'quotaBytes': bytes});
   }
 
-  /// Quota do espaço pessoal de um utilizador (admin). `null` = sem limite.
+  /// Quota for a user's personal space (admin). `null` = unlimited.
   Future<void> setUserQuota(int userId, int? bytes) async {
     await _api.put('/users/$userId/quota', data: {'quotaBytes': bytes});
   }
 
-  /// Discos onde se pode pôr a cloud (admin).
+  /// Disks the cloud can be placed on (admin).
   Future<MigrationDisks> disks() async {
     final data = await _api.get('/admin/storage/disks');
     return MigrationDisks(
@@ -40,7 +40,7 @@ class StorageRepository {
   Future<MigrationStatus> migration() async =>
       MigrationStatus.fromJson(await _api.get('/admin/storage/migration'));
 
-  /// Começa a mudar a cloud para [path] (corre no servidor; acompanhar com [migration]).
+  /// Starts moving the cloud to [path] (runs on the server; track it with [migration]).
   Future<MigrationStatus> startMigration(String path) async =>
       MigrationStatus.fromJson(
         await _api.post('/admin/storage/migration', data: {'path': path}),
@@ -52,7 +52,7 @@ class StorageRepository {
       _api.post('/admin/storage/migration/dismiss');
 }
 
-/// Discos disponíveis e onde está a cloud agora.
+/// Available disks and where the cloud currently is.
 class MigrationDisks {
   const MigrationDisks({
     required this.current,
@@ -62,12 +62,12 @@ class MigrationDisks {
 
   final String current;
 
-  /// O disco está no STORAGE_DIR (.env/Docker): muda-se lá, não na app.
+  /// The disk is set in STORAGE_DIR (.env/Docker): change it there, not in the app.
   final bool fixedByEnv;
   final List<SetupDisk> disks;
 }
 
-/// Como vai a mudança de disco (espelha a API).
+/// Disk migration progress (mirrors the API).
 class MigrationStatus {
   const MigrationStatus({
     required this.state,
@@ -93,7 +93,7 @@ class MigrationStatus {
   final String? current;
   final String? error;
 
-  /// Onde ficou a cópia antiga da última mudança.
+  /// Where the old copy from the last migration was left.
   final String? previous;
 
   bool get running => state == 'copying' || state == 'verifying';

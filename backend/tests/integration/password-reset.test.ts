@@ -16,25 +16,26 @@ describe('email e recuperação de password', () => {
   const login = (username: string, password: string) => post('login', { username, password });
   const newInvite = () => t.container.invitesService.create(null, { role: 'user' }).code;
 
-  /** Cria a "ana" com email. */
+  /** Creates "ana" with an email. */
   async function anaWithEmail() {
     const ana = await t.createUser('ana');
     t.container.usersService.setEmail('ana', 'ana@exemplo.pt');
     return ana;
   }
 
-  /** Código de 6 dígitos do último email enviado. */
+  /** 6-digit code from the last email sent. */
   function lastCode(): string {
     const text = t.mailer.sent.at(-1)!.text;
     return /\b(\d{6})\b/.exec(text)![1]!;
   }
 
-  /** Um código de 6 dígitos garantidamente diferente do certo. */
+  /** A 6-digit code guaranteed to differ from the correct one. */
   const wrongCode = (code: string) => (code === '000000' ? '111111' : '000000');
 
   describe('registo com email', () => {
     it('guarda o email normalizado e devolve-o no utilizador público', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         email: ' Ana@Exemplo.PT ',
@@ -46,6 +47,7 @@ describe('email e recuperação de password', () => {
 
     it('exige o campo email', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         password: 'password-ok',
@@ -56,6 +58,7 @@ describe('email e recuperação de password', () => {
 
     it('recusa email inválido indicando o campo', async () => {
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'ana',
         email: 'nao-e-email',
@@ -70,6 +73,7 @@ describe('email e recuperação de password', () => {
       await anaWithEmail();
       const code = newInvite();
       const res = await post('register', {
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'ANA@exemplo.pt',
@@ -79,6 +83,7 @@ describe('email e recuperação de password', () => {
       expect(res.json().error.code).toBe('EMAIL_TAKEN');
 
       const retry = await post('register', {
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',
@@ -244,7 +249,7 @@ describe('email e recuperação de password', () => {
       const first = lastCode();
       await forgot('ana');
       const second = lastCode();
-      // Muito raramente os dois códigos aleatórios coincidem; aí só se verifica o segundo.
+      // Very rarely the two random codes match; in that case only the second is checked.
       if (first !== second) {
         expect((await reset('ana', first)).json().error.code).toBe('RESET_CODE_INVALID');
       }
@@ -316,5 +321,15 @@ describe('email e recuperação de password', () => {
       const same = await changeEmail(auth, DEFAULT_PASSWORD, 'ana@exemplo.pt');
       expect(same.statusCode).toBe(200);
     });
+  });
+
+  it('recuperar a password desbloqueia a conta bloqueada por passwords erradas', async () => {
+    await anaWithEmail();
+    for (let i = 0; i < 10; i++) await login('ana', 'errada');
+    expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(429);
+
+    expect((await forgot('ana')).statusCode).toBeLessThan(300);
+    expect((await reset('ana', lastCode())).statusCode).toBeLessThan(300);
+    expect((await login('ana', 'password-nova')).statusCode).toBe(200);
   });
 });

@@ -248,7 +248,7 @@ describe('TesseractOcr', () => {
   type Call = { cmd: string; args: string[]; timeoutMs: number };
   type Reply = { stdout?: string; stderr?: string } | Error;
 
-  /** Runner falso: regista os pedidos e responde com `reply` (ou lança o erro). */
+  /** Fake runner: records requests and responds with `reply` (or throws the error). */
   const fakeRunner = (reply: (call: Call) => Reply) => {
     const calls: Call[] = [];
     const run: Runner = async (cmd, args, timeoutMs) => {
@@ -456,7 +456,7 @@ describe('ContentSearchService', () => {
       try {
         fs.symlinkSync(path.join(rootOf(ana), 'real.txt'), path.join(rootOf(ana), 'atalho.txt'));
       } catch {
-        // Sem permissão para criar atalhos (Windows): fica só o resto do teste.
+        // No permission to create symlinks (Windows): only the rest of the test runs.
       }
       await finish(ana);
       expect(paths(ana, 'palavra')).toEqual(['real.txt']);
@@ -479,7 +479,7 @@ describe('ContentSearchService', () => {
       write(ana, 'a.txt', 'alfa', old);
       write(ana, 'b.txt', 'beta', old);
       await finish(ana);
-      // Põe no índice texto que NÃO está no disco: se b.txt for relido, o marcador desaparece.
+      // Puts text in the index that is NOT on disk: if b.txt is re-read, the marker disappears.
       db.prepare("UPDATE content_fts SET body = 'marcador' WHERE path = 'b.txt'").run();
       write(ana, 'a.txt', 'gama', new Date('2021-01-01T00:00:00Z'));
       const s = await finish(ana);
@@ -591,7 +591,7 @@ describe('ContentSearchService', () => {
       await finish(ana);
       for (const q of ['"gato', 'gato OR cão', '(gato', 'gato)', 'NOT', 'gato AND', '-gato', '*'])
         expect(() => service.search(ana, q), q).not.toThrow();
-      // OR é uma palavra como as outras: o ficheiro não a tem, por isso não aparece.
+      // OR is a word like any other: the file doesn't contain it, so it doesn't match.
       expect(paths(ana, 'gato OR cao')).toEqual([]);
     });
 
@@ -646,7 +646,7 @@ describe('ContentSearchService', () => {
       rechecks: number;
       up: boolean;
     }
-    /** Ocr falso: o texto de cada imagem vem de `texts` (pelo nome do ficheiro). */
+    /** Fake OCR: each image's text comes from `texts` (by file name). */
     const fakeOcr = (texts: Record<string, string>): FakeOcr => {
       const ocr: FakeOcr = {
         reads: [],

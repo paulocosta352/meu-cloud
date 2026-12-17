@@ -1,9 +1,9 @@
 #!/bin/sh
-# Depois de instalar (pacote .deb ou install.sh): liga o serviço e mostra o código do assistente.
+# After install (.deb package or install.sh): enables the service and shows the setup code.
 set -e
 mkdir -p /etc/meu-cloud
 chmod 700 /etc/meu-cloud
-# Primeira instalação = o servidor ainda nunca arrancou (não há settings.json).
+# First install = the server has never started (no settings.json).
 FIRST=0
 [ -f /etc/meu-cloud/settings.json ] || FIRST=1
 if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
@@ -15,8 +15,8 @@ else
   exit 0
 fi
 
-# Primeira instalação: espera pelo código do assistente. Num PC lento o 1.º arranque pode
-# demorar mais de 30 s, por isso até 2 minutos; numa atualização não há código para esperar.
+# First install: wait for the setup code. On a slow PC the first start can
+# take over 30 s, so wait up to 2 minutes; on an upgrade there is no code to wait for.
 WAIT=5
 [ "$FIRST" = 1 ] && WAIT=120
 i=0

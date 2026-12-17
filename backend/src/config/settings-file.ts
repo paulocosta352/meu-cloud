@@ -4,25 +4,25 @@ import path from 'node:path';
 import type { AccessSettings } from '../modules/access/access.service.ts';
 import type { UpdatesSettings } from '../modules/updates/updates.service.ts';
 
-/** O que o servidor guarda sozinho (não é preciso escrever nada num .env). */
+/** What the server stores on its own (no need to write anything in a .env). */
 export interface SavedSettings {
-  /** Pasta do armazenamento escolhida no assistente inicial (ou ao mudar de disco). */
+  /** Storage folder chosen in the setup wizard (or when switching disks). */
   storageDir?: string;
-  /** Segredo dos tokens, gerado na primeira vez que o servidor arranca. */
+  /** Token secret, generated the first time the server starts. */
   jwtSecret?: string;
-  /** Depois de mudar de disco: onde ficou a cópia antiga (intacta) e quando se mudou. */
+  /** After a disk switch: where the old (intact) copy is and when the switch happened. */
   previousStorageDir?: string | null;
   migratedAt?: string | null;
-  /** Acesso de fora de casa (Tailscale, domínio público, porta HTTPS). */
+  /** Remote access (Tailscale, public domain, HTTPS port). */
   access?: Partial<AccessSettings>;
-  /** Atualizações do servidor (instalar sozinho de madrugada ou só avisar). */
+  /** Server updates (install automatically overnight or just notify). */
   updates?: Partial<UpdatesSettings>;
 }
 
 /**
- * `<CONFIG_DIR>/settings.json`: definições que o servidor gere sozinho, FORA do armazenamento
- * (é aqui que diz onde o armazenamento está). As variáveis de ambiente têm prioridade: quem
- * usa um .env ou Docker continua a mandar. Escrita atómica (ficheiro temporário + rename).
+ * `<CONFIG_DIR>/settings.json`: settings the server manages itself, OUTSIDE the storage
+ * (this is where it records where the storage lives). Environment variables take precedence:
+ * a .env or Docker setup stays in control. Atomic writes (temporary file + rename).
  */
 export class SettingsFile {
   readonly dir: string;
@@ -46,13 +46,13 @@ export class SettingsFile {
     const next = { ...this.read(), ...changes };
     fs.mkdirSync(this.dir, { recursive: true });
     const tmp = `${this.file}.tmp`;
-    // 0o600: só o utilizador do servidor lê (tem o segredo dos tokens).
+    // 0o600: only the server user can read it (it holds the token secret).
     fs.writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
     fs.renameSync(tmp, this.file);
     return next;
   }
 
-  /** O segredo dos tokens; cria um aleatório (48 bytes) se ainda não existir. */
+  /** The token secret; creates a random one (48 bytes) if it doesn't exist yet. */
   ensureJwtSecret(): string {
     const saved = this.read().jwtSecret;
     if (saved && saved.length >= 32) return saved;

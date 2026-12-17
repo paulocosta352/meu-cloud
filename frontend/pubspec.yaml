@@ -71,7 +71,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # Gera lib/l10n/app_localizations*.dart a partir dos ficheiros de frases (.arb).
+  # Generates lib/l10n/app_localizations*.dart from the string files (.arb).
   generate: true
 
   # The following line ensures that the Material Icons font is

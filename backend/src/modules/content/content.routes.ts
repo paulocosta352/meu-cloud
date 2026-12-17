@@ -10,7 +10,7 @@ const spaceOnly = {
   properties: { space: { type: 'string', enum: SPACES, default: 'personal' } },
 } as const;
 
-/** /api/v1/content — pesquisa dentro dos ficheiros do espaço pessoal ou do partilhado. */
+/** /api/v1/content — full-text search inside files in the personal or shared space. */
 export function contentRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { contentSearchService: content } = container;
@@ -22,7 +22,7 @@ export function contentRoutes(container: Container, guards: AuthGuards): Fastify
       async (request) => content.status(context(request)),
     );
 
-    // Atualiza o índice (só lê o que mudou). A app chama-o ao abrir a pesquisa.
+    // Updates the index (only reads what changed). The app calls it when opening search.
     app.post<{ Querystring: { space: Space } }>(
       '/scan',
       { schema: { querystring: spaceOnly } },

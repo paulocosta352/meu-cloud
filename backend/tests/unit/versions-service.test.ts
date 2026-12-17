@@ -28,7 +28,7 @@ describe('VersionsService', () => {
   const read = (u: TestUser, rel: string) => fs.readFileSync(path.join(dirOf(u), rel), 'utf8');
   const versionsDir = () => path.join(t.container.layout.systemDir, 'versions');
   const stored = () => (fs.existsSync(versionsDir()) ? fs.readdirSync(versionsDir()) : []);
-  /** Guarda o conteúdo atual de [rel] como versão e escreve o novo. */
+  /** Saves the current content of [rel] as a version and writes the new one. */
   const replaceWith = async (u: TestUser, rel: string, content: string, now?: Date) => {
     const saved = await svc.saveCurrent(ctxOf(u), path.join(dirOf(u), rel), now);
     write(u, rel, content);
@@ -138,7 +138,7 @@ describe('VersionsService', () => {
       }
       const list = await svc.list(ctxOf(ana), 'a.txt');
       expect(list).toHaveLength(3);
-      // Ficam as 3 mais recentes: v4, v3, v2 (a atual é v5).
+      // The 3 most recent are kept: v4, v3, v2 (current is v5).
       const contents = [];
       for (const v of list) {
         const f = await svc.file(ctxOf(ana), 'a.txt', v.id);
@@ -176,8 +176,8 @@ describe('VersionsService', () => {
     it('apaga só as versões com mais dias do que o prazo', async () => {
       const now = new Date('2026-06-30T12:00:00Z');
       write(ana, 'a.txt', 'v0');
-      await replaceWith(ana, 'a.txt', 'v1', new Date(now.getTime() - 11 * DAY)); // expirada
-      await replaceWith(ana, 'a.txt', 'v2', new Date(now.getTime() - 9 * DAY)); // recente
+      await replaceWith(ana, 'a.txt', 'v1', new Date(now.getTime() - 11 * DAY)); // expired
+      await replaceWith(ana, 'a.txt', 'v2', new Date(now.getTime() - 9 * DAY)); // recent
       const removed = await svc.purgeExpired(now);
       expect(removed).toBe(1);
       const list = await svc.list(ctxOf(ana), 'a.txt');

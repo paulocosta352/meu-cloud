@@ -5,11 +5,11 @@ import { AppError } from '../../errors/app-error.ts';
 import type { AuthGuards } from '../../http/auth-guards.ts';
 import { testInternet } from './network.service.ts';
 
-/** Tamanho máximo de um teste de velocidade entre a app e o servidor. */
+/** Max size of a speed test between the app and the server. */
 const MAX_TEST_BYTES = 200 * 1024 * 1024;
 const CHUNK = Buffer.alloc(256 * 1024);
 
-/** Dados de teste em stream (zeros; não ocupam memória nem disco). */
+/** Streamed test data (zeros; uses no memory or disk). */
 function testStream(total: number): Readable {
   let sent = 0;
   return new Readable({
@@ -26,22 +26,26 @@ function testStream(total: number): Readable {
 }
 
 /**
- * /api/v1/network — teste de velocidade entre a app e o servidor (qualquer pessoa com sessão)
- * e, só para o admin, o tráfego em tempo real e o teste de internet do servidor.
+ * /api/v1/network — speed test between the app and the server (any signed-in user)
+ * and, admin only, live traffic and the server's internet speed test.
  */
 export function networkRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { networkMonitor: monitor } = container;
     app.addHook('onRequest', guards.authenticate);
-    // O envio de teste chega em bruto e é só contado (não fica em lado nenhum).
+    // The test upload arrives raw and is only counted (it isn't stored anywhere).
     app.addContentTypeParser('application/octet-stream', (_request, payload, done) => {
       done(null, payload);
     });
 
-    // A app descarrega isto e mede quanto tempo demorou.
+    // The app downloads this and measures how long it took.
+    // Without a limit, an account could rerun the test nonstop and saturate the connection.
+    const speedtestLimit = { rateLimit: { max: 20, timeWindow: '1 minute' } };
+
     app.get<{ Querystring: { bytes: number } }>(
       '/speedtest/download',
       {
+        config: speedtestLimit,
         schema: {
           querystring: {
             type: 'object',
@@ -60,8 +64,8 @@ export function networkRoutes(container: Container, guards: AuthGuards): Fastify
           .send(testStream(request.query.bytes)),
     );
 
-    // A app envia isto; o servidor conta os bytes e diz quanto tempo demoraram a chegar.
-    app.put('/speedtest/upload', async (request) => {
+    // The app uploads this; the server counts the bytes and reports how long they took to arrive.
+    app.put('/speedtest/upload', { config: speedtestLimit }, async (request) => {
       const t0 = performance.now();
       let bytes = 0;
       for await (const chunk of request.body as Readable) {

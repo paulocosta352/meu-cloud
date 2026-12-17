@@ -8,8 +8,8 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import 'invites_repository.dart';
 
-/// "Convites" (só admin): ver os convites, criar um novo e revogar os ativos.
-/// O código de um convite só aparece no momento em que é criado.
+/// "Invites" (admin only): view invites, create a new one and revoke active ones.
+/// An invite's code is only shown at the moment it is created.
 class InvitesScreen extends StatefulWidget {
   const InvitesScreen({super.key, required this.invites});
 
@@ -33,7 +33,7 @@ class _InvitesScreenState extends State<InvitesScreen>
   Future<void> _load() async {
     try {
       final items = await widget.invites.list();
-      // Mais recentes primeiro.
+      // Newest first.
       items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       if (!mounted) return;
       setState(() {
@@ -42,7 +42,7 @@ class _InvitesScreenState extends State<InvitesScreen>
       });
     } catch (e, s) {
       if (!mounted) return;
-      // Com a lista já à vista, uma falha ao atualizar não a esconde: só avisa.
+      // With the list already visible, a refresh failure doesn't hide it: it only warns.
       if (_items != null) {
         _snack(friendlyError(e, s));
       } else {
@@ -68,7 +68,7 @@ class _InvitesScreenState extends State<InvitesScreen>
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        // Fechar por engano perdia o código para sempre.
+        // Closing by accident would lose the code forever.
         barrierDismissible: false,
         builder: (_) => _InviteCodeDialog(code: created.code),
       );
@@ -190,7 +190,7 @@ class _InvitesScreenState extends State<InvitesScreen>
   }
 }
 
-/// Pergunta a validade e o papel do novo convite. Devolve `(dias, papel)`.
+/// Asks for the new invite's validity and role. Returns `(days, role)`.
 class _NewInviteDialog extends StatefulWidget {
   const _NewInviteDialog();
 
@@ -256,7 +256,7 @@ class _NewInviteDialogState extends State<_NewInviteDialog> {
   }
 }
 
-/// Mostra o código acabado de criar, com Copiar e Partilhar.
+/// Shows the freshly created code, with Copy and Share.
 class _InviteCodeDialog extends StatefulWidget {
   const _InviteCodeDialog({required this.code});
 
@@ -267,8 +267,8 @@ class _InviteCodeDialog extends StatefulWidget {
 }
 
 class _InviteCodeDialogState extends State<_InviteCodeDialog> {
-  /// O aviso de "copiado" fica no próprio botão: uma SnackBar ficaria por
-  /// baixo da barreira escura do diálogo.
+  /// The "copied" feedback stays on the button itself: a SnackBar would sit
+  /// under the dialog's dark barrier.
   bool _copied = false;
 
   String get code => widget.code;

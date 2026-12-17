@@ -5,18 +5,18 @@ import { DEFAULT_MIME_TYPE } from '../../storage/mime-types.ts';
 import { parseRange } from '../../storage/http-range.ts';
 import type { FileToServe } from './files.service.ts';
 
-/** Content-Disposition com suporte a acentos (RFC 6266) e um nome ASCII de recurso. */
+/** Content-Disposition with accent support (RFC 6266) and an ASCII fallback name. */
 export function contentDisposition(type: 'inline' | 'attachment', filename: string): string {
   const ascii = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
   return `${type}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
 }
 
 /**
- * Envia um ficheiro em stream (sem o carregar todo para a memória), com suporte a
- * pedidos parciais (Range): vídeos com avanço rápido e downloads que retomam.
+ * Streams a file (without loading it all into memory), with support for
+ * partial requests (Range): video seeking and resumable downloads.
  *
- * - `attachment`: download — o browser/app guarda o ficheiro.
- * - `inline`: visualização — o tipo MIME real é enviado para a app o poder mostrar.
+ * - `attachment`: download — the browser/app saves the file.
+ * - `inline`: preview — the real MIME type is sent so the app can display it.
  */
 export function sendFile(
   reply: FastifyReply,
@@ -30,11 +30,11 @@ export function sendFile(
   reply
     .header('Accept-Ranges', 'bytes')
     .header('Last-Modified', file.modifiedAt.toUTCString())
-    // no-transform: o ficheiro vai tal e qual (a compressão das respostas não lhe toca).
+    // no-transform: the file goes out as-is (response compression doesn't touch it).
     .header('Cache-Control', 'private, max-age=0, must-revalidate, no-transform')
     .header('Content-Type', textual ? `${contentType}; charset=utf-8` : contentType)
     .header('Content-Disposition', contentDisposition(disposition, file.name))
-    // Impede que o browser "adivinhe" o tipo e que HTML/SVG enviados corram scripts.
+    // Stops the browser from "sniffing" the type and uploaded HTML/SVG from running scripts.
     .header('X-Content-Type-Options', 'nosniff')
     .header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
 

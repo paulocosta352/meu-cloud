@@ -19,12 +19,12 @@ const cloudQuotaSchema = {
   },
 } as const;
 
-/** /api/v1 — estado do servidor. */
+/** /api/v1 — server status. */
 export function systemRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { layout } = container;
 
-    // Público: usado pela app (e por monitorização) para saber se o servidor está bem.
+    // Public: used by the app (and monitoring) to check the server is healthy.
     app.get('/health', async (_request, reply) => {
       const storageOk = layout.isAvailable();
       return reply.status(storageOk ? 200 : 503).send({
@@ -35,8 +35,8 @@ export function systemRoutes(container: Container, guards: AuthGuards): FastifyP
       });
     });
 
-    // Estado do armazenamento, para qualquer utilizador com sessão.
-    // O admin vê também onde estão os ficheiros e quanto ocupa cada utilizador.
+    // Storage status, for any signed-in user.
+    // The admin also sees where the files are and how much each user uses.
     app.get<{ Querystring: { refresh: boolean } }>(
       '/storage',
       { onRequest: [guards.authenticate], schema: storageQuery },
@@ -45,7 +45,7 @@ export function systemRoutes(container: Container, guards: AuthGuards): FastifyP
         const { usageTracker: tracker, quotaService: quotas } = container;
         const me = currentUser(request);
         const isAdmin = me.role === 'admin';
-        // "Atualizar" na app: recalcula tudo de raiz em vez de usar a cache.
+        // "Refresh" in the app: recompute everything from scratch instead of using the cache.
         if (request.query.refresh) tracker.invalidate();
 
         const disk = await layout.diskUsage();
@@ -63,7 +63,7 @@ export function systemRoutes(container: Container, guards: AuthGuards): FastifyP
 
         return {
           location: {
-            // O caminho no servidor só interessa (e só é mostrado) ao admin.
+            // The server path only matters to (and is only shown to) the admin.
             ...(isAdmin && { path: layout.root }),
             available: true,
           },
@@ -88,7 +88,7 @@ export function systemRoutes(container: Container, guards: AuthGuards): FastifyP
       },
     );
 
-    // Só admin: quota de toda a cloud (bytes; null = sem limite).
+    // Admin only: whole-cloud quota (bytes; null = unlimited).
     app.put<{ Body: { quotaBytes: number | null } }>(
       '/admin/storage/quota',
       { onRequest: [guards.authenticate, guards.requireAdmin], schema: cloudQuotaSchema },
@@ -98,7 +98,7 @@ export function systemRoutes(container: Container, guards: AuthGuards): FastifyP
       },
     );
 
-    // Só admin: espaço em disco e números gerais.
+    // Admin only: disk space and general stats.
     app.get(
       '/admin/storage',
       { onRequest: [guards.authenticate, guards.requireAdmin] },

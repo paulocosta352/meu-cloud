@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Tema claro da app.
+/// The app's light theme.
 ThemeData buildLightTheme() => _build(Brightness.light, AppColors.light);
 
-/// Tema escuro da app.
+/// The app's dark theme.
 ThemeData buildDarkTheme() => _build(Brightness.dark, AppColors.dark);
 
 ThemeData _build(Brightness brightness, AppColors colors) => ThemeData(
@@ -15,11 +15,11 @@ ThemeData _build(Brightness brightness, AppColors colors) => ThemeData(
   pageTransitionsTheme: pageTransitions,
 );
 
-/// Como os ecrãs entram e saem (vale para todos os `MaterialPageRoute`):
-/// Android com o gesto "voltar" que mostra o ecrã anterior, iOS e macOS com o
-/// deslizar nativo, Windows e Linux a deslizar e desvanecer.
-/// Parte das de origem (Android e Apple já são as nativas) e troca o "zoom"
-/// do Windows e do Linux.
+/// How screens enter and leave (applies to every `MaterialPageRoute`):
+/// Android with the predictive "back" gesture, iOS and macOS with the
+/// native slide, Windows and Linux with slide and fade.
+/// Starts from the defaults (Android and Apple are already native) and replaces
+/// the Windows and Linux "zoom".
 final pageTransitions = PageTransitionsTheme(
   builders: {
     ...const PageTransitionsTheme().builders,
@@ -30,13 +30,13 @@ final pageTransitions = PageTransitionsTheme(
 );
 
 extension AppColorsContext on BuildContext {
-  /// As cores da app no tema atual (as claras se o tema não as tiver).
+  /// The app colors for the current theme (light ones if the theme lacks them).
   AppColors get appColors =>
       Theme.of(this).extension<AppColors>() ?? AppColors.light;
 }
 
-/// Estilo do botão que confirma uma ação perigosa (apagar, revogar, remover):
-/// vermelho, para se distinguir das ações normais.
+/// Style for the button that confirms a destructive action (delete, revoke, remove):
+/// red, to stand out from regular actions.
 ButtonStyle destructiveButtonStyle(BuildContext context) {
   final colors = Theme.of(context).colorScheme;
   return FilledButton.styleFrom(

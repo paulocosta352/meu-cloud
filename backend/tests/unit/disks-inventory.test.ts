@@ -347,7 +347,7 @@ describe('diskIdentity', () => {
   });
 });
 
-// Só com `node -e` (inofensivo): nunca se chama nada que toque em discos.
+// Only uses `node -e` (harmless): nothing that touches disks is ever called.
 describe('systemRunner', () => {
   const node = process.execPath;
 

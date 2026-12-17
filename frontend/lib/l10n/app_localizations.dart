@@ -182,7 +182,7 @@ abstract class AppLocalizations {
   /// **'Partilhado'**
   String get spaceShared;
 
-  /// Separador decimal nos tamanhos (1,5 MB).
+  /// Decimal separator in file sizes (1,5 MB).
   ///
   /// In pt, this message translates to:
   /// **','**
@@ -2857,6 +2857,12 @@ abstract class AppLocalizations {
   /// **'Mapa'**
   String get photosMap;
 
+  /// No description provided for @photosMapGroup.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 foto neste local} other{{count} fotos neste local}}'**
+  String photosMapGroup(num count);
+
   /// No description provided for @photosScanning.
   ///
   /// In pt, this message translates to:
@@ -5074,6 +5080,132 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.'**
   String get updatesSignedNote;
+
+  /// No description provided for @legalLicense.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licença'**
+  String get legalLicense;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termos e privacidade'**
+  String get legalTerms;
+
+  /// No description provided for @legalOpenSource.
+  ///
+  /// In pt, this message translates to:
+  /// **'Licenças de código aberto'**
+  String get legalOpenSource;
+
+  /// No description provided for @legalLoadError.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não foi possível carregar o texto.'**
+  String get legalLoadError;
+
+  /// No description provided for @legalAcceptPrefix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Li e aceito '**
+  String get legalAcceptPrefix;
+
+  /// No description provided for @legalAnd.
+  ///
+  /// In pt, this message translates to:
+  /// **' e '**
+  String get legalAnd;
+
+  /// No description provided for @legalMustAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para continuar tens de aceitar.'**
+  String get legalMustAccept;
+
+  /// No description provided for @legalGateExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.'**
+  String get legalGateExplain;
+
+  /// No description provided for @legalRead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ler os Termos'**
+  String get legalRead;
+
+  /// No description provided for @legalAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceito'**
+  String get legalAccept;
+
+  /// No description provided for @legalDecline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não aceito (sair)'**
+  String get legalDecline;
+
+  /// No description provided for @accountLogoutOthers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminar sessão nos outros aparelhos'**
+  String get accountLogoutOthers;
+
+  /// No description provided for @accountLogoutOthersExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para um telemóvel perdido ou um computador emprestado'**
+  String get accountLogoutOthersExplain;
+
+  /// No description provided for @accountLogoutOthersConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.'**
+  String get accountLogoutOthersConfirm;
+
+  /// No description provided for @accountLogoutOthersAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Terminar'**
+  String get accountLogoutOthersAction;
+
+  /// No description provided for @accountLogoutOthersDone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sessão terminada nos outros aparelhos'**
+  String get accountLogoutOthersDone;
+
+  /// No description provided for @accountExport.
+  ///
+  /// In pt, this message translates to:
+  /// **'Exportar os meus dados'**
+  String get accountExport;
+
+  /// No description provided for @accountExportExplain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)'**
+  String get accountExportExplain;
+
+  /// No description provided for @accountExportStarted.
+  ///
+  /// In pt, this message translates to:
+  /// **'A exportação começou: o browser está a descarregar o ZIP.'**
+  String get accountExportStarted;
+
+  /// No description provided for @accountExportPreparing.
+  ///
+  /// In pt, this message translates to:
+  /// **'A preparar a exportação… pode demorar.'**
+  String get accountExportPreparing;
+
+  /// No description provided for @accountExportTooBig.
+  ///
+  /// In pt, this message translates to:
+  /// **'A exportação tem mais de 300 MB: usa o browser de um computador.'**
+  String get accountExportTooBig;
 }
 
 class _AppLocalizationsDelegate

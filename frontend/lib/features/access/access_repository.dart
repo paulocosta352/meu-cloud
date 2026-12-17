@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Estado de um pedido de certificado.
+/// State of a certificate request.
 enum CertJob { idle, working, ok, error }
 
 CertJob _job(Object? v) => switch (v) {
@@ -12,7 +12,7 @@ CertJob _job(Object? v) => switch (v) {
 
 DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
 
-/// Acesso de fora de casa: Tailscale, domínio público e HTTPS.
+/// Remote access: Tailscale, public domain and HTTPS.
 class AccessStatus {
   const AccessStatus({
     required this.httpsListening,
@@ -91,12 +91,12 @@ class AccessStatus {
   final List<String> resolvesTo;
   final String? publicUrl;
 
-  /// Algum certificado a ser pedido agora (a app vai perguntando).
+  /// Some certificate is being requested right now (the app keeps polling).
   bool get busy =>
       tailscaleJob == CertJob.working || domainJob == CertJob.working;
 }
 
-/// Ecrã "Acesso" (só o admin).
+/// "Access" screen (admin only).
 class AccessRepository {
   AccessRepository(this._api);
 

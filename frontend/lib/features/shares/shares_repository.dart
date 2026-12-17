@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Uma pasta partilhada com uma pessoa da cloud.
+/// A folder shared with a cloud user.
 class FolderShare {
   const FolderShare({
     required this.id,
@@ -12,7 +12,7 @@ class FolderShare {
     this.isDisk = false,
   });
 
-  /// Pasta de um disco do servidor que o admin partilhou (`disks` em /shares/incoming).
+  /// Server disk folder shared by the admin (`disks` in /shares/incoming).
   factory FolderShare.disk(Map<String, dynamic> json) => FolderShare(
     id: json['id'] as int,
     name: json['name'] as String,
@@ -24,17 +24,17 @@ class FolderShare {
 
   final int id;
 
-  /// Nome da pasta.
+  /// Folder name.
   final String name;
 
-  /// Caminho no espaço do dono (só nas partilhas que eu criei).
+  /// Path in the owner's space (only on shares I created).
   final String? path;
   final String owner;
   final String user;
   final bool canEdit;
 
-  /// Pasta de um disco do servidor (não é de uma pessoa): `?external=` nos pedidos, apagar
-  /// é definitivo e não se pode "sair" dela.
+  /// Server disk folder (not owned by a person): `?external=` in requests, deleting
+  /// is permanent and you can't "leave" it.
   final bool isDisk;
 
   factory FolderShare.fromJson(Map<String, dynamic> json) => FolderShare(
@@ -47,7 +47,7 @@ class FolderShare {
   );
 }
 
-/// Partilhar pastas do espaço pessoal com outras pessoas da cloud.
+/// Share personal-space folders with other cloud users.
 class SharesRepository {
   SharesRepository(this._api);
 
@@ -65,10 +65,10 @@ class SharesRepository {
     return FolderShare.fromJson(data['share'] as Map<String, dynamic>);
   }
 
-  /// As partilhas que eu criei.
+  /// The shares I created.
   Future<List<FolderShare>> outgoing() => _list('/shares');
 
-  /// As pastas que outras pessoas partilharam comigo e as dos discos do servidor.
+  /// Folders other people shared with me, plus the server disk folders.
   Future<List<FolderShare>> incoming() async {
     final data = await _api.get('/shares/incoming');
     return [
@@ -90,6 +90,6 @@ class SharesRepository {
   Future<void> setCanEdit(int id, bool canEdit) =>
       _api.put('/shares/$id', data: {'canEdit': canEdit});
 
-  /// Deixar de partilhar (dono) ou sair da pasta (quem recebeu).
+  /// Stop sharing (owner) or leave the folder (recipient).
   Future<void> remove(int id) => _api.delete('/shares/$id');
 }

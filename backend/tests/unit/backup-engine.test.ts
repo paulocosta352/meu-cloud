@@ -18,7 +18,7 @@ import { FolderTarget, type BackupTarget } from '../../src/modules/backup/backup
 const KDF = { N: 1024, r: 8, p: 1 };
 const PASSWORD = 'password-do-backup';
 
-/** Destino em memória que conta os envios. */
+/** In-memory destination that counts uploads. */
 class MemoryTarget implements BackupTarget {
   readonly objects = new Map<string, Buffer>();
   puts: string[] = [];

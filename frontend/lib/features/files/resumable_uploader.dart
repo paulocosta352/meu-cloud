@@ -8,8 +8,8 @@ import '../../core/api/api_exception.dart';
 import '../../core/platform/local_files.dart';
 import 'file_entry.dart';
 
-/// Um ficheiro a enviar e a subpasta onde fica, relativa à pasta de destino
-/// (ex.: ao enviar a pasta "Fotos", `folder` é "Fotos/2024").
+/// A file to upload and the subfolder it goes to, relative to the destination folder
+/// (e.g. when uploading the "Fotos" folder, `folder` is "Fotos/2024").
 class UploadItem {
   const UploadItem({
     required this.name,
@@ -19,14 +19,14 @@ class UploadItem {
     this.replace = false,
   });
 
-  /// Ficheiro escolhido no telemóvel (ou com o seletor normal).
+  /// File picked on mobile (or with the regular picker).
   static Future<UploadItem> fromXFile(XFile file) async => UploadItem(
     name: file.name,
     size: await file.length(),
     openRead: file.openRead,
   );
 
-  /// Ficheiro escolhido ou largado no browser (com o caminho dentro da pasta).
+  /// File picked or dropped in the browser (with its path inside the folder).
   factory UploadItem.fromLocalFile(LocalFile file) => UploadItem(
     name: file.name,
     folder: file.folder,
@@ -36,15 +36,15 @@ class UploadItem {
 
   final String name;
 
-  /// Subpasta relativa à pasta de destino ('' = a própria pasta).
+  /// Subfolder relative to the destination folder ('' = the folder itself).
   final String folder;
   final int size;
 
-  /// Lê os bytes de [start] a [end] (só esse pedaço).
+  /// Reads bytes [start] to [end] (only that chunk).
   final Stream<List<int>> Function(int start, int end) openRead;
 
-  /// Já existe um ficheiro com este nome: substituí-lo (o anterior fica como versão) em vez
-  /// de ficar "nome (1)".
+  /// A file with this name already exists: replace it (the previous one is kept as a version) instead
+  /// of becoming "name (1)".
   final bool replace;
 
   UploadItem replacing() => UploadItem(
@@ -58,7 +58,7 @@ class UploadItem {
   String get relativePath => folder.isEmpty ? name : '$folder/$name';
 }
 
-/// Um ficheiro que não foi enviado e porquê (ex.: nome inválido).
+/// A file that wasn't uploaded and why (e.g. invalid name).
 class UploadFailure {
   const UploadFailure(this.path, this.message);
 
@@ -66,7 +66,7 @@ class UploadFailure {
   final String message;
 }
 
-/// Resultado de um envio de vários ficheiros.
+/// Result of a multi-file upload.
 class UploadReport {
   const UploadReport({required this.uploaded, this.failures = const []});
 
@@ -74,13 +74,13 @@ class UploadReport {
   final List<UploadFailure> failures;
 }
 
-/// Envia ficheiros em pedaços, retomando depois de falhas de rede.
+/// Uploads files in chunks, resuming after network failures.
 ///
-/// Para cada ficheiro:
-///   1. `POST /uploads` com nome, pasta e tamanho (o servidor verifica a quota já aqui);
-///   2. `PATCH /uploads/:id` com cada pedaço e o byte onde começa (`Upload-Offset`);
-///   3. se a rede falhar, espera um pouco (1 s, 2 s, 4 s... até 30 s), pergunta ao
-///      servidor quanto chegou (`GET /uploads/:id`) e continua DAÍ — não do início.
+/// For each file:
+///   1. `POST /uploads` with name, folder and size (the server checks the quota right here);
+///   2. `PATCH /uploads/:id` with each chunk and its starting byte (`Upload-Offset`);
+///   3. if the network fails, waits a bit (1 s, 2 s, 4 s... up to 30 s), asks the
+///      server how much arrived (`GET /uploads/:id`) and continues FROM THERE — not from the start.
 class ResumableUploader {
   ResumableUploader(
     this._api, {
@@ -89,19 +89,19 @@ class ResumableUploader {
     Future<void> Function(Duration)? delay,
   }) : _delay = delay ?? Future<void>.delayed;
 
-  /// Parâmetros a juntar ao criar cada envio (ex.: `share` numa pasta partilhada).
+  /// Parameters added when creating each upload (e.g. `share` in a shared folder).
   final Map<String, dynamic> extraQuery;
 
   final ApiClient _api;
 
-  /// Falhas seguidas toleradas num ficheiro antes de desistir.
+  /// Consecutive failures tolerated on a file before giving up.
   final int maxRetries;
   final Future<void> Function(Duration) _delay;
 
   static const _defaultChunk = 8 * 1024 * 1024;
 
-  /// Erros que só dizem respeito a UM ficheiro (o envio continua com os outros).
-  /// Os restantes (quota, rede em baixo, sessão expirada...) param tudo.
+  /// Errors that only concern ONE file (the upload continues with the others).
+  /// The rest (quota, network down, expired session...) stop everything.
   static const _perFileErrors = {
     'INVALID_NAME',
     'INVALID_PATH',
@@ -110,7 +110,7 @@ class ResumableUploader {
     'VALIDATION_ERROR',
   };
 
-  /// Envia [files] (escolhidos com o seletor normal) para a pasta [folder] de [space].
+  /// Uploads [files] (picked with the regular picker) to folder [folder] of [space].
   Future<UploadReport> upload({
     required Space space,
     required String folder,
@@ -123,9 +123,9 @@ class ResumableUploader {
     onBytes: onBytes,
   );
 
-  /// Envia [items] para [folder] de [space], cada um para a sua subpasta.
-  /// [onBytes] recebe os bytes já confirmados de TODOS os ficheiros e o total;
-  /// [onFileUploaded] é chamado a cada ficheiro concluído.
+  /// Uploads [items] to [folder] of [space], each to its own subfolder.
+  /// [onBytes] receives the confirmed bytes of ALL files and the total;
+  /// [onFileUploaded] is called for each completed file.
   Future<UploadReport> uploadItems({
     required Space space,
     required String folder,
@@ -167,15 +167,15 @@ class ResumableUploader {
     void Function(int sent) progress,
   ) => uploadFile(space: space, folder: folder, item: item, onBytes: progress);
 
-  /// Envia UM ficheiro para [folder] de [space].
+  /// Uploads ONE file to [folder] of [space].
   ///
-  /// Com [resumeId] (um envio começado antes, ex.: a app foi fechada a meio), pergunta
-  /// ao servidor quanto já chegou e continua daí. Se o servidor já não o conhecer
-  /// (expirou, ou é de outro ficheiro), começa um envio novo.
-  /// [onCreated] recebe o id do envio assim que ele existe, para quem o quiser guardar
-  /// e retomar mais tarde. [onBytes] recebe os bytes deste ficheiro já enviados.
-  /// Com [cancelOnGiveUp] a `false`, desistir por falta de rede NÃO cancela o envio no
-  /// servidor (quem guardou o id continua-o mais tarde; ao fim de 24 h expira).
+  /// With [resumeId] (an upload started earlier, e.g. the app was closed midway), asks
+  /// the server how much has arrived and continues from there. If the server no longer knows it
+  /// (expired, or belongs to another file), starts a new upload.
+  /// [onCreated] receives the upload id as soon as it exists, for callers that want to store it
+  /// and resume later. [onBytes] receives the bytes of this file already sent.
+  /// With [cancelOnGiveUp] set to `false`, giving up due to no network does NOT cancel the upload on
+  /// the server (whoever stored the id resumes it later; it expires after 24 h).
   Future<void> uploadFile({
     required Space space,
     required String folder,
@@ -196,7 +196,7 @@ class ResumableUploader {
           offset = status['offset'] as int;
           chunk = (status['chunkSize'] as int?) ?? chunk;
         } else {
-          // O ficheiro mudou desde então: o envio antigo já não serve.
+          // The file changed since then: the old upload is no longer usable.
           await _api
               .delete('/uploads/$resumeId')
               .catchError((_) => <String, dynamic>{});
@@ -220,7 +220,7 @@ class ResumableUploader {
       chunk = (created['chunkSize'] as int?) ?? _defaultChunk;
       await onCreated?.call(id);
     }
-    if (offset > 0) onBytes?.call(offset); // ao retomar, já ia aqui
+    if (offset > 0) onBytes?.call(offset); // when resuming, it was already here
     await _sendFrom(
       id,
       item,
@@ -231,7 +231,7 @@ class ResumableUploader {
     );
   }
 
-  /// Envia os pedaços de [item] a partir de [offset] até o servidor dizer que acabou.
+  /// Sends [item]'s chunks starting at [offset] until the server says it's done.
   Future<void> _sendFrom(
     String id,
     UploadItem item,
@@ -259,11 +259,11 @@ class ResumableUploader {
       } on ApiException catch (e) {
         final retryable = _retryable(e);
         if (!retryable || ++failures > maxRetries) {
-          // Erro definitivo (ex.: quota), ou demasiadas falhas de rede seguidas.
+          // Permanent error (e.g. quota), or too many consecutive network failures.
           if (retryable && !cancelOnGiveUp) {
-            rethrow; // o envio fica no servidor, para continuar depois
+            rethrow; // the upload stays on the server, to resume later
           }
-          // O servidor esquece o envio.
+          // The server discards the upload.
           await _api
               .delete('/uploads/$id')
               .catchError((_) => <String, dynamic>{});
@@ -275,20 +275,20 @@ class ResumableUploader {
           offset = status['offset'] as int;
         } on ApiException catch (e2) {
           if (!_retryable(e2)) rethrow;
-          // A rede continua em baixo: a próxima volta do ciclo tenta outra vez.
+          // The network is still down: the next loop iteration tries again.
         }
       }
     }
   }
 
-  /// Vale a pena tentar outra vez: sem rede, servidor com problemas, ou o servidor
-  /// tem outro offset (pergunta-se quanto chegou e continua-se).
+  /// Worth retrying: no network, server problems, or the server
+  /// has a different offset (ask how much arrived and continue).
   static bool _retryable(ApiException e) =>
       e.code == 'NETWORK_ERROR' ||
       e.code == 'UPLOAD_CONFLICT' ||
       (e.statusCode ?? 0) >= 500;
 
-  /// 1 s, 2 s, 4 s, 8 s, 16 s, depois 30 s.
+  /// 1 s, 2 s, 4 s, 8 s, 16 s, then 30 s.
   static Duration backoff(int failures) =>
       Duration(seconds: min(30, 1 << (failures - 1)));
 }

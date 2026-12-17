@@ -60,7 +60,7 @@ void main() {
     await tester.pump();
   }
 
-  // O ecrã relê o estado com um temporizador: sair dele no fim de cada teste.
+  // The screen re-reads the status on a timer: leave it at the end of each test.
   Future<void> close(WidgetTester tester) =>
       tester.pumpWidget(const SizedBox());
 
@@ -132,7 +132,7 @@ void main() {
     await tester.tap(find.text('Usar dados móveis'));
     await tester.pump();
     expect(store.settings.allowMobileData, isTrue);
-    expect(scheduler.scheduled, [true]); // reagendado sem exigir Wi-Fi
+    expect(scheduler.scheduled, [true]); // rescheduled without requiring Wi-Fi
     await close(tester);
   });
 
@@ -153,7 +153,7 @@ void main() {
       expect(find.text('A copiar 3 de 10'), findsOneWidget);
       expect(find.text('IMG_1.jpg · 1,0 KB de 2,0 KB'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      // Com uma passagem a decorrer, o botão fica desativado.
+      // While a run is in progress, the button is disabled.
       final button = tester.widget<ButtonStyleButton>(
         find.ancestor(
           of: find.text('Fazer backup agora'),

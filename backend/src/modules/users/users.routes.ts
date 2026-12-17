@@ -25,7 +25,7 @@ const quotaSchema = {
   },
 } as const;
 
-/** /api/v1/users — gestão de utilizadores (só admin). */
+/** /api/v1/users — user management (admin only). */
 export function usersRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { usersService } = container;
@@ -48,7 +48,7 @@ export function usersRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Quota do espaço pessoal (bytes; null = sem limite).
+    // Personal space quota (bytes; null = unlimited).
     app.put<{ Params: { id: number }; Body: { quotaBytes: number | null } }>(
       '/:id/quota',
       { schema: quotaSchema },

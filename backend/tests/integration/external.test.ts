@@ -276,7 +276,7 @@ describe('pastas dos discos (external)', () => {
   });
 
   describe('ZIP', () => {
-    // Lê os nomes das entradas de um ZIP pelo diretório central.
+    // Reads a ZIP's entry names from the central directory.
     const entryNames = (buf: Buffer): string[] => {
       const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
       let p = buf.readUInt32LE(end + 16);
@@ -504,7 +504,7 @@ describe('pastas dos discos (external)', () => {
       const last = await patch(ana, uploadId, 3, 'def');
       expect(last.json()).toMatchObject({ done: true, item: { name: 'novo.txt' } });
       expect(fs.readFileSync(path.join(disk, 'sub/novo.txt'), 'utf8')).toBe('abcdef');
-      // Nada ficou na cloud.
+      // Nothing was left in the cloud.
       expect(fs.readdirSync(t.container.layout.sharedDir)).toEqual([]);
     });
 
@@ -567,7 +567,7 @@ describe('pastas dos discos (external)', () => {
     });
 
     it('o envio não aumenta o uso contado da cloud', async () => {
-      const before = await t.container.usageTracker.usage('shared'); // põe em cache
+      const before = await t.container.usageTracker.usage('shared'); // caches it
       const created = await req(ana, 'POST', `/uploads?external=${id}`, {
         path: '',
         name: 'g.bin',
@@ -627,7 +627,7 @@ describe('pastas dos discos (external)', () => {
       expect(res.statusCode).toBe(200);
       expect(fs.existsSync(path.join(disk, 'sub/a.txt'))).toBe(true);
       expect(fs.existsSync(path.join(disk, 'a.txt'))).toBe(true);
-      // Nada foi parar ao espaço pessoal nem ao partilhado.
+      // Nothing ended up in the personal or shared space.
       expect(fs.existsSync(t.container.layout.userDir(ana.user.id))).toBe(false);
       expect(fs.readdirSync(t.container.layout.sharedDir)).toEqual([]);
     });

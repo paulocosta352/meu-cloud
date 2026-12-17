@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Verificação rápida antes de um commit: backend e frontend EM PARALELO.
+# Quick pre-commit check: backend and frontend IN PARALLEL.
 #
-#   scripts/check.sh          só verifica as partes com alterações por commitar
-#   scripts/check.sh --all    verifica tudo
+#   scripts/check.sh          checks only the parts with uncommitted changes
+#   scripts/check.sh --all    checks everything
 #
-# Backend:  tipos (tsc), lint (eslint), formatação (prettier) e testes (vitest)
-# Frontend: flutter analyze, flutter test e os testes que só correm no browser
-#           (código web, com @TestOn('browser')) via `dart test -p chrome`
+# Backend:  types (tsc), lint (eslint), formatting (prettier) and tests (vitest)
+# Frontend: flutter analyze, flutter test and the browser-only tests
+#           (web code, with @TestOn('browser')) via `dart test -p chrome`
 #
-# Sai com código 0 se tudo passar, 1 se alguma coisa falhar.
-# O CI no GitHub corre sempre tudo, por isso nada fica por verificar.
+# Exits 0 if everything passes, 1 if anything fails.
+# GitHub CI always runs everything, so nothing goes unchecked.
 set -uo pipefail
 
-# Raiz do repositório. No Windows, forçar a letra da drive em maiúscula: com "c:"
-# minúsculo o Vitest carrega-se duas vezes e todos os testes falham.
+# Repository root. On Windows, force an uppercase drive letter: with a lowercase "c:"
+# Vitest gets loaded twice and every test fails.
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 if [[ "$ROOT" =~ ^([a-zA-Z]):(.*)$ ]]; then
   ROOT="${BASH_REMATCH[1]^^}:${BASH_REMATCH[2]}"
@@ -23,7 +23,7 @@ cd "$ROOT" || exit 1
 LOGS="$(mktemp -d)"
 trap 'rm -rf "$LOGS"' EXIT
 
-# --- O que verificar -------------------------------------------------------
+# --- What to check ----------------------------------------------------------
 run_backend=false
 run_frontend=false
 if [[ "${1:-}" == "--all" ]]; then
@@ -40,7 +40,7 @@ if ! $run_backend && ! $run_frontend; then
   exit 0
 fi
 
-# --- Tarefas ---------------------------------------------------------------
+# --- Tasks -- ---------------------------------------------------------------
 backend() {
   cd "$ROOT/backend" &&
     npx tsc --noEmit &&
@@ -56,14 +56,14 @@ frontend() {
     browser_tests
 }
 
-# Testes do código que só existe no browser (ex.: arrastar-e-largar). Não usam o
-# Flutter, por isso correm com o executor do Dart, num Chrome sem janela.
+# Tests for browser-only code (e.g. drag-and-drop). They don't use
+# Flutter, so they run with the Dart test runner in headless Chrome.
 browser_tests() {
   local files
   files=$(grep -rl "@TestOn('browser')" test || true)
   [[ -z "$files" ]] && return 0
   echo "== testes no browser =="
-  # shellcheck disable=SC2086 # lista de ficheiros, um por palavra
+  # shellcheck disable=SC2086 # file list, one per word
   dart test -p chrome $files
 }
 
@@ -82,7 +82,7 @@ if $run_frontend; then
 fi
 echo "A verificar: ${names[*]} (em paralelo)..."
 
-# --- Resultados ------------------------------------------------------------
+# --- Results -- ------------------------------------------------------------
 failed=0
 for i in "${!pids[@]}"; do
   name="${names[$i]}"

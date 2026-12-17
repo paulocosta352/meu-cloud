@@ -31,7 +31,7 @@ describe('recentes e favoritos com pastas partilhadas', () => {
     write('Família/velha.jpg', 120);
     write('Família/2024/nova.jpg', 1);
     write('Família/rascunho.part', 0);
-    write('privado.txt', 0); // o mais recente de todos, mas fora da partilha
+    write('privado.txt', 0); // the most recent of all, but outside the share
     const created = await req(ana, 'POST', '/shares', { path: 'Família', username: 'rui' });
     shareId = created.json().share.id;
   });

@@ -19,8 +19,11 @@ Este guia é para quem a vai usar no dia a dia. Se és tu que geres o servidor, 
 6. [Recentes e favoritos](#6-recentes-e-favoritos)
 7. [Lixo e versões: recuperar o que se apagou ou mudou](#7-lixo-e-versões)
 8. [Cofre: ficheiros só para ti](#8-cofre)
-9. [A minha conta: tema e língua](#9-a-minha-conta)
-10. [Para quem gere o servidor](#para-quem-gere-o-servidor)
+9. [A minha conta: tema, língua, sessões e os teus dados](#9-a-minha-conta)
+10. [Problemas comuns](#10-problemas-comuns)
+11. [Para quem gere o servidor](#para-quem-gere-o-servidor)
+
+> **English:** see [user-guide.en.md](user-guide.en.md).
 
 ---
 
@@ -35,7 +38,11 @@ um **código de convite** (ver abaixo).
 2. Escreve o código do convite (ex.: `K7RM-2XQP-9HTA`; maiúsculas, espaços e hífens não importam),
    escolhe o teu nome de utilizador, o teu email (serve para recuperar a password) e a password
    (duas vezes).
-3. Toca em **Criar conta**: entras logo na app.
+3. Marca **Li e aceito os Termos e privacidade**. Podes tocar no link para os ler antes.
+4. Toca em **Criar conta**: entras logo na app.
+
+> Se os Termos mudarem, a app mostra-os ao entrar e pede-te que os aceites de novo. Se não
+> aceitares, a sessão termina.
 
 > Cada convite só serve uma vez e tem validade. Se disser que é inválido ou expirou, pede outro.
 
@@ -248,10 +255,35 @@ Em **Mais → A minha conta**:
 - **Mudar password**: pede a password atual e a nova (duas vezes). As sessões noutros aparelhos
   terminam; neste continuas com sessão.
 - **Mudar email**: pede a password atual e o novo email (usado para recuperar a password).
+- **Terminar sessão nos outros aparelhos**: se perdeste o telemóvel ou entraste num computador
+  que não é teu. Todos os outros aparelhos saem; este continua com sessão.
+- **Exportar os meus dados**: descarrega um ZIP com tudo o que é teu: os ficheiros pessoais,
+  o Cofre (continua encriptado), os teus links, partilhas, favoritos e pedidos, e os dados da
+  conta. No telemóvel, até 300 MB; para mais, usa o browser de um computador.
+- **Termos e privacidade**, **Licença** e **Licenças de código aberto**: os textos legais.
 - **Apagar a conta**: apaga de vez os teus ficheiros pessoais. O que está no espaço Partilhado
-  fica.
+  fica. Se quiseres guardar uma cópia, exporta os teus dados antes.
 
 Para sair: **Mais → Sair**, no fim da lista.
+
+**Acessibilidade.** A app funciona com o leitor de ecrã do aparelho (TalkBack no Android,
+VoiceOver no iPhone e no Mac, NVDA ou JAWS no Windows) e respeita o tamanho de letra do sistema.
+Se algo não for anunciado ou não der para usar, diz a quem gere o servidor. Ver a
+[declaração de acessibilidade](legal/accessibility.md).
+
+---
+
+## 10. Problemas comuns
+
+| O que acontece | O que fazer |
+| --- | --- |
+| **No browser aparece "Este browser não consegue mostrar o Meu Cloud"** | O browser não tem WebGL ligado (ou o computador é antigo, como alguns Mac com OpenCore). Experimenta o Chrome, Edge ou Firefox atualizados; no Safari, ativa a aceleração gráfica. |
+| **"Demasiados pedidos" ao entrar** | Depois de 10 passwords erradas a conta fica bloqueada 15 minutos. Espera, ou usa **Esqueci-me da password**. |
+| **"Sem espaço" ao enviar** | Chegaste à tua quota ou o servidor está cheio. Esvazia o Lixo ou apaga o que não precisas (Mais → Análise de espaço ajuda a encontrar). |
+| **Um link público já não abre** | Passou a validade ou foi revogado. Pede um novo a quem o partilhou. |
+| **O backup de fotos não envia** | Por defeito só envia em Wi-Fi. Vê o estado em Mais → Backup de fotos. |
+| **A app não liga ao servidor** | Confirma o endereço e que estás na mesma rede (ou ligado ao Tailscale, fora de casa). Se nada funciona, o servidor pode estar desligado ou a atualizar (1 a 2 minutos). |
+| **Esqueci-me da password do Cofre** | Usa a **chave de recuperação** que recebeste ao criar o Cofre. Sem ela, ninguém (nem quem gere o servidor) consegue abrir os ficheiros. |
 
 ---
 

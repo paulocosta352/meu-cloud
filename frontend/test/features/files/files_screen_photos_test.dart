@@ -72,8 +72,8 @@ void main() {
       if (r.path == '/photos/scan') r.query!['space'] as String,
   ];
 
-  // As Fotos são um separador da navegação principal: barra lateral no ecrã
-  // largo, barra em baixo no telemóvel. Os testes correm nos dois tamanhos.
+  // Photos is a main navigation tab: side rail on wide
+  // screens, bottom bar on phones. The tests run at both sizes.
   for (final (name, size) in [
     ('ecrã largo', _wide),
     ('ecrã estreito', _narrow),
@@ -127,8 +127,8 @@ void main() {
         await tapHomeTab(tester, 'Fotos');
         final popped = await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(popped, isTrue); // a app não fechou
-        expect(find.text('Comigo'), findsOneWidget); // a lista está à vista
+        expect(popped, isTrue); // the app didn't close
+        expect(find.text('Comigo'), findsOneWidget); // the list is visible
       });
     });
   }

@@ -1,7 +1,7 @@
 import '../../core/api/api_client.dart';
 
-/// Um convite (espelha o `InviteInfo` da API). O código nunca vem aqui:
-/// o servidor só guarda o hash.
+/// An invite (mirrors the API's `InviteInfo`). The code never comes here:
+/// the server only stores the hash.
 class Invite {
   const Invite({
     required this.id,
@@ -14,7 +14,7 @@ class Invite {
   final int id;
   final String role;
 
-  /// `active`, `used` ou `expired`.
+  /// `active`, `used` or `expired`.
   final String status;
   final DateTime createdAt;
   final DateTime expiresAt;
@@ -30,7 +30,7 @@ class Invite {
   );
 }
 
-/// Convite acabado de criar: é a ÚNICA vez que o [code] aparece.
+/// Freshly created invite: the ONLY time the [code] is shown.
 class CreatedInvite {
   const CreatedInvite(this.invite, this.code);
 
@@ -38,7 +38,7 @@ class CreatedInvite {
   final String code;
 }
 
-/// Convites para novas contas (só admin).
+/// Invites for new accounts (admin only).
 class InvitesRepository {
   InvitesRepository(this._api);
 

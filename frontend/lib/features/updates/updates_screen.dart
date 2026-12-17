@@ -12,8 +12,8 @@ String _when(DateTime d) {
   return '${two(l.day)}/${two(l.month)}/${l.year} ${two(l.hour)}:${two(l.minute)}';
 }
 
-/// "Atualizações" (admin): versão instalada, a mais recente, o botão Atualizar e a opção de
-/// instalar sozinho de madrugada. O servidor só aceita versões assinadas pela chave oficial.
+/// "Updates" (admin): installed version, latest version, the Update button and the option to
+/// install automatically overnight. The server only accepts versions signed with the official key.
 class UpdatesScreen extends StatefulWidget {
   const UpdatesScreen({super.key, required this.updates});
 
@@ -30,7 +30,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
   @override
   void initState() {
     super.initState();
-    // Mostra logo o que o servidor sabe; se nunca procurou, procura agora.
+    // Show what the server already knows right away; if it never checked, check now.
     _load(() async {
       final s = await widget.updates.status();
       return s.checkedAt == null ? widget.updates.check() : s;
@@ -51,7 +51,8 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
     }
   }
 
-  Future<void> _check() => runLocked('check', () => _load(widget.updates.check));
+  Future<void> _check() =>
+      runLocked('check', () => _load(widget.updates.check));
 
   Future<void> _setAuto(bool v) =>
       runLocked('auto', () => _load(() => widget.updates.setAuto(v)));
@@ -62,7 +63,9 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l.updatesInstallConfirmTitle(_status!.latestVersion ?? '')),
-        content: SingleChildScrollView(child: Text(l.updatesInstallConfirmBody)),
+        content: SingleChildScrollView(
+          child: Text(l.updatesInstallConfirmBody),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -90,7 +93,9 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: l.updatesCheckNow,
-            onPressed: isRunning('check') || (s?.installing ?? false) ? null : _check,
+            onPressed: isRunning('check') || (s?.installing ?? false)
+                ? null
+                : _check,
           ),
         ],
       ),
@@ -114,7 +119,11 @@ class _UpdatesScreenState extends State<UpdatesScreen> with ActionLock {
     final (icon, color, headline) = s.installing
         ? (Icons.downloading, theme.colorScheme.primary, l.updatesInstalling)
         : s.updateAvailable
-        ? (Icons.new_releases_outlined, app.warning, l.updatesAvailable(s.latestVersion ?? ''))
+        ? (
+            Icons.new_releases_outlined,
+            app.warning,
+            l.updatesAvailable(s.latestVersion ?? ''),
+          )
         : (Icons.check_circle, app.success, l.updatesUpToDate);
 
     return ListView(

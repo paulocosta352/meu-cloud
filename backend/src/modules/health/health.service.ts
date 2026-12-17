@@ -21,17 +21,17 @@ import type {
   PoolHealth,
 } from './health.probes.ts';
 
-/** Limites a partir dos quais há alerta. */
+/** Thresholds that trigger alerts. */
 export const LIMITS = {
-  spaceWarningPercent: 10, // menos de 10% livre: aviso
-  spaceCriticalPercent: 5, // menos de 5% livre: crítico
-  poolWarningPercent: 80, // ZFS fica lento acima de 80% cheio
+  spaceWarningPercent: 10, // less than 10% free: warning
+  spaceCriticalPercent: 5, // less than 5% free: critical
+  poolWarningPercent: 80, // ZFS slows down above 80% full
   poolCriticalPercent: 90,
   wearWarningPercent: 90,
   hotCelsius: 60,
 } as const;
 
-/** Espaço de um disco onde o meu-cloud guarda coisas (armazenamento ou pasta de um disco). */
+/** Space on a disk where meu-cloud stores data (storage or a disk folder). */
 export interface SpaceHealth {
   name: string;
   path: string;
@@ -40,7 +40,7 @@ export interface SpaceHealth {
   status: HealthStatus;
 }
 
-/** Um problema encontrado numa verificação. `key` identifica-o entre verificações. */
+/** A problem found during a check. `key` identifies it across checks. */
 export interface Problem {
   key: string;
   severity: 'warning' | 'critical';
@@ -58,7 +58,7 @@ export interface HealthAlert {
   resolvedAt: string | null;
 }
 
-/** O que a última verificação viu. */
+/** What the last check saw. */
 export interface HealthSnapshot {
   checkedAt: string;
   source: DiskSource;
@@ -79,7 +79,7 @@ interface AlertRow {
   resolved_at: string | null;
 }
 
-/** "12.3 GB": tamanhos legíveis para as mensagens. */
+/** "12.3 GB": human-readable sizes for messages. */
 export function formatBytes(bytes: number): string {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let value = bytes;
@@ -93,12 +93,12 @@ export function formatBytes(bytes: number): string {
 
 const RANK: Record<HealthStatus, number> = { unknown: 0, ok: 1, warning: 2, critical: 3 };
 
-/** O pior dos dois estados. */
+/** The worse of two states. */
 export function worst(a: HealthStatus, b: HealthStatus): HealthStatus {
   return RANK[a] >= RANK[b] ? a : b;
 }
 
-/** Estado do espaço livre, pelos limites. */
+/** Free-space status, by threshold. */
 export function spaceStatus(totalBytes: number, freeBytes: number): HealthStatus {
   if (totalBytes <= 0) return 'unknown';
   const percent = (freeBytes / totalBytes) * 100;
@@ -107,7 +107,7 @@ export function spaceStatus(totalBytes: number, freeBytes: number): HealthStatus
   return 'ok';
 }
 
-/** Os problemas de uma verificação (função pura: fácil de testar). */
+/** The problems from a check (pure function: easy to test). */
 export function findProblems(snapshot: Omit<HealthSnapshot, 'checkedAt'>): Problem[] {
   const problems: Problem[] = [];
   if (!snapshot.storageAvailable) {
@@ -202,15 +202,15 @@ interface HealthDeps {
   users: UsersRepository;
   mailer: Mailer;
   probes: HealthProbes;
-  /** Outros problemas a juntar (ex.: backups falhados). */
+  /** Extra problems to include (e.g. failed backups). */
   extraProblems?: () => Problem[];
   log?: (err: unknown) => void;
 }
 
 /**
- * Saúde dos discos: de tempos a tempos lê os discos (SMART), os pools ZFS e o espaço livre,
- * guarda os problemas como alertas (um por problema, enquanto durar) e avisa os admins por
- * email quando aparece um problema novo ou um aviso passa a crítico.
+ * Disk health: periodically reads the disks (SMART), the ZFS pools and free space,
+ * stores problems as alerts (one per problem, while it lasts) and notifies admins by
+ * email when a new problem appears or a warning becomes critical.
  */
 export class HealthService {
   private last: HealthSnapshot | null = null;
@@ -222,12 +222,12 @@ export class HealthService {
     this.deps = deps;
   }
 
-  /** A última verificação (ou `null` se ainda não houve nenhuma). */
+  /** The last check (or `null` if none has run yet). */
   get snapshot(): HealthSnapshot | null {
     return this.last;
   }
 
-  /** Verifica agora. Se já estiver a verificar, espera por essa verificação. */
+  /** Checks now. If a check is already running, waits for it. */
   check(): Promise<HealthSnapshot> {
     this.running ??= this.runCheck().finally(() => {
       this.running = null;
@@ -245,8 +245,8 @@ export class HealthService {
     ]);
     const base = { source, storageAvailable, disks, pools, space };
     const problems = [...findProblems(base), ...(this.deps.extraProblems?.() ?? [])];
-    // O estado de cada disco mostra também os problemas que o disco não marcou como tal
-    // (ex.: setores estragados com o SMART ainda "PASSED").
+    // Each disk's status also reflects problems the disk didn't flag itself
+    // (e.g. bad sectors while SMART still says "PASSED").
     for (const d of disks) {
       const id = d.serial ?? d.id;
       for (const p of problems) {
@@ -260,7 +260,7 @@ export class HealthService {
     return snapshot;
   }
 
-  /** Espaço no disco do armazenamento e nos discos das pastas partilhadas (cada disco 1 vez). */
+  /** Space on the storage disk and on the disks of attached folders (each disk once). */
   private async readSpace(storageAvailable: boolean): Promise<SpaceHealth[]> {
     const targets: { name: string; path: string }[] = [];
     if (storageAvailable) targets.push({ name: 'meu-cloud', path: this.deps.layout.root });
@@ -284,15 +284,15 @@ export class HealthService {
           status: spaceStatus(totalBytes, freeBytes),
         });
       } catch {
-        // Pasta que desapareceu entretanto: a pasta partilhada já mostra "indisponível".
+        // Folder that disappeared in the meantime: the attached folder already shows "unavailable".
       }
     }
     return space;
   }
 
   /**
-   * Guarda os problemas: os novos ficam ativos, os que continuam atualizam a data, os que
-   * desapareceram ficam resolvidos. Devolve os que merecem email (novos ou que pioraram).
+   * Stores the problems: new ones become active, ongoing ones get their date updated, those that
+   * disappeared are resolved. Returns the ones worth an email (new or worsened).
    */
   private record(problems: Problem[], now: string): Problem[] {
     const { db } = this.deps;
@@ -333,11 +333,11 @@ export class HealthService {
     return fresh;
   }
 
-  /** Email aos admins com email definido. Uma falha no envio não estraga a verificação. */
+  /** Emails admins who have an email set. A send failure doesn't spoil the check. */
   private async notify(problems: Problem[]): Promise<void> {
     const admins = this.deps.users.list().filter((u) => u.role === 'admin' && u.email);
     for (const admin of admins) {
-      // Cada admin recebe na língua da app dele.
+      // Each admin receives it in their app language.
       const lang: Language = LANGUAGES.includes(admin.language as Language)
         ? (admin.language as Language)
         : DEFAULT_LANGUAGE;
@@ -361,7 +361,7 @@ export class HealthService {
     }
   }
 
-  /** Alertas ativos e os 20 resolvidos mais recentes, com a mensagem na língua pedida. */
+  /** Active alerts and the 20 most recently resolved, with the message in the requested language. */
   alerts(lang: Language): { active: HealthAlert[]; resolved: HealthAlert[] } {
     const { db } = this.deps;
     const view = (r: AlertRow): HealthAlert => ({
@@ -387,7 +387,7 @@ export class HealthService {
     return { active: active.map(view), resolved: resolved.map(view) };
   }
 
-  /** Quantos alertas ativos há (para o aviso na app). */
+  /** How many alerts are active (for the warning in the app). */
   counts(): { warning: number; critical: number } {
     const rows = this.deps.db
       .prepare(

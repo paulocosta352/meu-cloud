@@ -5,7 +5,7 @@ import 'package:meu_cloud/features/auth/token_storage.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  // Armazenamento em memória fornecido pelo próprio flutter_secure_storage.
+  // In-memory storage provided by flutter_secure_storage itself.
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
 
   test('devolve null quando não há token guardado', () async {

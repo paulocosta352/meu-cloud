@@ -27,8 +27,8 @@ IconData serverBackupKindIcon(ServerBackupKind k) => switch (k) {
   ServerBackupKind.sftp => Icons.dns_outlined,
 };
 
-/// "Backup para fora" (admin): os destinos, o que está a decorrer, fazer backup agora,
-/// ver/restaurar backups antigos e verificar que se conseguem restaurar.
+/// "Off-site backup" (admin): destinations, what's in progress, back up now,
+/// browse/restore old backups and verify they can be restored.
 class ServerBackupScreen extends StatefulWidget {
   const ServerBackupScreen({
     super.key,
@@ -40,10 +40,10 @@ class ServerBackupScreen extends StatefulWidget {
   final ServerBackupRepository backup;
   final Duration pollEvery;
 
-  /// Para os testes: grava um ficheiro em vez de abrir o diálogo do sistema.
+  /// For tests: writes a file instead of opening the system dialog.
   final Future<void> Function(String name, List<int> bytes)? saveFile;
 
-  /// Nome da rota (o restauro volta para aqui para mostrar o progresso).
+  /// Route name (the restore returns here to show progress).
   static const routeName = 'server-backup';
 
   @override
@@ -87,7 +87,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen>
     }
   }
 
-  /// Enquanto há um trabalho a decorrer, pergunta o estado a cada segundo.
+  /// While a job is in progress, polls the status every second.
   void _startPolling() {
     _poll ??= Timer.periodic(widget.pollEvery, (_) async {
       try {
@@ -103,7 +103,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen>
           _load();
         }
       } on ApiException {
-        // tenta outra vez no próximo segundo
+        // try again in the next second
       }
     });
   }
@@ -132,7 +132,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen>
     if (added == true) _load();
   });
 
-  /// Kit de recuperação: explica, pede a password da conta e grava o ficheiro.
+  /// Recovery kit: explains, asks for the account password and saves the file.
   Future<void> _recoveryKit(ServerBackupTarget t) =>
       runLocked('recoveryKit', () async {
         final l = context.l10n;
@@ -140,7 +140,7 @@ class _ServerBackupScreenState extends State<ServerBackupScreen>
         final password = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            scrollable: true, // com o teclado aberto, o diálogo faz scroll
+            scrollable: true, // with the keyboard open, the dialog scrolls
             icon: const Icon(Icons.medical_services_outlined),
             title: Text(l.serverBackupKitTitle),
             content: SingleChildScrollView(

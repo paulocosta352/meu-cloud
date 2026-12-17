@@ -16,7 +16,7 @@
   "spaceShared": "Partilhado",
   "decimalSeparator": ",",
   "@decimalSeparator": {
-    "description": "Separador decimal nos tamanhos (1,5 MB)."
+    "description": "Decimal separator in file sizes (1,5 MB)."
   },
   "durationDays": "{count, plural, =1{1 dia} other{{count} dias}}",
   "@durationDays": {
@@ -1340,6 +1340,7 @@
   "photosTitle": "Fotos",
   "photosTimeline": "Cronologia",
   "photosMap": "Mapa",
+  "photosMapGroup": "{count, plural, =1{1 foto neste local} other{{count} fotos neste local}}",
   "photosScanning": "A procurar fotos novas… ({count} vistas)",
   "@photosScanning": {
     "placeholders": {
@@ -2233,5 +2234,26 @@
   "updatesNotes": "Novidades",
   "updatesAuto": "Instalar sozinho de madrugada",
   "updatesAutoHelp": "Entre as 04:00 e as 05:00 (hora do servidor). Se estiver desligado, o servidor só avisa.",
-  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada."
+  "updatesSignedNote": "Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.",
+  "legalLicense": "Licença",
+  "legalTerms": "Termos e privacidade",
+  "legalOpenSource": "Licenças de código aberto",
+  "legalLoadError": "Não foi possível carregar o texto.",
+  "legalAcceptPrefix": "Li e aceito ",
+  "legalAnd": " e ",
+  "legalMustAccept": "Para continuar tens de aceitar.",
+  "legalGateExplain": "Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.",
+  "legalRead": "Ler os Termos",
+  "legalAccept": "Aceito",
+  "legalDecline": "Não aceito (sair)",
+  "accountLogoutOthers": "Terminar sessão nos outros aparelhos",
+  "accountLogoutOthersExplain": "Para um telemóvel perdido ou um computador emprestado",
+  "accountLogoutOthersConfirm": "Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.",
+  "accountLogoutOthersAction": "Terminar",
+  "accountLogoutOthersDone": "Sessão terminada nos outros aparelhos",
+  "accountExport": "Exportar os meus dados",
+  "accountExportExplain": "Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)",
+  "accountExportStarted": "A exportação começou: o browser está a descarregar o ZIP.",
+  "accountExportPreparing": "A preparar a exportação… pode demorar.",
+  "accountExportTooBig": "A exportação tem mais de 300 MB: usa o browser de um computador."
 }

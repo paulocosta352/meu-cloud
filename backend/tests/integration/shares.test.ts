@@ -55,7 +55,7 @@ describe('partilhar pastas com outras pessoas', () => {
     expect(incoming).toEqual([
       expect.objectContaining({ name: 'Família', owner: 'ana', canEdit: false }),
     ]);
-    // Quem recebe não vê onde a pasta está no espaço da Ana.
+    // The recipient can't see where the folder lives in Ana's space.
     expect(incoming[0].path).toBeUndefined();
     expect((await req(eva, 'GET', '/shares/incoming')).json().shares).toEqual([]);
   });
@@ -156,7 +156,7 @@ describe('partilhar pastas com outras pessoas', () => {
       });
       expect(moved.statusCode).toBe(200);
       expect(fs.existsSync(path.join(anaDir(), 'Família/Natal/f.jpg'))).toBe(true);
-      // Não foi parar ao espaço pessoal do Rui.
+      // It didn't end up in Rui's personal space.
       expect(fs.existsSync(path.join(t.container.layout.userDir(rui.user.id), 'Natal'))).toBe(
         false,
       );
@@ -183,7 +183,7 @@ describe('partilhar pastas com outras pessoas', () => {
       expect(done.statusCode).toBe(200);
       expect(fs.readFileSync(path.join(anaDir(), 'Família/2024/novo.txt'), 'utf8')).toBe('abc');
 
-      // Quota da Ana cheia: o Rui também não consegue enviar para a pasta dela.
+      // Ana's quota is full: Rui can't upload to her folder either.
       await req(await t.createUser('chefe', 'admin'), 'PUT', `/users/${ana.user.id}/quota`, {
         quotaBytes: 1,
       });
@@ -218,7 +218,7 @@ describe('partilhar pastas com outras pessoas', () => {
       expect(ok.json().share.canEdit).toBe(true);
       const byEva = await req(eva, 'PUT', `/shares/${id}`, { canEdit: false });
       expect(byEva.json().error.code).toBe('SHARE_NOT_FOUND');
-      // Nem o Rui pode dar-se a si próprio mais permissões.
+      // Rui can't grant himself more permissions either.
       expect((await req(rui, 'PUT', `/shares/${id}`, { canEdit: true })).statusCode).toBe(404);
     });
 

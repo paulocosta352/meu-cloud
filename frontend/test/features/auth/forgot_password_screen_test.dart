@@ -25,7 +25,7 @@ void main() {
         : <String, dynamic>{'message': 'ok'};
   });
 
-  /// Abre o ecrã por cima de uma página inicial, para se poder ver o resultado do pop.
+  /// Opens the screen on top of a home page, so the pop result can be seen.
   Future<void> pumpScreen(
     WidgetTester tester, {
     String initialLogin = '',
@@ -104,7 +104,7 @@ void main() {
       expect(field('Código (6 dígitos)'), findsOneWidget);
       expect(field('Nova password'), findsOneWidget);
       expect(field('Repetir nova password'), findsOneWidget);
-      // O login fica bloqueado no passo 2.
+      // Login is blocked at step 2.
       final f = tester.widget<TextFormField>(field('Utilizador ou email'));
       expect(f.enabled, isFalse);
     });
@@ -161,7 +161,7 @@ void main() {
       await fillStep2(tester, password: 'curta12');
       await tester.tap(find.text('Guardar nova password'));
       await tester.pump();
-      // O texto de ajuda é o mesmo; o erro substitui-o, por isso procura-se o erro.
+      // The helper text is the same; the error replaces it, so look for the error.
       final decorator = tester.widget<InputDecorator>(
         find.descendant(
           of: field('Nova password'),

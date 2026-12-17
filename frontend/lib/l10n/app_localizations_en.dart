@@ -1786,6 +1786,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photosMap => 'Map';
 
   @override
+  String photosMapGroup(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos at this place',
+      one: '1 photo at this place',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String photosScanning(int count) {
     return 'Looking for new photos… ($count checked)';
   }
@@ -3148,4 +3159,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updatesSignedNote =>
       'Only versions signed with the official Meu Cloud key are installed; a version without a valid signature is rejected.';
+
+  @override
+  String get legalLicense => 'Licence';
+
+  @override
+  String get legalTerms => 'Terms and privacy';
+
+  @override
+  String get legalOpenSource => 'Open-source licences';
+
+  @override
+  String get legalLoadError => 'Could not load the text.';
+
+  @override
+  String get legalAcceptPrefix => 'I have read and accept the ';
+
+  @override
+  String get legalAnd => ' and the ';
+
+  @override
+  String get legalMustAccept => 'You must accept to continue.';
+
+  @override
+  String get legalGateExplain =>
+      'The Terms of use and privacy of this server are new or have changed. Read them and accept to continue.';
+
+  @override
+  String get legalRead => 'Read the Terms';
+
+  @override
+  String get legalAccept => 'I accept';
+
+  @override
+  String get legalDecline => 'I don\'t accept (sign out)';
+
+  @override
+  String get accountLogoutOthers => 'Sign out of other devices';
+
+  @override
+  String get accountLogoutOthersExplain =>
+      'For a lost phone or a borrowed computer';
+
+  @override
+  String get accountLogoutOthersConfirm =>
+      'Every other device using this account will have to sign in again. This device stays signed in.';
+
+  @override
+  String get accountLogoutOthersAction => 'Sign out';
+
+  @override
+  String get accountLogoutOthersDone => 'Signed out of other devices';
+
+  @override
+  String get accountExport => 'Export my data';
+
+  @override
+  String get accountExportExplain =>
+      'A ZIP with your account, personal files, links, shares and the Vault (encrypted)';
+
+  @override
+  String get accountExportStarted =>
+      'The export has started: your browser is downloading the ZIP.';
+
+  @override
+  String get accountExportPreparing =>
+      'Preparing the export… this may take a while.';
+
+  @override
+  String get accountExportTooBig =>
+      'The export is over 300 MB: do it from a computer\'s browser.';
 }

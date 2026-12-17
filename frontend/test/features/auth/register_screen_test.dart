@@ -56,6 +56,9 @@ void main() {
     await tester.enterText(field('Email'), ' rita@exemplo.pt ');
     await tester.enterText(field('Password'), 'segredo123');
     await tester.enterText(field('Repetir password'), confirm);
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
   }
 
   Future<void> submit(WidgetTester tester) async {
@@ -78,9 +81,21 @@ void main() {
       'username': 'rita',
       'email': 'rita@exemplo.pt',
       'password': 'segredo123',
+      'acceptTerms': true,
     });
     expect(tokens.token, 'novo');
     expect(results.single!.username, 'rita');
+  });
+
+  testWidgets('sem aceitar os Termos não envia', (tester) async {
+    await pump(tester);
+    await fill(tester);
+    // fill ticks the box; untick it to check it's required.
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await submit(tester);
+    expect(find.text('Para continuar tens de aceitar.'), findsOneWidget);
+    expect(api.requests, isEmpty);
   });
 
   testWidgets('valida campos antes de enviar', (tester) async {

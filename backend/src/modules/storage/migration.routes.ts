@@ -3,14 +3,14 @@ import type { Container } from '../../container.ts';
 import type { AuthGuards } from '../../http/auth-guards.ts';
 import { listDisks } from '../../storage/disks.ts';
 
-/** /api/v1/admin/storage — mudar a cloud de disco (só admin). */
+/** /api/v1/admin/storage — move the cloud to another disk (admin only). */
 export function migrationRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { migrationService: migration } = container;
     app.addHook('onRequest', guards.authenticate);
     app.addHook('onRequest', guards.requireAdmin);
 
-    // Discos onde se pode pôr a cloud (o atual aparece marcado em `current`).
+    // Disks the cloud can be moved to (the current one is flagged in `current`).
     app.get('/disks', async () => ({
       current: container.layout.root,
       fixedByEnv: container.config.storageFromEnv,
@@ -34,13 +34,13 @@ export function migrationRoutes(container: Container, guards: AuthGuards): Fasti
       async (request, reply) => reply.status(202).send(migration.start(request.body.path)),
     );
 
-    // Cancelar a meio (apaga a cópia incompleta; o disco atual nunca mudou).
+    // Cancel midway (deletes the incomplete copy; the current disk never changed).
     app.delete('/migration', async (_request, reply) => {
       migration.cancel();
       return reply.status(204).send();
     });
 
-    // Esconder o resultado da última mudança.
+    // Dismiss the result of the last switch.
     app.post('/migration/dismiss', async (_request, reply) => {
       migration.dismiss();
       return reply.status(204).send();

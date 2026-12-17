@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'backup_settings.dart';
 
-/// Onde o backup guarda as opções, o estado e o que já foi copiado.
+/// Where the backup stores its options, status and what has been copied.
 ///
-/// Há dois "donos" possíveis a correr o backup: a app aberta e o processo em segundo
-/// plano do Android. Por isso:
-///   - tudo fica em ficheiros (os dois veem os mesmos dados);
-///   - só um de cada vez faz o backup ([tryLock]); o outro desiste.
+/// Two possible "owners" may run the backup: the open app and Android's background
+/// process. Therefore:
+///   - everything lives in files (both see the same data);
+///   - only one at a time runs the backup ([tryLock]); the other gives up.
 abstract class BackupStore {
   Future<BackupSettings> readSettings();
   Future<void> writeSettings(BackupSettings settings);
@@ -16,35 +16,35 @@ abstract class BackupStore {
   Future<BackupStatus> readStatus();
   Future<void> writeStatus(BackupStatus status);
 
-  /// Ids das fotos já copiadas.
+  /// Ids of photos already copied.
   Future<Set<String>> readDone();
   Future<void> addDone(String assetId);
 
-  /// Envios a meio, por id da foto.
+  /// Uploads in progress, by photo id.
   Future<Map<String, PendingUpload>> readPending();
   Future<void> writePending(Map<String, PendingUpload> pending);
 
-  /// Se o backup passou a ser de outra conta ou servidor, esquece o que foi copiado
-  /// (as fotos têm de ir também para a conta nova).
+  /// If the backup now belongs to another account or server, forgets what was copied
+  /// (the photos must also go to the new account).
   Future<void> resetIfOwnerChanged(String owner);
 
-  /// Fica com o "trinco" do backup. Falha se outro o tiver e estiver vivo (deu sinal
-  /// há menos de [stale]); um trinco mais antigo é de um processo que morreu.
+  /// Takes the backup "lock". Fails if someone else holds it and is alive (sent a heartbeat
+  /// less than [stale] ago); an older lock belongs to a process that died.
   Future<bool> tryLock({Duration stale = const Duration(minutes: 2)});
 
-  /// Sinal de vida de quem tem o trinco.
+  /// Heartbeat from the lock holder.
   Future<void> touchLock();
   Future<void> unlock();
 }
 
-/// [BackupStore] em ficheiros numa pasta da app.
+/// File-based [BackupStore] in an app folder.
 ///
-/// - `settings.json`, `status.json`, `pending.json`: pequenos, escritos de forma
-///   atómica (ficheiro temporário + rename), por isso nunca ficam a meio;
-/// - `done.log`: um id por linha, só acrescentado. Com milhares de fotos, escrever o
-///   ficheiro todo a cada foto seria lento;
-/// - `lock`: criado em modo exclusivo (só um processo consegue); a data de modificação
-///   é o sinal de vida.
+/// - `settings.json`, `status.json`, `pending.json`: small, written
+///   atomically (temp file + rename), so they are never left half-written;
+/// - `done.log`: one id per line, append-only. With thousands of photos, rewriting the
+///   whole file for each photo would be slow;
+/// - `lock`: created in exclusive mode (only one process succeeds); its modification time
+///   is the heartbeat.
 class FileBackupStore implements BackupStore {
   FileBackupStore(this.dir, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
@@ -59,7 +59,7 @@ class FileBackupStore implements BackupStore {
       return jsonDecode(await _file(name).readAsString())
           as Map<String, dynamic>;
     } on Object {
-      return null; // ainda não existe (ou ficou ilegível): começa do zero
+      return null; // doesn't exist yet (or became unreadable): start from scratch
     }
   }
 
@@ -149,8 +149,8 @@ class FileBackupStore implements BackupStore {
       await touchLock();
       return true;
     } on FileSystemException {
-      // Já existe: se o dono não dá sinal de vida há muito, morreu (ex.: o Android
-      // fechou a app a meio). Fica-se com ele.
+      // Already exists: if the owner hasn't sent a heartbeat for a long time, it died (e.g. Android
+      // killed the app midway). Take it over.
       try {
         final age = _now().difference(await lock.lastModified());
         if (age < stale) return false;
@@ -167,7 +167,7 @@ class FileBackupStore implements BackupStore {
     try {
       await _file('lock').setLastModified(_now());
     } on FileSystemException {
-      // O trinco desapareceu (ex.: apagado à mão): não é motivo para parar.
+      // The lock disappeared (e.g. deleted by hand): not a reason to stop.
     }
   }
 

@@ -1,7 +1,7 @@
-/// Os dois espaços do servidor.
+/// The server's two spaces.
 enum Space { personal, shared }
 
-/// Um ficheiro ou pasta, tal como a API o devolve.
+/// A file or folder, as returned by the API.
 class FileEntry {
   const FileEntry({
     required this.name,
@@ -20,26 +20,26 @@ class FileEntry {
   final String? mimeType;
   final DateTime modifiedAt;
 
-  /// Pastas: quantos itens têm dentro (para avisar antes de apagar).
+  /// Folders: how many items they contain (to warn before deleting).
   final int? itemCount;
 
-  /// Pasta onde está ("" = raiz do espaço). Útil nos resultados da pesquisa.
+  /// Containing folder ("" = space root). Useful in search results.
   String get parentFolder {
     final i = path.lastIndexOf('/');
     return i < 0 ? '' : path.substring(0, i);
   }
 
-  /// Pastas com conteúdo (apagar leva tudo o que está dentro).
+  /// Folders with content (deleting takes everything inside).
   bool get isNonEmptyFolder => isFolder && (itemCount ?? 0) > 0;
 
   bool get isImage => mimeType?.startsWith('image/') ?? false;
   bool get isVideo => mimeType?.startsWith('video/') ?? false;
   bool get isPdf => mimeType == 'application/pdf';
 
-  /// O servidor consegue gerar uma miniatura (fotos e vídeos).
+  /// The server can generate a thumbnail (photos and videos).
   bool get hasPreview => isImage || isVideo;
 
-  /// Extensão em minúsculas, sem ponto ("" se não tiver), para ordenar por tipo.
+  /// Lowercase extension without the dot ("" if none), for sorting by type.
   String get extension {
     final i = name.lastIndexOf('.');
     return isFolder || i <= 0 ? '' : name.substring(i + 1).toLowerCase();

@@ -15,6 +15,10 @@ Computadores antigos servem (ex.: um portátil de 2013 com AMD E2-1800 e Ubuntu 
 processador sem SSE4.2 as **miniaturas** ficam desligadas (a biblioteca de imagens não corre lá);
 o resto funciona igual. Num PC lento o 1.º arranque pode demorar até 2 minutos.
 
+Cada versão publica também a lista de componentes (`meu-cloud-<versão>-sbom.cdx.json`, formato
+CycloneDX) e cada instalador leva `THIRD-PARTY-NOTICES.txt` com a licença de cada componente
+(ver [conformidade legal](legal/compliance.md)).
+
 O `SHA256SUMS.txt` da versão tem o SHA-256 de cada instalador, para confirmares que o ficheiro
 descarregado é o certo.
 

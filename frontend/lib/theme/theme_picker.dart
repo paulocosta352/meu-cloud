@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/l10n.dart';
 import 'theme_settings.dart';
 
-/// Escolher o tema: o do dispositivo (por defeito), claro ou escuro.
+/// Theme picker: the device theme (default), light or dark.
 class ThemePicker extends StatelessWidget {
   const ThemePicker({super.key, required this.settings});
 

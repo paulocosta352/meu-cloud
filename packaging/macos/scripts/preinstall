@@ -1,4 +1,4 @@
 #!/bin/sh
-# Antes de instalar (ou atualizar): pára o serviço antigo, se existir.
+# Before install (or upgrade): stops the old service, if any.
 launchctl bootout system/pt.meucloud.server 2>/dev/null || true
 exit 0

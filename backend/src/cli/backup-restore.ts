@@ -6,7 +6,7 @@ import { createTarget, type TargetKind } from '../modules/backup/backup.targets.
 import { MARKER_FILENAME } from '../storage/storage-layout.ts';
 
 /**
- * Ficheiro com o destino, para quando o servidor se perdeu (não há BD para o ler). Ex.:
+ * Destination file, for when the server is lost (there's no DB to read it from). E.g.:
  *   { "kind": "s3", "settings": { "endpoint": "...", "region": "...", "bucket": "...", "prefix": "" },
  *     "secrets": { "accessKeyId": "...", "secretAccessKey": "..." } }
  *   { "kind": "folder", "settings": { "path": "/mnt/usb/meu-cloud-backup" } }
@@ -40,7 +40,7 @@ async function openRepo(spec: TargetFile, password: string): Promise<BackupRepo>
   }
 }
 
-/** Lista os backups que há no destino. */
+/** Lists the backups at the destination. */
 export async function listBackups(spec: TargetFile, password: string): Promise<string[]> {
   const repo = await openRepo(spec, password);
   try {
@@ -51,9 +51,9 @@ export async function listBackups(spec: TargetFile, password: string): Promise<s
 }
 
 /**
- * Restaura um backup inteiro para [to] (que tem de estar vazia ou não existir):
- *   <to>/storage   o armazenamento, já com a base de dados em system/meu-cloud.db
- *   <to>/discos    as pastas dos discos que estavam no backup
+ * Restores a whole backup into [to] (which must be empty or not exist):
+ *   <to>/storage   the storage, with the database already in system/meu-cloud.db
+ *   <to>/discos    the disk folders that were in the backup
  */
 export async function restoreBackup(
   spec: TargetFile,
@@ -77,7 +77,7 @@ export async function restoreBackup(
       n++;
       if (n % 500 === 0) log(`  ${n} de ${snap.entries.length}…`);
     });
-    // Marcador do armazenamento (o servidor só arranca num disco marcado).
+    // Storage marker (the server only starts on a marked disk).
     const storage = path.join(dest, 'storage');
     fs.mkdirSync(storage, { recursive: true });
     const marker = path.join(storage, MARKER_FILENAME);

@@ -1,7 +1,7 @@
 import '../../l10n/l10n.dart';
 
-/// Erro devolvido pela API (ou de rede), já interpretado.
-/// Espelha o formato do backend: {error: { code, message, details, requestId } }
+/// An error returned by the API (or a network error), already parsed.
+/// Mirrors the backend format: {error: { code, message, details, requestId } }
 class ApiException implements Exception {
   final String code;
   final String message;
@@ -17,7 +17,7 @@ class ApiException implements Exception {
     this.details,
   });
 
-  /// Constroi a partir do JSON de erro do servidor.
+  /// Builds from the server's error JSON.
   factory ApiException.fromJson(Map<String, dynamic> json, int? statusCode) {
     final error = json['error'] as Map<String, dynamic>?;
 
@@ -30,7 +30,7 @@ class ApiException implements Exception {
     );
   }
 
-  /// Sem resposta do servidor (sem rede, servidor desligado, timeout, etc).
+  /// No response from the server (no network, server down, timeout, etc.).
   factory ApiException.network() =>
       ApiException(code: 'NETWORK_ERROR', message: strings.errorNetwork);
 

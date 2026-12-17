@@ -1,5 +1,5 @@
-// Correr a partir de backend/: node tests/bench/index.bench.ts [resultado.json]
-// Tempo dos índices (fotos e texto) com base de dados em ficheiro (commits reais no disco).
+// Run from backend/: node tests/bench/index.bench.ts [result.json]
+// Index timings (photos and text) with a file-backed database (real commits to disk).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

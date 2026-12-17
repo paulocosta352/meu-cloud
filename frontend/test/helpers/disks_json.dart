@@ -1,4 +1,4 @@
-/// JSON de exemplo das respostas de /admin/disks.
+/// Sample JSON of the /admin/disks responses.
 const tib = 1024 * 1024 * 1024 * 1024;
 
 Map<String, dynamic> diskJson(

@@ -3,13 +3,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../../core/platform/browser_storage.dart';
 
-/// Guarda o token de sessão.
+/// Stores the session token.
 ///
-/// - Telemóvel: encriptado (Keystore no Android, Keychain no iOS).
-/// - Browser: `localStorage`. O flutter_secure_storage na web precisa da WebCrypto,
-///   que o browser só dá em HTTPS ou localhost — em `http://<ip>` o login falhava.
-///   E na web essa "encriptação" guardava a chave ao lado do token, por isso a
-///   proteção real é a mesma.
+/// - Mobile: encrypted (Keystore on Android, Keychain on iOS).
+/// - Browser: `localStorage`. flutter_secure_storage on the web needs WebCrypto,
+///   which browsers only expose over HTTPS or localhost — on `http://<ip>` login failed.
+///   And on the web that "encryption" stored the key next to the token, so the
+///   real protection is the same.
 class TokenStorage {
   TokenStorage([FlutterSecureStorage? storage, bool? useBrowserStorage])
     : _storage = storage ?? const FlutterSecureStorage(),

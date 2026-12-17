@@ -106,6 +106,9 @@ void main() {
     await tester.enterText(field('Email (opcional)'), email);
     await tester.enterText(field('Password'), password);
     await tester.enterText(field('Repetir nova password'), confirm ?? password);
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
   }
 
   bool requested(String path) => api.requests.any((r) => r.path == path);
@@ -332,6 +335,7 @@ void main() {
         'username': 'ana',
         'password': 'segredo123',
         'email': 'ana@x.pt',
+        'acceptTerms': true,
       });
       expect(done, hasLength(1));
       expect(done.single!.username, 'ana');

@@ -7,15 +7,15 @@ import type { Space, StorageLayout } from '../../storage/storage-layout.ts';
 import type { SpaceContext } from '../files/files.service.ts';
 import { kindOf } from '../analysis/analysis.service.ts';
 
-/** Linhas gravadas por transação ao indexar. */
+/** Rows written per transaction while indexing. */
 const WRITE_BATCH = 200;
 
-/** Uma foto ou vídeo do índice. */
+/** A photo or video in the index. */
 export interface PhotoItem {
   path: string;
   kind: 'image' | 'video';
   mimeType: string;
-  /** Quando foi tirada (EXIF) ou, sem isso, a data do ficheiro. */
+  /** When it was taken (EXIF) or, failing that, the file date. */
   takenAt: string;
   lat: number | null;
   lon: number | null;
@@ -39,7 +39,7 @@ interface Row {
   lon: number | null;
 }
 
-/** Que dados se leem do EXIF (só estes: o resto do ficheiro nem é lido). */
+/** Which EXIF data is read (only these: the rest of the file isn't even read). */
 const EXIF_PICK = [
   'DateTimeOriginal',
   'CreateDate',
@@ -49,16 +49,16 @@ const EXIF_PICK = [
   'GPSLongitudeRef',
 ];
 
-/** Bytes lidos do início de cada foto para o EXIF (as câmaras põem-no no começo). */
+/** Bytes read from the start of each photo for EXIF (cameras put it at the beginning). */
 const EXIF_BYTES = 256 * 1024;
 
-/** Lê a data em que foi tirada e o local (GPS) de uma foto. Sem EXIF, devolve vazio. */
+/** Reads a photo's capture date and location (GPS). Without EXIF, returns empty. */
 export async function readExif(
   file: string,
 ): Promise<{ takenAt?: Date; lat?: number; lon?: number }> {
   try {
-    // Lê só o início (é onde a câmara guarda o EXIF) e passa os bytes ao exifr: a leitura
-    // de ficheiros do próprio exifr não funciona no Node 26 (usa a API antiga do fs).
+    // Read only the start (where the camera stores EXIF) and pass the bytes to exifr: exifr's own
+    // file reading doesn't work on Node 26 (it uses the old fs API).
     const handle = await fsp.open(file, 'r');
     let head: Buffer;
     try {
@@ -85,11 +85,11 @@ export async function readExif(
 }
 
 /**
- * Fotos: cronologia (por data em que foram tiradas) e mapa (pelo GPS da câmara).
+ * Photos: timeline (by capture date) and map (by camera GPS).
  *
- * Um índice na BD guarda, para cada foto e vídeo, a data e o local lidos do EXIF. Ao voltar a
- * analisar só se lê de novo o que mudou (tamanho ou data diferentes), por isso abrir as Fotos
- * outra vez é rápido. Vídeos e fotos sem EXIF ficam com a data do ficheiro.
+ * A DB index stores, for each photo and video, the date and location read from EXIF. On
+ * re-scan only what changed (different size or date) is read again, so reopening Photos
+ * is fast. Videos and photos without EXIF get the file date.
  */
 export class PhotosService {
   private readonly db: Database;
@@ -101,7 +101,7 @@ export class PhotosService {
     this.layout = layout;
   }
 
-  /** No índice, o espaço partilhado é do "dono" 0. */
+  /** In the index, the shared space belongs to "owner" 0. */
   private static owner(ctx: { space: Space; userId: number }): number {
     return ctx.space === 'shared' ? 0 : ctx.userId;
   }
@@ -122,7 +122,7 @@ export class PhotosService {
     );
   }
 
-  /** Atualiza o índice em segundo plano (se já estiver a correr, devolve o estado atual). */
+  /** Updates the index in the background (if already running, returns the current state). */
   async scan(ctx: SpaceContext): Promise<PhotosStatus> {
     const key = PhotosService.key(ctx);
     const current = this.jobs.get(key);
@@ -140,7 +140,7 @@ export class PhotosService {
     return status;
   }
 
-  /** Meses com fotos (mais recentes primeiro), com quantas tem cada. */
+  /** Months with photos (most recent first), with how many each has. */
   months(ctx: SpaceContext): { year: number; month: number; count: number }[] {
     const rows = this.db
       .prepare(
@@ -155,7 +155,7 @@ export class PhotosService {
     }));
   }
 
-  /** Fotos da mais recente para a mais antiga (ou só de um mês), aos bocados. */
+  /** Photos from newest to oldest (or from a single month), in pages. */
   timeline(
     ctx: SpaceContext,
     options: { year?: number; month?: number; limit: number; offset: number },
@@ -185,7 +185,7 @@ export class PhotosService {
     return { items: rows.map(toItem), total };
   }
 
-  /** Fotos com local, para o mapa. */
+  /** Photos with a location, for the map. */
   places(ctx: SpaceContext, limit = 10_000): PhotoItem[] {
     const rows = this.db
       .prepare(
@@ -222,8 +222,8 @@ export class PhotosService {
            kind = excluded.kind, size = excluded.size, mtime = excluded.mtime,
            taken_at = excluded.taken_at, lat = excluded.lat, lon = excluded.lon`,
       );
-      // As linhas gravam-se em lotes, cada lote numa transação (um commit por lote, não
-      // por foto). A transação é síncrona: nenhum outro pedido escreve a meio dela.
+      // Rows are written in batches, each batch in one transaction (one commit per batch, not
+      // per photo). The transaction is synchronous: no other request writes in the middle of it.
       type Pending = [
         string,
         number,
@@ -281,7 +281,7 @@ export class PhotosService {
       await walk(base);
       flush();
 
-      // O que desapareceu (apagado, mudou de nome) sai do índice.
+      // Whatever disappeared (deleted, renamed) leaves the index.
       const remove = this.db.prepare(
         'DELETE FROM photo_index WHERE space = ? AND owner_id = ? AND path = ?',
       );

@@ -1,6 +1,6 @@
 import '../../core/api/api_client.dart';
 
-/// Estado das atualizações do servidor (GET /admin/updates).
+/// Server update status (GET /admin/updates).
 class UpdateStatus {
   const UpdateStatus({
     required this.currentVersion,
@@ -35,23 +35,23 @@ class UpdateStatus {
   final String notes;
   final bool updateAvailable;
 
-  /// O servidor foi instalado por um instalador oficial e sabe atualizar-se sozinho.
+  /// The server was installed by an official installer and can update itself.
   final bool canInstall;
 
-  /// Instala sozinho de madrugada.
+  /// Installs automatically overnight.
   final bool auto;
 
-  /// idle, checking, downloading, installing ou failed.
+  /// idle, checking, downloading, installing or failed.
   final String state;
   final DateTime? checkedAt;
 
-  /// Código do último erro (ex.: UPDATE_CHECK_FAILED).
+  /// Last error code (e.g. UPDATE_CHECK_FAILED).
   final String? error;
 
   bool get installing => state == 'downloading' || state == 'installing';
 }
 
-/// Atualizações do servidor (só admin).
+/// Server updates (admin only).
 class UpdatesRepository {
   UpdatesRepository(this._api);
 

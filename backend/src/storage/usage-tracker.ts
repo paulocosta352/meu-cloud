@@ -3,7 +3,7 @@ import path from 'node:path';
 import { directoryUsage, type DirectoryUsage } from './directory-usage.ts';
 import type { StorageLayout } from './storage-layout.ts';
 
-/** De quem é o espaço: um utilizador (id) ou o espaço partilhado. */
+/** Whose space it is: a user (id) or the shared space. */
 export type UsageKey = number | 'shared';
 
 interface CachedUsage {
@@ -11,15 +11,15 @@ interface CachedUsage {
   at: number;
 }
 
-/** Por defeito, recalcula ao fim de 10 minutos (apanha ficheiros copiados diretamente para o disco). */
+/** By default, recompute after 10 minutes (catches files copied directly onto the disk). */
 export const USAGE_CACHE_TTL_MS = 10 * 60 * 1000;
 
 /**
- * Espaço ocupado por cada utilizador e pelo espaço partilhado, com cache.
+ * Space used by each user and by the shared space, cached.
  *
- * PORQUÊ? Calcular o espaço obriga a percorrer todas as pastas — com muitos ficheiros
- * demora segundos. As quotas precisam deste valor em CADA upload, por isso guarda-se em
- * memória e atualiza-se nas operações da própria app (upload soma, apagar invalida).
+ * WHY? Computing usage means walking every folder — with many files
+ * it takes seconds. Quotas need this value on EVERY upload, so it's kept in
+ * memory and updated by the app's own operations (upload adds, delete invalidates).
  */
 export class UsageTracker {
   private readonly cache = new Map<UsageKey, CachedUsage>();
@@ -33,18 +33,24 @@ export class UsageTracker {
     this.now = now;
   }
 
-  /** Espaço ocupado por [key] (da cache, se ainda for recente). */
+  /** Space used by [key] (from the cache, if still fresh). */
   async usage(key: UsageKey): Promise<DirectoryUsage> {
     const cached = this.cache.get(key);
     if (cached && this.now() - cached.at < this.ttlMs) return { ...cached.usage };
     const usage = await directoryUsage(this.dirFor(key));
+    if (key !== 'shared') {
+      // The Vault is also the person's space: it counts toward the same quota as files.
+      const vault = await directoryUsage(path.join(this.layout.root, 'vaults', String(key)));
+      usage.bytes += vault.bytes;
+      usage.files += vault.files;
+    }
     this.cache.set(key, { usage, at: this.now() });
     return { ...usage };
   }
 
   /**
-   * Totais da cloud. Os espaços pessoais incluem pastas de utilizadores já removidos
-   * (os ficheiros continuam no disco e ocupam espaço).
+   * Cloud totals. Personal spaces include folders of users already removed
+   * (the files are still on disk and take up space).
    */
   async totals(): Promise<{
     personal: DirectoryUsage;
@@ -65,15 +71,15 @@ export class UsageTracker {
     };
   }
 
-  /** Um ficheiro novo foi guardado: soma-o (se o valor estiver em cache). */
+  /** A new file was saved: add it (if the value is cached). */
   add(key: UsageKey, bytes: number): void {
     const cached = this.cache.get(key);
-    if (!cached) return; // será calculado de raiz quando for preciso
+    if (!cached) return; // will be computed from scratch when needed
     cached.usage.bytes += bytes;
     cached.usage.files += 1;
   }
 
-  /** Algo foi apagado: o próximo pedido volta a calcular. Sem [key], esquece tudo. */
+  /** Something was deleted: the next request recomputes. Without [key], forgets everything. */
   invalidate(key?: UsageKey): void {
     if (key === undefined) this.cache.clear();
     else this.cache.delete(key);
@@ -83,7 +89,7 @@ export class UsageTracker {
     return key === 'shared' ? this.layout.sharedDir : this.layout.userDir(key);
   }
 
-  /** Ids das pastas em users/ (só nomes numéricos). */
+  /** Ids of the folders in users/ (numeric names only). */
   private async personalIds(): Promise<number[]> {
     const entries = await fsp
       .readdir(this.layout.usersDir, { withFileTypes: true })

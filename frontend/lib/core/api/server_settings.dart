@@ -3,7 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api_client.dart';
 import 'api_exception.dart';
 
-/// Guarda o endereço do servidor escolhido no login.
+/// Stores the server address chosen at login.
 class ServerStorage {
   ServerStorage([FlutterSecureStorage? storage])
     : _storage = storage ?? const FlutterSecureStorage();
@@ -16,7 +16,7 @@ class ServerStorage {
   Future<void> save(String url) => _storage.write(key: _key, value: url);
 }
 
-/// Endereço do servidor a que a app se liga (cada cliente tem o seu servidor).
+/// Address of the server the app connects to (each client has its own server).
 class ServerSettings {
   ServerSettings(this._api, this._storage);
 
@@ -25,14 +25,14 @@ class ServerSettings {
 
   String get current => _api.baseUrl;
 
-  /// Ao abrir a app: usa o endereço guardado, se existir.
+  /// On app start: uses the saved address, if any.
   Future<void> load() async {
     final saved = await _storage.read();
     if (saved != null && saved.isNotEmpty) _api.baseUrl = saved;
   }
 
-  /// Converte o que o utilizador escreveu num endereço completo, ou `null` se for inválido.
-  /// Ex.: "100.116.60.28:3000/" -> "http://100.116.60.28:3000".
+  /// Turns what the user typed into a full address, or `null` if invalid.
+  /// E.g. "100.116.60.28:3000/" -> "http://100.116.60.28:3000".
   static String? normalize(String input) {
     var text = input.trim();
     if (text.isEmpty) return null;
@@ -49,7 +49,7 @@ class ServerSettings {
     return text;
   }
 
-  /// Muda para [url] (já normalizado) se o servidor responder; senão volta ao anterior.
+  /// Switches to [url] (already normalized) if the server responds; otherwise reverts.
   Future<void> connect(String url) async {
     if (url == _api.baseUrl) return;
     final previous = _api.baseUrl;
@@ -57,7 +57,7 @@ class ServerSettings {
     try {
       await _api.get('/health');
     } on ApiException catch (e) {
-      // 503 = servidor ligado mas com o disco indisponível: o endereço está certo.
+      // 503 = server is up but its disk is unavailable: the address is correct.
       if (e.statusCode == null) {
         _api.baseUrl = previous;
         rethrow;

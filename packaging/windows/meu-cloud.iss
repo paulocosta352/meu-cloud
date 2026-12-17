@@ -1,11 +1,11 @@
-; Instalador do meu-cloud para Windows (Inno Setup 6).
+; meu-cloud installer for Windows (Inno Setup 6).
 ;
 ;   iscc /DBundleDir=..\..\dist\meu-cloud /DWinSW=..\..\dist\WinSW-x64.exe /DAppVersion=1.0.0 meu-cloud.iss
 ;
-; Instala em "Programas\MeuCloud", regista o serviço "meu-cloud" (arranca com o Windows),
-; abre a firewall para o servidor, e no fim mostra o código do assistente e abre o browser.
-; As definições e os registos ficam em ProgramData\MeuCloud, só para administradores.
-; Desinstalar NUNCA apaga os teus ficheiros nem as definições.
+; Installs to "Program Files\MeuCloud", registers the "meu-cloud" service (starts with Windows),
+; opens the firewall for the server, and finally shows the setup code and opens the browser.
+; Settings and logs live in ProgramData\MeuCloud, administrators only.
+; Uninstalling NEVER deletes your files or settings.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -53,7 +53,7 @@ Name: "{commonappdata}\MeuCloud\config"
 Name: "{commonappdata}\MeuCloud\logs"
 
 [Run]
-; Definições (segredo dos tokens, código do assistente) só para administradores e SYSTEM.
+; Settings (token secret, setup code) restricted to administrators and SYSTEM.
 Filename: "{sys}\icacls.exe"; Parameters: """{commonappdata}\MeuCloud"" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F"; Flags: runhidden waituntilterminated
 Filename: "{app}\service\MeuCloudService.exe"; Parameters: "install"; Flags: runhidden waituntilterminated
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""meu-cloud"" dir=in action=allow program=""{app}\node\node.exe"" enable=yes"; Flags: runhidden waituntilterminated
@@ -66,7 +66,7 @@ Filename: "{app}\service\MeuCloudService.exe"; Parameters: "uninstall"; Flags: r
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""meu-cloud"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewall"
 
 [Code]
-{ Ao atualizar: pára e retira o serviço antigo antes de copiar os ficheiros novos. }
+{ On upgrade: stops and removes the old service before copying the new files. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Service: String;
@@ -81,7 +81,7 @@ begin
   Result := '';
 end;
 
-{ No fim: espera pelo código do assistente (primeira instalação) e mostra-o. }
+{ At the end: waits for the setup code (first install) and shows it. }
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   CodeFile: String;

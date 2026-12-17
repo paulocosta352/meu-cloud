@@ -90,7 +90,7 @@ void main() {
     final used = tester.getTopLeft(find.text('Usado')).dy;
     expect(active, lessThan(used));
     expect(find.text('Expirado'), findsOneWidget);
-    // Só o ativo se pode revogar.
+    // Only the active one can be revoked.
     expect(find.byTooltip('Revogar'), findsOneWidget);
   });
 
@@ -112,7 +112,7 @@ void main() {
     expect(find.text('K7RM-2XQP-9HTA'), findsOneWidget);
     expect(find.textContaining('não volta a aparecer'), findsOneWidget);
 
-    // Tocar fora não fecha: perdia-se o código.
+    // Tapping outside doesn't close it: the code would be lost.
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
     expect(find.text('K7RM-2XQP-9HTA'), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Por usar'), findsOneWidget);
     expect(find.text('Tentar outra vez'), findsNothing);
-    expect(find.text('Sem ligação'), findsOneWidget); // na SnackBar
+    expect(find.text('Sem ligação'), findsOneWidget); // in the SnackBar
   });
 
   testWidgets('Copiar mostra "Código copiado" no próprio diálogo', (

@@ -166,7 +166,7 @@ void main() {
     ) async {
       await pump(tester, canEdit: false);
       expect(find.text('Disco do servidor · só ver'), findsOneWidget);
-      // A partilha de uma pessoa continua com o seu botão.
+      // A person's share keeps its own button.
       expect(find.text('De ana · só ver'), findsOneWidget);
       expect(find.byTooltip('Sair da pasta'), findsOneWidget);
       expect(find.byIcon(Icons.storage), findsOneWidget);

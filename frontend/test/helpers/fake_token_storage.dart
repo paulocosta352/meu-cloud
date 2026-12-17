@@ -1,6 +1,6 @@
 import 'package:meu_cloud/features/auth/token_storage.dart';
 
-/// TokenStorage em memória.
+/// In-memory TokenStorage.
 class FakeTokenStorage implements TokenStorage {
   FakeTokenStorage([this.token]);
 

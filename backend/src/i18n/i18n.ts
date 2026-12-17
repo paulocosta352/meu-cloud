@@ -2,10 +2,10 @@ import en from './locales/en.json' with { type: 'json' };
 import pt from './locales/pt.json' with { type: 'json' };
 
 /**
- * Frases do servidor em cada língua. Cada língua é um ficheiro JSON em ./locales com as
- * MESMAS chaves (o teste i18n.test.ts confirma). O código usa só a chave, nunca o texto.
+ * Server phrases in each language. Each language is a JSON file in ./locales with the
+ * SAME keys (the i18n.test.ts test checks this). Code uses only the key, never the text.
  *
- * Para acrescentar uma língua: criar locales/<código>.json e juntá-lo a LOCALES.
+ * To add a language: create locales/<code>.json and add it to LOCALES.
  */
 const LOCALES = { pt, en } satisfies Record<string, Record<keyof typeof pt, string>>;
 
@@ -16,7 +16,7 @@ export type MessageParams = Record<string, string | number>;
 export const LANGUAGES = Object.keys(LOCALES) as Language[];
 export const DEFAULT_LANGUAGE: Language = 'pt';
 
-/** A frase [key] na língua [lang], com os `{nome}` trocados pelos [params]. */
+/** Phrase [key] in language [lang], with `{name}` placeholders replaced by [params]. */
 export function t(lang: Language, key: MessageKey, params: MessageParams = {}): string {
   const text: string = LOCALES[lang][key] ?? LOCALES[DEFAULT_LANGUAGE][key];
   return text.replace(/\{(\w+)\}/g, (all, name: string) =>
@@ -24,14 +24,14 @@ export function t(lang: Language, key: MessageKey, params: MessageParams = {}): 
   );
 }
 
-/** Todas as frases de uma língua (para o teste que compara as chaves). */
+/** All phrases of a language (for the test that compares keys). */
 export function phrases(lang: Language): Record<string, string> {
   return LOCALES[lang];
 }
 
 /**
- * Escolhe a língua a partir do cabeçalho Accept-Language (ex.: "en-GB,en;q=0.9,pt;q=0.8"):
- * a primeira, por ordem de preferência, que o servidor tenha. Senão, português.
+ * Picks the language from the Accept-Language header (e.g. "en-GB,en;q=0.9,pt;q=0.8"):
+ * the first one, in order of preference, that the server has. Otherwise, Portuguese.
  */
 export function pickLanguage(acceptLanguage: string | undefined): Language {
   if (!acceptLanguage) return DEFAULT_LANGUAGE;

@@ -4,17 +4,17 @@ import type { AuthService } from '../modules/auth/auth.service.ts';
 import type { AuthUser, User } from '../modules/users/users.types.ts';
 import type { TokenPayload } from '../types/fastify.d.ts';
 
-/** Validade dos links assinados para ficheiros. */
+/** Validity of signed file links. */
 export const FILE_LINK_TTL = '15m';
 
 export interface AuthGuards {
   /**
-   * Exige um token de sessão válido (cabeçalho Authorization) e preenche
-   * `request.currentUser`. Em rotas com `config.allowFileLink`, aceita também um link
-   * assinado (`?access=...`) — mas só para o ficheiro exato para que foi emitido.
+   * Requires a valid session token (Authorization header) and populates
+   * `request.currentUser`. On routes with `config.allowFileLink`, also accepts a signed
+   * link (`?access=...`) — but only for the exact file it was issued for.
    */
   authenticate(request: FastifyRequest): Promise<void>;
-  /** Exige que o utilizador seja admin (usar depois de `authenticate`). */
+  /** Requires the user to be an admin (use after `authenticate`). */
   requireAdmin(request: FastifyRequest): Promise<void>;
 }
 
@@ -27,7 +27,7 @@ interface FileQuery {
   access?: string;
 }
 
-/** Os parâmetros de um ZIP batem certo com os do link? (corre antes da validação) */
+/** Do a ZIP's parameters match the link's? (runs before validation) */
 function sameZip(payload: TokenPayload, query: FileQuery, space: string): boolean {
   const paths = query.paths === undefined ? [] : [query.paths].flat();
   return (
@@ -49,7 +49,7 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
     async authenticate(request) {
       const query = (request.query ?? {}) as FileQuery;
 
-      // Link assinado: só em rotas que o permitem e só para o ficheiro do link.
+      // Signed link: only on routes that allow it and only for the link's file.
       if (query.access !== undefined) {
         if (!request.routeOptions.config.allowFileLink) throw new AppError('UNAUTHENTICATED');
         let payload: TokenPayload;
@@ -59,8 +59,12 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
           throw new AppError('UNAUTHENTICATED');
         }
         const space = query.space ?? 'personal';
-        const valid =
-          payload.scope === 'zip'
+        // Account export only accepts the export token, and that token only works
+        // on that route: a file or ZIP link can never download the whole account.
+        const exportRoute = request.routeOptions.config.accountExport === true;
+        const valid = exportRoute
+          ? payload.scope === 'export'
+          : payload.scope === 'zip'
             ? sameZip(payload, query, space)
             : payload.scope === 'file' && payload.space === space && payload.path === query.path;
         if (!valid) throw new AppError('UNAUTHENTICATED');
@@ -73,7 +77,7 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
       } catch {
         throw new AppError('UNAUTHENTICATED');
       }
-      // Um link de ficheiro NUNCA serve como sessão (não dá acesso ao resto da API).
+      // A file link NEVER works as a session (it grants no access to the rest of the API).
       if (payload.scope !== undefined) throw new AppError('UNAUTHENTICATED');
       setUser(request, payload);
     },
@@ -84,18 +88,18 @@ export function createAuthGuards(app: FastifyInstance, authService: AuthService)
   };
 }
 
-/** O utilizador autenticado (para usar em rotas protegidas por `authenticate`). */
+/** The authenticated user (for routes protected by `authenticate`). */
 export function currentUser(request: FastifyRequest): AuthUser {
   if (!request.currentUser) throw new AppError('UNAUTHENTICATED');
   return request.currentUser;
 }
 
-/** Emite um token de sessão para o utilizador. */
+/** Issues a session token for the user. */
 export function issueToken(app: FastifyInstance, user: User): string {
   return app.jwt.sign({ sub: String(user.id), ver: user.tokenVersion });
 }
 
-/** Link assinado para um ZIP: só para ESTES caminhos (e esta pasta partilhada). */
+/** Signed link for a ZIP: only for THESE paths (and this shared folder). */
 export function issueZipToken(
   app: FastifyInstance,
   user: AuthUser & { tokenVersion: number },
@@ -107,7 +111,18 @@ export function issueZipToken(
   );
 }
 
-/** Emite um link assinado: acesso de curta duração a UM ficheiro. */
+/** Signed link to download the user's own account export (that route only). */
+export function issueExportToken(
+  app: FastifyInstance,
+  user: AuthUser & { tokenVersion: number },
+): string {
+  return app.jwt.sign(
+    { sub: String(user.id), ver: user.tokenVersion, scope: 'export' },
+    { expiresIn: FILE_LINK_TTL },
+  );
+}
+
+/** Issues a signed link: short-lived access to ONE file. */
 export function issueFileToken(
   app: FastifyInstance,
   user: AuthUser & { tokenVersion: number },

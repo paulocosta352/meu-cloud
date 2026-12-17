@@ -4,9 +4,9 @@ import { currentUser, type AuthGuards } from '../../http/auth-guards.ts';
 import type { PoolLayout } from './disks.layouts.ts';
 
 /**
- * /api/v1/admin/disks — discos e redundância (só o admin): ver os discos e os conjuntos,
- * planear um conjunto (sem apagar nada), criá-lo (apaga os discos escolhidos) e passar o
- * meu-cloud para ele.
+ * /api/v1/admin/disks — disks and redundancy (admin only): view disks and pools,
+ * plan a pool (without erasing anything), create it (erases the chosen disks) and move
+ * meu-cloud onto it.
  */
 export function disksRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -48,7 +48,7 @@ export function disksRoutes(container: Container, guards: AuthGuards): FastifyPl
       async (request) => disks.plan(request.body),
     );
 
-    // Apaga discos: password e nome escritos à mão, e poucos pedidos por minuto.
+    // Erases disks: password and name typed by hand, and few requests per minute.
     app.post<{ Body: { planId: string; confirmName: string; password: string } }>(
       '/create',
       {
@@ -72,7 +72,7 @@ export function disksRoutes(container: Container, guards: AuthGuards): FastifyPl
           .send(await disks.create({ ...request.body, userId: currentUser(request).id })),
     );
 
-    // Estado de um conjunto (discos e reconstrução) e plano para trocar um disco.
+    // A pool's state (disks and rebuild) and a plan to replace a disk.
     app.get<{ Params: { name: string } }>(
       '/pools/:name',
       {
@@ -119,7 +119,7 @@ export function disksRoutes(container: Container, guards: AuthGuards): FastifyPl
       return reply.status(204).send();
     });
 
-    // Passa o meu-cloud para o conjunto novo (a mudança de disco que já existe).
+    // Moves meu-cloud onto the new pool (the existing disk-switch flow).
     app.post('/job/use', async (_request, reply) => reply.status(202).send(disks.useForStorage()));
   };
 }

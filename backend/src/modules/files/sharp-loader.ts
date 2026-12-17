@@ -5,14 +5,14 @@ import type SharpType from 'sharp';
 export type Sharp = typeof SharpType;
 
 /**
- * Carrega o `sharp` (miniaturas) só se funcionar NESTE processador.
+ * Loads `sharp` (thumbnails) only if it works on THIS CPU.
  *
- * O motor de imagens que o sharp traz já compilado para Linux x64 exige SSE4.2. Num processador
- * antigo (ex.: AMD E2-1800, 2011) carregá-lo dá "Illegal instruction" — um sinal que mata o
- * processo inteiro e que nenhum try/catch apanha. Por isso experimenta-se primeiro num processo
- * à parte: se esse morrer, o meu-cloud arranca na mesma, só sem miniaturas.
+ * The image engine sharp ships prebuilt for Linux x64 requires SSE4.2. On an old
+ * CPU (e.g. AMD E2-1800, 2011) loading it raises "Illegal instruction" — a signal that kills the
+ * whole process and that no try/catch can catch. So it's tried first in a separate
+ * process: if that one dies, meu-cloud still starts, just without thumbnails.
  *
- * Feito uma vez por processo (o resultado fica guardado).
+ * Done once per process (the result is cached).
  */
 let cached: Promise<Sharp | null> | null = null;
 
@@ -33,16 +33,16 @@ export function loadSharp(probe: () => Promise<boolean> = probeSharp): Promise<S
   return cached;
 }
 
-/** Só para os testes: esquece o resultado guardado. */
+/** Tests only: forgets the cached result. */
 export function resetSharpForTests(): void {
   cached = null;
 }
 
-/** Carrega o sharp e faz uma imagem de 1×1 num processo à parte. true = funciona. */
+/** Loads sharp and renders a 1×1 image in a separate process. true = it works. */
 export function probeSharp(): Promise<boolean> {
   let entry: string;
   try {
-    // O caminho da versão CommonJS (o import.meta.resolve daria a .mjs, que o require não lê).
+    // Path of the CommonJS build (import.meta.resolve would give the .mjs, which require can't read).
     entry = createRequire(import.meta.url).resolve('sharp');
   } catch {
     return Promise.resolve(false);
@@ -52,7 +52,7 @@ export function probeSharp(): Promise<boolean> {
     `s({ create: { width: 1, height: 1, channels: 3, background: '#000' } })` +
     `.png().toBuffer().then(() => process.exit(0), () => process.exit(1));`;
   return new Promise((resolve) => {
-    // Um PC lento pode demorar uns segundos só a carregar a biblioteca.
+    // A slow PC may take a few seconds just to load the library.
     execFile(process.execPath, ['-e', script], { timeout: 30_000, windowsHide: true }, (err) =>
       resolve(err === null),
     );

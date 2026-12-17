@@ -3,11 +3,11 @@ import 'package:video_player/video_player.dart';
 
 import '../../l10n/l10n.dart';
 
-/// Reproduz um vídeo do servidor em streaming.
+/// Streams a video from the server.
 ///
-/// O vídeo começa a tocar sem ser descarregado todo: o leitor pede ao servidor só
-/// as partes de que precisa (pedidos HTTP "Range"), o que também permite saltar
-/// para qualquer ponto do vídeo.
+/// The video starts playing without being fully downloaded: the player requests only
+/// the parts it needs from the server (HTTP "Range" requests), which also allows seeking
+/// to any point in the video.
 class VideoViewerScreen extends StatefulWidget {
   const VideoViewerScreen({
     super.key,
@@ -21,7 +21,7 @@ class VideoViewerScreen extends StatefulWidget {
   final Uri url;
   final Map<String, String> headers;
 
-  /// Só para testes: permite usar um controlador falso.
+  /// Tests only: allows using a fake controller.
   final VideoPlayerController Function(Uri url, Map<String, String> headers)?
   controllerFactory;
 
@@ -43,7 +43,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
           httpHeaders: widget.headers,
         );
     _initialized = _controller.initialize().then((_) => _controller.play());
-    // Redesenha quando o estado muda (a tocar / em pausa / posição).
+    // Rebuild when the state changes (playing / paused / position).
     _controller.addListener(_onChanged);
   }
 
@@ -101,7 +101,7 @@ class _VideoViewerScreenState extends State<VideoViewerScreen> {
               ),
               VideoProgressIndicator(
                 _controller,
-                allowScrubbing: true, // arrastar para avançar/recuar
+                allowScrubbing: true, // drag to seek forward/back
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 8,

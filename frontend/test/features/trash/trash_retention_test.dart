@@ -6,7 +6,7 @@ import 'package:meu_cloud/features/trash/trash_screen.dart';
 
 import '../../helpers/fake_api_client.dart';
 
-/// Prazo do Lixo configurável (TRASH_RETENTION_HOURS): o servidor diz quantas horas.
+/// Configurable Trash retention (TRASH_RETENTION_HOURS): the server says how many hours.
 void main() {
   late FakeApiClient api;
   Map<String, dynamic> response = {};

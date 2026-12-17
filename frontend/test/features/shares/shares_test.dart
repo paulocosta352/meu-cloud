@@ -89,7 +89,7 @@ void main() {
       });
       await files.createFolder(space: Space.personal, path: '', name: 'Nova');
       expect(api.requests.last.query, {'space': 'personal', 'share': '7'});
-      // Fora de uma partilha, nada muda.
+      // Outside a share, nothing changes.
       await FilesRepository(api).list(Space.personal, '');
       expect(api.requests.last.query, {'space': 'personal', 'path': ''});
     });
@@ -151,7 +151,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Só as partilhas DESTA pasta.
+      // Only THIS folder's shares.
       expect(find.text('eva'), findsOneWidget);
       expect(find.text('zé'), findsNothing);
       expect(find.text('Só ver'), findsOneWidget);
@@ -250,20 +250,20 @@ void main() {
     ) async {
       await pump(tester);
       expect(find.text('De ana · só ver'), findsOneWidget);
-      // Na lista de partilhas não se envia nada.
+      // Nothing is uploaded in the shares list.
       expect(find.text('Enviar'), findsNothing);
 
       await tester.tap(find.text('Família'));
       await tester.pumpAndSettle();
       expect(find.text('foto.jpg'), findsOneWidget);
       expect(api.requests.last.query?['share'], '7');
-      expect(find.text('Enviar'), findsNothing); // só ver
+      expect(find.text('Enviar'), findsNothing); // view only
       final newFolder = tester.widget<IconButton>(
         find.widgetWithIcon(IconButton, Icons.create_new_folder),
       );
       expect(newFolder.onPressed, isNull);
 
-      // Voltar à lista de partilhas.
+      // Back to the shares list.
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
       expect(find.text('De ana · só ver'), findsOneWidget);

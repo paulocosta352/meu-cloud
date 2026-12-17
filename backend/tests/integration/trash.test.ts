@@ -230,7 +230,7 @@ describe('Lixo', () => {
       await trashService.moveToTrash(ctx, ['velho.txt'], start);
       await trashService.moveToTrash(ctx, ['novo.txt'], new Date('2026-01-01T11:00:00Z'));
 
-      // 2 h depois do primeiro: só o "velho" expirou.
+      // 2 h after the first: only the "old" one has expired.
       const removed = await trashService.purgeExpired(new Date('2026-01-01T12:00:00Z'));
       expect(removed).toBe(1);
       expect(trashService.list(ctx).map((i) => i.name)).toEqual(['novo.txt']);

@@ -3,8 +3,8 @@ import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 
-/// Ficheiro escolhido falso: só tem nome e URI (não lê nada do disco).
-/// O [xFile] aponta para o caminho local (file://) ou para o próprio URI (content://).
+/// Fake picked file: only has a name and URI (reads nothing from disk).
+/// [xFile] points to the local path (file://) or to the URI itself (content://).
 final class FakePlatformFile extends PlatformFile {
   FakePlatformFile(this.name, this.uri);
 
@@ -33,8 +33,8 @@ final class FakePlatformFile extends PlatformFile {
   Stream<Uint8List> readAsByteStream() => throw UnimplementedError();
 }
 
-/// Implementação de plataforma falsa para [FilePicker]: devolve [result]
-/// e conta quantas vezes o seletor foi aberto.
+/// Fake platform implementation for [FilePicker]: returns [result]
+/// and counts how many times the picker was opened.
 class FakeFilePicker extends FilePickerPlatform {
   List<PlatformFile> result = [];
   int calls = 0;
@@ -57,7 +57,7 @@ class FakeFilePicker extends FilePickerPlatform {
     return result;
   }
 
-  /// Resultado do "Guardar como" (null = o utilizador cancelou).
+  /// "Save as" result (null = the user cancelled).
   Uri? saveResult;
   int saveCalls = 0;
   String? savedFileName;

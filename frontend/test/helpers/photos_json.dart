@@ -1,4 +1,4 @@
-/// JSON de fotos como a API `/photos` o devolve (para os testes).
+/// Photos JSON as the `/photos` API returns it (for tests).
 Map<String, dynamic> photoJson(
   String path, {
   String takenAt = '2019-07-15T12:00:00.000Z',

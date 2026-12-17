@@ -24,11 +24,11 @@ void main() {
 
   Uint8List bytes(String text) => Uint8List.fromList(utf8.encode(text));
 
-  /// Abre o conteúdo do bloco "index" tal como a app o faria (para ver o que ficou guardado).
+  /// Opens the "index" block content as the app would (to see what was stored).
   Future<List<dynamic>> storedIndex(SecretKey key) async =>
       await crypto.decryptJson(server.blobs['index']!, key) as List;
 
-  /// Outro "dispositivo": um repositório novo ligado ao mesmo servidor.
+  /// Another "device": a new repository connected to the same server.
   VaultRepository otherDevice() => VaultRepository(api, crypto: crypto);
 
   group('meta', () {

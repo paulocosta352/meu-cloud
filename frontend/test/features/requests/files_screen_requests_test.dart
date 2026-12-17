@@ -27,7 +27,7 @@ Map<String, dynamic> _folder(String name) => {
   'modifiedAt': '2026-01-01T00:00:00Z',
 };
 
-/// "Pedir ficheiros" no menu das pastas e "Os meus pedidos" no ecrã dos ficheiros.
+/// "Request files" in the folder menu and "My requests" in the files screen.
 void main() {
   late FakeApiClient api;
   var entries = <Map<String, dynamic>>[];
@@ -88,7 +88,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Abre o menu "Mais ações" da linha de [name].
+  /// Opens the "More actions" menu of the [name] row.
   Future<void> openRowMenu(WidgetTester tester, String name) async {
     final row = find.ancestor(
       of: find.text(name),
@@ -152,7 +152,7 @@ void main() {
       await pump(tester);
       await openRowMenu(tester, 'nota.txt');
       expect(find.text('Pedir ficheiros'), findsNothing);
-      // O menu abriu mesmo (tem outras ações).
+      // The menu really opened (it has other actions).
       expect(find.text('Mudar o nome'), findsOneWidget);
     });
 

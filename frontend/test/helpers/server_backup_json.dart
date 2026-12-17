@@ -1,4 +1,4 @@
-/// Um backup (snapshot) de exemplo.
+/// A sample backup (snapshot).
 Map<String, dynamic> snapshotJson({
   String id = '2025-03-04T03-00-00-000Z',
   String createdAt = '2025-03-04T03:00:00.000Z',
@@ -6,7 +6,7 @@ Map<String, dynamic> snapshotJson({
   int bytes = 5 * 1024 * 1024,
 }) => {'id': id, 'createdAt': createdAt, 'files': files, 'bytes': bytes};
 
-/// Um destino de backup de exemplo (como o devolve o servidor, sem segredos).
+/// A sample backup destination (as returned by the server, without secrets).
 Map<String, dynamic> backupTargetJson({
   int id = 1,
   String name = 'Disco USB',
@@ -34,7 +34,7 @@ Map<String, dynamic> backupTargetJson({
   'lastSnapshot': snapshots == 0 ? null : (lastSnapshot ?? snapshotJson()),
 };
 
-/// Um trabalho a decorrer.
+/// A running job.
 Map<String, dynamic> backupJobJson({
   int targetId = 1,
   String kind = 'backup',
@@ -56,7 +56,7 @@ Map<String, dynamic> backupJobJson({
   'bytesUploaded': bytesUploaded,
 };
 
-/// O resultado do último trabalho.
+/// The result of the last job.
 Map<String, dynamic> backupResultJson({
   int targetId = 1,
   String kind = 'backup',
@@ -72,7 +72,7 @@ Map<String, dynamic> backupResultJson({
   'restore': ?restore,
 };
 
-/// Um item dentro de um backup.
+/// An item inside a backup.
 Map<String, dynamic> backupItemJson(
   String name,
   String path, {

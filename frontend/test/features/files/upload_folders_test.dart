@@ -14,7 +14,7 @@ import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_browser_files.dart';
 import '../../helpers/fake_file_picker.dart';
 
-/// Web: "Enviar pasta" e arrastar-e-largar (com um BrowserFiles falso).
+/// Web: "Upload folder" and drag-and-drop (with a fake BrowserFiles).
 void main() {
   late FakeApiClient api;
   late FakeBrowserFiles browser;
@@ -140,7 +140,7 @@ void main() {
         find.text('2 ficheiro(s) enviado(s) · 1 pasta(s) vazia(s) criada(s)'),
         findsOneWidget,
       );
-      expect(listings(), before + 1); // recarregou a lista
+      expect(listings(), before + 1); // reloaded the list
     });
 
     testWidgets('cancelar o seletor de pastas não envia nada', (tester) async {
@@ -269,7 +269,7 @@ void main() {
       expect(
         foldersCreated(),
         isEmpty,
-      ); // "Album" tem ficheiros: o envio cria-a
+      ); // "Album" has files: the upload creates it
       expect(find.text('2 ficheiro(s) enviado(s)'), findsOneWidget);
     });
 

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import '../../core/api/api_client.dart';
 
-/// Um ponto do gráfico do tráfego: bytes por segundo nesse segundo.
+/// A traffic chart point: bytes per second in that second.
 class TrafficSample {
   const TrafficSample(this.at, this.rxPerSecond, this.txPerSecond);
 
@@ -11,7 +11,7 @@ class TrafficSample {
   final double txPerSecond;
 }
 
-/// Tráfego do servidor nos últimos 60 s (e se é possível medir no sistema dele).
+/// Server traffic over the last 60 s (and whether it can be measured on its OS).
 class Traffic {
   const Traffic(this.available, this.samples);
 
@@ -19,7 +19,7 @@ class Traffic {
   final List<TrafficSample> samples;
 }
 
-/// Resultado de um teste de velocidade (Mbps).
+/// Speed test result (Mbps).
 class SpeedResult {
   const SpeedResult({
     required this.downloadMbps,
@@ -32,7 +32,7 @@ class SpeedResult {
   final int? latencyMs;
 }
 
-/// Rede do servidor: tráfego em tempo real e testes de velocidade.
+/// Server network: real-time traffic and speed tests.
 class NetworkRepository {
   NetworkRepository(this._api, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -40,7 +40,7 @@ class NetworkRepository {
   final ApiClient _api;
   final DateTime Function() _clock;
 
-  /// Tamanho de cada teste entre a app e o servidor.
+  /// Size of each test between the app and the server.
   static const testBytes = 10 * 1000 * 1000;
 
   Future<Traffic> traffic() async {
@@ -59,7 +59,7 @@ class NetworkRepository {
       ? 0
       : bytes * 8 / (took.inMicroseconds / 1e6) / 1e6;
 
-  /// Mede a ligação entre esta app e o servidor: descarrega e envia [bytes] de teste.
+  /// Measures the connection between this app and the server: downloads and uploads [bytes] of test data.
   Future<SpeedResult> testAppToServer({int bytes = testBytes}) async {
     var t0 = _clock();
     final down = await _api.getBytes(
@@ -76,7 +76,7 @@ class NetworkRepository {
     );
   }
 
-  /// O servidor mede a internet dele (Cloudflare). Demora uns segundos.
+  /// The server measures its own internet connection (Cloudflare). Takes a few seconds.
   Future<SpeedResult> testServerInternet() async {
     final data = await _api.post('/network/internet-test');
     return SpeedResult(

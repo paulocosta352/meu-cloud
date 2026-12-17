@@ -33,7 +33,7 @@ function toInvite(row: InviteRow): Invite {
   };
 }
 
-/** Acesso à tabela `invites`. */
+/** Access to the `invites` table. */
 export class InvitesRepository {
   private readonly db: Database;
 
@@ -58,7 +58,7 @@ export class InvitesRepository {
     return row ? toInvite(row as unknown as InviteRow) : undefined;
   }
 
-  /** Convite com este hash que ainda não foi usado nem expirou. */
+  /** Invite with this hash that hasn't been used or expired yet. */
   findUsable(codeHash: string, now: string): Invite | undefined {
     const row = this.db
       .prepare('SELECT * FROM invites WHERE code_hash = ? AND used_by IS NULL AND expires_at > ?')

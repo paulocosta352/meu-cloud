@@ -6,8 +6,8 @@ import { AppError } from '../../src/errors/app-error.ts';
 import type { Runner } from '../../src/modules/disks/disks.inventory.ts';
 import { DisksService } from '../../src/modules/disks/disks.service.ts';
 
-// SEGURANÇA: nenhum destes testes corre comandos verdadeiros. O runner falso regista tudo o que
-// recebe e falha com ENOENT para qualquer comando que não tenha sido preparado.
+// SAFETY: none of these tests run real commands. The fake runner records everything it
+// receives and fails with ENOENT for any command that wasn't set up.
 
 const GB = 1_000_000_000;
 const PASSWORD = 'password-certa';
@@ -24,7 +24,7 @@ class FakeRunner {
   readonly calls: Call[] = [];
   readonly handlers = new Map<string, Handler>();
 
-  /** `key` = comando ("zpool") ou "comando subcomando" ("zpool list"). */
+  /** `key` = command ("zpool") or "command subcommand" ("zpool list"). */
   on(key: string, handler: Handler | string): this {
     this.handlers.set(key, typeof handler === 'string' ? () => handler : handler);
     return this;
@@ -146,7 +146,7 @@ async function rejectsWith(promise: Promise<unknown>, code: string) {
   expect((err as AppError).code).toBe(code);
 }
 
-// ------------------------------------------------------------------ testes
+// ------------------------------------------------------------------ tests
 
 describe('DisksService.privileged', () => {
   it('usa a função injetada quando existe', async () => {
@@ -165,7 +165,7 @@ describe('DisksService.privileged', () => {
   });
 
   it('no Windows não é admin quando "net session" falha', async () => {
-    const runner = new FakeRunner(); // não preparado: falha
+    const runner = new FakeRunner(); // not set up: fails
     const service = new DisksService({ runner: runner.run, platform: 'win32' } as never);
     expect(await service.privileged()).toBe(false);
   });
@@ -217,7 +217,7 @@ describe('DisksService.inventory (linux)', () => {
         fs.symlinkSync(target, path.join(byId, 'ata-WDC-SN1-part1'), 'file');
         fs.symlinkSync(target, path.join(byId, 'ata-WDC-SN1'), 'file');
       } catch {
-        ctx.skip(); // Windows sem permissão para symlinks
+        ctx.skip(); // Windows without symlink permission
         return;
       }
       const s = setup('linux', byId);
@@ -310,7 +310,7 @@ describe('DisksService.pools', () => {
 
   it('linux: se o zfs get falha, o ponto de montagem fica null', async () => {
     const s = setup();
-    s.runner.on('zpool list', 'tank\t10\tONLINE\n'); // zfs não preparado: falha
+    s.runner.on('zpool list', 'tank\t10\tONLINE\n'); // zfs not set up: fails
     expect((await s.service.pools())[0]).toMatchObject({ name: 'tank', mount: null });
   });
 
@@ -929,7 +929,7 @@ describe('DisksService.useForStorage', () => {
   });
 });
 
-// ------------------------------------------------------------------ troca de disco
+// ------------------------------------------------------------------ disk replacement
 
 const OLD = '/dev/disk/by-id/ata-VELHO-part1';
 const ZPOOL_STATUS = [

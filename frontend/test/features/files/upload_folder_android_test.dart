@@ -11,7 +11,7 @@ import '../../helpers/fake_api_client.dart';
 import '../../helpers/fake_browser_files.dart';
 import '../../helpers/fake_folder_picker.dart';
 
-/// "Enviar pasta" no Android: um FolderPicker (SAF) sem BrowserFiles.
+/// "Upload folder" on Android: a FolderPicker (SAF) without BrowserFiles.
 void main() {
   late FakeApiClient api;
   late FakeFolderPicker folders;

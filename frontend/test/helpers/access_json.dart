@@ -1,4 +1,4 @@
-/// Resposta de exemplo de GET /admin/access (nada ligado; Tailscale pronta a usar).
+/// Sample response of GET /admin/access (nothing enabled; Tailscale ready to use).
 Map<String, dynamic> accessJson({
   bool tailscaleEnabled = false,
   String? domain,

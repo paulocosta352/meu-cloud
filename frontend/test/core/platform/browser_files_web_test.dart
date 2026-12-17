@@ -1,4 +1,4 @@
-// Corre só no browser (não usa o Flutter, por isso usa o executor de testes do Dart):
+// Browser only (doesn't use Flutter, so it uses the Dart test runner):
 //   dart test -p chrome test/core/platform/browser_files_web_test.dart
 @TestOn('browser')
 library;
@@ -64,7 +64,7 @@ void main() {
         web.document.dispatchEvent(event);
         expect(event.defaultPrevented, isTrue);
         expect(overs, [true]);
-        // Sem mais "dragover", conclui-se que saiu da página.
+        // No further "dragover" means the pointer left the page.
         await Future<void>.delayed(const Duration(milliseconds: 400));
         expect(overs, [true, false]);
       },
@@ -96,7 +96,7 @@ void main() {
       final event = _drag('drop', withFile('a.txt', 'x'));
       web.document.dispatchEvent(event);
       expect(drops, isEmpty);
-      stop = () {}; // o tearDown não precisa de parar outra vez
+      stop = () {}; // tearDown doesn't need to stop it again
     });
   });
 }

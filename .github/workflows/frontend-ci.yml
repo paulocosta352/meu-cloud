@@ -1,6 +1,6 @@
-# Integração contínua da app: a cada push/pull request que mexa no frontend,
-# o GitHub corre a análise estática, os testes do Flutter e os testes que só
-# correm no browser (num Chrome sem janela), como o scripts/check.sh faz em casa.
+# App continuous integration: on every push/pull request that touches the frontend,
+# GitHub runs static analysis, the Flutter tests and the browser-only tests
+# (in headless Chrome), just like scripts/check.sh does locally.
 name: Frontend CI
 
 on:

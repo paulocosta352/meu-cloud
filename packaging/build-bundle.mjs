@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * Monta o pacote do meu-cloud para um sistema: o Node oficial (verificado pelo SHA-256 publicado
- * pela nodejs.org), o backend com as dependências de produção e a app web já compilada.
- * Os instaladores (Windows, Linux, macOS) só embrulham esta pasta.
+ * Assembles the meu-cloud bundle for one OS: the official Node (verified against the SHA-256 published
+ * by nodejs.org), the backend with its production dependencies, and the prebuilt web app.
+ * The installers (Windows, Linux, macOS) just wrap this folder.
  *
  *   node packaging/build-bundle.mjs --web frontend/build/web --out dist/meu-cloud
  *
- * Tem de correr no sistema de destino: as dependências nativas (sharp) são desse sistema.
- * Opções: --node-version 26.13.1 (por defeito: a 26.x mais recente) e --version 1.0.0.
+ * Must run on the target OS: native dependencies (sharp) are built for that OS.
+ * Options: --node-version 26.13.1 (default: latest 26.x) and --version 1.0.0.
  *
- * Resultado:
- *   <out>/node/            o Node (node.exe ou bin/node)
- *   <out>/app/backend/     src/, package.json e node_modules (só produção)
- *   <out>/app/web/         a app web
- *   <out>/bin/meu-cloud(.cmd)  arranca o servidor com tudo no sítio certo
+ * Output:
+ *   <out>/node/            Node (node.exe or bin/node)
+ *   <out>/app/backend/     src/, package.json and node_modules (production only)
+ *   <out>/app/web/         the web app
+ *   <out>/bin/meu-cloud(.cmd)  starts the server with everything wired up
  *   <out>/VERSION
  */
 import { execFileSync } from 'node:child_process';
@@ -21,8 +21,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { precompressWeb } from './precompress.mjs';
+import { writeNotices } from './third-party.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -46,7 +47,7 @@ async function fetchOk(url) {
   return res;
 }
 
-/** A versão 26.x mais recente (ou a pedida). */
+/** The latest 26.x version (or the requested one). */
 async function nodeVersion() {
   const wanted = arg('node-version');
   if (wanted) return wanted.replace(/^v/, '');
@@ -56,7 +57,7 @@ async function nodeVersion() {
   return latest.version.slice(1);
 }
 
-/** Descarrega o Node e confirma o SHA-256 com o SHASUMS256.txt oficial. */
+/** Downloads Node and verifies its SHA-256 against the official SHASUMS256.txt. */
 async function downloadNode(ver) {
   const osName = { win32: 'win', linux: 'linux', darwin: 'darwin' }[platform];
   const ext = platform === 'win32' ? 'zip' : platform === 'linux' ? 'tar.xz' : 'tar.gz';
@@ -76,8 +77,8 @@ async function downloadNode(ver) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-node-'));
   const archive = path.join(tmp, name);
   fs.writeFileSync(archive, data);
-  // O `tar` vem com o Windows 10+, o Linux e o macOS (e lê .zip no Windows).
-  // No Windows usa-se o tar.exe do sistema: o do Git Bash leria "C:" como um servidor remoto.
+  // `tar` ships with Windows 10+, Linux and macOS (and reads .zip on Windows).
+  // On Windows use the system tar.exe: Git Bash's tar would read "C:" as a remote host.
   const tar =
     platform === 'win32'
       ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
@@ -100,7 +101,7 @@ cd /d "%HERE%\\app\\backend"
 `;
 
 const LAUNCHER_SH = `#!/bin/sh
-# Arranca o meu-cloud com o Node incluído. As definições vêm do serviço (CONFIG_DIR, PORT...).
+# Starts meu-cloud with the bundled Node. Settings come from the service (CONFIG_DIR, PORT...).
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 : "\${WEB_DIR:=$HERE/app/web}"
 export WEB_DIR
@@ -109,27 +110,10 @@ exec "$HERE/node/bin/node" src/server.ts "$@"
 `;
 
 /**
- * Deixa ao lado de cada ficheiro da app web uma cópia comprimida (.br e .gz), feita uma
- * vez aqui com a compressão máxima: o servidor envia-a tal e qual (preCompressed) em vez
- * de comprimir o main.dart.js e o canvaskit.wasm (~12 MB) a cada visita.
+ * Places a compressed copy (.br and .gz) next to each web app file, made once
+ * here at maximum compression: the server sends it as-is (preCompressed) instead
+ * of compressing main.dart.js and canvaskit.wasm (~12 MB) on every visit.
  */
-function precompressWeb(dir) {
-  log('App web: cópias comprimidas (brotli e gzip)');
-  const types = new Set(['.js', '.mjs', '.wasm', '.html', '.json', '.css', '.svg', '.ttf', '.otf']);
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true, recursive: true })) {
-    if (!entry.isFile() || !types.has(path.extname(entry.name))) continue;
-    const file = path.join(entry.parentPath, entry.name);
-    const data = fs.readFileSync(file);
-    if (data.length < 1024) continue;
-    const brotli = {
-      [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-      [zlib.constants.BROTLI_PARAM_SIZE_HINT]: data.length,
-    };
-    fs.writeFileSync(`${file}.br`, zlib.brotliCompressSync(data, { params: brotli }));
-    fs.writeFileSync(`${file}.gz`, zlib.gzipSync(data, { level: 9 }));
-  }
-}
-
 async function main() {
   if (!fs.existsSync(path.join(webDir, 'index.html'))) {
     throw new Error(`Não há app web em ${webDir} (corre "flutter build web" primeiro)`);
@@ -147,7 +131,7 @@ async function main() {
   for (const f of ['package.json', 'package-lock.json']) {
     fs.copyFileSync(path.join(ROOT, 'backend', f), path.join(backend, f));
   }
-  // O npm que vem com o Node incluído: as dependências nativas ficam para ESTE sistema.
+  // The npm bundled with the included Node: native dependencies are built for THIS OS.
   const npmCli = path.join(
     out,
     'node',
@@ -163,8 +147,21 @@ async function main() {
     stdio: 'inherit',
   });
 
+  // Licenses for every component (required for distribution) and a check that none
+  // forces meu-cloud's source to be opened.
+  log('Licenças de terceiros');
+  const blocked = writeNotices({
+    backend,
+    node: path.join(out, 'node'),
+    out: path.join(out, 'THIRD-PARTY-NOTICES.txt'),
+  });
+  if (blocked.length > 0) {
+    throw new Error(`Licenças não aceites (obrigariam a abrir o código): ${blocked.join(', ')}`);
+  }
+
   log('App web');
   copyDir(webDir, path.join(out, 'app', 'web'));
+  log('App web: cópias comprimidas (brotli e gzip)');
   precompressWeb(path.join(out, 'app', 'web'));
 
   log('Scripts de arranque');

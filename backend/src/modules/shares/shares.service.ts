@@ -6,12 +6,12 @@ import type { FilesService, SpaceContext } from '../files/files.service.ts';
 import type { UsersRepository } from '../users/users.repository.ts';
 import type { FolderShareWithNames, SharesRepository } from './shares.repository.ts';
 
-/** Uma partilha como a API a devolve. */
+/** A share as the API returns it. */
 export interface ShareView {
   id: number;
-  /** Nome da pasta. */
+  /** Folder name. */
   name: string;
-  /** Caminho no espaço do dono (só aparece a quem a partilhou). */
+  /** Path in the owner's space (only shown to whoever shared it). */
   path?: string;
   owner: string;
   user: string;
@@ -20,11 +20,11 @@ export interface ShareView {
 }
 
 /**
- * Partilhar uma pasta do espaço pessoal com outra pessoa da cloud.
+ * Share a personal-space folder with another person on the cloud.
  *
- * Quem recebe trabalha na pasta como se fosse a raiz de um espaço (`SpaceContext.root`):
- * os caminhos são relativos a ela e não consegue sair (`resolveInside`). O que lá envia
- * conta para a quota do DONO, e o que apaga vai para o Lixo do dono.
+ * The recipient works in the folder as if it were a space root (`SpaceContext.root`):
+ * paths are relative to it and they can't escape (`resolveInside`). What they upload there
+ * counts toward the OWNER's quota, and what they delete goes to the owner's Trash.
  */
 export class SharesService {
   private readonly repo: SharesRepository;
@@ -56,7 +56,7 @@ export class SharesService {
     };
   }
 
-  /** Partilha a pasta [relPath] do espaço pessoal de [ownerId] com [username]. */
+  /** Shares folder [relPath] of [ownerId]'s personal space with [username]. */
   async share(
     ownerId: number,
     relPath: string,
@@ -83,17 +83,17 @@ export class SharesService {
     return this.view(share, true);
   }
 
-  /** As partilhas que [ownerId] criou. */
+  /** The shares [ownerId] created. */
   listOutgoing(ownerId: number): ShareView[] {
     return this.repo.listByOwner(ownerId).map((s) => this.view(s, true));
   }
 
-  /** As pastas que outras pessoas partilharam com [userId]. */
+  /** The folders other people shared with [userId]. */
   listIncoming(userId: number): ShareView[] {
     return this.repo.listForUser(userId).map((s) => this.view(s, false));
   }
 
-  /** Muda a permissão. Só o dono. */
+  /** Changes the permission. Owner only. */
   setCanEdit(ownerId: number, id: number, canEdit: boolean): ShareView {
     const share = this.repo.findById(id);
     if (!share || share.ownerId !== ownerId) throw new AppError('SHARE_NOT_FOUND');
@@ -101,7 +101,7 @@ export class SharesService {
     return this.view({ ...share, canEdit }, true);
   }
 
-  /** Deixa de partilhar: o dono, ou quem recebeu ("sair da pasta"). */
+  /** Stops sharing: the owner, or the recipient ("leave folder"). */
   remove(userId: number, id: number): void {
     const share = this.repo.findById(id);
     if (!share || (share.ownerId !== userId && share.userId !== userId)) {
@@ -111,8 +111,8 @@ export class SharesService {
   }
 
   /**
-   * Contexto para trabalhar numa pasta partilhada com [actorId]. Com [write], exige
-   * permissão de edição.
+   * Context for working in a folder shared with [actorId]. With [write], requires
+   * edit permission.
    */
   contextFor(actorId: number, id: number, write: boolean): SpaceContext {
     const share = this.repo.findById(id);

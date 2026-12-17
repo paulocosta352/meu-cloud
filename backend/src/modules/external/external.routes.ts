@@ -11,7 +11,7 @@ const idParams = {
 } as const;
 const everyone = { type: 'string', enum: ['none', 'view', 'edit'] } as const;
 
-/** /api/v1/admin/external — juntar pastas que já existem nos discos (só admin). */
+/** /api/v1/admin/external — attach folders that already exist on the disks (admin only). */
 export function externalRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { externalFoldersService: externals } = container;
@@ -20,7 +20,7 @@ export function externalRoutes(container: Container, guards: AuthGuards): Fastif
 
     app.get('/', async () => ({ folders: externals.list() }));
 
-    // Para escolher a pasta: os discos, e depois as subpastas de cada um.
+    // To pick the folder: the disks, then each one's subfolders.
     app.get<{ Querystring: { path?: string } }>(
       '/browse',
       {
@@ -75,7 +75,7 @@ export function externalRoutes(container: Container, guards: AuthGuards): Fastif
       async (request) => ({ folder: externals.update(request.params.id, request.body) }),
     );
 
-    // Deixa de fazer parte da cloud (os ficheiros no disco ficam como estão).
+    // No longer part of the cloud (the files on disk stay as they are).
     app.delete<{ Params: { id: number } }>(
       '/:id',
       { schema: { params: idParams } },
@@ -85,7 +85,7 @@ export function externalRoutes(container: Container, guards: AuthGuards): Fastif
       },
     );
 
-    // Acesso de uma pessoa: { canEdit: true|false } dá/muda; { canEdit: null } retira.
+    // A person's access: { canEdit: true|false } grants/changes; { canEdit: null } revokes.
     app.put<{ Params: { id: number; userId: number }; Body: { canEdit: boolean | null } }>(
       '/:id/access/:userId',
       {

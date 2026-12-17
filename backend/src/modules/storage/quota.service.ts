@@ -6,19 +6,19 @@ import type { SettingsRepository } from './settings.repository.ts';
 
 const CLOUD_QUOTA_KEY = 'cloud_quota_bytes';
 
-/** Quanto ainda se pode enviar e porquê (qual o limite que está mais perto). */
+/** How much can still be uploaded and why (which limit is closest). */
 export interface Allowance {
-  /** Bytes que ainda cabem; `Infinity` = sem limite. */
+  /** Bytes that still fit; `Infinity` = unlimited. */
   bytes: number;
-  /** O limite que decide: a quota do utilizador ou a da cloud. */
+  /** The deciding limit: the user's quota or the cloud's. */
   limitedBy: 'user' | 'cloud' | null;
 }
 
 /**
- * Regras das quotas:
- * - quota da cloud: limite de tudo o que a Meu Cloud guarda (pessoais + partilhado);
- * - quota do utilizador: limite do SEU espaço pessoal (o partilhado conta só para a cloud).
- * `null` = sem limite.
+ * Quota rules:
+ * - cloud quota: limit on everything Meu Cloud stores (personal + shared);
+ * - user quota: limit on THEIR personal space (shared only counts toward the cloud).
+ * `null` = unlimited.
  */
 export class QuotaService {
   private readonly users: UsersRepository;
@@ -44,7 +44,12 @@ export class QuotaService {
     if (!this.users.setQuota(userId, bytes)) throw new AppError('USER_NOT_FOUND');
   }
 
-  /** Quanto o utilizador ainda pode enviar para [space]. */
+  /** [userId]'s usage changed outside normal uploads (e.g. Vault): recompute. */
+  usageChanged(userId: number): void {
+    this.tracker.invalidate(userId);
+  }
+
+  /** How much the user can still upload to [space]. */
   async allowance(space: Space, userId: number): Promise<Allowance> {
     let result: Allowance = { bytes: Infinity, limitedBy: null };
 
@@ -66,7 +71,7 @@ export class QuotaService {
   }
 }
 
-/** Quanto cabe num pedido: nas pastas de discos juntadas pelo admin não há quota. */
+/** What fits in a request: disk folders attached by the admin have no quota. */
 export async function allowanceFor(
   quotas: QuotaService,
   ctx: { space: Space; userId: number; external?: unknown },
@@ -75,7 +80,7 @@ export async function allowanceFor(
   return quotas.allowance(ctx.space, ctx.userId);
 }
 
-/** Erro QUOTA_EXCEEDED com uma mensagem que diz qual o limite atingido. */
+/** QUOTA_EXCEEDED error with a message saying which limit was hit. */
 export function quotaExceeded(limitedBy: Allowance['limitedBy']): AppError {
   return new AppError('QUOTA_EXCEEDED', {
     key: limitedBy === 'user' ? 'error.quotaUser' : 'error.quotaCloud',

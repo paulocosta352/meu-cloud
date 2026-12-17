@@ -2,6 +2,7 @@ import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import os from 'node:os';
 import path from 'node:path';
 import tls from 'node:tls';
 import type { SettingsFile } from '../../config/settings-file.ts';
@@ -17,15 +18,15 @@ import {
   type TailscaleState,
 } from './access.certs.ts';
 
-/** O que o admin escolheu no ecrã "Acesso" (guardado em settings.json). */
+/** What the admin chose on the "Access" screen (stored in settings.json). */
 export interface AccessSettings {
-  /** HTTPS pelo nome da Tailscale (ex.: https://servidor.tailxxxx.ts.net). */
+  /** HTTPS via the Tailscale name (e.g. https://servidor.tailxxxx.ts.net). */
   tailscale: boolean;
-  /** Domínio público (ex.: cloud.exemplo.pt) com certificado Let's Encrypt. */
+  /** Public domain (e.g. cloud.exemplo.pt) with a Let's Encrypt certificate. */
   domain: string | null;
-  /** Email para a Let's Encrypt (avisos de certificados a expirar). */
+  /** Email for Let's Encrypt (certificate expiry notices). */
   email: string | null;
-  /** Pelo domínio público só se abrem links públicos e pedidos de ficheiros (sem login). */
+  /** Via the public domain only public links and file requests open (no login). */
   domainPublicOnly: boolean;
   httpsPort: number;
 }
@@ -51,23 +52,82 @@ export interface AccessStatus {
   https: { listening: boolean; port: number; error: string | null };
   tailscale: TailscaleState & CertStatus;
   domain: CertStatus & {
-    /** O porto 80 tem de estar aberto (e reencaminhado no router) para a Let's Encrypt. */
+    /** Port 80 must be open (and forwarded on the router) for Let's Encrypt. */
     port80: { listening: boolean; error: string | null };
-    /** Para onde aponta o domínio (para comparar com o IP público de casa). */
+    /** Where the domain points (to compare with the home public IP). */
     resolvesTo: string[];
   };
-  /** O endereço para os links públicos (domínio, senão Tailscale, senão `null`). */
+  /** The address for public links (domain, else Tailscale, else `null`). */
   publicUrl: string | null;
 }
 
-/** Caminhos que o domínio público deixa passar quando está "só para links públicos". */
+/** Paths the public domain lets through in "public links only" mode. */
 export function allowedOnPublicDomain(method: string, url: string): boolean {
   const pathOnly = url.split('?')[0] ?? '';
   if (pathOnly.startsWith('/api/')) {
     return pathOnly.startsWith('/api/v1/public/') || pathOnly === '/api/v1/health';
   }
-  // A app web (para abrir /s/<token> e /r/<token>) e os ficheiros dela.
+  // The web app (to open /s/<token> and /r/<token>) and its files.
   return method === 'GET' || method === 'HEAD';
+}
+
+/**
+ * Address on the local network, the machine itself or Tailscale (100.64.0.0/10 and
+ * fd7a:115c:a1e0::/48)? Everything else is the internet.
+ */
+export function isPrivateAddress(raw: string): boolean {
+  const ip = raw.toLowerCase().replace(/^::ffff:/, '');
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(ip);
+  if (v4) {
+    const a = Number(v4[1]);
+    const b = Number(v4[2]);
+    return (
+      a === 10 ||
+      a === 127 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  return (
+    ip === '::1' ||
+    ip.startsWith('fe80:') ||
+    // fc00::/7 (includes Tailscale's fd7a:115c:a1e0::)
+    /^f[cd][0-9a-f]{2}:/.test(ip)
+  );
+}
+
+/** The first 4 groups (the /64 prefix) of an IPv6 address, expanded; null if not IPv6. */
+export function ipv6Prefix64(raw: string): string | null {
+  const ip = raw.toLowerCase().split('%')[0]!;
+  if (!ip.includes(':') || ip.startsWith('::ffff:')) return null;
+  const [head = '', tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail !== undefined && tail !== '' ? tail.split(':') : [];
+  const missing = 8 - left.length - right.length;
+  if (missing < 0 || (tail === undefined && missing !== 0)) return null;
+  const groups = [...left, ...Array<string>(missing).fill('0'), ...right];
+  if (groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups
+    .slice(0, 4)
+    .map((g) => g.padStart(4, '0'))
+    .join(':');
+}
+
+/** /64 prefixes of the server's own global IPv6 addresses (the home IPv6 networks). */
+export function serverIpv6Prefixes(
+  interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]> = os.networkInterfaces(),
+): Set<string> {
+  const prefixes = new Set<string>();
+  for (const list of Object.values(interfaces)) {
+    for (const info of list ?? []) {
+      if (info.family !== 'IPv6' || info.internal || isPrivateAddress(info.address)) continue;
+      const prefix = ipv6Prefix64(info.address);
+      if (prefix) prefixes.add(prefix);
+    }
+  }
+  return prefixes;
 }
 
 const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
@@ -88,12 +148,12 @@ interface AccessDeps {
 }
 
 /**
- * Acesso de fora de casa, com HTTPS, sem programas extra:
- *  - Tailscale: certificado da própria Tailscale para o nome da máquina;
- *  - domínio público: certificado Let's Encrypt, pedido e renovado pelo servidor.
- * Um único servidor HTTPS (porta 443) escolhe o certificado pelo nome pedido (SNI) e passa
- * os pedidos à mesma app que serve o HTTP. A porta 80 responde aos desafios da Let's Encrypt
- * e manda o resto para HTTPS.
+ * Remote access over HTTPS, with no extra software:
+ *  - Tailscale: Tailscale's own certificate for the machine name;
+ *  - public domain: a Let's Encrypt certificate, requested and renewed by the server.
+ * A single HTTPS server (port 443) picks the certificate by requested name (SNI) and hands
+ * them to the same app that serves HTTP. Port 80 answers Let's Encrypt challenges
+ * and redirects everything else to HTTPS.
  */
 export class AccessService {
   private readonly deps: AccessDeps;
@@ -135,9 +195,9 @@ export class AccessService {
     return { cert: path.join(dir, 'cert.pem'), key: path.join(dir, 'key.pem') };
   }
 
-  // ------------------------------------------------------------ servidores
+  // ------------------------------------------------------------ servers
 
-  /** Liga o HTTPS (e a porta 80, com domínio) à app. Chamado depois de a app arrancar. */
+  /** Attaches HTTPS (and port 80, with a domain) to the app. Called after the app starts. */
   async start(handler: http.RequestListener): Promise<void> {
     this.handler = handler;
     const s = this.settings;
@@ -147,7 +207,7 @@ export class AccessService {
       await this.listen80();
     }
     await this.listenHttps();
-    // Renovações: verifica duas vezes por dia.
+    // Renewals: check twice a day.
     this.renewTimer = setInterval(() => void this.renew(), 12 * 3_600_000);
     this.renewTimer.unref();
     void this.renew();
@@ -160,7 +220,7 @@ export class AccessService {
     this.handler = null;
   }
 
-  /** Lê o certificado do disco e passa a usá-lo para os nomes que ele tem. */
+  /** Reads the certificate from disk and starts using it for the names it covers. */
   private loadContext(which: 'tailscale' | 'domain'): boolean {
     const pair = readCert(this.files(which));
     const info = pair && certInfo(pair.cert);
@@ -187,7 +247,7 @@ export class AccessService {
     await this.closeHttps();
     const server = https.createServer(
       {
-        // O certificado certo para o nome pedido; sem nome conhecido, o primeiro que houver.
+        // The right certificate for the requested name; for an unknown name, whichever exists first.
         SNICallback: (servername, cb) =>
           cb(
             null,
@@ -216,7 +276,7 @@ export class AccessService {
     if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 
-  /** Porta 80: desafios da Let's Encrypt e "vai para HTTPS". */
+  /** Port 80: Let's Encrypt challenges and "go to HTTPS". */
   private async listen80(): Promise<void> {
     if (this.port80) return;
     const server = http.createServer((req, res) => {
@@ -251,7 +311,7 @@ export class AccessService {
     if (server) await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 
-  // ------------------------------------------------------------ certificados
+  // ------------------------------------------------------------ certificates
 
   private writeCert(which: 'tailscale' | 'domain', pair: { cert: string; key: string }): void {
     const files = this.files(which);
@@ -284,7 +344,7 @@ export class AccessService {
     if (!this.loadContext('domain')) throw new Error('certificado ilegível');
   }
 
-  /** Corre um pedido de certificado em segundo plano; o estado vê-se em [status]. */
+  /** Runs a certificate request in the background; progress is visible in [status]. */
   private launch(which: 'tailscale' | 'domain', work: () => Promise<void>): void {
     const job = this.jobs[which];
     if (job.state === 'working') return;
@@ -302,7 +362,7 @@ export class AccessService {
       });
   }
 
-  /** Renova o que estiver perto de expirar (ou em falta). */
+  /** Renews whatever is close to expiring (or missing). */
   async renew(now = Date.now()): Promise<void> {
     const s = this.settings;
     const due = (which: 'tailscale' | 'domain', days: number) => {
@@ -318,7 +378,7 @@ export class AccessService {
     }
   }
 
-  // ------------------------------------------------------------ o que o ecrã faz
+  // ------------------------------------------------------------ screen actions
 
   enableTailscale(): void {
     this.save({ tailscale: true });
@@ -359,18 +419,35 @@ export class AccessService {
     await this.listenHttps();
   }
 
-  /** Pedido feito pelo domínio público, que está "só para links públicos"? */
-  isRestrictedHost(hostname: string): boolean {
+  /** Request made via the public domain while it's in "public links only" mode? */
+  isRestrictedHost(hostname: string, remoteAddress?: string): boolean {
     const s = this.settings;
-    return Boolean(s.domain && s.domainPublicOnly && hostname.toLowerCase() === s.domain);
+    if (!s.domain || !s.domainPublicOnly) return false;
+    // The Host header is set by the client: on its own it isn't enough (one could send another
+    // name or the IP). Requests from the internet (public IP) ALWAYS get public links only.
+    if (remoteAddress !== undefined && !this.isLocalAddress(remoteAddress)) return true;
+    return hostname.toLowerCase() === s.domain;
   }
+
+  /**
+   * Home network address: private, or a global IPv6 with the same /64 prefix as the
+   * server (on an IPv6 home network, devices use global addresses from that prefix).
+   */
+  private isLocalAddress(ip: string): boolean {
+    if (isPrivateAddress(ip)) return true;
+    const prefix = ipv6Prefix64(ip);
+    return prefix !== null && this.localIpv6Prefixes().has(prefix);
+  }
+
+  /** IPv6 prefixes of the home network (overridable in tests). */
+  localIpv6Prefixes: () => Set<string> = () => serverIpv6Prefixes();
 
   private hasCert(which: 'tailscale' | 'domain'): boolean {
     const pair = readCert(this.files(which));
     return Boolean(pair && certInfo(pair.cert));
   }
 
-  /** Endereço para os links públicos: o domínio (se tiver certificado), senão a Tailscale. */
+  /** Address for public links: the domain (if it has a certificate), else Tailscale. */
   publicUrl(tailscaleHost?: string | null): string | null {
     const s = this.settings;
     const suffix = s.httpsPort === 443 ? '' : `:${s.httpsPort}`;

@@ -1,18 +1,18 @@
 import type { PhysicalDisk } from './disks.inventory.ts';
 import type { Step } from './disks.layouts.ts';
 
-/** Um disco dentro de um conjunto. */
+/** A disk inside a pool. */
 export interface PoolMember {
-  /** Como o sistema o identifica para os comandos (caminho, GUID do ZFS, UniqueId no Windows). */
+  /** How the system identifies it in commands (path, ZFS GUID, UniqueId on Windows). */
   id: string;
-  /** Para mostrar (ex.: /dev/disk/by-id/ata-WD..., ou "estava em /dev/sdb"). */
+  /** For display (e.g. /dev/disk/by-id/ata-WD..., or "estava em /dev/sdb"). */
   name: string;
   /** ONLINE, DEGRADED, FAULTED, UNAVAIL, REMOVED, OFFLINE (ZFS); Healthy/Warning/Unhealthy (Windows). */
   state: string;
   ok: boolean;
 }
 
-/** O estado de um conjunto: os discos e a reconstrução (se estiver a decorrer). */
+/** A pool's state: its disks and the rebuild (if in progress). */
 export interface PoolDetail {
   name: string;
   state: string;
@@ -23,8 +23,8 @@ export interface PoolDetail {
 const ZFS_VDEV = /^(mirror|raidz\d?|draid\d?|spare|replacing|log|cache|special|dedup)(-\d+)?$/;
 
 /**
- * Lê `zpool status -P <pool>`: o estado, a reconstrução ("resilver") e os discos (as linhas da
- * tabela "config" que não são grupos como mirror-0 / raidz1-0).
+ * Parses `zpool status -P <pool>`: the state, the rebuild ("resilver") and the disks (the rows of the
+ * "config" table that aren't groups like mirror-0 / raidz1-0).
  */
 export function parseZpoolStatus(text: string): PoolDetail {
   const lines = text.split('\n');
@@ -69,8 +69,10 @@ export function parseZpoolStatus(text: string): PoolDetail {
   return { name, state, members, resilver };
 }
 
-/** Script do Windows: discos do espaço de armazenamento e o progresso da reparação. */
-export function windowsPoolScript(pool: string): string {
+/** Windows script: storage space disks and repair progress. */
+export function windowsPoolScript(rawPool: string): string {
+  // Inside single quotes in PowerShell, a quote is escaped by doubling it (the name never leaves the string).
+  const pool = rawPool.replaceAll("'", "''");
   return (
     `$ErrorActionPreference='SilentlyContinue'; $p = Get-StoragePool -FriendlyName '${pool}'; ` +
     `$v = Get-VirtualDisk -FriendlyName '${pool}'; ` +
@@ -104,7 +106,7 @@ export function parseWindowsPool(pool: string, text: string): PoolDetail {
 }
 
 /**
- * Lê `diskutil appleRAID list <conjunto>` (macOS). Exemplo:
+ * Parses `diskutil appleRAID list <pool>` (macOS). Example:
  *
  *   Name:                 Espelho
  *   Unique ID:            9A3C…
@@ -116,8 +118,8 @@ export function parseWindowsPool(pool: string, text: string): PoolDetail {
  *   -  -none-    1F7B…     Missing/Damaged
  *   1  disk4s2   C2D1…     38% (Rebuilding)  999860912128 Bytes
  *
- * Os discos identificam-se pelo UUID do membro (o único que existe quando o disco desapareceu).
- * Devolve também o UUID do conjunto, que é o que o `diskutil` aceita nos comandos.
+ * Disks are identified by member UUID (the only thing that exists once the disk is gone).
+ * Also returns the pool's UUID, which is what `diskutil` accepts in commands.
  */
 export function parseAppleRaidList(text: string): PoolDetail & { setId: string | null } {
   let name = '';
@@ -137,7 +139,7 @@ export function parseAppleRaidList(text: string): PoolDetail & { setId: string |
       else if (key === 'Status' && state === '?') state = value;
       continue;
     }
-    // Linha de um membro: "<#|-> <devnode|-none-> <UUID> <estado…> [tamanho]"
+    // Member row: "<#|-> <devnode|-none-> <UUID> <status…> [size]"
     const cols = t.split(/\s+/);
     if (cols.length < 4 || !uuid.test(cols[2]!)) continue;
     const [, devNode, memberId] = cols as [string, string, string];
@@ -160,22 +162,22 @@ export function parseAppleRaidList(text: string): PoolDetail & { setId: string |
   return { name, state, members, resilver, setId };
 }
 
-/** Os comandos para trocar [member] por [disk] no conjunto [pool]. */
+/** The commands to replace [member] with [disk] in pool [pool]. */
 export function replaceSteps(
   platform: NodeJS.Platform,
   pool: string,
   member: PoolMember,
   disk: PhysicalDisk,
-  /** macOS: o UUID do conjunto (o `diskutil` não aceita o nome). */
+  /** macOS: the pool's UUID (`diskutil` doesn't accept the name). */
   setId?: string | null,
 ): Step[] {
   if (platform === 'darwin') {
-    // Só para um membro avariado ou em falta: tirar um disco bom de um espelho de 2 enquanto o
-    // novo ainda reconstrói deixava os dados com uma cópia só (ou nenhuma, se falhar a meio).
+    // Only for a failed or missing member: pulling a good disk from a 2-way mirror while the
+    // new one is still rebuilding would leave the data with a single copy (or none, if it fails midway).
     if (member.ok || !setId) return [];
     return [
       {
-        // Apaga o disco novo, junta-o ao espelho e reconstrói (sozinho, em segundo plano).
+        // Wipes the new disk, adds it to the mirror and rebuilds (on its own, in the background).
         label: `Juntar ${disk.model} (${disk.id}) a "${pool}" e reconstruir`,
         cmd: 'diskutil',
         args: ['appleRAID', 'repairMirror', setId, disk.id],

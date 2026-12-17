@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 
-/// Um ficheiro encontrado pelo texto que tem dentro (espelha `/content/search`).
+/// A file found by the text it contains (mirrors `/content/search`).
 class ContentHit {
   const ContentHit({
     required this.path,
@@ -13,10 +13,10 @@ class ContentHit {
   final String path;
   final String name;
 
-  /// Excerto com as palavras encontradas entre « e ».
+  /// Excerpt with the matched words between « and ».
   final String snippet;
 
-  /// Pasta onde está ('' = raiz).
+  /// Containing folder ('' = root).
   String get folder {
     final i = path.lastIndexOf('/');
     return i < 0 ? '' : path.substring(0, i);
@@ -29,13 +29,13 @@ class ContentHit {
   );
 }
 
-/// Secção "Dentro dos ficheiros" nos resultados da pesquisa.
+/// "Inside files" section in the search results.
 class ContentResults extends StatelessWidget {
   const ContentResults({super.key, required this.hits, required this.onOpen});
 
   final Future<List<ContentHit>> hits;
 
-  /// Tocar num resultado (abre a pasta onde está).
+  /// Tapping a result (opens the containing folder).
   final void Function(ContentHit hit) onOpen;
 
   @override
@@ -44,7 +44,7 @@ class ContentResults extends StatelessWidget {
     builder: (context, snapshot) {
       final l = context.l10n;
       final list = snapshot.data;
-      // Sem resultados (ou com erro) a secção simplesmente não aparece.
+      // No results (or an error): the section simply doesn't show.
       if (snapshot.hasError || (list != null && list.isEmpty)) {
         return const SizedBox.shrink();
       }
@@ -81,7 +81,7 @@ class ContentResults extends StatelessWidget {
     },
   );
 
-  /// O excerto, com as palavras encontradas («...») a negrito.
+  /// The excerpt, with the matched words («...») in bold.
   static TextSpan _highlight(BuildContext context, ContentHit h) {
     final where = h.folder.isEmpty ? '' : '${h.folder} · ';
     final parts = <InlineSpan>[TextSpan(text: where)];

@@ -22,7 +22,7 @@ const idsBody = {
 type SpaceRequest = { Querystring: { space: Space } };
 type IdsRequest = SpaceRequest & { Body: { ids: number[] } };
 
-/** /api/v1/trash — Lixo de cada espaço: listar, restaurar, apagar de vez, esvaziar. */
+/** /api/v1/trash — per-space Trash: list, restore, delete permanently, empty. */
 export function trashRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
     const { trashService } = container;
@@ -50,7 +50,7 @@ export function trashRoutes(container: Container, guards: AuthGuards): FastifyPl
       },
     );
 
-    // Esvaziar o Lixo do espaço.
+    // Empty the space's Trash.
     app.delete<SpaceRequest>('/', { schema: { querystring: spaceQuery } }, async (request) => ({
       deleted: await trashService.empty(context(request)),
     }));

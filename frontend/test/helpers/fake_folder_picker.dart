@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:meu_cloud/core/platform/local_files.dart';
 
-/// FolderPicker falso (o seletor de pastas do Android): devolve a escolha preparada
-/// ou lança [error] (ex.: PlatformException do lado nativo).
+/// Fake FolderPicker (the Android folder picker): returns the canned choice
+/// or throws [error] (e.g. a PlatformException from the native side).
 class FakeFolderPicker implements FolderPicker {
   FolderPick? next;
   PlatformException? error;

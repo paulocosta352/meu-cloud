@@ -65,6 +65,7 @@ import '../../core/errors/friendly_error.dart';
 import '../backup/backup_indicator.dart';
 import '../home/more_screen.dart';
 import '../onboarding/onboarding_screen.dart';
+import '../legal/legal.dart';
 
 class FilesScreen extends StatefulWidget {
   const FilesScreen({
@@ -96,121 +97,127 @@ class FilesScreen extends StatefulWidget {
     this.invites,
     this.onChangePassword,
     this.onChangeEmail,
+    this.legal,
+    this.onLogoutOthers,
+    this.onExport,
   });
 
   final FilesRepository files;
   final User user;
   final VoidCallback onLogout;
 
-  /// Se definido, mostra o botão "Armazenamento".
+  /// If set, shows the "Storage" button.
   final StorageRepository? storage;
 
-  /// Se definido, mostra o botão "Lixo".
+  /// If set, shows the "Trash" button.
   final TrashRepository? trash;
 
-  /// Seletores e arrastar-e-largar do browser. Por defeito, o do browser na versão web
-  /// e nenhum no telemóvel (os testes injetam um falso).
+  /// Browser pickers and drag-and-drop. By default, the browser one on the web
+  /// and none on mobile (tests inject a fake).
   final BrowserFiles? browserFiles;
 
-  /// "Enviar pasta". Por defeito: o do browser na web e o seletor do sistema no
-  /// Android (os testes injetam um falso).
+  /// "Upload folder". By default: the browser one on the web and the system picker on
+  /// Android (tests inject a fake).
   final FolderPicker? folderPicker;
 
-  /// Backup de fotos (só no telemóvel). Se definido, mostra "Backup de fotos".
+  /// Photo backup (mobile only). If set, shows "Photo backup".
   final PhotoBackup? backup;
 
-  /// Links públicos. Se definido, mostra "Partilhar link" e "Os meus links".
+  /// Public links. If set, shows "Share link" and "My links".
   final LinksRepository? links;
 
-  /// Partilhar pastas com pessoas. Se definido, mostra o separador "Comigo" e
-  /// "Partilhar com pessoas" nas pastas do espaço pessoal.
+  /// Folder sharing with people. If set, shows the "Shared with me" tab and
+  /// "Share with people" on personal-space folders.
   final SharesRepository? shares;
 
-  /// Favoritos e recentes. Se definido, mostra "Acesso rápido" e a estrela.
+  /// Favorites and recents. If set, shows "Quick access" and the star.
   final FavoritesRepository? favorites;
 
-  /// Apagar a própria conta. Se definido, mostra "A minha conta".
+  /// Deleting one's own account. If set, shows "My account".
   final Future<void> Function(String password)? onDeleteAccount;
 
-  /// Língua escolhida (para o seletor em "A minha conta").
+  /// Chosen language (for the picker in "My account").
   final LanguageSettings? language;
 
-  /// Tema escolhido em "A minha conta".
+  /// Theme chosen in "My account".
   final ThemeSettings? theme;
 
-  /// Pastas dos discos (admin), no ecrã Armazenamento.
+  /// Disk folders (admin), on the Storage screen.
   final ExternalRepository? external;
 
-  /// Pedidos de ficheiros. Se definido, mostra "Pedir ficheiros" e "Os meus pedidos".
+  /// File requests. If set, shows "Request files" and "My requests".
   final FileRequestsRepository? requests;
 
-  /// Cofre encriptado. Se definido, mostra "Cofre".
+  /// Encrypted vault. If set, shows "Vault".
   final VaultRepository? vault;
 
-  /// Rede do servidor (admin), no ecrã Armazenamento.
+  /// Server network (admin), on the Storage screen.
   final NetworkRepository? network;
 
-  /// Saúde dos discos (admin), no ecrã Armazenamento.
+  /// Disk health (admin), on the Storage screen.
   final HealthRepository? health;
   final UpdatesRepository? updates;
 
-  /// Backup do servidor para fora (admin), no ecrã Armazenamento.
+  /// Off-site server backup (admin), on the Storage screen.
   final ServerBackupRepository? serverBackup;
 
-  /// Acesso de fora de casa (admin), no ecrã Armazenamento.
+  /// Remote access (admin), on the Storage screen.
   final AccessRepository? access;
 
-  /// Discos e redundância (admin), no ecrã Armazenamento.
+  /// Disks and redundancy (admin), on the Storage screen.
   final DisksRepository? disks;
 
-  /// Disco de jogos (admin), no ecrã Armazenamento.
+  /// Game disk (admin), on the Storage screen.
   final GameDiskRepository? games;
 
-  /// Convites para novas contas (admin), no separador Mais.
+  /// Invites for new accounts (admin), in the More tab.
   final InvitesRepository? invites;
 
-  /// Mudar a password / o email da conta, em "A minha conta".
+  /// Change the account password / email, in "My account".
   final Future<void> Function(String current, String newPassword)?
   onChangePassword;
   final Future<void> Function(String current, String email)? onChangeEmail;
+  final LegalLoader? legal;
+  final Future<void> Function(BuildContext context)? onExport;
+  final Future<void> Function()? onLogoutOthers;
 
   @override
   State<FilesScreen> createState() => _FilesScreenState();
 }
 
 class _FilesScreenState extends State<FilesScreen> with ActionLock {
-  /// Separador da navegação principal (barra em baixo / barra lateral).
+  /// Main navigation tab (bottom bar / side rail).
   _HomeTab _tab = _HomeTab.files;
 
-  /// Separadores já abertos: os outros só se constroem quando se abrem.
+  /// Tabs already opened: the others are only built when opened.
   final Set<_HomeTab> _visited = {_HomeTab.files};
 
-  /// Cada vez que se abre "Recentes", a lista volta a ser pedida.
+  /// Every time "Recents" is opened, the list is fetched again.
   int _recentRound = 0;
 
   Space _space = Space.personal;
 
-  /// Separador "Comigo": pastas que outras pessoas partilharam comigo.
+  /// "Shared with me" tab: folders other people shared with me.
   bool _incoming = false;
   Future<List<FolderShare>>? _incomingShares;
 
-  /// Pasta partilhada aberta (e o repositório que trabalha dentro dela).
+  /// Open shared folder (and the repository working inside it).
   FolderShare? _share;
   FilesRepository? _shareFiles;
 
   FilesRepository get _files => _shareFiles ?? widget.files;
 
-  /// Última lista vista de cada pasta: ao voltar a uma pasta mostra-se logo esta,
-  /// enquanto a lista nova chega em segundo plano (em vez do círculo a rodar).
+  /// Last list seen for each folder: when returning to a folder it is shown immediately,
+  /// while the fresh list loads in the background (instead of the spinner).
   final Map<String, List<FileEntry>> _folderCache = {};
 
   String get _folderKey => '${_space.name}|${_share?.id}|$_path';
 
-  /// A pasta da lista que está no ecrã. Só se usa a cache ao mudar de pasta: ao
-  /// recarregar a mesma (depois de apagar, mudar o nome...) espera-se pela nova.
+  /// The folder of the list currently on screen. The cache is only used when changing folders:
+  /// when reloading the same one (after deleting, renaming...) we wait for the new list.
   String? _shownKey;
 
-  /// Favoritos ("espaço:caminho"), para mostrar a estrela na lista.
+  /// Favorites ("space:path"), to show the star in the list.
   Set<String> _favoriteKeys = {};
 
   bool _isFavorite(FileEntry e) =>
@@ -224,7 +231,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       if (!mounted) return;
       setState(() => _favoriteKeys = {for (final f in list) f.key});
     } on ApiException {
-      // Sem favoritos não há estrela; não vale a pena incomodar com um erro.
+      // Without favorites there's no star; not worth bothering the user with an error.
     }
   }
 
@@ -232,7 +239,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     final repo = widget.favorites!;
     final was = _isFavorite(e);
     final key = favoriteKey(_space, e.path);
-    // A estrela muda já (sem esperar pelo servidor); volta atrás se o pedido falhar.
+    // The star changes immediately (without waiting for the server); reverts if the request fails.
     setState(() => was ? _favoriteKeys.remove(key) : _favoriteKeys.add(key));
     try {
       if (was) {
@@ -262,9 +269,9 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
   }
 
-  /// "Acesso rápido": recentes e favoritos. Ao escolher um, abre a pasta onde está.
-  /// Um item tocado no separador "Recentes": volta a Ficheiros e abre a pasta
-  /// (ou a pasta onde está o ficheiro).
+  /// "Quick access": recents and favorites. Choosing one opens its containing folder.
+  /// An item tapped in the "Recents" tab: go back to Files and open the folder
+  /// (or the folder containing the file).
   void _openSpacedEntry(SpacedEntry item) {
     _loadFavorites();
     setState(() {
@@ -280,29 +287,29 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     });
   }
 
-  /// Numa pasta partilhada só para ver não se envia nem se cria nada.
+  /// In a view-only shared folder nothing is uploaded or created.
   bool get _readOnly => _incoming && !(_share?.canEdit ?? false);
 
-  /// No topo: nem dentro de uma pasta, nem dentro de uma pasta partilhada.
+  /// At the top level: neither inside a folder nor inside a shared folder.
   bool get _atTop => _path.isEmpty && _share == null;
-  String _path = ''; // '' = raiz do espaço
-  double? _uploadProgress; // null = nenhum envio a decorrer
-  double? _downloadProgress; // null = nenhuma transferência a decorrer
+  String _path = ''; // '' = space root
+  double? _uploadProgress; // null = no upload in progress
+  double? _downloadProgress; // null = no transfer in progress
   TransferStats?
-  _transfer; // velocidade e tempo restante do envio/descarga atual
+  _transfer; // speed and time remaining of the current upload/download
   late Future<List<FileEntry>> _entries;
 
   FileSort _sort = const FileSort();
   ViewMode _view = ViewMode.details;
 
-  /// Modo de seleção (caixas de seleção em cada linha) e caminhos selecionados.
+  /// Selection mode (checkboxes on each row) and selected paths.
   bool _selecting = false;
   final _selected = <String>{};
 
-  /// Entradas mostradas neste momento (já ordenadas), para "Selecionar tudo".
+  /// Entries currently shown (already sorted), for "Select all".
   List<FileEntry> _visible = const [];
 
-  /// Pesquisa: caixa aberta, texto atual e se o servidor cortou os resultados.
+  /// Search: box open, current text and whether the server truncated the results.
   bool _searchOpen = false;
   final _searchText = TextEditingController();
   Timer? _searchDebounce;
@@ -311,7 +318,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   String get _query => _searchText.text.trim();
   bool get _showingResults => _searchOpen && _query.isNotEmpty;
 
-  /// Pesquisa dentro dos ficheiros (só no espaço pessoal ou partilhado da própria pessoa).
+  /// Full-text search (only in the user's own personal or shared space).
   bool get _canSearchContent => !_incoming && _share == null;
   Future<List<ContentHit>>? _contentHits;
 
@@ -328,11 +335,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       _searchOpen = true;
       _exitSelection();
     });
-    // Põe o índice do texto dos documentos em dia enquanto se escreve (só lê o que mudou).
+    // Brings the document text index up to date while typing (only reads what changed).
     if (_canSearchContent) _files.scanContent(_space).ignore();
   }
 
-  /// Resultado "Dentro dos ficheiros": abre a pasta onde está.
+  /// "Inside files" result: opens the containing folder.
   void _openContentHit(ContentHit hit) => setState(() {
     _searchDebounce?.cancel();
     _searchOpen = false;
@@ -348,7 +355,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     _load();
   });
 
-  /// Espera que se pare de escrever (300 ms) antes de perguntar ao servidor.
+  /// Waits for typing to stop (300 ms) before querying the server.
   void _onSearchChanged(String _) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
@@ -356,18 +363,18 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     });
   }
 
-  /// Itens copiados/cortados, à espera de "Colar aqui" (como no Explorador).
+  /// Copied/cut items waiting for "Paste here" (as in Explorer).
   _Clipboard? _clipboard;
   bool _pasting = false;
 
-  /// Web: seletores do browser e arrastar-e-largar (null no telemóvel).
+  /// Web: browser pickers and drag-and-drop (null on mobile).
   BrowserFiles? _browser;
 
-  /// "Enviar pasta" (web e Android; null onde não há).
+  /// "Upload folder" (web and Android; null where unavailable).
   FolderPicker? _folders;
   void Function()? _stopDrops;
 
-  /// Há ficheiros a ser arrastados por cima da página.
+  /// Files are being dragged over the page.
   bool _dragOver = false;
 
   @override
@@ -405,8 +412,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         return entries;
       });
     }
-    // O erro é mostrado pelo FutureBuilder; isto só evita que, se o pedido falhar
-    // antes do próximo desenho, o Flutter o trate como "erro não apanhado".
+    // The error is shown by the FutureBuilder; this only prevents Flutter from treating it
+    // as an "uncaught error" if the request fails before the next frame.
     _entries.ignore();
   }
 
@@ -441,7 +448,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
   });
 
-  /// Copiar (ou cortar, [move] = true) os itens para colar noutra pasta.
+  /// Copy (or cut, [move] = true) the items to paste in another folder.
   void _toClipboard(List<FileEntry> entries, {required bool move}) {
     if (entries.isEmpty) return;
     setState(() {
@@ -476,7 +483,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
           ),
         ),
       );
-      // Cortar + colar esvazia a área de transferência; copiar deixa colar outra vez.
+      // Cut + paste empties the clipboard; copy allows pasting again.
       if (clip.move) setState(() => _clipboard = null);
       await _refresh();
     } on ApiException catch (e) {
@@ -521,7 +528,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     _open(i < 0 ? '' : _path.substring(0, i));
   }
 
-  /// Separadores: 'personal', 'shared' ou 'incoming' ("Comigo").
+  /// Tabs: 'personal', 'shared' or 'incoming' ("Shared with me").
   void _selectTab(String tab) {
     if (tab == 'incoming') {
       setState(() {
@@ -536,8 +543,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       });
       return;
     }
-    // Copiar de uma pasta partilhada e colar nos meus espaços (ou o contrário) ainda não
-    // é possível: os caminhos são relativos a sítios diferentes.
+    // Copying from a shared folder and pasting into my spaces (or vice versa) isn't
+    // possible yet: the paths are relative to different roots.
     if (_incoming) _clipboard = null;
     _incoming = false;
     _share = null;
@@ -621,22 +628,22 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
   });
 
-  /// "Enviar": escolhe ficheiros e envia-os para a pasta atual.
+  /// "Upload": picks files and uploads them to the current folder.
   Future<void> _upload() => runLocked('upload', () async {
-    // Na web usa-se o seletor do próprio browser: lê os ficheiros aos bocados (o do
-    // file_picker carregava cada ficheiro inteiro para a memória, até 2 GB).
+    // On the web, the browser's own picker is used: it reads files in chunks (the
+    // file_picker one loaded each whole file into memory, up to 2 GB).
     final browser = _browser;
     if (browser != null) {
       final pick = await browser.pickFiles();
-      if (pick == null || pick.isEmpty) return; // cancelou
+      if (pick == null || pick.isEmpty) return; // cancelled
       return _uploadPick(pick);
     }
 
     final picked = await FilePicker.pickFiles();
-    if (picked.isEmpty) return; // cancelou
+    if (picked.isEmpty) return; // cancelled
     final List<UploadItem> items;
     try {
-      // XFile funciona no telemóvel e no browser (no browser não há caminhos).
+      // XFile works on mobile and in the browser (the browser has no paths).
       items = [for (final f in picked) await UploadItem.fromXFile(f.xFile)];
     } catch (e) {
       _showError(strings.cantReadPicked(friendlyError(e)));
@@ -645,7 +652,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     await _uploadItems(items);
   });
 
-  /// "Enviar pasta" (web e Android): a pasta escolhida vai com todas as subpastas.
+  /// "Upload folder" (web and Android): the chosen folder goes with all its subfolders.
   Future<void> _uploadFolder() => runLocked('uploadFolder', () async {
     final FolderPick? pick;
     try {
@@ -654,7 +661,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       _showError(strings.cantReadFolder(friendlyError(e)));
       return;
     }
-    if (pick == null || pick.isEmpty) return; // cancelou
+    if (pick == null || pick.isEmpty) return; // cancelled
     await _uploadPick(pick);
   });
 
@@ -664,7 +671,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     _ => friendlyError(e),
   };
 
-  /// O ecrã está visível (não há outro por cima, ex.: o Lixo).
+  /// The screen is visible (nothing on top of it, e.g. the Trash).
   bool get _isVisible => mounted && (ModalRoute.of(context)?.isCurrent ?? true);
 
   void _onDragOver(bool over) {
@@ -672,7 +679,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     if (mounted && show != _dragOver) setState(() => _dragOver = show);
   }
 
-  /// Ficheiros ou pastas largados na página: vão para a pasta atual.
+  /// Files or folders dropped on the page: they go to the current folder.
   Future<void> _onDrop(Future<FolderPick> dropped) async {
     if (!_isVisible) {
       dropped.ignore();
@@ -693,8 +700,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     for (final f in pick.files) UploadItem.fromLocalFile(f),
   ], emptyFolders: pick.emptyFolders);
 
-  /// Envia [items] para a pasta atual (cada um para a sua subpasta) e cria as
-  /// [emptyFolders], que o envio dos ficheiros não cria sozinho.
+  /// Uploads [items] to the current folder (each to its subfolder) and creates the
+  /// [emptyFolders], which uploading the files doesn't create by itself.
   Future<void> _uploadItems(
     List<UploadItem> items, {
     List<String> emptyFolders = const [],
@@ -703,8 +710,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       _showError(context.l10n.uploadBusy);
       return;
     }
-    // Ficheiros com um nome que já existe aqui: substituir (fica a versão anterior) ou
-    // manter os dois ("nome (1)"). Nas pastas dos discos não há versões.
+    // Files whose name already exists here: replace (the previous version is kept) or
+    // keep both ("name (1)"). Disk folders have no versions.
     if (!(_share?.isDisk ?? false)) {
       final existing = {
         for (final e in _visible)
@@ -781,7 +788,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
           );
           foldersCreated++;
         } on ApiException catch (e) {
-          // Já existir não é problema: os ficheiros juntam-se à pasta existente.
+          // Already existing is fine: the files are merged into the existing folder.
           if (e.code != 'ALREADY_EXISTS') {
             failures.add(UploadFailure(folder, e.message));
           }
@@ -803,13 +810,13 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
           _uploadProgress = null;
           _transfer = null;
         });
-        // Recarrega se algo mudou, mesmo que o envio tenha parado a meio.
+        // Reload if something changed, even if the upload stopped midway.
         if (uploaded > 0 || foldersCreated > 0) await _refresh();
       }
     }
   }
 
-  /// Ex.: "12 ficheiro(s) enviado(s) · 1 com erro: "a/con.txt" (Nome inválido)".
+  /// E.g. "12 ficheiro(s) enviado(s) · 1 com erro: "a/con.txt" (Nome inválido)".
   static String _uploadSummary(
     int uploaded,
     int folders,
@@ -835,11 +842,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   static String _joinPath(String a, String b) =>
       a.isEmpty ? b : (b.isEmpty ? a : '$a/$b');
 
-  /// Toque numa linha: abre a pasta, mostra a imagem ou reproduz o vídeo.
+  /// Tapping a row: opens the folder, shows the image or plays the video.
   Future<void> _openEntry(FileEntry entry) async {
     if (entry.isFolder) return _open(entry.path);
     if (!MediaViewerScreen.canShow(entry)) return;
-    // Desliza entre as fotos, vídeos e PDFs da pasta, pela ordem em que aparecem.
+    // Swipe between the folder's photos, videos and PDFs, in the order they appear.
     final items = _visible.where(MediaViewerScreen.canShow).toList();
     final index = items.indexWhere((e) => e.path == entry.path);
     Navigator.of(context).push(
@@ -854,9 +861,9 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     );
   }
 
-  /// Endereço para ver um ficheiro. No browser o leitor não consegue enviar o token no
-  /// cabeçalho: usa-se um link assinado (só para este ficheiro, 15 min). No telemóvel
-  /// usa-se o cabeçalho.
+  /// URL to view a file. In the browser the player can't send the token in a
+  /// header: a signed link is used (for this file only, 15 min). On mobile
+  /// the header is used.
   Future<ViewSource> _viewSource(FileEntry entry) async {
     if (!kIsWeb) {
       return (
@@ -871,11 +878,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     );
   }
 
-  /// Toque longo numa linha: menu de ações.
+  /// Long press on a row: actions menu.
   Future<void> _showActions(FileEntry entry) async {
     final action = await showModalBottomSheet<String>(
       context: context,
-      // Com muitas ações, o menu desliza em vez de ficar cortado em ecrãs pequenos.
+      // With many actions, the menu scrolls instead of being cut off on small screens.
       isScrollControlled: true,
       builder: (context) => SafeArea(
         child: SingleChildScrollView(
@@ -953,7 +960,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
                 title: Text(context.l10n.select),
                 onTap: () => Navigator.pop(context, 'select'),
               ),
-              // A ação perigosa fica à parte, no fim e a vermelho.
+              // The destructive action is set apart, at the end and in red.
               const Divider(),
               ListTile(
                 leading: const Icon(Icons.delete_outline),
@@ -1021,13 +1028,13 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
   }
 
-  /// Limite para guardar: o diálogo "Guardar como" do sistema recebe o ficheiro em
-  /// memória, por isso ficheiros muito grandes podiam fechar a app.
+  /// Save limit: the system "Save as" dialog receives the file in
+  /// memory, so very large files could crash the app.
   static const _maxSaveBytes = 300 * 1024 * 1024;
 
-  /// Descarrega para uma pasta temporária (com progresso) e abre o "Guardar como"
-  /// do sistema, onde o utilizador escolhe a pasta (por defeito, Transferências).
-  /// Descarrega [entries] (ficheiros e pastas) num só ZIP, gerado pelo servidor.
+  /// Downloads to a temp folder (with progress) and opens the system "Save as",
+  /// where the user picks the folder (Downloads by default).
+  /// Downloads [entries] (files and folders) as a single server-generated ZIP.
   Future<void> _downloadZip(List<FileEntry> entries) =>
       runLocked('downloadZip', () async {
         final paths = [for (final e in entries) e.path];
@@ -1082,7 +1089,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       });
 
   Future<void> _download(FileEntry entry) => runLocked('download', () async {
-    // No browser é o próprio browser que descarrega (sem limite de tamanho).
+    // In the browser, the browser itself downloads (no size limit).
     if (kIsWeb) {
       try {
         final access = await _files.fileAccess(_space, entry.path);
@@ -1144,7 +1151,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
   });
 
-  /// Confirma e move [entries] para o Lixo. Avisa quando há pastas com conteúdo.
+  /// Confirms and moves [entries] to the Trash. Warns when folders have content.
   Future<void> _delete(List<FileEntry> entries) =>
       runLocked('delete', () async {
         if (entries.isEmpty) return;
@@ -1257,7 +1264,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         }
       });
 
-  /// Ex.: "A enviar · 45% · 12,3 MB/s · faltam 20 s".
+  /// E.g. "A enviar · 45% · 12,3 MB/s · faltam 20 s".
   static String _transferText(TransferStats t, {required bool upload}) {
     final parts = [upload ? strings.uploading : strings.downloading];
     final fraction = t.fraction;
@@ -1270,7 +1277,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     return parts.join(' · ');
   }
 
-  /// Ações da barra em modo de seleção.
+  /// Toolbar actions in selection mode.
   List<Widget> _selectionActions() {
     final all = _visible.isNotEmpty && _selected.length == _visible.length;
     return [
@@ -1282,7 +1289,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       IconButton(
         icon: const Icon(Icons.drive_file_rename_outline),
         tooltip: context.l10n.rename,
-        // Como no Explorador: só com um item selecionado.
+        // As in Explorer: only with a single item selected.
         onPressed: _selected.length == 1
             ? () => _rename(_selectedEntries.single)
             : null,
@@ -1334,7 +1341,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     ),
   );
 
-  // Análise do sítio onde se está (espaço, pasta partilhada ou pasta de disco).
+  // Analysis of the current location (space, shared folder or disk folder).
   bool get _canAnalyse => !(_incoming && _share == null);
   void _openAnalysis() => Navigator.of(context)
       .push(
@@ -1360,6 +1367,9 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
         onDeleteAccount: widget.onDeleteAccount!,
         onChangePassword: widget.onChangePassword,
         onChangeEmail: widget.onChangeEmail,
+        legal: widget.legal,
+        onExport: widget.onExport,
+        onLogoutOthers: widget.onLogoutOthers,
         language: widget.language,
         theme: widget.theme,
       ),
@@ -1390,8 +1400,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     ),
   );
 
-  /// Ações normais da barra. Em ecrãs estreitos (telemóvel), as menos usadas vão
-  /// para um menu "Mais opções" para não ficarem cortadas.
+  /// Normal toolbar actions. On narrow screens (mobile), the less used ones go
+  /// into a "More options" menu so they aren't cut off.
   List<Widget> _normalActions(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final sortMenu = PopupMenuButton<Object>(
@@ -1439,13 +1449,13 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       ],
     );
 
-    // Só as ações da pasta: o resto da app está na navegação (Fotos, Recentes, Mais).
-    // No telemóvel, as menos usadas vão para "Mais opções" (Lei de Hick).
+    // Folder actions only: the rest of the app is in the navigation (Photos, Recents, More).
+    // On mobile, the less used ones go into "More options" (Hick's law).
     final actions = <Widget>[
-      // Fotos por enviar ficam à vista (só aparece enquanto há trabalho por acabar).
+      // Photos pending upload stay visible (only shown while there is unfinished work).
       if (widget.backup != null)
         BackupIndicator(backup: widget.backup!, onOpen: _openBackup),
-      // Admin: há uma versão nova do servidor (o servidor procura sozinho uma vez por dia).
+      // Admin: a new server version is available (the server checks on its own once a day).
       if (widget.user.isAdmin && widget.updates != null)
         UpdateIndicator(
           key: _updateIndicator,
@@ -1518,7 +1528,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     return actions;
   }
 
-  /// A lista na vista escolhida (detalhes, lista ou ícones).
+  /// The list in the chosen view (details, list or icons).
   Widget _buildEntries(BuildContext context, List<FileEntry> entries) {
     void tap(FileEntry e) => _selecting ? _toggleSelected(e) : _openEntry(e);
     void more(FileEntry e) => _showActions(e);
@@ -1552,7 +1562,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     }
 
     final wide = MediaQuery.sizeOf(context).width >= 600;
-    // Nos resultados da pesquisa mostra-se onde está cada item (sem colunas).
+    // In search results, each item's location is shown (no columns).
     final searching = _showingResults;
     final table = _view == ViewMode.details && wide && !searching;
     final hits = searching ? _contentHits : null;
@@ -1608,8 +1618,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      // Botão "voltar" do Android: noutro separador volta a Ficheiros; em
-      // Ficheiros sobe uma pasta em vez de fechar a app.
+      // Android "back" button: on another tab goes back to Files; in
+      // Files goes up one folder instead of closing the app.
       canPop: _tab == _HomeTab.files && _atTop && !_selecting && !_searchOpen,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
@@ -1640,8 +1650,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     _visited.add(tab);
   });
 
-  /// Barra de navegação em baixo (telemóvel) ou lateral (ecrã largo, ≥ 600 px),
-  /// com Ficheiros · Fotos · Recentes · Mais. Cada separador guarda o seu estado.
+  /// Bottom navigation bar (mobile) or side rail (wide screen, ≥ 600 px),
+  /// with Files · Photos · Recents · More. Each tab keeps its own state.
   Widget _buildNavigation(BuildContext context) {
     final l = context.l10n;
     final tabs = _tabs;
@@ -1708,7 +1718,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
 
   Widget _buildTab(BuildContext context, _HomeTab tab) => switch (tab) {
     _HomeTab.files => _buildFilesTab(context),
-    // Fotos do espaço aberto (pessoal ou partilhado; em "Comigo", as pessoais).
+    // Photos from the open space (personal or shared; in "Shared with me", the personal ones).
     _HomeTab.photos => PhotosScreen(
       key: ValueKey(_photosSpace),
       files: widget.files,
@@ -1724,7 +1734,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
 
   Space get _photosSpace => _incoming ? Space.personal : _space;
 
-  /// Separador "Mais": o resto da app, em grupos (Partilha, Ferramentas, Conta).
+  /// "More" tab: the rest of the app, grouped (Sharing, Tools, Account).
   Widget _buildMore(BuildContext context) {
     final l = context.l10n;
     return MoreScreen(
@@ -1800,7 +1810,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     );
   }
 
-  /// Rever o tutorial de boas-vindas.
+  /// Replay the welcome tutorial.
   void _openTutorial() => Navigator.of(context).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
@@ -1814,8 +1824,8 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
 
   final _updateIndicator = GlobalKey<UpdateIndicatorState>();
 
-  /// Do aviso na barra: abre "Atualizações" e, ao voltar, relê o estado (o aviso some se já
-  /// se atualizou).
+  /// From the toolbar notice: opens "Updates" and, on return, re-reads the status (the notice
+  /// disappears if already updated).
   Future<void> _openUpdates() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -1841,7 +1851,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     ),
   );
 
-  /// O separador Ficheiros: a lista estilo Explorador, como sempre.
+  /// The Files tab: the Explorer-style list, as always.
   Widget _buildFilesTab(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -1859,7 +1869,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
               )
             : _atTop
             ? null
-            : IconButton(icon: const Icon(Icons.arrow_back), onPressed: _goUp),
+            : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: _goUp,
+              ),
         title: _searchOpen && !_selecting
             ? TextField(
                 controller: _searchText,
@@ -1993,7 +2007,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     );
   }
 
-  /// Separador "Comigo": as pastas que outras pessoas partilharam comigo.
+  /// "Shared with me" tab: folders other people shared with me.
   Widget _buildIncoming() => FadeFutureBuilder<List<FolderShare>>(
     future: _incomingShares,
     builder: (context, snapshot) {
@@ -2039,7 +2053,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
                       ),
               ),
               onTap: () => _enterShare(share),
-              // Das pastas dos discos não se "sai": é o admin que dá e tira o acesso.
+              // You can't "leave" disk folders: the admin grants and revokes access.
               trailing: share.isDisk
                   ? null
                   : IconButton(
@@ -2059,7 +2073,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
       child: FutureBuilder<List<FileEntry>>(
         future: _entries,
         builder: (context, snapshot) {
-          // A carregar uma pasta já vista: mostra a lista que já temos.
+          // Loading an already-seen folder: show the list we already have.
           final cached =
               snapshot.connectionState != ConnectionState.done &&
                   !_showingResults &&
@@ -2096,7 +2110,7 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
     final entries = snapshot.data!;
     final hits = _contentHits;
     if (entries.isEmpty && hits != null) {
-      // Nada pelo nome, mas pode haver pelo texto lá dentro.
+      // Nothing by name, but there may be matches in the file contents.
       return ListView(
         children: [
           Padding(
@@ -2122,11 +2136,11 @@ class _FilesScreenState extends State<FilesScreen> with ActionLock {
   }
 }
 
-/// Aviso por cima da lista enquanto se arrastam ficheiros para a página.
+/// Overlay on top of the list while files are dragged over the page.
 class _DropOverlay extends StatelessWidget {
   const _DropOverlay({required this.target});
 
-  /// Nome da pasta de destino.
+  /// Destination folder name.
   final String target;
 
   @override
@@ -2180,7 +2194,7 @@ String _typeLabel(FileEntry e) {
 String _sizeLabel(FileEntry e) =>
     e.isFolder ? strings.itemCount(e.itemCount ?? 0) : formatBytes(e.size ?? 0);
 
-/// Itens copiados ou cortados à espera de serem colados.
+/// Copied or cut items waiting to be pasted.
 class _Clipboard {
   const _Clipboard({
     required this.move,
@@ -2193,7 +2207,7 @@ class _Clipboard {
   final List<String> paths;
 }
 
-/// Barra em baixo enquanto há algo para colar: "Colar aqui" na pasta atual.
+/// Bottom bar while there is something to paste: "Paste here" in the current folder.
 class _ClipboardBar extends StatelessWidget {
   const _ClipboardBar({
     required this.clipboard,
@@ -2251,7 +2265,7 @@ class _ClipboardBar extends StatelessWidget {
   }
 }
 
-/// Cabeçalho da vista Detalhes (ecrãs largos): clicar numa coluna ordena por ela.
+/// Details view header (wide screens): clicking a column sorts by it.
 class _DetailsHeader extends StatelessWidget {
   const _DetailsHeader({
     required this.sort,
@@ -2269,28 +2283,35 @@ class _DetailsHeader extends StatelessWidget {
       final active = sort.field == field;
       return Expanded(
         flex: flex,
-        child: InkWell(
-          onTap: () => onSort(field),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Row(
-              mainAxisAlignment: end
-                  ? MainAxisAlignment.end
-                  : MainAxisAlignment.start,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
+        // Screen readers: it's a button and announces the current sort column.
+        child: Semantics(
+          button: true,
+          selected: active,
+          child: InkWell(
+            onTap: () => onSort(field),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              child: Row(
+                mainAxisAlignment: end
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.start,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
-                ),
-                if (active)
-                  Icon(
-                    sort.ascending ? Icons.arrow_upward : Icons.arrow_downward,
-                    size: 16,
-                  ),
-              ],
+                  if (active)
+                    Icon(
+                      sort.ascending
+                          ? Icons.arrow_upward
+                          : Icons.arrow_downward,
+                      size: 16,
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -2316,7 +2337,7 @@ class _DetailsHeader extends StatelessWidget {
   }
 }
 
-/// Uma linha nas vistas Detalhes e Lista.
+/// A row in the Details and List views.
 class _EntryRow extends StatelessWidget {
   const _EntryRow({
     required this.entry,
@@ -2334,13 +2355,13 @@ class _EntryRow extends StatelessWidget {
   final FileEntry entry;
   final ViewMode view;
 
-  /// Resultados da pesquisa: mostra a pasta onde está o item.
+  /// Search results: shows the item's containing folder.
   final bool showLocation;
 
-  /// Mostra uma estrela ao lado do nome.
+  /// Shows a star next to the name.
   final bool favorite;
 
-  /// Vista Detalhes em ecrã largo: colunas Data, Tipo e Tamanho.
+  /// Details view on a wide screen: Date, Type and Size columns.
   final bool table;
   final Widget thumbnail;
   final bool selecting;
@@ -2430,7 +2451,7 @@ class _EntryRow extends StatelessWidget {
       subtitle: subtitle,
       onTap: onTap,
       onLongPress: onLongPress,
-      // Botão de ações visível: no PC (rato) o toque longo não é natural.
+      // Visible actions button: on desktop (mouse) long press isn't natural.
       trailing: selecting
           ? null
           : IconButton(
@@ -2442,7 +2463,7 @@ class _EntryRow extends StatelessWidget {
   }
 }
 
-/// Um item nas vistas de ícones (grelha).
+/// An item in the icon views (grid).
 class _EntryGridTile extends StatelessWidget {
   const _EntryGridTile({
     required this.entry,
@@ -2511,7 +2532,7 @@ class _EntryGridTile extends StatelessWidget {
   }
 }
 
-/// Mensagem centrada que também permite "puxar para atualizar".
+/// Centered message that also supports pull-to-refresh.
 class _Message extends StatelessWidget {
   const _Message(this.text);
 
@@ -2528,8 +2549,8 @@ class _Message extends StatelessWidget {
   }
 }
 
-/// Pede o novo nome, já preenchido e com o nome selecionado SEM a extensão
-/// (como no Windows: escrever logo substitui "foto" e mantém ".jpg").
+/// Asks for the new name, prefilled with the name selected WITHOUT the extension
+/// (as in Windows: typing immediately replaces "foto" and keeps ".jpg").
 class _RenameDialog extends StatefulWidget {
   const _RenameDialog({required this.entry});
 
@@ -2560,7 +2581,7 @@ class _RenameDialogState extends State<_RenameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(context.l10n.rename),
       content: TextField(
         controller: _name,
@@ -2601,7 +2622,7 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(context.l10n.newFolder),
       content: TextField(
         controller: _name,
@@ -2623,5 +2644,5 @@ class _NewFolderDialogState extends State<_NewFolderDialog> {
   }
 }
 
-/// Os separadores da navegação principal.
+/// The main navigation tabs.
 enum _HomeTab { files, photos, recent, more }

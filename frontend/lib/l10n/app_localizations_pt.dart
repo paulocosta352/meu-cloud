@@ -1675,6 +1675,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get photosMap => 'Mapa';
 
   @override
+  String photosMapGroup(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos neste local',
+      one: '1 foto neste local',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String photosScanning(int count) {
     return 'A procurar fotos novas… ($count vistas)';
   }
@@ -3040,4 +3051,73 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get updatesSignedNote =>
       'Só são instaladas versões assinadas pela chave oficial do Meu Cloud; uma versão sem assinatura válida é recusada.';
+
+  @override
+  String get legalLicense => 'Licença';
+
+  @override
+  String get legalTerms => 'Termos e privacidade';
+
+  @override
+  String get legalOpenSource => 'Licenças de código aberto';
+
+  @override
+  String get legalLoadError => 'Não foi possível carregar o texto.';
+
+  @override
+  String get legalAcceptPrefix => 'Li e aceito ';
+
+  @override
+  String get legalAnd => ' e ';
+
+  @override
+  String get legalMustAccept => 'Para continuar tens de aceitar.';
+
+  @override
+  String get legalGateExplain =>
+      'Os Termos de utilização e privacidade deste servidor são novos ou mudaram. Lê-os e aceita para continuar.';
+
+  @override
+  String get legalRead => 'Ler os Termos';
+
+  @override
+  String get legalAccept => 'Aceito';
+
+  @override
+  String get legalDecline => 'Não aceito (sair)';
+
+  @override
+  String get accountLogoutOthers => 'Terminar sessão nos outros aparelhos';
+
+  @override
+  String get accountLogoutOthersExplain =>
+      'Para um telemóvel perdido ou um computador emprestado';
+
+  @override
+  String get accountLogoutOthersConfirm =>
+      'Todos os outros aparelhos com esta conta vão ter de entrar outra vez. Este aparelho continua com sessão.';
+
+  @override
+  String get accountLogoutOthersAction => 'Terminar';
+
+  @override
+  String get accountLogoutOthersDone => 'Sessão terminada nos outros aparelhos';
+
+  @override
+  String get accountExport => 'Exportar os meus dados';
+
+  @override
+  String get accountExportExplain =>
+      'Um ZIP com a conta, os ficheiros pessoais, links, partilhas e o Cofre (encriptado)';
+
+  @override
+  String get accountExportStarted =>
+      'A exportação começou: o browser está a descarregar o ZIP.';
+
+  @override
+  String get accountExportPreparing => 'A preparar a exportação… pode demorar.';
+
+  @override
+  String get accountExportTooBig =>
+      'A exportação tem mais de 300 MB: usa o browser de um computador.';
 }

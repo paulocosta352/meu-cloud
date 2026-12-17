@@ -2,34 +2,34 @@ import crypto from 'node:crypto';
 import type { FileHandle } from 'node:fs/promises';
 
 /**
- * Blocos de tamanho variável, cortados pelo conteúdo (FastCDC, Xia et al. 2016/2020).
+ * Variable-size, content-defined chunks (FastCDC, Xia et al. 2016/2020).
  *
- * Com blocos fixos de 4 MB, inserir um byte no início de um ficheiro grande desloca tudo e
- * muda todos os blocos daí até ao fim: o backup reenvia o ficheiro inteiro. Aqui o corte
- * acontece onde um "hash rolante" dos últimos 32 bytes calha num padrão: depende só do
- * conteúdo à volta, por isso, depois de uma alteração, os cortes voltam a cair nos mesmos
- * sítios e só os blocos à volta da alteração mudam.
+ * With fixed 4 MB blocks, inserting one byte at the start of a large file shifts everything and
+ * changes every block from there to the end: the backup re-uploads the whole file. Here a cut
+ * happens where a "rolling hash" of the last 32 bytes hits a pattern: it depends only on the
+ * surrounding content, so after an edit the cuts fall in the same
+ * places again and only the chunks around the edit change.
  *
- * Mínimo 1 MB, média ~4 MB, máximo 12 MB. "Normalizado": antes da média é mais difícil cortar,
- * depois é mais fácil — os tamanhos ficam mais concentrados à volta da média.
+ * Min 1 MB, average ~4 MB, max 12 MB. "Normalized": before the average cutting is harder,
+ * after it easier — sizes cluster more tightly around the average.
  *
- * O formato do backup não muda: um ficheiro continua a ser uma lista de blocos (o restauro só
- * os junta por ordem). Backups antigos, de blocos fixos, continuam a ler-se.
+ * The backup format doesn't change: a file is still a list of chunks (restore just
+ * joins them in order). Old fixed-block backups remain readable.
  */
 export const MIN_CHUNK = 1024 * 1024;
 export const AVG_CHUNK = 4 * 1024 * 1024;
 export const MAX_CHUNK = 12 * 1024 * 1024;
 
-// Máscaras sobre os bits de cima do hash de 32 bits (os que dependem de mais bytes).
-// Média 4 MB = 2^22: 24 bits antes da média (mais difícil), 20 bits depois (mais fácil).
+// Masks over the top bits of the 32-bit hash (the ones that depend on more bytes).
+// Average 4 MB = 2^22: 24 bits before the average (harder), 20 bits after (easier).
 const topBits = (n: number) => (0xffffffff << (32 - n)) >>> 0;
 const MASK_HARD = topBits(24);
 const MASK_EASY = topBits(20);
 
 /**
- * A tabela "gear" (256 números de 32 bits) que mistura cada byte no hash. Vem de uma chave
- * secreta do backup (como no Borg): com uma tabela pública, os tamanhos dos blocos — que o
- * destino vê — podiam denunciar que o backup tem um ficheiro conhecido.
+ * The "gear" table (256 32-bit numbers) that mixes each byte into the hash. Derived from a
+ * secret backup key (as in Borg): with a public table, chunk sizes — which the
+ * destination sees — could reveal that the backup contains a known file.
  */
 export function gearTable(secret: Buffer): Uint32Array {
   const bytes = Buffer.from(crypto.hkdfSync('sha256', secret, 'meu-cloud', 'fastcdc-gear', 1024));
@@ -39,8 +39,8 @@ export function gearTable(secret: Buffer): Uint32Array {
 }
 
 /**
- * Onde cortar o próximo bloco de `buf[start..end)`. Só se pode chamar com pelo menos
- * MAX_CHUNK bytes disponíveis, ou com o resto do ficheiro (`end` = fim do ficheiro).
+ * Where to cut the next chunk of `buf[start..end)`. May only be called with at least
+ * MAX_CHUNK bytes available, or with the rest of the file (`end` = end of file).
  */
 export function cutPoint(gear: Uint32Array, buf: Uint8Array, start: number, end: number): number {
   const n = end - start;
@@ -60,15 +60,15 @@ export function cutPoint(gear: Uint32Array, buf: Uint8Array, start: number, end:
   return limit;
 }
 
-/** Lê o ficheiro e devolve os blocos, um a um (cada bloco é um Buffer novo). */
+/** Reads the file and yields its chunks one by one (each chunk is a new Buffer). */
 export async function* chunksOf(handle: FileHandle, gear: Uint32Array): AsyncGenerator<Buffer> {
-  // Espaço para um bloco máximo e mais uma leitura (os bytes que sobram passam para o início).
+  // Room for one max-size chunk plus one read (leftover bytes move to the start).
   const buf = Buffer.allocUnsafe(MAX_CHUNK * 2);
   let start = 0;
   let end = 0;
   let eof = false;
   for (;;) {
-    // Encher até haver um bloco máximo à frente (ou o ficheiro acabar).
+    // Fill until there's a full max-size chunk ahead (or the file ends).
     while (!eof && end - start < MAX_CHUNK) {
       if (end === buf.length) {
         buf.copy(buf, 0, start, end);

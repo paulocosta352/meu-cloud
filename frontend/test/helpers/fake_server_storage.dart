@@ -1,6 +1,6 @@
 import 'package:meu_cloud/core/api/server_settings.dart';
 
-/// ServerStorage em memória.
+/// In-memory ServerStorage.
 class FakeServerStorage implements ServerStorage {
   FakeServerStorage([this.url]);
 

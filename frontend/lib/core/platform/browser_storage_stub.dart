@@ -1,4 +1,4 @@
-// Fora do browser não há localStorage: nunca deve ser chamado.
+// No localStorage outside the browser: should never be called.
 
 String? browserStorageRead(String key) =>
     throw UnsupportedError('localStorage só existe no browser');

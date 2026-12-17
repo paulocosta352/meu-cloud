@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../auth/auth_repository.dart';
 
-/// Uma opção do separador "Mais".
+/// An option in the "More" tab.
 class MoreItem {
   const MoreItem({
     required this.icon,
@@ -16,9 +16,9 @@ class MoreItem {
   final VoidCallback onTap;
 }
 
-/// Separador "Mais": o que não tem separador próprio, arrumado em grupos
-/// (Partilha, Ferramentas, Conta), cada opção com ícone. "Terminar sessão"
-/// fica no fim e a vermelho. Grupos vazios não aparecem.
+/// "More" tab: everything without its own tab, organized in groups
+/// (Sharing, Tools, Account), each option with an icon. "Sign out"
+/// sits at the end in red. Empty groups are hidden.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({
     super.key,
@@ -98,7 +98,7 @@ class MoreScreen extends StatelessWidget {
             if (i > 0) const Divider(indent: 16, endIndent: 16),
             groups[i],
           ],
-          // A ação perigosa fica no fim e a vermelho.
+          // The destructive action sits at the end in red.
           ListTile(
             leading: const Icon(Icons.logout),
             iconColor: colors.error,

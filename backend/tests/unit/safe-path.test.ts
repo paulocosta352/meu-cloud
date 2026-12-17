@@ -37,7 +37,7 @@ describe('resolveInside', () => {
   it.each(['..', '../2', '../../etc/passwd', 'fotos/../../2', '..\\2'])(
     'bloqueia a tentativa de fuga "%s"',
     (attempt) => {
-      // Em Linux "\" é um caractere normal, por isso "..\\2" fica legitimamente lá dentro.
+      // On Linux "\" is a normal character, so "..\\2" legitimately stays inside.
       if (attempt.includes('\\') && path.sep === '/') return;
       expectAppError(() => resolveInside(base, attempt), 'INVALID_PATH');
     },
@@ -98,5 +98,48 @@ describe('uniqueName', () => {
     expect(uniqueName(dir, 'foto.jpg')).toBe('foto (1).jpg');
     fs.writeFileSync(path.join(dir, 'foto (1).jpg'), '');
     expect(uniqueName(dir, 'foto.jpg')).toBe('foto (2).jpg');
+  });
+});
+
+describe('resolveInside (atalhos / symlinks)', () => {
+  let root: string;
+  let outside: string;
+  beforeEach(() => {
+    root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'inside-root-')));
+    outside = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'inside-out-')));
+  });
+  afterEach(() => {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  });
+
+  // 'junction' only applies on Windows (needs no privileges); other systems ignore it.
+  const link = (target: string, at: string): void => fs.symlinkSync(target, at, 'junction');
+
+  it('rejeita um atalho para uma pasta fora da raiz', () => {
+    link(outside, path.join(root, 'fuga'));
+    expectAppError(() => resolveInside(root, 'fuga'), 'INVALID_PATH');
+  });
+
+  it('rejeita criar um ficheiro novo por baixo de um atalho que sai da raiz', () => {
+    link(outside, path.join(root, 'fuga'));
+    expectAppError(() => resolveInside(root, 'fuga/novo.txt'), 'INVALID_PATH');
+  });
+
+  it('rejeita um atalho partido (destino ainda não existe), que escreveria fora', () => {
+    link(path.join(outside, 'ainda-nao-existe'), path.join(root, 'partido'));
+    expectAppError(() => resolveInside(root, 'partido'), 'INVALID_PATH');
+    expectAppError(() => resolveInside(root, 'partido/novo.txt'), 'INVALID_PATH');
+    expect(fs.existsSync(path.join(outside, 'ainda-nao-existe'))).toBe(false);
+  });
+
+  it('aceita um atalho que aponta para outra pasta dentro da raiz', () => {
+    fs.mkdirSync(path.join(root, 'real'));
+    link(path.join(root, 'real'), path.join(root, 'atalho'));
+    expect(resolveInside(root, 'atalho')).toBe(path.join(root, 'atalho'));
+  });
+
+  it('aceita um caminho que ainda não existe dentro da raiz', () => {
+    expect(resolveInside(root, 'a/b/novo.txt')).toBe(path.join(root, 'a', 'b', 'novo.txt'));
   });
 });

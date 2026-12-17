@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { WEB_CSP } from '../../src/app.ts';
 import { hashInviteCode } from '../../src/lib/invite-code.ts';
 import { API, DEFAULT_PASSWORD, createTestApp, type TestContext } from '../helpers/test-app.ts';
 
@@ -10,7 +11,11 @@ describe('autenticação', () => {
   afterEach(() => t.close());
 
   const register = (body: object) =>
-    t.app.inject({ method: 'POST', url: `${API}/auth/register`, payload: body });
+    t.app.inject({
+      method: 'POST',
+      url: `${API}/auth/register`,
+      payload: { acceptTerms: true, ...body },
+    });
   const login = (username: string, password: string) =>
     t.app.inject({ method: 'POST', url: `${API}/auth/login`, payload: { username, password } });
   const newInvite = (role: 'user' | 'admin' = 'user') =>
@@ -19,6 +24,7 @@ describe('autenticação', () => {
   describe('registo com convite', () => {
     it('cria a conta, gasta o convite e devolve um token que funciona', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'Ana',
         email: 'ana@exemplo.pt',
@@ -26,7 +32,7 @@ describe('autenticação', () => {
       });
       expect(res.statusCode).toBe(201);
       const body = res.json();
-      expect(body.user).toMatchObject({ username: 'ana', role: 'user' }); // nome normalizado
+      expect(body.user).toMatchObject({ username: 'ana', role: 'user' }); // normalized name
       expect(body.user).not.toHaveProperty('passwordHash');
 
       const me = await t.app.inject({
@@ -39,6 +45,7 @@ describe('autenticação', () => {
 
     it('o convite dá o papel definido pelo admin', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite('admin'),
         username: 'chefe',
         email: 'chefe@exemplo.pt',
@@ -50,6 +57,7 @@ describe('autenticação', () => {
     it('aceita o código em minúsculas e sem hífens', async () => {
       const code = newInvite().toLowerCase().replaceAll('-', '');
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
@@ -61,12 +69,14 @@ describe('autenticação', () => {
     it('o convite só pode ser usado uma vez', async () => {
       const code = newInvite();
       await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
         password: 'password-ok',
       });
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',
@@ -98,6 +108,7 @@ describe('autenticação', () => {
       await t.createUser('ana');
       const code = newInvite();
       const res = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'ana',
         email: 'ana@exemplo.pt',
@@ -107,6 +118,7 @@ describe('autenticação', () => {
       expect(res.json().error.code).toBe('USERNAME_TAKEN');
 
       const retry = await register({
+        acceptTerms: true,
         inviteCode: code,
         username: 'rui',
         email: 'rui@exemplo.pt',
@@ -117,6 +129,7 @@ describe('autenticação', () => {
 
     it('valida o nome e a password, indicando os campos com problemas', async () => {
       const res = await register({
+        acceptTerms: true,
         inviteCode: newInvite(),
         username: 'a b',
         email: 'ab@exemplo.pt',
@@ -221,6 +234,147 @@ describe('autenticação', () => {
 
       expect((await login('ana', 'nova-password')).statusCode).toBe(200);
       expect((await login('ana', DEFAULT_PASSWORD)).statusCode).toBe(401);
+    });
+  });
+
+  describe('Licença e Termos', () => {
+    it('o registo exige aceitar os Termos e guarda a aceitação', async () => {
+      const body = {
+        inviteCode: newInvite(),
+        username: 'rui',
+        email: 'rui@exemplo.pt',
+        password: 'uma-password-boa',
+      };
+      const refused = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/register`,
+        payload: body,
+      });
+      expect(refused.statusCode).toBe(400);
+      const ok = await register({ ...body, acceptTerms: true });
+      expect(ok.statusCode).toBe(201);
+      expect(ok.json().user.legalAccepted).toBe(true);
+    });
+
+    it('conta antiga sem aceitação: /me diz que falta e /accept-legal resolve', async () => {
+      const { auth } = await t.createUser('ana');
+      const before = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(before.json().user.legalAccepted).toBe(false);
+      const res = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/accept-legal`,
+        headers: auth,
+      });
+      expect(res.json().user.legalAccepted).toBe(true);
+    });
+
+    it('serve os textos sem sessão, com os dados do vendedor no lugar', async () => {
+      const res = await t.app.inject({ url: `${API}/legal/license?lang=en` });
+      expect(res.statusCode).toBe(200);
+      expect(res.json().text).toContain('licence agreement');
+      expect(res.json().text).not.toContain('{{');
+      const pt = await t.app.inject({ url: `${API}/legal/terms?lang=pt` });
+      expect(pt.json().text).toContain('Termos de utilização');
+    });
+  });
+
+  describe('terminar sessão nos outros aparelhos', () => {
+    it('invalida os tokens antigos e devolve um novo que funciona', async () => {
+      const { auth } = await t.createUser('ana');
+      const res = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/logout-others`,
+        headers: auth,
+      });
+      expect(res.statusCode).toBe(200);
+      const old = await t.app.inject({ url: `${API}/auth/me`, headers: auth });
+      expect(old.statusCode).toBe(401);
+      const fresh = await t.app.inject({
+        url: `${API}/auth/me`,
+        headers: { authorization: `Bearer ${res.json().token}` },
+      });
+      expect(fresh.statusCode).toBe(200);
+    });
+
+    it('exige sessão', async () => {
+      const res = await t.app.inject({ method: 'POST', url: `${API}/auth/logout-others` });
+      expect(res.statusCode).toBe(401);
+    });
+  });
+
+  it('todas as respostas levam os cabeçalhos de segurança', async () => {
+    const res = await t.app.inject({ url: `${API}/auth/me` });
+    expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(res.headers['x-frame-options']).toBe('DENY');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('a CSP deixa carregar o mapa das Fotos e as fontes do Flutter, e mais nada de fora', () => {
+    const csp = Object.fromEntries(
+      WEB_CSP.split('; ').map((d) => {
+        const [name, ...values] = d.split(' ');
+        return [name, values];
+      }),
+    );
+    expect(csp['img-src']).toContain('https://tile.openstreetmap.org');
+    expect(csp['connect-src']).toEqual(
+      expect.arrayContaining(['https://tile.openstreetmap.org', 'https://fonts.gstatic.com']),
+    );
+    expect(csp['font-src']).toContain('https://fonts.gstatic.com');
+    expect(csp['script-src']).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+    expect(csp['default-src']).toEqual(["'self'"]);
+  });
+
+  describe('bloqueio depois de passwords erradas', () => {
+    const fail = (ip: string, times = 1) =>
+      Promise.all(
+        Array.from({ length: times }, () =>
+          t.container.authService.login('ana', 'errada', ip).catch(() => undefined),
+        ),
+      );
+    const loginFrom = (ip: string) => t.container.authService.login('ana', DEFAULT_PASSWORD, ip);
+
+    beforeEach(() => t.createUser('ana'));
+
+    it('10 erradas do mesmo IP bloqueiam esse IP, mesmo com a password certa', async () => {
+      await fail('203.0.113.9', 10);
+      await expect(loginFrom('203.0.113.9')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    });
+
+    it('um estranho a errar não tranca o dono da conta, que entra de outro IP', async () => {
+      await fail('203.0.113.9', 10);
+      await expect(loginFrom('192.168.1.20')).resolves.toMatchObject({ username: 'ana' });
+    });
+
+    it('100 erradas somando vários IPs bloqueiam a conta para todos', async () => {
+      for (let i = 0; i < 25; i++) await fail(`198.51.100.${i}`, 4);
+      await expect(loginFrom('192.168.1.20')).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    });
+
+    it('a rota de login usa o IP do pedido', async () => {
+      for (let i = 0; i < 10; i++) {
+        await t.app.inject({
+          method: 'POST',
+          url: `${API}/auth/login`,
+          payload: { username: 'ana', password: 'errada' },
+          remoteAddress: '203.0.113.9',
+        });
+      }
+      const blocked = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/login`,
+        payload: { username: 'ana', password: DEFAULT_PASSWORD },
+        remoteAddress: '203.0.113.9',
+      });
+      expect(blocked.statusCode).toBe(429);
+      const owner = await t.app.inject({
+        method: 'POST',
+        url: `${API}/auth/login`,
+        payload: { username: 'ana', password: DEFAULT_PASSWORD },
+        remoteAddress: '192.168.1.20',
+      });
+      expect(owner.statusCode).toBe(200);
     });
   });
 });

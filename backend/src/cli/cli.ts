@@ -1,15 +1,15 @@
 /**
- * Ferramenta de administração pela linha de comandos.
- * Funciona com o servidor ligado ou desligado.
+ * Command-line administration tool.
+ * Works with the server running or stopped.
  *
  *   npm run cli -- init-storage
- *   npm run cli -- create-admin <nome>
+ *   npm run cli -- create-admin <name>
  *   npm run cli -- invite [--admin] [--days N]
  *   npm run cli -- list-users
- *   npm run cli -- reset-password <nome>
- *   npm run cli -- set-email <nome> <email>
- *   npm run cli -- backup-list <destino.json>
- *   npm run cli -- backup-restore <destino.json> <pasta> [--snapshot ID]
+ *   npm run cli -- reset-password <name>
+ *   npm run cli -- set-email <name> <email>
+ *   npm run cli -- backup-list <destination.json>
+ *   npm run cli -- backup-restore <destination.json> <folder> [--snapshot ID]
  */
 import { stdin, stdout } from 'node:process';
 import readline from 'node:readline/promises';
@@ -36,9 +36,9 @@ const USAGE = `Uso: npm run cli -- <comando>
                              Restaura tudo para <pasta>/storage (+ <pasta>/discos)
   (destino.json: ver docs/backup.md)`;
 
-/** Pede a password sem a mostrar no ecrã (nem guardar no histórico do terminal). */
+/** Prompts for the password without echoing it (or saving it in the shell history). */
 async function askPassword(prompt: string): Promise<string> {
-  if (process.env.CLI_PASSWORD) return process.env.CLI_PASSWORD; // para scripts
+  if (process.env.CLI_PASSWORD) return process.env.CLI_PASSWORD; // for scripts
   const rl = readline.createInterface({ input: stdin, output: stdout, terminal: true });
   const rlInternal = rl as unknown as { _writeToOutput: (s: string) => void };
   let muted = false;
@@ -69,7 +69,7 @@ function flagValue(args: string[], flag: string): string | undefined {
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
 
-  // O restauro corre numa máquina nova: não precisa de configuração nem de armazenamento.
+  // Restore runs on a fresh machine: it needs neither configuration nor storage.
   if (command === 'backup-list' || command === 'backup-restore') {
     if (!args[0] || (command === 'backup-restore' && !args[1])) throw new Error(USAGE);
     const spec = readTargetFile(args[0]);
@@ -93,7 +93,7 @@ async function main(): Promise<void> {
 
   const config = loadConfig();
 
-  // init-storage tem de correr ANTES de criar o contentor (que exige o disco preparado).
+  // init-storage must run BEFORE creating the container (which requires a prepared disk).
   if (command === 'init-storage') {
     const layout = new StorageLayout(config.storageDir, config.requireStorageMarker);
     layout.initialize();

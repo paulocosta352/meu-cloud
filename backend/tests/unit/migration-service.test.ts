@@ -73,7 +73,7 @@ describe('MigrationService', () => {
     fs.utimesSync(path.join(env.from, 'shared/b.txt'), when, when);
   };
 
-  /** Bloqueia o copyFile até `release()`: mantém a cópia "a decorrer". */
+  /** Blocks copyFile until `release()`: keeps the copy "in progress". */
   const holdCopy = () => {
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -313,7 +313,7 @@ describe('MigrationService', () => {
     it('falha na verificação: estado failed com erro e settings inalterado', async () => {
       seed();
       const original = fsp.copyFile.bind(fsp);
-      // Cópia truncada: o tamanho no destino não bate certo.
+      // Truncated copy: the destination size doesn't match.
       vi.spyOn(fsp, 'copyFile').mockImplementation(async (src, dest, ...rest) => {
         await original(src, dest, ...rest);
         if (String(src).endsWith('b.txt')) fs.writeFileSync(dest as string, 'x');

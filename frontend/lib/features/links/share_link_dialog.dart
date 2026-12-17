@@ -6,8 +6,8 @@ import '../files/file_entry.dart';
 import 'links_repository.dart';
 import '../../l10n/l10n.dart';
 
-/// Diálogo "Partilhar link": escolher a validade e uma password opcional, criar o link e
-/// mostrá-lo com um botão para copiar.
+/// "Share link" dialog: choose the validity and an optional password, create the link and
+/// show it with a copy button.
 class ShareLinkDialog extends StatefulWidget {
   const ShareLinkDialog({
     super.key,
@@ -78,7 +78,7 @@ class _ShareLinkDialogState extends State<ShareLinkDialog> {
   Widget build(BuildContext context) {
     final created = _created;
     return AlertDialog(
-      scrollable: true, // com o teclado aberto, o diálogo faz scroll
+      scrollable: true, // with the keyboard open, the dialog scrolls
       title: Text(context.l10n.shareTitle(widget.entry.name)),
       content: SizedBox(
         width: 420,

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Faz o pacote .deb (Ubuntu, Debian, Raspberry Pi OS, ...) a partir do pacote montado.
+# Builds the .deb package (Ubuntu, Debian, Raspberry Pi OS, ...) from the assembled bundle.
 #
-#   packaging/linux/build-deb.sh <pasta-do-pacote> <versão> <amd64|arm64> <saída.deb>
+#   packaging/linux/build-deb.sh <bundle-dir> <version> <amd64|arm64> <output.deb>
 set -eu
 BUNDLE=$1
 VERSION=$2

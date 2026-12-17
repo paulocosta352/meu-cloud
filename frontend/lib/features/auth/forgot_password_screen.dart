@@ -5,10 +5,10 @@ import '../../l10n/l10n.dart';
 import 'auth_repository.dart';
 import '../../core/ui/draft_guard.dart';
 
-/// Recuperar a password em 2 passos:
-///  1. o utilizador indica o nome ou email e o servidor envia um código por email;
-///  2. escreve o código e a nova password. Se correr bem, o ecrã fecha devolvendo o
-///     [User] com sessão já iniciada.
+/// Password recovery in 2 steps:
+///  1. the user enters their username or email and the server emails a code;
+///  2. they enter the code and the new password. On success, the screen closes returning
+///     the signed-in [User].
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({
     super.key,
@@ -30,7 +30,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
 
-  /// Password mudada: o ecrã fecha-se sem perguntar.
+  /// Password changed: the screen closes without asking.
   bool _done = false;
 
   bool get _isDirty =>
@@ -50,7 +50,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  /// Corre uma ação com o estado de "a carregar" e mostra o erro da API, se houver.
+  /// Runs an action with the "loading" state and shows the API error, if any.
   Future<void> _run(
     Future<void> Function() action, {
     bool validate = true,
@@ -69,8 +69,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     }
   }
 
-  // Reenvio no passo 2: o login já foi validado no passo 1 e está bloqueado;
-  // validar o formulário todo falharia por causa do código/passwords vazios.
+  // Resend in step 2: the login was already validated in step 1 and is locked;
+  // validating the whole form would fail because of the empty code/passwords.
   Future<void> _resendCode() => _run(() async {
     await widget.auth.requestPasswordReset(_login.text.trim());
   }, validate: false);

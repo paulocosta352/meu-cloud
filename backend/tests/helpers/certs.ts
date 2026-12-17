@@ -9,8 +9,8 @@ export interface PemPair {
 }
 
 /**
- * Gera um certificado autoassinado (com `openssl`) para os testes. Nunca fala com
- * a Let's Encrypt nem com a Tailscale.
+ * Generates a self-signed certificate (with `openssl`) for the tests. Never talks to
+ * Let's Encrypt or Tailscale.
  */
 export function makeCert(names: string[], days = 30): PemPair {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'meu-cloud-cert-'));

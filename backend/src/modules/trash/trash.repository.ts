@@ -4,7 +4,7 @@ import type { Space } from '../../storage/storage-layout.ts';
 export interface TrashItem {
   id: number;
   space: Space;
-  /** Dono (espaço pessoal); `null` no partilhado. */
+  /** Owner (personal space); `null` for shared. */
   ownerId: number | null;
   originalPath: string;
   name: string;
@@ -48,7 +48,7 @@ function toItem(row: TrashRow): TrashItem {
 
 export type NewTrashItem = Omit<TrashItem, 'id'>;
 
-/** Acesso à tabela `trash_items`. Só SQL aqui. */
+/** Access to the `trash_items` table. SQL only here. */
 export class TrashRepository {
   private readonly db: Database;
 
@@ -83,7 +83,7 @@ export class TrashRepository {
     return row ? toItem(row as unknown as TrashRow) : undefined;
   }
 
-  /** Itens de um espaço: o pessoal de [ownerId], ou o partilhado (ownerId = null). */
+  /** Items in a space: [ownerId]'s personal one, or the shared one (ownerId = null). */
   list(space: Space, ownerId: number | null): TrashItem[] {
     const rows =
       space === 'shared'
@@ -100,7 +100,7 @@ export class TrashRepository {
     return (rows as unknown as TrashRow[]).map(toItem);
   }
 
-  /** Itens cujo prazo já passou. */
+  /** Items whose retention period has passed. */
   expired(nowIso: string): TrashItem[] {
     const rows = this.db.prepare('SELECT * FROM trash_items WHERE expires_at <= ?').all(nowIso);
     return (rows as unknown as TrashRow[]).map(toItem);

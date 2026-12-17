@@ -13,15 +13,15 @@ import {
 import SftpClient from 'ssh2-sftp-client';
 
 /**
- * Um destino de backup: guarda objetos (bytes já encriptados) com nomes como "config",
- * "data/ab/ab12…" ou "snapshots/2026-…". As três implementações fazem o mesmo, cada uma no
- * seu sítio. Os nomes usam sempre "/".
+ * A backup destination: stores objects (already-encrypted bytes) with names like "config",
+ * "data/ab/ab12…" or "snapshots/2026-…". The three implementations do the same thing, each in
+ * its own place. Names always use "/".
  */
 export interface BackupTarget {
   put(name: string, data: Buffer): Promise<void>;
-  /** `null` se o objeto não existir. */
+  /** `null` if the object doesn't exist. */
   get(name: string): Promise<Buffer | null>;
-  /** Os nomes que começam por [prefix] (ex.: "snapshots/"). */
+  /** Names starting with [prefix] (e.g. "snapshots/"). */
   list(prefix: string): Promise<string[]>;
   remove(name: string): Promise<void>;
   close(): Promise<void>;
@@ -34,11 +34,11 @@ export interface FolderSettings {
 }
 
 export interface S3Settings {
-  /** Ex.: https://s3.eu-central-003.backblazeb2.com (vazio = AWS). */
+  /** E.g. https://s3.eu-central-003.backblazeb2.com (empty = AWS). */
   endpoint: string;
   region: string;
   bucket: string;
-  /** Pasta dentro do bucket (pode ser vazia). */
+  /** Folder inside the bucket (may be empty). */
   prefix: string;
 }
 
@@ -52,7 +52,7 @@ export interface SftpSettings {
   port: number;
   username: string;
   path: string;
-  /** Impressão digital da chave do servidor (SHA-256, base64), fixada na 1.ª ligação. */
+  /** Server key fingerprint (SHA-256, base64), pinned on the 1st connection. */
   hostKey?: string;
 }
 
@@ -61,7 +61,7 @@ export interface SftpSecrets {
   privateKey?: string;
 }
 
-/** Cria o destino certo para o tipo. */
+/** Creates the right destination for the type. */
 export function createTarget(
   kind: TargetKind,
   settings: FolderSettings | S3Settings | SftpSettings,
@@ -80,7 +80,7 @@ export function createTarget(
   }
 }
 
-// ---------------------------------------------------------------- pasta ou disco
+// ---------------------------------------------------------------- folder or disk
 
 export class FolderTarget implements BackupTarget {
   private readonly root: string;
@@ -98,7 +98,7 @@ export class FolderTarget implements BackupTarget {
   async put(name: string, data: Buffer): Promise<void> {
     const file = this.file(name);
     await fsp.mkdir(path.dirname(file), { recursive: true });
-    // Escreve ao lado e muda o nome: um corte a meio não deixa um objeto partido.
+    // Write alongside and rename: an interruption midway never leaves a broken object.
     const tmp = `${file}.${crypto.randomBytes(4).toString('hex')}.tmp`;
     await fsp.writeFile(tmp, data);
     await fsp.rename(tmp, file);
@@ -151,7 +151,7 @@ export class S3Target implements BackupTarget {
     this.client = new S3Client({
       region: settings.region || 'us-east-1',
       endpoint: settings.endpoint || undefined,
-      // Com endpoint próprio (B2, R2, MinIO), o bucket vai no caminho: funciona em todos.
+      // With a custom endpoint (B2, R2, MinIO), the bucket goes in the path: works everywhere.
       forcePathStyle: Boolean(settings.endpoint),
       credentials: secrets,
     });
@@ -205,7 +205,7 @@ export class S3Target implements BackupTarget {
     );
   }
 
-  /** Só para confirmar que o bucket e as chaves funcionam. */
+  /** Just confirms the bucket and keys work. */
   async exists(name: string): Promise<boolean> {
     try {
       await this.client.send(
@@ -224,7 +224,7 @@ export class S3Target implements BackupTarget {
 
 // ---------------------------------------------------------------- SFTP
 
-/** Impressão digital de uma chave SSH (como o `ssh-keygen -lf`, sem o "SHA256:"). */
+/** SSH key fingerprint (like `ssh-keygen -lf`, without the "SHA256:"). */
 export function fingerprint(key: Buffer): string {
   return crypto.createHash('sha256').update(key).digest('base64').replace(/=+$/, '');
 }
@@ -234,7 +234,7 @@ export class SftpTarget implements BackupTarget {
   private connected: Promise<unknown> | null = null;
   private readonly settings: SftpSettings;
   private readonly secrets: SftpSecrets;
-  /** A impressão digital vista na ligação (para fixar na 1.ª vez). */
+  /** The fingerprint seen on connection (to pin the 1st time). */
   seenHostKey: string | null = null;
 
   constructor(settings: SftpSettings, secrets: SftpSecrets) {
@@ -250,7 +250,7 @@ export class SftpTarget implements BackupTarget {
       password: this.secrets.password || undefined,
       privateKey: this.secrets.privateKey || undefined,
       readyTimeout: 20_000,
-      // Sem isto, um servidor falso no meio podia receber o backup (encriptado) e a password.
+      // Without this, a fake server in the middle could receive the (encrypted) backup and the password.
       hostVerifier: (key: Buffer) => {
         this.seenHostKey = fingerprint(key);
         return !this.settings.hostKey || this.settings.hostKey === this.seenHostKey;

@@ -1,5 +1,5 @@
-// Ficheiro à parte: o diálogo da porta lança uma exceção em modo debug (ver o relatório),
-// o que estragava os outros testes do ecrã se estivessem juntos.
+// Separate file: the port dialog throws in debug mode (see the report),
+// which broke the screen's other tests when they shared a file.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meu_cloud/features/access/access_repository.dart';
@@ -12,7 +12,7 @@ void main() {
   late FakeApiClient api;
   late Map<String, dynamic> current;
 
-  /// Pedidos feitos desde o início do teste (método + caminho).
+  /// Requests made since the test started (method + path).
   List<RecordedRequest> sent(String method, [String? path]) => api.requests
       .where((r) => r.method == method && (path == null || r.path == path))
       .toList();

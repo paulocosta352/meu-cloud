@@ -3,8 +3,8 @@ import type { Container } from '../../container.ts';
 import type { AuthGuards } from '../../http/auth-guards.ts';
 
 /**
- * /api/v1/admin/updates — versão instalada, a mais recente publicada e o botão Atualizar.
- * Só o admin. Procurar e instalar têm limite de pedidos (vão à internet).
+ * /api/v1/admin/updates — installed version, latest published version and the Update button.
+ * Admin only. Checking and installing are rate-limited (they go to the internet).
  */
 export function updatesRoutes(container: Container, guards: AuthGuards): FastifyPluginAsync {
   return async (app) => {
@@ -14,10 +14,8 @@ export function updatesRoutes(container: Container, guards: AuthGuards): Fastify
 
     app.get('/', async () => updates.status());
 
-    app.post(
-      '/check',
-      { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
-      async () => updates.check(),
+    app.post('/check', { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }, async () =>
+      updates.check(),
     );
 
     app.post(

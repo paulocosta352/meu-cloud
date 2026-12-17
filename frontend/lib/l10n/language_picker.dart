@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'l10n.dart';
 import 'language_settings.dart';
 
-/// Escolher a língua: a do dispositivo (por defeito) ou uma das da app.
+/// Language picker: the device language (default) or one of the app's languages.
 class LanguagePicker extends StatelessWidget {
   const LanguagePicker({
     super.key,
@@ -13,7 +13,7 @@ class LanguagePicker extends StatelessWidget {
 
   final LanguageSettings settings;
 
-  /// Só o ícone e a língua escolhida, numa linha (ex.: no topo do tutorial).
+  /// Just the icon and the chosen language, on one line (e.g. at the top of the tutorial).
   final bool compact;
 
   @override

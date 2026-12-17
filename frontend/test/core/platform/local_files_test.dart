@@ -4,7 +4,7 @@ import 'package:meu_cloud/core/platform/local_files.dart';
 
 import '../../helpers/fake_browser_files.dart';
 
-/// Entrada largada falsa (ficheiro ou pasta), para testar a recolha sem browser.
+/// Fake dropped entry (file or folder), to test collection without a browser.
 class _Entry implements DroppedEntry {
   _Entry.file(this.name, [this.content = 'x'])
     : isDirectory = false,

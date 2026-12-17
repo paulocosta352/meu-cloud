@@ -80,6 +80,16 @@ async function candidates(platform: NodeJS.Platform): Promise<Candidate[]> {
   return found.length > 0 ? found : [{ mount: '/', isNetwork: false }];
 }
 
+/**
+ * Where the cloud folder goes on a disk. On macOS (10.15+) the root "/" is the read-only
+ * system volume, so on the system disk the folder goes to /Users/Shared, on the data volume.
+ */
+export function suggestedPathFor(platform: NodeJS.Platform, mount: string): string {
+  if (platform === 'darwin' && mount === '/')
+    return path.posix.join('/Users/Shared', DEFAULT_FOLDER);
+  return path.join(mount, DEFAULT_FOLDER);
+}
+
 /** Disk the system lives on (the server user's home folder is on it). */
 function systemMount(platform: NodeJS.Platform, mounts: string[]): string {
   const home = os.homedir();
@@ -110,7 +120,7 @@ export async function listDisks(platform: NodeJS.Platform = process.platform): P
     seen.add(id);
     disks.push({
       mount: c.mount,
-      suggestedPath: path.join(c.mount, DEFAULT_FOLDER),
+      suggestedPath: suggestedPathFor(platform, c.mount),
       totalBytes,
       freeBytes: stats.bavail * stats.bsize,
       isSystem: false,

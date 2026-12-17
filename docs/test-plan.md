@@ -57,7 +57,7 @@ compras. Cada linha aponta para a secção com os passos.
 **Decisões de dinheiro (antes de vender)**
 - [ ] Conta **Apple Developer** (99 $/ano): assinar o `.pkg` do macOS e publicar a app iOS
 - [ ] Certificado de assinatura do **Windows** (tira o aviso do SmartScreen)
-- [ ] Um Mac com macOS 13.5+ (ou confiar nos testes automáticos do GitHub para o `.pkg`)
+- [x] Um Mac com macOS 13.5+ — MacBook Air 2015 (Intel, 4 GB) com Sequoia 15.8.3 via OpenCore
 
 ## Onde se testa
 
@@ -66,7 +66,7 @@ compras. Cada linha aponta para a secção com os passos.
 | **VM Ubuntu** | VirtualBox no PC, Ubuntu 26.04, 4 GB, rede "Placa em ponte" | instalador Linux, discos (ZFS), disco de jogos, saúde dos discos |
 | **VM Windows** | VirtualBox no PC, Windows 11 (sem ativar) | instalador `.exe`, serviço do Windows, Storage Spaces |
 | **PC Windows** | o teu PC de sempre (servidor atual) | app web, Tailscale, iniciador iSCSI (cliente do disco de jogos) |
-| **Mac com macOS 13.5+** | (não temos: o MacBook Air 2015 fica no 12) | instalador `.pkg`, AppleRAID |
+| **Mac com macOS 13.5+** | MacBook Air 2015 (Intel, 4 GB), Sequoia 15.8.3 com OpenCore Legacy Patcher | instalador `.pkg`, AppleRAID |
 | **Telemóvel (S8)** | app Android | backup de fotos, "Enviar pasta", links e pedidos |
 | **Router + domínio** | o router de casa e um domínio comprado | acesso de fora com HTTPS (Let's Encrypt) |
 
@@ -94,9 +94,14 @@ Antes de cada teste destrutivo na VM: **Máquina → Tirar snapshot**, para pode
 - [ ] Instalar a versão nova por cima: dados mantêm-se
 - [ ] Desinstalar: o serviço e a regra da firewall desaparecem; `C:\ProgramData\MeuCloud` fica
 
-### macOS (Mac com 13.5+ — quando houver)
-- [ ] O `.pkg` instala (botão direito → Abrir), mostra o código e abre o browser
-- [ ] Reiniciar: o serviço volta (`sudo launchctl print system/pt.meucloud.server`)
+### macOS (MacBook Air 2015, Sequoia 15.8.3 com OpenCore)
+- [x] O `.pkg` instala ("Abrir mesmo assim" em Privacidade e segurança), mostra o código e abre o browser (2026-12-09, v0.2.0 x86_64)
+- [x] Acesso de outro PC na rede (`http://<ip-do-mac>:3000`)
+- [x] Reiniciar: o serviço volta e a conta e os ficheiros mantêm-se
+- [x] Bug encontrado e corrigido: o assistente propunha `/MeuCloud` (a raiz do macOS é só de
+      leitura); agora propõe `/Users/Shared/MeuCloud` no disco do sistema
+- [ ] Safari neste Mac (OpenCore) mostra a página branca (WebGL); o Chrome funciona — confirmar
+      num Mac sem OpenCore e mostrar um aviso em vez de página branca
 - [ ] `sudo /usr/local/meu-cloud/uninstall.sh` remove o programa e mantém os dados
 
 ## 1b. Atualizações pela app (VM Ubuntu com o `.deb`; depois VM Windows)
